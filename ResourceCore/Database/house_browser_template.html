@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACNH · 417名村民房屋资源浏览器</title>
+<style>
+:root{color-scheme:light dark;font:15px system-ui,sans-serif}body{margin:0;background:#f6f5f0;color:#26372d}header{padding:22px 28px;border-bottom:1px solid #d8dfd7;background:#fff}h1{font-size:23px;margin:0 0 8px}p{line-height:1.6;margin:6px 0}main{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);min-height:75vh}aside{padding:20px;background:white;border-right:1px solid #d8dfd7}section{padding:20px}input,select,button{font:inherit;padding:9px;border:1px solid #c4d1c8;border-radius:8px;background:#fff;color:#26372d}input[type=search],select{width:100%;box-sizing:border-box;margin-bottom:10px}select{height:340px}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}#viewport{height:clamp(300px,58vh,650px);background:#e4e9e1;border-radius:12px;overflow:hidden;position:relative}#viewport canvas{width:100%;height:100%;display:block}#status{min-height:44px;font-size:14px}dl{display:grid;grid-template-columns:80px 1fr;gap:6px;overflow-wrap:anywhere}dd{margin:0}small{color:#52665a}#file{max-width:100%}@media(max-width:680px){main{grid-template-columns:1fr}aside{border:0}select{height:170px}}
+</style></head>
+<body><header><h1>417名村民 · 原版房屋浏览器</h1><p>原版组件与门挂点组合候选 · R8静态GLB资源 · 非游戏渲染复刻</p></header>
+<main><aside><label for="q">搜索村民</label><input id="q" type="search" placeholder="中文名或 cat23"><label for="shape">房屋形状</label><select id="shape" style="height:auto"></select><p id="count"></p><label for="list">村民</label><select id="list" size="12"></select></aside>
+<section><h2 id="title"></h2><dl id="detail"></dl><div><label for="file">选择解压后的 R8 模型文件夹（本地读取）</label><br><input id="file" type="file" webkitdirectory multiple></div><p><button id="render">加载3D房屋</button> <button id="reset" disabled>重置视角</button></p><div id="viewport"></div><p id="status" role="status">索引可离线浏览。3D功能需要联网加载固定版本Three.js及WebGL2。</p><small>门仅使用原版 DoorModel0 平移候选；保留组件本身坐标与材质。没有宣称完整Actor矩阵、窗帘动画或Park_UBER效果。</small></section></main>
+<script id="catalog" type="application/json">__CATALOG_JSON__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('catalog').textContent), $=id=>document.getElementById(id), houses=data.houses, byId=new Map(houses.map(h=>[String(h.id),h]));
+let files=new Map(),chosen=null,version=0,engine=null;
+function opt(select,value,label){select.add(new Option(label,value))}
+opt($('shape'),'','全部形状');Object.keys(data.shape_counts).sort((a,b)=>Number(a)-Number(b)).forEach(k=>opt($('shape'),k,'Shape '+k+' · '+data.shape_counts[k]));
+function refresh(){const q=$('q').value.trim().toLowerCase(),s=$('shape').value,old=$('list').value;const rows=houses.filter(h=>(!s||String(h.shape_id)===s)&&(!q||[h.name,h.label,String(h.id)].some(v=>v.toLowerCase().includes(q))));$('list').replaceChildren();rows.forEach(h=>opt($('list'),String(h.id),h.name+' · '+h.label));if(rows.some(h=>String(h.id)===old))$('list').value=old;$('count').textContent=rows.length+' / '+houses.length;select()}
+function select(){version++;chosen=byId.get($('list').value)||null;$('title').textContent=chosen?chosen.name+' · '+chosen.label:'没有匹配的村民';$('detail').replaceChildren();if(chosen){for(const [k,v] of [['形状',String(chosen.shape_id)],...Object.entries(chosen.parts).map(([k,p])=>[k,p.resource]),['门挂点',chosen.door_anchor_native.position.map(v=>v.toFixed(5)).join(', ')]]){let dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('detail').append(dt,dd)}}$('render').disabled=!chosen;if(engine)engine.clear();$('status').textContent=chosen?'请选择模型目录并加载此房屋。':'无匹配结果。'}
+$('q').addEventListener('input',refresh);$('shape').addEventListener('change',refresh);$('list').addEventListener('change',select);
+$('file').addEventListener('change',e=>{version++;files=new Map();for(const f of e.target.files){if(!f.name.endsWith('.glb'))continue;const key=f.name;let a=files.get(key)||[];a.push(f);files.set(key,a)}$('status').textContent='已索引 '+files.size+' 个GLB文件名（仅本地读取）。'});
+$('render').addEventListener('click',async()=>{const h=chosen,v=++version;if(!h)return;const entries=Object.entries(h.parts).map(([role,p])=>[role,files.get(data.models[p.resource].preview_filename)||[]]);const bad=entries.filter(([,a])=>a.length!==1);if(bad.length){$('status').textContent='缺少或存在重复GLB文件：'+bad.map(([role,a])=>role+' ('+a.length+')').join(', ');return}try{$('status').textContent='正在加载模型…';if(!engine)engine=await createEngine();if(v!==version)return;await engine.show(h,entries.map(([r,a])=>[r,a[0]]),()=>v===version);if(v===version){$('status').textContent='已加载静态组件候选。拖动旋转，滚轮缩放。';$('reset').disabled=false}}catch(e){if(v===version)$('status').textContent='加载失败：'+e.message}});
+$('reset').addEventListener('click',()=>engine?.fit());
+async function createEngine(){
+ const gl=document.createElement('canvas').getContext('webgl2');if(!gl)throw Error('浏览器无法创建 WebGL2 上下文');
+ const root='https://cdn.jsdelivr.net/npm/three@0.170.0/';
+ // esm.sh rewrites dependency imports for direct browser use; all imports pinned to same version.
+ const [T,L,O]=await Promise.all([import('https://esm.sh/three@0.170.0'),import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js'),import('https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js')]);
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.1,5000),renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0xe4e9e1);$('viewport').replaceChildren(renderer.domElement);const orbit=new O.OrbitControls(cam,renderer.domElement);orbit.enableDamping=true;scene.add(new T.HemisphereLight(0xffffff,0x8e9988,2));const sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(-25,60,-50);scene.add(sun);let group=null;
+ function dispose(obj){obj.traverse(o=>{if(o.geometry)o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m)continue;for(const x of Object.values(m))if(x?.isTexture)x.dispose();m.dispose()}})}
+ function clear(){if(group){scene.remove(group);dispose(group);group=null}}
+ function fit(){if(!group)return;const b=new T.Box3().setFromObject(group);if(b.isEmpty())return;const c=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3()),r=Math.max(size.x,size.y,size.z);orbit.target.copy(c);cam.position.copy(c).add(new T.Vector3(r*.65,r*.48,-r*1.8));cam.near=Math.max(.01,r/2000);cam.far=r*100;cam.updateProjectionMatrix();orbit.update()}
+ function resize(){let w=$('viewport').clientWidth,h=$('viewport').clientHeight;if(!w||!h)return;cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe($('viewport'));resize();renderer.setAnimationLoop(()=>{orbit.update();renderer.render(scene,cam)});
+ async function show(h,entries,valid){const next=new T.Group(),loader=new L.GLTFLoader();try{for(const [role,f] of entries){const g=await loader.parseAsync(await f.arrayBuffer(),'');if(role==='door')g.scene.position.add(new T.Vector3(...h.door_anchor_native.position));next.add(g.scene);if(!valid()){dispose(next);return}}clear();group=next;scene.add(group);fit()}catch(e){dispose(next);throw e}}
+ return {show,clear,fit}
+}
+refresh();const first=houses.find(h=>h.label==='cat23');if(first){$('list').value=String(first.id);select()}
+</script></body></html>
