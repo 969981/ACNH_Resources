@@ -133,7 +133,14 @@ def run(root,out):
                 indirect.append({"address_site":x["consumer_va"],"formed_va":x["formed_va"],
                                  "form":x["form"],"register":reg,"store":op,
                                  "writer_proven":False})
-    focused={"schema":"acnh303-adb-native-focus-v2","hash_focus":focus,
+    # Fixed follow-up addresses derived from successful run 46213595877.
+    # Keep Ghidra VA and NSO-relative address distinct in every record.
+    writer_focus=[]
+    for va in (0x01A684C8,0x01A74618,0x01A74804):
+        pc=va-BASE
+        writer_focus.append({"site_va":hex(va),"instructions":window(pc,144,128),
+                             "writer_proven":False})
+    focused={"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
              "bounded_indirect_store_candidates":indirect,
              "branch_counts":{hex(a+BASE):sum(int(x["target_va"],16)==a+BASE for x in branches) for a in sorted(targets)},
              "runtime_verified":False}
@@ -155,6 +162,8 @@ def run(root,out):
     print("ADB_FOCUS_SUMMARY",json.dumps({"hash_sites":[{"site":x["hash_site_va"],"consumer":x["consumer_va"],"edges":x["nearby_branch_candidates"]} for x in focus],"indirect_store_candidates":len(indirect),"branch_counts":focused["branch_counts"]},separators=(",",":")))
     for x in focus:
         print("ADB_HASH_FOCUS",json.dumps(x,separators=(",",":")))
+    for x in writer_focus:
+        print("ADB_WRITER_FOCUS",json.dumps(x,separators=(",",":")))
     for x in indirect[:30]:
         print("ADB_STORE_CANDIDATE",json.dumps(x,separators=(",",":")))
 if __name__=="__main__":
