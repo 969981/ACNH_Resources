@@ -140,7 +140,15 @@ def run(root,out):
         pc=va-BASE
         writer_focus.append({"site_va":hex(va),"instructions":window(pc,144,128),
                              "writer_proven":False})
-    focused={"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
+    # Full contiguous interval from field load through the indexed halfword store.
+    # The decoder uses NSO-relative PCs; normalize direct/conditional branch operands
+    # in the exported evidence separately rather than treating them as Ghidra VAs.
+    chain=window(0x01A74108-BASE,0,0x01A74620-0x01A74108)
+    call_focus={}
+    for target in (0x01AF0964,0x01AEDD20,0x027FE840,0x027FAA50,0x0232697C,0x0242E2CC):
+        rows=[x for x in branches if int(x["target_va"],16)==target]
+        call_focus[hex(target)]=[{"site_va":x["site_va"],"instructions":window(int(x["site_va"],16)-BASE,40,48)} for x in rows]
+    focused={"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
              "bounded_indirect_store_candidates":indirect,
              "branch_counts":{hex(a+BASE):sum(int(x["target_va"],16)==a+BASE for x in branches) for a in sorted(targets)},
              "runtime_verified":False}
@@ -162,6 +170,11 @@ def run(root,out):
     print("ADB_FOCUS_SUMMARY",json.dumps({"hash_sites":[{"site":x["hash_site_va"],"consumer":x["consumer_va"],"edges":x["nearby_branch_candidates"]} for x in focus],"indirect_store_candidates":len(indirect),"branch_counts":focused["branch_counts"]},separators=(",",":")))
     for x in focus:
         print("ADB_HASH_FOCUS",json.dumps(x,separators=(",",":")))
+    print("ADB_KIND_CHAIN",json.dumps(chain,separators=(",",":")))
+    for target,rows in call_focus.items():
+        print("ADB_CALL_SITES",json.dumps({"target":target,"sites":[x["site_va"] for x in rows]},separators=(",",":")))
+        if target in ("0x1af0964","0x27fe840","0x242e2cc"):
+            for row in rows:print("ADB_CALL_FOCUS",json.dumps({"target":target,**row},separators=(",",":")))
     for x in writer_focus:
         print("ADB_WRITER_FOCUS",json.dumps(x,separators=(",",":")))
     for x in indirect[:30]:
