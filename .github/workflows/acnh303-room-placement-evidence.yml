@@ -1,0 +1,42 @@
+name: ACNH Room Placement Evidence
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - ResourceCore/Database/build_room_placement_evidence.py
+      - .github/workflows/acnh303-room-placement-evidence.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ResourceCore/Database/build_room_placement_evidence.py
+            /UnPack/1/Bcsv/ItemKind.csv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.2.6 trimesh==4.7.4
+      - name: Fetch pinned room index and real geometry pilot
+        run: |
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15319143857/zip" > "$RUNNER_TEMP/base.zip"
+          echo "c3df488b96059ea97cedb351434b3be6bd457c61ea4226736e5b3bcaa843e524  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15319948500/zip" > "$RUNNER_TEMP/pilot.zip"
+      - name: Audit original rotation, marker names, placement and geometry bounds
+        run: python ResourceCore/Database/build_room_placement_evidence.py --base "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --pilot "$RUNNER_TEMP/pilot.zip" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-placement-evidence
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
