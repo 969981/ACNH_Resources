@@ -148,42 +148,52 @@ def run(root,out):
     for target in (0x01AF0964,0x01AEDD20,0x027FE840,0x027FAA50,0x0232697C,0x0242E2CC):
         rows=[x for x in branches if int(x["target_va"],16)==target]
         call_focus[hex(target)]=[{"site_va":x["site_va"],"instructions":window(int(x["site_va"],16)-BASE,40,48)} for x in rows]
-    # 01A74238 loads the pointer at NSO RVA 0x491cb20+0x1260+index*8.
-    # Extract pointers from matched original NSO relocations and compare labels in CI
-    # separately from dynamic allocation or actual game execution.
+    # Two native enum label domains: Japanese inline table and alternate GOT table.
     import zlib
-    table_rva=0x491cb20+0x1260
-    labels=[]
-    for index in range(189):
-        slot=table_rva+index*8
-        try:
-            rr=rel.get(slot)
-            ptr=rr.get("addend") if rr and rr.get("symbol")==0 and rr.get("type") in ("RELR",1027) else None
-            if ptr is None:
-                raise ValueError("no supported relative relocation")
-            buf=bytearray()
-            for j in range(256):
-                b=raw(ptr+j,1)
-                if b==bytes(1):break
-                buf.extend(b)
-            else:raise ValueError("unterminated string")
-            label=buf.decode("utf-8")
-            labels.append({"index":index,"slot_va":hex(slot+BASE),"string_va":hex(ptr+BASE),
-                           "label":label,"crc32":zlib.crc32(buf)&0xffffffff})
-        except (ValueError,UnicodeError) as e:
-            labels.append({"index":index,"slot_va":hex(slot+BASE),"error":str(e)})
-    table_report={"table_va":hex(table_rva+BASE),"rows":labels,
-                  "resolved":sum("label" in x for x in labels),"runtime_verified":False}
-    # Compare against original BCSV label bytes directly when included in checkout.
+    def relptr(slot):
+        rr=rel.get(slot)
+        if not rr or rr.get("symbol")!=0 or rr.get("type") not in ("RELR",1027):
+            raise ValueError(f"no supported relative relocation at {slot:#x}")
+        ptr=rr.get("addend")
+        if not isinstance(ptr,int):raise ValueError("missing relocation addend")
+        return ptr
+    def extract(table_rva):
+        labels=[]
+        for index in range(189):
+            slot=table_rva+index*8
+            try:
+                ptr=relptr(slot)
+                buf=bytearray()
+                for j in range(256):
+                    b=raw(ptr+j,1)
+                    if b==bytes(1):break
+                    buf.extend(b)
+                else:raise ValueError("unterminated string")
+                labels.append({"index":index,"slot_va":hex(slot+BASE),"string_va":hex(ptr+BASE),
+                    "label":buf.decode("utf-8"),"crc32":zlib.crc32(buf)&0xffffffff})
+            except (ValueError,UnicodeError) as e:
+                labels.append({"index":index,"slot_va":hex(slot+BASE),"error":str(e)})
+        return {"table_va":hex(table_rva+BASE),"rows":labels,
+            "resolved":sum("label" in x for x in labels),"runtime_verified":False}
+    table_report=extract(0x491cb20+0x1260)
+    try:
+        alternate_report=extract(relptr(0x04bb8f90-BASE)+0x830)
+    except ValueError as e:
+        alternate_report={"resolved":0,"rows":[],"error":str(e),"runtime_verified":False}
+    # 01A88150 selects the alternate domain. Verify against both columns,
+    # never infer which string domain solely from matching row count.
     import csv
     kind_path=root/"UnPack/1/Bcsv/ItemKind.csv"
     if kind_path.exists():
         with kind_path.open(encoding="utf-8-sig",newline="") as fh:
             expected=list(csv.DictReader(fh))
-        table_report["csv_count"]=len(expected)
-        table_report["csv_order_matches"]=sum(x.get("label")==row["hash_87BF00E8"] for x,row in zip(labels,expected))
-        table_report["csv_label_set_matches"]=len(set(x["label"] for x in labels if "label" in x)&set(row["hash_87BF00E8"] for row in expected))
-    focused={"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
+        for tr in (table_report,alternate_report):
+            tr["csv_count"]=len(expected)
+            for domain,col in (("english","hash_87BF00E8"),("japanese","hash_036E8EBE")):
+                tr[domain+"_order_matches"]=sum(x.get("label")==row[col] for x,row in zip(tr["rows"],expected))
+                tr[domain+"_set_matches"]=len(set(x["label"] for x in tr["rows"] if "label" in x)&set(row[col] for row in expected))
+            tr["distinct_crc32"]=len(set(x["crc32"] for x in tr["rows"] if "crc32" in x))
+    focused={"alternate_kind_label_table":alternate_report,"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
              "bounded_indirect_store_candidates":indirect,
              "branch_counts":{hex(a+BASE):sum(int(x["target_va"],16)==a+BASE for x in branches) for a in sorted(targets)},
              "runtime_verified":False}
@@ -206,9 +216,14 @@ def run(root,out):
     for x in focus:
         print("ADB_HASH_FOCUS",json.dumps(x,separators=(",",":")))
     print("ADB_KIND_LABEL_TABLE",json.dumps(table_report,separators=(",",":")))
+    print("ADB_ALTERNATE_LABEL_TABLE",json.dumps(alternate_report,separators=(",",":")))
+    (out/"adb_native_kind_labels.json").write_text(json.dumps({"japanese":table_report,"alternate":alternate_report},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     if kind_path.exists():
         assert table_report["resolved"]==189, "native label extraction incomplete"
         assert table_report["csv_count"]==189, "unexpected ItemKind CSV row count"
+        assert table_report["japanese_order_matches"]==189 and table_report["distinct_crc32"]==189
+        assert alternate_report["resolved"]==189, "alternate label extraction incomplete"
+        assert alternate_report["english_order_matches"]==189 and alternate_report["distinct_crc32"]==189, "alternate domain not confirmed"
     print("ADB_KIND_CHAIN",json.dumps(chain,separators=(",",":")))
     for target,rows in call_focus.items():
         print("ADB_CALL_SITES",json.dumps({"target":target,"sites":[x["site_va"] for x in rows]},separators=(",",":")))
