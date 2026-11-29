@@ -1,0 +1,40 @@
+name: ACNH House Scoped Texture Bindings
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_house_scoped_texture_bindings.py
+      - .github/workflows/acnh303-house-scoped-texture.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/acnh303_house_scoped_texture_bindings.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download pinned source reports
+        run: |
+          mkdir -p "$RUNNER_TEMP/inputs"
+          cd "$RUNNER_TEMP/inputs"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15294798412/zip" > texture.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15296386249/zip" > shader.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15296219722/zip" > shared.zip
+      - run: python Scripts/acnh303_house_scoped_texture_bindings.py --inputs "$RUNNER_TEMP/inputs" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house-scoped-texture-candidates
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
