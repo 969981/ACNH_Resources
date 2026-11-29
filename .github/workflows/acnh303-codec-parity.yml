@@ -5,6 +5,8 @@ on:
     paths:
       - 'Scripts/acnh303_remake_audit.py'
       - 'Scripts/acnh303_item_capability_v15.py'
+      - 'Scripts/acnh303_item_capability_v17.py'
+      - 'Scripts/acnh303_adb_native_xrefs.py'
       - 'Scripts/acnh303_codec_vectors.py'
       - 'Scripts/acnh303_item_record_codec.py'
       - 'Scripts/acnh303_item_capability_core.py'
@@ -24,11 +26,9 @@ jobs:
           lfs: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Scripts/acnh303_item_capability_core.py
-            /Scripts/acnh303_item_record_codec.py
-            /Scripts/acnh303_remake_audit.py
-            /Scripts/acnh303_item_capability_v15.py
-            /Scripts/acnh303_codec_vectors.py
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
             /sdk/item-codec/
             /UnPack/1/Bcsv/*.json
             /UnPack/1/Bcsv/ItemKind.csv
@@ -56,6 +56,14 @@ jobs:
       - run: node sdk/item-codec/typescript/test.ts artifacts/codec_vectors.json
       - run: python Scripts/acnh303_item_capability_v15.py --base artifacts/capability --audit artifacts/remake --out artifacts/capability-v15
       - run: python Scripts/acnh303_item_capability_v15.py --base artifacts/capability --audit artifacts/remake --out artifacts/capability-v16 --v16
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python Scripts/acnh303_adb_native_xrefs.py --root . --out artifacts/native
+      - run: python Scripts/acnh303_item_capability_v17.py --root . --base artifacts/capability-v16 --native artifacts/native --out artifacts/capability-v17
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-item-capability-core-v1.7
+          path: artifacts/capability-v17/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: acnh303-item-capability-core-v1.6
