@@ -26,7 +26,13 @@ def run(path):
   for i, in db.execute('SELECT id FROM villager'):
    for loc in ('CNzh','USen'):
     d=check('VillagerV2Detail','/v2/villagers/'+str(i),{'locale':loc})
-    assert len(d['locales'])==14 and len(d['preferences'])==6 and len(d['default_items'])==6 and len(d['images'])==4 and len(d['recruitment_contexts'])==5 and d['house']['music_item_id'] is None
+    assert len(d['locales'])==14 and len(d['preferences'])==6 and len(d['default_items'])==6 and len(d['images'])==4 and len(d['recruitment_contexts'])==5
+    if meta['room_items_available']:
+     assert d['house']['music_item_id'] is not None and len(d['room_items'])>=5
+     assert any(x['role']=='room_music' and x['item_id']==d['house']['music_item_id'] for x in d['room_items'])
+    else:assert d['house']['music_item_id'] is None and not d['room_items']
+    if meta['style_candidates_available']:assert all(x['style_key_candidate'] is not None for x in d['preferences'] if x['role'].startswith('style'))
+    if meta['room_items_available'] and meta['motto_available']:assert d['motto'] and all(x['motto'] for x in d['locales'])
     assert all(x['can_invite'] is None for x in d['amiibo_records'])
     if loc=='CNzh':links+=len(d['amiibo_records'])
     details+=1
@@ -57,6 +63,6 @@ def run(path):
    except BadRequest:pass
   check('ItemPage','/v1/items',{'limit':'1'})
   assert count==5838 and details==834
- print(json.dumps({'locale_rows':count,'details_checked':details,'amiibo_links':links,'all_filters_checked':True,'v1_compatibility':True,'motto_available':meta['motto_available'],'runtime_verified':False}))
+ print(json.dumps({'locale_rows':count,'details_checked':details,'amiibo_links':links,'all_filters_checked':True,'v1_compatibility':True,'motto_available':meta['motto_available'],'room_items_available':meta['room_items_available'],'style_candidates_available':meta['style_candidates_available'],'runtime_verified':False}))
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('db',type=Path);run(p.parse_args().db)
