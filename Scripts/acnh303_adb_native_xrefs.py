@@ -10,7 +10,7 @@ from pathlib import Path
 from acnh303_item_capability_xrefs import branch_target, BASE
 
 # Ghidra VA, not Main RVA; alias and direct globals kept distinct.
-GLOBALS = (0x04BC00C8, 0x05326EC0, 0x05326EC8)
+GLOBALS = (0x04BC00C8, 0x05326EC0, 0x05326EC8, 0x04BC0148, 0x04BC0288, 0x0532A7A0, 0x0532A7C8)
 TARGETS = (0x01B14730,0x0277E788,0x0277E8B4,0x0277E9E0,0x016E49E4,
            0x0277E56C,0x0124C1E8,0x01B09000,0x0232697C,0x025579BC,
            0x02677890,0x0267BA70,0x01AF0020,0x01AF02D0,0x027FAA50,
@@ -19,7 +19,7 @@ TARGETS = (0x01B14730,0x0277E788,0x0277E8B4,0x0277E9E0,0x016E49E4,
            0x01A5A3E8,0x01A59500,0x01B14990,0x01AF2610,0x0277D6C4,
            0x01AED730,0x01AF28AC,0x01AF2E60,0x02806010,0x0277D7B4,
            0x01B032D0,0x02582D8C,0x02583354,0x01B04F00,0x028BCB18,
-           0x02813DF0,0x0277C210)
+           0x02813DF0,0x0277C210,0x01ADAB50,0x01AFD600,0x01AFCFA0,0x01AE4D10,0x01AFA2DC,0x01AFC110,0x01B09F44,0x01AEDF10,0x027FF9E0)
 def sha(b): return hashlib.sha256(b).hexdigest()
 def run(root,out):
     import acnh303_r100_nso_decode as dec
@@ -193,7 +193,15 @@ def run(root,out):
                 tr[domain+"_order_matches"]=sum(x.get("label")==row[col] for x,row in zip(tr["rows"],expected))
                 tr[domain+"_set_matches"]=len(set(x["label"] for x in tr["rows"] if "label" in x)&set(row[col] for row in expected))
             tr["distinct_crc32"]=len(set(x["crc32"] for x in tr["rows"] if "crc32" in x))
-    focused={"alternate_kind_label_table":alternate_report,"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
+    parameter_globals={}
+    for va in (0x04BC0148,0x04BC0288,0x0532A7A0,0x0532A7C8):
+        rv=va-BASE
+        candidates={va,va+8}
+        if rv in alias:
+            candidates|={alias[rv]+BASE,alias[rv]+BASE+8}
+        ar=[x for x in refs if int(x["formed_va"],16) in candidates]
+        parameter_globals[hex(va)]={"aliases":[hex(x) for x in sorted(candidates)],"references":ar}
+    focused={"parameter_globals":parameter_globals,"alternate_kind_label_table":alternate_report,"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
              "bounded_indirect_store_candidates":indirect,
              "branch_counts":{hex(a+BASE):sum(int(x["target_va"],16)==a+BASE for x in branches) for a in sorted(targets)},
              "runtime_verified":False}
@@ -224,6 +232,7 @@ def run(root,out):
         assert table_report["japanese_order_matches"]==189 and table_report["distinct_crc32"]==189
         assert alternate_report["resolved"]==189, "alternate label extraction incomplete"
         assert alternate_report["english_order_matches"]==189 and alternate_report["distinct_crc32"]==189, "alternate domain not confirmed"
+    print("ADB_PARAMETER_GLOBALS",json.dumps({k:{"aliases":v["aliases"],"reference_count":len(v["references"]),"first_sites":[x["consumer_va"] for x in v["references"][:15]]} for k,v in parameter_globals.items()},separators=(",",":")))
     print("ADB_KIND_CHAIN",json.dumps(chain,separators=(",",":")))
     for target,rows in call_focus.items():
         print("ADB_CALL_SITES",json.dumps({"target":target,"sites":[x["site_va"] for x in rows]},separators=(",",":")))
