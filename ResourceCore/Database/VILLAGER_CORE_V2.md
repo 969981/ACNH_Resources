@@ -1,0 +1,11 @@
+# VillagerCore V2 preview
+Build against pinned ResourceCore V1 image/recruitment SQLite and R84 localization artifact, plus six pinned original BCSV exports. Source script build_villager_v2.py; workflow acnh303-villager-core-v2.yml.
+- 417 profiles, 35 species codes, 8 native Looks values; 5838 default phrases with exact source member and locale. 
+- 2502 item relations (photo, poster, outfit, umbrella, rain_hat, rain_wear); initial_remake_raw separate from confirmed outfit variant.
+- 2502 preference values (two color, two style, two tag). ItemColor 15 source enums: color name via UniqueID is a candidate, not a proven complete runtime matching rule. Styles/tags remain raw numerical values; do not fabricate names or gift recommendations. Reuses R104/R105 research.
+- AmiiboData 581 source rows, 473 exact packed-label links covering all 417 normal residents; 108 unlinked rows retained. Four multi-row labels squ19/squ20/brd20/der12. Neither source-row count nor raw code indicates unique physical card or confirmed invitation.
+- 304 original NPC flag definitions; static definitions, never live personal data.
+- House and music gaps: both UnPack/1/Param/NpcRoom and original NCA/1/Param/NpcRoom return 404; parent directories only contain Field and Sound (plus .gitkeep for UnPack). Native 026b26a0 etc form Param/NpcRoom/%s.byml, including UseAudioType; expected resource string is a candidate, not a verified filename. 417 placeholder template relations retain WallType/FloorType, not item IDs. Furniture layout and song must remain unknown until original room source is recovered. No third-party house/song data imported.
+- Output ACNHResourceCore.sqlite3, villager_catalog_v2.json (417 entries with locales, default items, preferences, images, amiibo records), long/wide phrase CSV and manifest summary. Old API contract preserved, V2 query view villager_catalog_v2 (one row per locale), additional normalized tables. Existing website and bot unchanged, no production publish or delivery permission.
+- CI run 46219238941 first validation. All counts are acceptance targets until CI succeeds.
+Next: recover raw room BYML and music consumer mapping, verify runtime enum labels and actual color/variant mapping, add V2 HTTP routes/OpenAPI/SDK and test authorized physical transfers.
