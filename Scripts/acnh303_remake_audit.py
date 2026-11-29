@@ -38,11 +38,18 @@ def run(root,out):
         b=raw[off:off+5]
         mask=int.from_bytes(b[:2],"little")
         decoded=x["hash_C89FB7AF"]
-        expected=(bytes.fromhex(decoded[4:]) if decoded.startswith("hex:") else decoded.encode("utf-8").ljust(5,bytes(1)))
-        assert expected==b, (x["_row_index"],decoded,b.hex())
+        # The generic CSV decoder treats these bytes as NUL-terminated text
+        # when printable. Bytes after NUL are lost in CSV, not in original BCSV.
+        if decoded.startswith("hex:"):
+            assert bytes.fromhex(decoded[4:])==b
+            csv_lossy=False
+        else:
+            assert b.split(bytes(1),1)[0].decode("utf-8")==decoded
+            csv_lossy=decoded.encode("utf-8").ljust(5,bytes(1))!=b
+        assert len(b)==5
         op.append({"row_index":int(x["_row_index"]),"outfit_id":int(x[ID]),
             "english":x["hash_87BF00E8"],"japanese":x["hash_036E8EBE"],
-            "raw_u16":mask,"native_mask":mask&0xfffe,"raw_5_bytes":b.hex(),
+            "raw_u16":mask,"native_mask":mask&0xfffe,"raw_5_bytes":b.hex(),"csv_lossy":csv_lossy,
             "set_bits":[j for j in range(1,16) if mask&(1<<j)],
             "source_row_sha256":x["_row_sha256"],"runtime_verified":False})
     # Candidate ItemParam CRC columns matching outfit labels. Do not promote
@@ -58,7 +65,7 @@ def run(root,out):
         e=sum(v in labels for v in values);j=sum(v in jp for v in values)
         if e or j:crc_columns.append({"field":col["crc32"],"english_matches":e,"japanese_matches":j})
     crc_columns.sort(key=lambda x:max(x["english_matches"],x["japanese_matches"]),reverse=True)
-    outfit_report={"row_count":len(op),"mask_counts":dict(collections.Counter(x["native_mask"] for x in op)),
+    outfit_report={"row_count":len(op),"csv_lossy_count":sum(x["csv_lossy"] for x in op),"mask_counts":dict(collections.Counter(x["native_mask"] for x in op)),
         "bit_counts":dict(collections.Counter(b for x in op for b in x["set_bits"])),
         "item_param_crc_candidates":crc_columns,"source_sha256":oh,"runtime_verified":False}
     report={"item_count":len(ir),"remake_count":len(rr),"sentinel_count":sum(int(x["hash_CB5EB33F"])==65535 for x in ir),
