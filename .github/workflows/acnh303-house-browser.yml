@@ -1,0 +1,61 @@
+name: ACNH House Browser Catalog
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - ResourceCore/Database/build_house_browser.py
+      - ResourceCore/Database/house_browser_template.html
+      - .github/workflows/acnh303-house-browser.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ResourceCore/Database/build_house_browser.py
+            /ResourceCore/Database/house_browser_template.html
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch source evidence
+        run: |
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15294807695/zip" > "$RUNNER_TEMP/base.zip"
+          echo "a80ec1a2c506feec83b334c2d012a1da7b6cac7fa97be0042ac069b9a6e15c87  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15296687126/zip" > "$RUNNER_TEMP/skeleton.zip"
+      - name: Build 417-resident resource catalog
+        run: python ResourceCore/Database/build_house_browser.py --db "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --skeleton "$RUNNER_TEMP/skeleton.zip" --template ResourceCore/Database/house_browser_template.html --out "$RUNNER_TEMP/result"
+      - name: Verify embedded catalog and browser JavaScript syntax
+        run: |
+          python - "$RUNNER_TEMP/result" <<'PY'
+          import json,sys,re
+          from pathlib import Path
+          p=Path(sys.argv[1]);h=(p/'house_browser.html').read_text();c=json.loads((p/'house_catalog.json').read_text())
+          assert len(c['houses'])==417 and len(c['models'])==352
+          assert json.loads(re.search(r'<script id="catalog" type="application/json">(.*?)</script>',h,re.S)[1])==c
+          assert c['shape_counts']=={'1':145,'9':123,'10':48,'13':101}
+          assert all(len(x['door_anchor_native']['position'])==3 and not x['native_runtime_verified'] for x in c['houses'])
+          for x in c['houses']:
+              assert all(v['resource'] in c['models'] for v in x['parts'].values())
+          (p/'viewer.js').write_text(re.search(r'<script>\s*(.*?)</script>',h,re.S)[1])
+          print('Verified catalog JSON roundtrip, 417 residents, shape counts, native anchors, all component links')
+          PY
+          node --check "$RUNNER_TEMP/result/viewer.js"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house-browser-catalog
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
