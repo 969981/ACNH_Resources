@@ -528,3 +528,23 @@ ItemParam raw 4字节CRC候选扫描：7724BF93匹配11178/11178英文标签，9
 ### 15.3 ADB-101 V1.5 实际构建
 
 c65fb09新增独立V1.5增量构建，d58d874接入跨语言工作流。[46221980560](https://github.com/969981/ACNH_Resources/actions/runs/46221980560) success，实际artifact [15294555596](https://github.com/969981/ACNH_Resources/actions/runs/46221980560/artifacts/15294555596)，2596683 bytes，SHA256 88acb818072e1094fad13093ffda30ca9b7bd9e091530d444d5c4b4bd84b9c48，SQLite SHA256 99ca3069357316d0640542afc310d831c454d1ad611e71f8db9fc7f621d20606。保留V1.4全部已有内容，验证输入manifest文件SHA，新增item_remake_reference 1785行（覆盖1306不同remake_id）及outfit_parameter_mask 162行，含raw_u16、native_mask、raw_5_bytes、csv_lossy、来源行SHA；独立保存4份审计JSON。SQLite完整性及外键检查通过，原有11,178道具、candidate10486/review692、enabled0及runtime_verified=false保持。outfit_item_join_verified=false，未将候选CRC关联落入道具级正式表。未独立解压复核产物，未正式Release，未接入生产商城/机器人。
+
+
+## 16. 第十一轮：两套参数映射的原版字段、双语枚举与V1.6（2026-11-29）
+
+[46222014187](https://github.com/969981/ACNH_Resources/actions/runs/46222014187) success。01A7AF84/88 materialize 7724BF93，原版ItemParam读取该字段，01A7B098调用01A8CDD0（另一分支内联162项CRC32），01A7B09C比较0xA2，最终01A7B588按行写u16至04BC0148映射数组。01A95DB0/B4 materialize 6B749E8A，属于ItemKind；01A95E04读取字段，随后两条六项字符串CRC路径，01A9661C读取匹配枚举序号，01A9670C写入04BC0288数组。两套字段和消费者的静态证据成立。
+
+63ac3e1的[46223009595](https://github.com/969981/ACNH_Resources/actions/runs/46223009595) success，从原版重定位恢复服装日文表VA04A29A60，162/162逐行匹配BCSV日文列、CRC32唯一162；六项类型日文VA04A32AC8、英文VA04A32A60各6条。英文服装表第一次e581b89直接把GOT地址当表基址，46223032693 failure；2de759f改为先解析04BBE238相对重定位再加760，[46223102900](https://github.com/969981/ACNH_Resources/actions/runs/46223102900) success，英文表VA049C0770、162/162逐行匹配、CRC32唯一162。两域均已独立从CI日志与原版CSV逐行比较，未读取实机数组。
+
+| Native index | English | Japanese | ItemKind count |
+|---:|---|---|---:|
+|0|None|なし|166|
+|1|Ftr|家具|8|
+|2|Tool|道具|11|
+|3|Smartphone|スマホ|2|
+|4|Fence|柵|1|
+|5|SettingLadder|設置ハシゴ|1|
+
+Ftr包含Ftr/Counter/Pillar/Gyroid/Bromide/Poster/DoorDeco/EventObjFtr；Tool包含FishingRod/Net/Shovel/Axe/Watering/Slingshot/ChangeStick/SubToolEatRemakeable/Basket/Lantern/SubToolRemakeable。Smartphone包含CraftPhoneCase/SmartPhone。原版case4 Fence返回record+6，case3/5分别按手机/手机壳与梯子返回record+4，case2另有工具参数门控；不推导具体颜色或图案bit宽。原版enum标签为参数分派，不是可改造能力保证。
+
+8eedc82的[46223073324](https://github.com/969981/ACNH_Resources/actions/runs/46223073324) success：所有11178条ItemParam的7724BF93原始u32与ItemOutfitInfo英文CRC匹配，无缺失，覆盖157/162类型。None 5189，Tops 1362，Onepiece 1076，Bottoms 776，HeadCap 513，Socks 364；其余含工具、手持物等，不能将5989条非None全认定为服装商品。b87bda8的46223150907 success，验证189条ItemKind原版字段对六项类型的静态join。V1.6候选befd05a/e38e015新增native_parameter_type、kind_parameter_type、item_outfit_reference三表，保留V1.5、原始数据和runtime未知。V1.6数据库自身尚未消费独立ELF产物核验，故native_enum_order_verified字段保守保留false（独立CI已匹配，需后续统一证明输入链），正式业务启用仍不变。构建验收[46223180112](https://github.com/969981/ACNH_Resources/actions/runs/46223180112)。后续优先完成统一原版枚举证据输入、1785条改造颜色/图案选择器细化、原始包装状态消费者；铃钱实际写入和地图移除仍未闭合。
