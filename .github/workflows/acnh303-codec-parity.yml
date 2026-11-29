@@ -8,6 +8,7 @@ on:
       - 'Scripts/acnh303_item_capability_v15.py'
       - 'Scripts/acnh303_item_capability_v17.py'
       - 'Scripts/acnh303_item_capability_v18.py'
+      - 'Scripts/acnh303_item_variant_core.py'
       - 'Scripts/acnh303_adb_native_xrefs.py'
       - 'Scripts/acnh303_codec_vectors.py'
       - 'Scripts/acnh303_item_record_codec.py'
@@ -69,6 +70,12 @@ jobs:
       - run: python Scripts/acnh303_adb_native_xrefs.py --root . --out artifacts/native
       - run: python Scripts/acnh303_item_capability_v17.py --root . --base artifacts/capability-v16 --native artifacts/native --out artifacts/capability-v17
       - run: python Scripts/acnh303_item_capability_v18.py --root . --base artifacts/capability-v17 --native artifacts/native --out artifacts/capability-v18
+      - run: python Scripts/acnh303_item_variant_core.py --root . --base artifacts/capability-v18 --native artifacts/native --out artifacts/variant-v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-item-variant-core-v1.0
+          path: artifacts/variant-v1/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: acnh303-item-capability-core-v1.8
