@@ -1,7 +1,7 @@
 """Audit raw BCSV references; do not infer runtime semantics from hashes."""
-import argparse, collections, json, hashlib
+import argparse, collections, json, hashlib, zlib, csv
 from pathlib import Path
-from acnh303_item_capability_core import load_table, ID, NAME, KIND
+from acnh303_item_capability_core import load_table, ID, NAME, KIND, NCA, DEC
 def run(root,out):
     ir,ih=load_table(root,"ItemParam",11178,548,{ID:2,NAME:"text",KIND:"text","hash_CB5EB33F":2})
     rr,rh=load_table(root,"ItemRemake",1306,120,{ID:2,"hash_0CB402A3":2})
@@ -28,14 +28,46 @@ def run(root,out):
         cols=[c for c in m.get("columns",[]) if c.get("crc32") in ("C89FB7AF","0CB402A3","CB5EB33F","42AD246A")]
         if cols or m.get("row_count")==162:
             hits.append({"table":p.stem,"row_count":m.get("row_count"),"columns":cols})
+    # 01ADAB50 consumes a u16 at C89FB7AF; the inferred CSV width is
+    # five bytes because it includes trailing padding, so read raw bytes.
+    outfit,oh=load_table(root,"ItemOutfitInfo",162,148,{ID:2,"hash_87BF00E8":"text","hash_036E8EBE":"text"})
+    raw=(root/NCA/"ItemOutfitInfo.bcsv").read_bytes()
+    op=[]
+    for x in outfit:
+        off=int(x["_row_offset_raw"])+143
+        b=raw[off:off+5]
+        mask=int.from_bytes(b[:2],"little")
+        decoded=x["hash_C89FB7AF"]
+        assert (not decoded and not any(b)) or (decoded.startswith("hex:") and bytes.fromhex(decoded[4:])==b)
+        op.append({"row_index":int(x["_row_index"]),"outfit_id":int(x[ID]),
+            "english":x["hash_87BF00E8"],"japanese":x["hash_036E8EBE"],
+            "raw_u16":mask,"native_mask":mask&0xfffe,"raw_5_bytes":b.hex(),
+            "set_bits":[j for j in range(1,16) if mask&(1<<j)],
+            "source_row_sha256":x["_row_sha256"],"runtime_verified":False})
+    # Candidate ItemParam CRC columns matching outfit labels. Do not promote
+    # match rates to native joins without the writer/consumer field evidence.
+    im=json.loads((root/DEC/"ItemParam.json").read_text("utf-8"))
+    labels={zlib.crc32(x["english"].encode("utf-8"))&0xffffffff for x in op}
+    jp={zlib.crc32(x["japanese"].encode("utf-8"))&0xffffffff for x in op}
+    crc_columns=[]
+    for col in im["columns"]:
+        if col["width_hint"]!=4:continue
+        values=[int(x[col["name"]]) for x in ir]
+        e=sum(v in labels for v in values);j=sum(v in jp for v in values)
+        if e or j:crc_columns.append({"field":col["crc32"],"english_matches":e,"japanese_matches":j})
+    crc_columns.sort(key=lambda x:max(x["english_matches"],x["japanese_matches"]),reverse=True)
+    outfit_report={"row_count":len(op),"mask_counts":dict(collections.Counter(x["native_mask"] for x in op)),
+        "bit_counts":dict(collections.Counter(b for x in op for b in x["set_bits"])),
+        "item_param_crc_candidates":crc_columns,"source_sha256":oh,"runtime_verified":False}
     report={"item_count":len(ir),"remake_count":len(rr),"sentinel_count":sum(int(x["hash_CB5EB33F"])==65535 for x in ir),
        "linked_count":len(rows),"missing":missing,"used_remake_count":len({x["remake_id"] for x in rows}),
        "selector_raw_counts":dict(collections.Counter(int(x["hash_0CB402A3"]) for x in rr)),
        "metadata_candidates":hits,"source_sha256":ih|rh,"runtime_verified":False}
     out.mkdir(parents=True,exist_ok=True)
-    for name,obj in (("remake_reference_audit.json",report),("remake_reference_rows.json",rows)):
+    for name,obj in (("remake_reference_audit.json",report),("remake_reference_rows.json",rows),("outfit_mask_rows.json",op),("outfit_mask_audit.json",outfit_report)):
         (out/name).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
+    print("ADB_OUTFIT_MASK",json.dumps(outfit_report,ensure_ascii=False,separators=(",",":")))
     assert report["sentinel_count"]+len(rows)+len(missing)==11178
 if __name__=="__main__":
     p=argparse.ArgumentParser()
