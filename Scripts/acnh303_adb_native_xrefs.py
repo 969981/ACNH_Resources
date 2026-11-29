@@ -209,7 +209,7 @@ def run(root,out):
         parameter_chains[name]=window(lo-BASE,0,hi-lo)
     parameter_labels={
         "outfit_inline":extract(0x4928e80+0xbe0,162),
-        "outfit_alternate":extract(0x04bbe238-BASE+0x760,162),
+        "outfit_alternate":extract(relptr(0x04bbe238-BASE)+0x760,162),
         "six_type_a":extract(0x4932a90+0x38,6),
         "six_type_b":extract(0x4932a30+0x30,6)}
     for name,tr in parameter_labels.items():
