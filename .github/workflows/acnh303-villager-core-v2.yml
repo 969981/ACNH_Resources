@@ -1,0 +1,44 @@
+name: ACNH VillagerCore V2 Preview
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - ResourceCore/Database/build_villager_v2.py
+      - ResourceCore/Database/build_villager_phrase.py
+      - .github/workflows/acnh303-villager-core-v2.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ResourceCore/Database/build_villager_v2.py
+            /ResourceCore/Database/build_villager_phrase.py
+            /ResourceCore/Database/image-recruitment-output/ACNHResourceCore.sqlite3.gz
+            /UnPack/1/Bcsv/ItemColor.csv
+            /UnPack/1/Bcsv/NpcLooksParam.csv
+            /UnPack/1/Bcsv/AmiiboData.csv
+            /UnPack/1/Bcsv/EventFlagsNpcMemoryParam.csv
+            /UnPack/1/Bcsv/EventFlagsNpcSaveParam.csv
+            /UnPack/1/Bcsv/EventFlagsNpcTempParam.csv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download pinned original localization
+        run: gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/14830765861/zip" > "$RUNNER_TEMP/r84.zip"
+      - name: Build and verify VillagerCore V2
+        run: python ResourceCore/Database/build_villager_v2.py --root . --artifact "$RUNNER_TEMP/r84.zip" --out "$RUNNER_TEMP/villager-core-v2"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ACNHResourceCore-VillagerCore-v2-preview
+          path: ${{ runner.temp }}/villager-core-v2/
+          if-no-files-found: error
