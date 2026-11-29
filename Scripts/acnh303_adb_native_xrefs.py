@@ -157,9 +157,9 @@ def run(root,out):
         ptr=rr.get("addend")
         if not isinstance(ptr,int):raise ValueError("missing relocation addend")
         return ptr
-    def extract(table_rva):
+    def extract(table_rva,count=189):
         labels=[]
-        for index in range(189):
+        for index in range(count):
             slot=table_rva+index*8
             try:
                 ptr=relptr(slot)
@@ -207,7 +207,15 @@ def run(root,out):
     parameter_chains={}
     for name,lo,hi in (("outfit",0x01A7AF00,0x01A7B590),("six_type",0x01A95D00,0x01A96710)):
         parameter_chains[name]=window(lo-BASE,0,hi-lo)
-    focused={"parameter_chains":parameter_chains,"parameter_windows":parameter_windows,"parameter_globals":parameter_globals,"alternate_kind_label_table":alternate_report,"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
+    parameter_labels={
+        "outfit_inline":extract(0x4928e80+0xbe0,162),
+        "six_type_a":extract(0x4932a90+0x38,6),
+        "six_type_b":extract(0x4932a30+0x30,6)}
+    for name,tr in parameter_labels.items():
+        print("ADB_PARAMETER_LABELS",json.dumps({"name":name,**tr},ensure_ascii=False,separators=(",",":")))
+    assert parameter_labels["outfit_inline"]["resolved"]==162
+    assert all(parameter_labels[k]["resolved"]==6 for k in ("six_type_a","six_type_b"))
+    focused={"parameter_labels":parameter_labels,"parameter_chains":parameter_chains,"parameter_windows":parameter_windows,"parameter_globals":parameter_globals,"alternate_kind_label_table":alternate_report,"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
              "bounded_indirect_store_candidates":indirect,
              "branch_counts":{hex(a+BASE):sum(int(x["target_va"],16)==a+BASE for x in branches) for a in sorted(targets)},
              "runtime_verified":False}
