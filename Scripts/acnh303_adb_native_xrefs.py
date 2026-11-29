@@ -201,7 +201,10 @@ def run(root,out):
             candidates|={alias[rv]+BASE,alias[rv]+BASE+8}
         ar=[x for x in refs if int(x["formed_va"],16) in candidates]
         parameter_globals[hex(va)]={"aliases":[hex(x) for x in sorted(candidates)],"references":ar}
-    focused={"parameter_globals":parameter_globals,"alternate_kind_label_table":alternate_report,"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
+    parameter_windows=[]
+    for va in (0x01A7B568,0x01A7BB88,0x01A92C60,0x01A92D60,0x01A966E8,0x01A96704,0x01A970E8,0x01A97104):
+        parameter_windows.append({"site_va":hex(va),"instructions":window(va-BASE,128,160)})
+    focused={"parameter_windows":parameter_windows,"parameter_globals":parameter_globals,"alternate_kind_label_table":alternate_report,"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
              "bounded_indirect_store_candidates":indirect,
              "branch_counts":{hex(a+BASE):sum(int(x["target_va"],16)==a+BASE for x in branches) for a in sorted(targets)},
              "runtime_verified":False}
@@ -232,6 +235,8 @@ def run(root,out):
         assert table_report["japanese_order_matches"]==189 and table_report["distinct_crc32"]==189
         assert alternate_report["resolved"]==189, "alternate label extraction incomplete"
         assert alternate_report["english_order_matches"]==189 and alternate_report["distinct_crc32"]==189, "alternate domain not confirmed"
+    for x in parameter_windows:
+        print("ADB_PARAMETER_WINDOW",json.dumps(x,separators=(",",":")))
     print("ADB_PARAMETER_GLOBALS",json.dumps({k:{"aliases":v["aliases"],"reference_count":len(v["references"]),"first_sites":[x["consumer_va"] for x in v["references"][:15]]} for k,v in parameter_globals.items()},separators=(",",":")))
     print("ADB_KIND_CHAIN",json.dumps(chain,separators=(",",":")))
     for target,rows in call_focus.items():
