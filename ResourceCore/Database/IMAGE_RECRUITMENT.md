@@ -1,0 +1,15 @@
+# ResourceCore V1 — image index and recruitment query integration
+Baseline behavior CI 46162214100 passed, archive 6f56e4c0c3f0c8b1c7f8e194ad8b3426c81b66c0. SQLite SHA256 df80db8a559f541d2126abde13fc4d3eb454d5a43a2eca70e53101012a4715ec.
+
+## Image index
+Downloaded pinned R84 artifact 14830765861 and recomputed SHA256 98874de045b29a4f937ee2c89b2264f47605d6bb5adac1496098ee0e02c38f1e. Local JSON audit: 11178 distinct item IDs; 10405 item_icon paths (8623 exact original filename, 1782 native zero-variant filename); 5422 closet_icon paths, all also have main path; 773 missing main path. Main path locations: assets/images/items 10366; assets/images/clothing-original-layout/FtrIcon 39. Missing main reference largest classes FlowerBud 184, NpcOutfit 165, GardenEditList 68, Tree 50, VegeTree 39, Bush 39. Do not infer that these have no visual representation, nor use unrelated textures as default icons.
+The CI adds item_image, image_asset, villager_image, item_image_catalog and missing paths CSV. Git ls-tree records presence and blob SHA for each path without copying thousands of PNGs. Existing R84 NPC PNG/source SHA256 preserved. Current tree presence is not pixel equivalence or runtime selection proof; missing paths remain explicit. 1668 NPC image refs are independent of main item icons.
+
+## Recruitment: reconcile earlier branch ambiguity with existing original machine-code research
+R102 and R103 original NSO analysis reports (pinned Git blob SHA) already resolved query semantics. R102 callback address 00EFF7E8 (RVA as recorded by the R102 script); 02209B90 Ghidra VA reads NmlNpcParam hash 1C57897D and clamps to 0..3. 0070FB10 Ghidra VA returns virtual+0x30 result. Valid actor: matching cAny/cType1/2/3 returns case0; nonmatching returns case1; invalid actor returns case1 (not a permission). NpcInviteCheck Type0/1/2 failure predicates return0; invalid context or no matched predicate returns1. Do not infer online permission from that alone.
+Combine the previous six EventFlow branches with all 417 raw collaboration groups: valid cAny ordinary=case1, collaboration=case0. At nodes112 and113 ordinary can reach NpcFixedInducement under other conditions; collaboration branch cannot reach that action within the audited graph. At node111 neither branch reaches it. This is a static exclusion of the specific Moving graph paths, not a global recruitment ban or live state guarantee. Four selectors ×417 =1668 profiles, three nodes ×417=1251 branches. 814 ordinary branches reach the action in the overapproximated graph. Keep actual eligibility NULL. No new NSO execution or live test this round; reuse pinned R102/R103 proof.
+ 
+## Reproduction
+python ResourceCore/Database/build_image_recruitment.py --root . --artifact r84.zip --out artifacts/image-recruitment
+Archive to ResourceCore/Database/image-recruitment-output after successful CI. Previous behavior-output remains immutable.
+Next: resolve missing image source families and variants, trace field removal/visitor network save transaction, qualify runtime tests with source and destination item identity and save/reload. No production web, robot, or ROM modification.
