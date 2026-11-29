@@ -1,0 +1,60 @@
+name: ACNH Interior Media Pilot
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_room_media_pilot.py
+      - .github/workflows/acnh303-room-media-pilot.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          lfs: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing validated media dependencies
+        run: python -m pip install -r Scripts/requirements-media.txt
+      - name: Select real source shard from pinned SQLite
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15319143857/zip" > "$RUNNER_TEMP/base.zip"
+          echo "c3df488b96059ea97cedb351434b3be6bd457c61ea4226736e5b3bcaa843e524  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+          python Scripts/acnh303_room_media_pilot.py --db "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --out "$RUNNER_TEMP/plan"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/plan/sources.sparse"
+      - name: Obtain published converter and verify SHA256
+        run: |
+          u=https://github.com/quatric/nintoolbox/releases/download/nightly-20261127
+          curl -fLsS --retry 3 "$u/nintoolbox-linux-x86_64.tar.gz" -o /tmp/nintoolbox-linux-x86_64.tar.gz
+          echo "89de9cfebd199cdf2581cc363b5535fbf47b9e6762faae9221f77280516d2be8  /tmp/nintoolbox-linux-x86_64.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/nintoolbox
+          tar -xzf /tmp/nintoolbox-linux-x86_64.tar.gz -C /tmp/nintoolbox
+          for tool in wmdlt wimgt; do
+            find /tmp/nintoolbox -type f -name "$tool" -print -quit > "/tmp/$tool.path"
+            test -s "/tmp/$tool.path"
+            chmod +x "$(cat "/tmp/$tool.path")"
+          done
+      - name: Decode real original assets and verify outputs
+        run: |
+          python Scripts/acnh303_villager_house_media.py run --root . --plan "$RUNNER_TEMP/plan/plan.json" --out "$RUNNER_TEMP/media" --wmdlt "$(cat /tmp/wmdlt.path)" --wimgt "$(cat /tmp/wimgt.path)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interior-media-pilot
+          path: |
+            ${{ runner.temp }}/media/
+            ${{ runner.temp }}/plan/
+          if-no-files-found: error
