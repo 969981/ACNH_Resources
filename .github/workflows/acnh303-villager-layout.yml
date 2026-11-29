@@ -1,0 +1,42 @@
+name: ACNH VillagerCore V2 Native Layout
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - ResourceCore/Database/build_villager_layout.py
+      - .github/workflows/acnh303-villager-layout.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ResourceCore/Database/build_villager_layout.py
+            /UnPack/1/Bcsv/StructureHouseWallParam.csv
+            /UnPack/1/Bcsv/StructureHouseRoofParam.csv
+            /UnPack/1/Bcsv/StructureHouseDoorParam.csv
+            /UnPack/1/Bcsv/StructureHouseShapeParam.csv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch pinned enriched database
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15293732680/zip" > "$RUNNER_TEMP/base.zip"
+          echo "2ad3ad334d0d3761e883fa8d536158f70445ca3f89b90aaa7c2d916771880fe5  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+      - name: Build and verify native field joins
+        run: python ResourceCore/Database/build_villager_layout.py --root . --base "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --out "$RUNNER_TEMP/layout"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ACNHResourceCore-VillagerCore-v2-native-layout
+          path: ${{ runner.temp }}/layout/
+          if-no-files-found: error
