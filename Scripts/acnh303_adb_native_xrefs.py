@@ -215,9 +215,12 @@ def run(root,out):
         "outfit_inline":extract(0x4928e80+0xbe0,162),
         "outfit_alternate":extract(relptr(0x04bbe238-BASE)+0x760,162),
         "six_type_a":extract(0x4932a90+0x38,6),
-        "six_type_b":extract(0x4932a30+0x30,6)}
+        "six_type_b":extract(0x4932a30+0x30,6),
+        "remake_property_jp":extract(0x04a1e688-BASE,11),
+        "remake_property_en":extract(relptr(0x04bc01d0-BASE)+0x80,11)}
     for name,tr in parameter_labels.items():
         print("ADB_PARAMETER_LABELS",json.dumps({"name":name,**tr},ensure_ascii=False,separators=(",",":")))
+    assert all(parameter_labels[k]["resolved"]==11 for k in ("remake_property_jp","remake_property_en"))
     assert parameter_labels["outfit_inline"]["resolved"]==162
     assert parameter_labels["outfit_alternate"]["resolved"]==162
     assert all(parameter_labels[k]["resolved"]==6 for k in ("six_type_a","six_type_b"))
