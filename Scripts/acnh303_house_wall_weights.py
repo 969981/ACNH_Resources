@@ -30,7 +30,7 @@ def run(root,plan,media,out):
      item={'name':s['name'],'skin_bone_indices':s['skin_bone_indices'],'matrix_to_bone':mtx};rec['shapes'].append(item)
      try:
       attrs,a=native_attrs(b,s);item['attributes']=attrs
-      p=a['_p0'][:,:3].astype(float);idx=a['_i0'];w=a['_w0'];assert idx.shape==w.shape and attrs['_w0']['format']=='0x10b'
+      p=a['_p0'][:,:3].astype(float);idx=a['_i0'];w=a['_w0'];assert idx.shape==w.shape and attrs['_w0']['format'] in ('0x10b','0x109')
       signatures=[];local_ok=matrix_ok=True
       for ix,ww in zip(idx,w):
        pairs=[(int(i),int(v)) for i,v in zip(ix,ww) if v>0];assert pairs
