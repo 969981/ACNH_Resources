@@ -148,7 +148,42 @@ def run(root,out):
     for target in (0x01AF0964,0x01AEDD20,0x027FE840,0x027FAA50,0x0232697C,0x0242E2CC):
         rows=[x for x in branches if int(x["target_va"],16)==target]
         call_focus[hex(target)]=[{"site_va":x["site_va"],"instructions":window(int(x["site_va"],16)-BASE,40,48)} for x in rows]
-    focused={"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
+    # 01A74238 loads the pointer at NSO RVA 0x491cb20+0x1260+index*8.
+    # Extract pointers from matched original NSO relocations and compare labels in CI
+    # separately from dynamic allocation or actual game execution.
+    import zlib
+    table_rva=0x491cb20+0x1260
+    labels=[]
+    for index in range(189):
+        slot=table_rva+index*8
+        try:
+            rr=rel.get(slot)
+            ptr=rr.get("addend") if rr and rr.get("symbol")==0 and rr.get("type") in ("RELR",1027) else None
+            if ptr is None:
+                raise ValueError("no supported relative relocation")
+            buf=bytearray()
+            for j in range(256):
+                b=raw(ptr+j,1)
+                if b==b"\\0":break
+                buf.extend(b)
+            else:raise ValueError("unterminated string")
+            label=buf.decode("utf-8")
+            labels.append({"index":index,"slot_va":hex(slot+BASE),"string_va":hex(ptr+BASE),
+                           "label":label,"crc32":zlib.crc32(buf)&0xffffffff})
+        except (ValueError,UnicodeError) as e:
+            labels.append({"index":index,"slot_va":hex(slot+BASE),"error":str(e)})
+    table_report={"table_va":hex(table_rva+BASE),"rows":labels,
+                  "resolved":sum("label" in x for x in labels),"runtime_verified":False}
+    # Compare against original BCSV label bytes directly when included in checkout.
+    import csv
+    kind_path=root/"UnPack/1/Bcsv/ItemKind.csv"
+    if kind_path.exists():
+        with kind_path.open(encoding="utf-8-sig",newline="") as fh:
+            expected=list(csv.DictReader(fh))
+        table_report["csv_count"]=len(expected)
+        table_report["csv_order_matches"]=sum(x.get("label")==row["hash_87BF00E8"] for x,row in zip(labels,expected))
+        table_report["csv_label_set_matches"]=len(set(x["label"] for x in labels if "label" in x)&set(row["hash_87BF00E8"] for row in expected))
+    focused={"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
              "bounded_indirect_store_candidates":indirect,
              "branch_counts":{hex(a+BASE):sum(int(x["target_va"],16)==a+BASE for x in branches) for a in sorted(targets)},
              "runtime_verified":False}
@@ -170,6 +205,7 @@ def run(root,out):
     print("ADB_FOCUS_SUMMARY",json.dumps({"hash_sites":[{"site":x["hash_site_va"],"consumer":x["consumer_va"],"edges":x["nearby_branch_candidates"]} for x in focus],"indirect_store_candidates":len(indirect),"branch_counts":focused["branch_counts"]},separators=(",",":")))
     for x in focus:
         print("ADB_HASH_FOCUS",json.dumps(x,separators=(",",":")))
+    print("ADB_KIND_LABEL_TABLE",json.dumps(table_report,separators=(",",":")))
     print("ADB_KIND_CHAIN",json.dumps(chain,separators=(",",":")))
     for target,rows in call_focus.items():
         print("ADB_CALL_SITES",json.dumps({"target":target,"sites":[x["site_va"] for x in rows]},separators=(",",":")))
