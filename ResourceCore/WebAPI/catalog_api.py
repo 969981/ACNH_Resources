@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only ResourceCore catalog API reference, not a production order server."""
 import argparse, hashlib, json, sqlite3
+from contextlib import closing
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit,parse_qs
@@ -83,7 +84,7 @@ def dispatch(db,path,opts):
  return None
 def selftest(path):
  assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==BASE_SHA
- with connect(path) as db:
+ with closing(connect(path)) as db:
   assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
   assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
   meta=dispatch(db,'/v1/meta',{});assert meta['counts']=={'item':11178,'villager':417,'recipe':924,'image_asset':17495}
@@ -115,7 +116,7 @@ def serve(path,port):
    try:
     u=urlsplit(self.path);p=parse_qs(u.query,keep_blank_values=True,max_num_fields=20)
     if any(len(v)!=1 for v in p.values()):raise BadRequest('duplicate parameter')
-    with connect(path) as db:r=dispatch(db,u.path,{k:v[0] for k,v in p.items()})
+    with closing(connect(path)) as db:r=dispatch(db,u.path,{k:v[0] for k,v in p.items()})
     status=200 if r is not None else 404;body=r if r is not None else {'error':'not_found'}
    except (BadRequest,ValueError) as e:status=400;body={'error':str(e)}
    except sqlite3.Error:status=500;body={'error':'database_error'}
