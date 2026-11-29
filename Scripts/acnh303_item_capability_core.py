@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ADB ItemCapabilityCore V1: ROM static rules and separate delivery policy.
+"""ADB ItemCapabilityCore V1.2: ROM static rules and separate delivery policy.
 
 Never equates CanPut with pickup. Kind association uses original label CRC32.
 Inputs are checked against raw BCSV; outputs are new files, not ROM edits.
@@ -23,6 +23,7 @@ FLAGS = ("CanBury", "CanEat", "CanFtr", "CanGift", "CanNpcBirthdayPresent",
     "CanSellSimple", "CanSetChest", "CanSetCloset", "CanSetInTrashBox",
     "CanSetItem", "CanUsePhotoStudio", "CantTakeOver", "IsCollectAchievement")
 KIND_HASH = "hash_5270EB75"
+SECONDARY = "hash_0CE69142"  # raw u16, meaning unresolved
 PRICE = "hash_718B024D"  # CRC32("Price s32")
 def label_crc(label):
     return zlib.crc32(label.encode("utf-8")) & 0xffffffff
@@ -168,6 +169,8 @@ def selftest():
         else: raise AssertionError("invalid native kind mapping accepted")
     assert s16(65535)==-1
     assert zlib.crc32(b"Price s32") & 0xffffffff == int(PRICE[5:],16)
+    assert flag_hash("CanSetChest")=="hash_DAE27694"
+    assert flag_hash("CanGift")=="hash_06012035"
     print("ADB synthetic CRC32, denomination and policy tests passed")
 
 def jsonwrite(p, o):
@@ -175,10 +178,12 @@ def jsonwrite(p, o):
 
 def run(root,out):
     root, out = root.resolve(),out.resolve()
-    kr, ks = load_table(root,"ItemKind",189,152,{ID:2,LABEL:"text",STACK:2,**{flag_hash(n):1 for n in FLAGS}})
+    kr, ks = load_table(root,"ItemKind",189,152,{ID:2,LABEL:"text",STACK:2,SECONDARY:2,**{flag_hash(n):1 for n in FLAGS}})
     ir, ins = load_table(root,"ItemParam",11178,548,{ID:2,KIND:"text",NAME:"text",KIND_HASH:4,PRICE:4})
     kinds = {r[LABEL]:rule_record(r) for r in kr}
     assert len(kinds)==189
+    secondary_counts=collections.Counter(int(k["raw_fields"][SECONDARY]) for k in kinds.values())
+    assert sum(secondary_counts.values())==189
     idx = kind_crc_index(kinds)
     items = sorted((item_record(r,kinds,idx) for r in ir),key=lambda x:x["item_id"])
     assert len(items)==len({x["item_id"] for x in items})==11178
@@ -201,6 +206,30 @@ def run(root,out):
     assert collections.Counter(x["nominal_unit"] for x in denom)=={"bell":108,"turnip":10}
     assert sorted(x["nominal_amount"] for x in denom if x["nominal_unit"]=="turnip")==list(range(10,101,10))
     assert len({x["base_kind"] for x in items})==186
+    # Static evidence only: no runtime outcome is derived from these fields.
+    special=[x for x in items if tuple(x["static_flags"][k] for k in
+             ("CanSetItem","CanPut","CantTakeOver"))==(1,0,0)]
+    assert len(special)==548
+    profiles=[{"item_id":x["item_id"],"base_kind":x["base_kind"],
+               "static_can_set_chest":x["static_flags"]["CanSetChest"],
+               "static_can_gift":x["static_flags"]["CanGift"],
+               "ordinary_stack_rule_positive":int(x["max_stack_raw_s16"]>=2),
+               "secondary_capacity_raw_u16":int(kinds[x["base_kind"]]["raw_fields"][SECONDARY]),
+               "special_drop_candidate":int(tuple(x["static_flags"][k] for k in
+                   ("CanSetItem","CanPut","CantTakeOver"))==(1,0,0)),
+               "runtime_verified":False} for x in items]
+    assert sum(x["special_drop_candidate"] for x in profiles)==548
+    evidence=[
+        ("chest_static_gate","01B14990","DAE27694","CanSetChest u8", "NATIVE_STATIC"),
+        ("gift_conditional_gate","01B032D0","06012035","CanGift u8; extra instance conditions", "NATIVE_STATIC"),
+        ("ordinary_stack_limit","01AF2610","4C9BA961","MultiHoldMaxNum s16", "NATIVE_STATIC"),
+        ("secondary_capacity_raw","01AF2E60","0CE69142","u16; semantic name unresolved", "NATIVE_STATIC"),
+        ("ordinary_stack_eligibility","01AF0020",None,"signed limit >=2; instance gate", "NATIVE_STATIC"),
+        ("ordinary_count","01AF02D0",None,"context +0xC low-byte count plus one; not universal FreeParam", "NATIVE_STATIC"),
+        ("ordinary_stack_compatibility","01AF28AC",None,"ID and instance gates; not actual write", "NATIVE_STATIC"),
+        ("money_capacity","027FE840",None,"wallet capacity or pocket empty slot; not actual write", "NATIVE_STATIC"),
+        ("turnip_value","01AF0964","718B024D","Price times parameter; not split/merge", "NATIVE_STATIC"),
+        ("player_resource_selector","02583354",None,"session/player mapping; role names unresolved", "NATIVE_STATIC")]
     out.mkdir(parents=True, exist_ok=True)
     # Do not overwrite a database in use. Write to a fresh temporary directory.
     with tempfile.TemporaryDirectory(dir=out) as tmp:
@@ -227,6 +256,15 @@ def run(root,out):
         CREATE TABLE item_observation(observation_id TEXT PRIMARY KEY, item_id INTEGER REFERENCES item_identity(item_id),
           game_version TEXT NOT NULL, build_id TEXT NOT NULL, context_json TEXT NOT NULL,
           before_record_hex TEXT, after_record_hex TEXT, trace_sha256 TEXT NOT NULL, result_json TEXT NOT NULL);
+        CREATE TABLE item_static_behavior_profile(item_id INTEGER PRIMARY KEY REFERENCES item_identity(item_id),
+          base_kind TEXT NOT NULL REFERENCES item_kind_rule(label), static_can_set_chest INTEGER NOT NULL,
+          static_can_gift INTEGER NOT NULL, ordinary_stack_rule_positive INTEGER NOT NULL,
+          secondary_capacity_raw_u16 INTEGER NOT NULL CHECK(secondary_capacity_raw_u16 BETWEEN 0 AND 65535),
+          special_drop_candidate INTEGER NOT NULL CHECK(special_drop_candidate IN (0,1)),
+          runtime_verified INTEGER NOT NULL CHECK(runtime_verified=0));
+        CREATE TABLE native_static_evidence(evidence_id TEXT PRIMARY KEY, function_va TEXT NOT NULL,
+          field_crc32 TEXT, interpretation TEXT NOT NULL, evidence_level TEXT NOT NULL CHECK(evidence_level='NATIVE_STATIC'));
+        CREATE INDEX static_special_drop_idx ON item_static_behavior_profile(special_drop_candidate);
         CREATE INDEX item_kind_idx ON item_identity(original_kind);
         CREATE INDEX delivery_policy_idx ON item_delivery_policy(policy);
         """)
@@ -241,7 +279,15 @@ def run(root,out):
                 (ident,x["inventory_static_candidate"],json.dumps(x["static_flags"]) if x["static_flags"] is not None else None,
                  x["max_stack_raw_s16"],x["max_stack_candidate"],x["stack_evidence"],x["quantity_model"],x["nominal_amount"],x["nominal_unit"],*(x[n] for n in RUNTIME)))
             db.execute("INSERT INTO item_delivery_policy VALUES (?,?,?)",(ident,x["policy"],json.dumps(x["policy_reasons"])))
+        db.executemany("INSERT INTO item_static_behavior_profile VALUES (?,?,?,?,?,?,?,?)",
+            [(x["item_id"],x["base_kind"],x["static_can_set_chest"],x["static_can_gift"],
+              x["ordinary_stack_rule_positive"],x["secondary_capacity_raw_u16"],
+              x["special_drop_candidate"],x["runtime_verified"]) for x in profiles])
+        db.executemany("INSERT INTO native_static_evidence VALUES (?,?,?,?,?)",evidence)
         db.commit()
+        assert db.execute("SELECT count(*) FROM item_static_behavior_profile").fetchone()[0]==11178
+        assert db.execute("SELECT count(*) FROM item_static_behavior_profile WHERE special_drop_candidate=1").fetchone()[0]==548
+        assert db.execute("SELECT count(*) FROM item_static_behavior_profile WHERE runtime_verified<>0").fetchone()[0]==0
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute("SELECT count(*) FROM item_identity").fetchone()[0]==11178
@@ -254,9 +300,18 @@ def run(root,out):
         jsonwrite(p/"item_kind_mapping_gaps.json",{})
         jsonwrite(p/"item_kind_subtype_mapping.json",dict(sorted(converted.items())))
         jsonwrite(p/"item_special_denominations.json",denom)
-        summary={"schema":"acnh-item-capability-core-v1.1","game_version":"3.0.3",
+        jsonwrite(p/"item_static_behavior_profiles_v1.json",profiles)
+        jsonwrite(p/"item_special_drop_candidates_v1.json",special)
+        jsonwrite(p/"native_static_evidence_v1.json",[
+            dict(zip(("evidence_id","function_va","field_crc32","interpretation","evidence_level"),x)) for x in evidence])
+        summary={"schema":"acnh-item-capability-core-v1.2","game_version":"3.0.3",
             "item_count":len(items),"kind_count":len(kinds),"kind_associations":dict(assoc),
             "kind_used_count":186,"kind_unresolved":0,"kind_join_field":KIND_HASH,
+            "secondary_capacity_kind_raw_counts":dict(secondary_counts),
+            "static_behavior_profile_count":len(profiles),"special_drop_candidate_count":len(special),
+            "native_static_evidence_count":len(evidence),
+            "static_chest_counts":dict(collections.Counter(x["static_can_set_chest"] for x in profiles)),
+            "static_gift_counts":dict(collections.Counter(x["static_can_gift"] for x in profiles)),
             "stack_s16_counts":dict(stack_counts),"special_denomination_count":len(denom),
             "flag_groups":dict(flag_groups),"policy_counts":dict(collections.Counter(x["policy"] for x in items)),
             "runtime_verified":False,"runtime_capability_fields_all_null":True,
