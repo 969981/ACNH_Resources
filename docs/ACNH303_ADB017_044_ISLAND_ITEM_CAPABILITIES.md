@@ -356,3 +356,34 @@ XREF 实际 summary：address_candidates=1868、direct_branches=14544、kind_has
 |ADB-079|待实施|版本锁定、只读预览接入、正式上架保持关闭|
 
 下一轮优先从 XREF 产物中定位唯一 hash 物化候选及间接写入者，再完成容量/拆分的写入消费者和地图移除提交链。不要把候选扫描计数当作闭合调用证据。本轮仅更新研究文档，不修改原版资源、生产商城、机器人或数据库生成器。
+
+
+## 10. 第五轮：ItemCapabilityCore V1.2 与运行时类别索引原版指令（2026-11-29）
+
+### 10.1 原版指令专项实际验收
+
+[46213595877](https://github.com/969981/ACNH_Resources/actions/runs/46213595877)（4830f11）success，实际 artifact [15290104154](https://github.com/969981/ACNH_Resources/actions/runs/46213595877/artifacts/15290104154)，3017142 bytes，SHA256 deb4afcc6640b970f2ff3d5adef62096b78249a2f56ddf10f8c6fe3d360a7c66。新增 adb_native_focus.json；以下来自实际 CI job log 的 matched NSO/ELF 指令，不是新实机记录。
+
+- 01A74014 MOV W24,#0xEB75 / 01A74018 MOVK W24,#0x5270,LSL#16；01A740B4 CMP W10,W24，前一条 LDUR W10,[X9,#-4]，构成字段哈希查找循环，01A740D0读取字段偏移候选、01A740E4缓存偏移、01A740FC读取实际字段值W25。已经定位 5270EB75 字段消费者，尚未闭合 W25 到最终分类索引写入的跨块数据流。
+- 01A73FF4 STRH W8,[X10,W9,SXTW#1] 属于相邻 GOT 04BC00C0 路径，不能直接当作 04BC00C8 主表写入。
+- 6条 bounded_indirect_store_candidates：01A684C8/01A684CC 对 04BC00C8 GOT 解引用后 +8/+0 写零候选，01A68510/01A68514 对相邻 04BC00D0 路径清零候选；01A74618 对 04BC00C8 路径的 indexed STRH 候选，01A74804 对 04BC00D0 路径的 indexed STRH 候选。保留原始指令与地址，不能将所有相邻表当作同一表。
+- ADB-082 下一步：追 01A74618 的 W8、W9、X10  reaching definition、前置分配/计数与循环边界；追01A740FC的W25值来源及消费者；检查01A684C8清零是否在释放之后。新增固定 writer 窗口的提交 c470634，后续 CI [46213711173](https://github.com/969981/ACNH_Resources/actions/runs/46213711173) 已创建，本节写入时尚未确认通过。
+- 扩展目标中 01AF0964 有2条直接B/BL候选，01AEDD20有12条、01AF28AC有22条、01AF2E60有4条、027FE840有1条、027FC440有1条。均为静态直接分支计数，不等于独立调用者数量或完整间接调用图。
+
+### 10.2 普通堆叠与玩家资源静态增量
+
+复读 01AF0020、01AF02D0、01B032D0、0277D7B4、02582D8C、02583354、02806010。
+- 01B032D0 最终读取 CRC32 06012035；独立复算 CRC32("CanGift u8")=06012035。还包含 01AFCFA0/01AFD600 的 0x18 mask、另一索引表类别0x49及01AEB510门控，不能直接等同 CanGift 原始字段。
+- 01AF0020 先判 MultiHoldMaxNum s16>=2，再结合01B032D0和 context+0xB 低两位；01AF02D0 在普通资格不成立时返回1，否则读取 context+0xC 的 u16 加1后取低8位并检查类别上限。0计数边界、实际记录写入、包装语义仍需验证。
+- 02582D8C 在 session+0x476<2 与 >=2 有不同玩家索引解析；后一分支涉及 +0x473、+0x48+0x80 stride、+0x7C位图及索引缓存。02583354 根据映射结果、资源状态和玩家记录+0x13D0模式0/1/2返回不同资源路径，不能未经证据把三个模式硬命名为岛主/访客/好友。
+- 02806010 与02806344使用32条8字节记录。01AF2E60 的原始0CE69142字段在当前3.0.3的189个ItemKind行全部为0，由下述V1.2 CI逐行原始字节核验。不得据此推断所有背包容量为0，也不得将该字段作为普通堆叠上限；需要确认32记录路径的适用上下文与其他版本。
+
+### 10.3 ItemCapabilityCore V1.2 实际构建
+
+生成器提交 [5324bff](https://github.com/969981/ACNH_Resources/commit/5324bff186acee35dbb88dba2647a7feed4a4f02)，CI [46213658138](https://github.com/969981/ACNH_Resources/actions/runs/46213658138) success。实际 [artifact 15290636917](https://github.com/969981/ACNH_Resources/actions/runs/46213658138/artifacts/15290636917)，2126571 bytes，ZIP SHA256 d251f60b1dcc7e32eb1f1f81739e04c3c90fe6b604f4531c27418cfd13b923bc，SQLite SHA256 2cde13a3909d794287d0f25bec19f38b1110b3659b66551e800f11dde547a0a2（CI manifest 日志）。原始 BCSV 校验、自测、SQLite完整性与外键断言、上传均通过；本轮未独立解包重查数据库。
+
+新增表 item_static_behavior_profile（11178行）和 native_static_evidence（10行）；新增 item_static_behavior_profiles_v1.json、item_special_drop_candidates_v1.json（548条完整记录）、native_static_evidence_v1.json。原有表及JSON保持兼容，旧 item_capabilities_v1.json SHA256不变。实际 manifest：static_can_set_chest=1:10483/0:695，static_can_gift=1:10059/0:1119，secondary_capacity_kind_raw_counts={0:189}；candidate=10486、review=692、enabled=0。所有运行时字段仍NULL，runtime_verified=false。
+
+### 10.4 下一阶段
+
+ADB-078及ADB-083静态构建CI已验收，ADB-080/081/082为部分原版静态；ADB-072/073仍未闭合写入、拆分合并；ADB-074/075仅静态候选及资源分支；ADB-076/077未完成地图移除、离岛保存及实机验证；ADB-079仍待只读接入。新增重点：ADB-084 类别数组分配与填充完整数据流、ADB-085 原版面额写入事务、ADB-086 拾取与地图移除联合事务、ADB-087 离岛重载验证。生产网站与机器人不改，正式启用仍为0。
