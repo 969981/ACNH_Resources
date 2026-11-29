@@ -1,0 +1,90 @@
+name: ACNH House Skeleton Full
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_house_skeleton_full.py
+      - .github/workflows/acnh303-house-skeleton-full.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          lfs: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing validated media dependencies
+        run: python -m pip install -r Scripts/requirements-media.txt
+      - name: Select real source shard from pinned SQLite
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15294807695/zip" > "$RUNNER_TEMP/base.zip"
+          echo "a80ec1a2c506feec83b334c2d012a1da7b6cac7fa97be0042ac069b9a6e15c87  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+          python Scripts/acnh303_villager_house_media.py select --db "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --shard ${{ matrix.shard }} --out "$RUNNER_TEMP/plan"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/plan/sources.sparse"
+      - name: Recover original FSKL and FSHP records
+        run: |
+          python Scripts/acnh303_house_skeleton_full.py --root . --plan "$RUNNER_TEMP/plan/plan.json" --out "$RUNNER_TEMP/media"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: house-skeleton-full-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/media/
+          if-no-files-found: error
+  aggregate:
+    runs-on: ubuntu-latest
+    needs: decode
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: house-skeleton-full-*
+          path: media
+      - run: |
+          python - <<'PY'
+          import json,collections,math
+          from pathlib import Path
+          rows=[r for p in Path('media').glob('house-skeleton-full-*/report.json') for r in json.loads(p.read_text())['rows']]
+          assert len(rows)==len({r['path'] for r in rows})==352
+          models=[m for r in rows for m in r['models']]
+          counts=collections.Counter()
+          door_transforms=collections.Counter()
+          anchors=collections.Counter()
+          for r in rows:
+              if not r['models']:continue
+              role=next((k for k in ('Door','Wall','Roof') if r['name'].startswith('House'+k)), 'unknown')
+              counts[role]+=1
+              for m in r['models']:
+                  bones={b['name']:b for b in m['skeleton']['bones']}
+                  if role=='Door' and 'Door' in bones:
+                      b=bones['Door']
+                      door_transforms[str((tuple(round(x,5) for x in b['rotation']),tuple(round(x,5) for x in b['position'])))]+=1
+                      if all(s['vertex_skin_count']==1 and s['skin_bone_indices']==[b['index']] for s in m['shapes']):anchors['door_all_shapes_single_Door_skin']+=1
+                  if role=='Wall' and 'DoorModel0' in bones:anchors['wall_DoorModel0']+=1
+                  if role=='Roof' and 'ChimneySmoke00' in bones:anchors['roof_ChimneySmoke00']+=1
+          summary={'sources':len(rows),'parsed_sources':sum(bool(r['models']) for r in rows),'errors':sum(len(r['errors']) for r in rows),'role_counts':dict(counts),'bones':sum(m['skeleton']['bone_count'] for m in models),'shapes':sum(len(m['shapes']) for m in models),'skin_counts':dict(collections.Counter(s['vertex_skin_count'] for m in models for s in m['shapes'])),'door_transforms':dict(door_transforms),'anchors':dict(anchors),'runtime_attachment_verified':False,'rows':rows}
+          Path('house_skeleton_full_report.json').write_text(json.dumps(summary,indent=2)+'\n')
+          print({k:v for k,v in summary.items() if k!='rows'})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house-skeleton-full-report
+          path: house_skeleton_full_report.json
