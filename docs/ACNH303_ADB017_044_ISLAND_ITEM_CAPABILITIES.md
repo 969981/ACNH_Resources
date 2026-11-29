@@ -586,3 +586,14 @@ Ftr包含Ftr/Counter/Pillar/Gyroid/Bromide/Poster/DoorDeco/EventObjFtr；Tool包
 ### 18.1 实际最终验收
 
 [46224760824](https://github.com/969981/ACNH_Resources/actions/runs/46224760824) success；实际Python生成1353个新向量，C#/TypeScript各通过328旧向量及1353新向量。专项artifact [15295646787](https://github.com/969981/ACNH_Resources/actions/runs/46224760824/artifacts/15295646787)，704114 bytes，SHA256 64aa985f70495013ffcdc123f059a2adbc0ef3b6f970c65a94885832501cdc5f。原版联合构建仍为V1.7，artifact 15294894795。46224791826 success，01AAD040/48 CRC32B、01AAD050保存hash/index0、01AAD088/90保存index1，01AAD318读取序号，01AAD31C限制<=2，01AAD3A8写u16；当前窗口尚未包含完整上游字段加载及所有字符串构造，不能宣称三项枚举名称已恢复。下一轮扩展窗口并解码两个域的常量字符串，建立ItemRemake逐行能力映射，再构建V1.8。未独立解压产物，未实机验收。
+
+
+## 19. 第十四轮：三项改造能力、公共图案与栅栏候选资源 V1.8（2026-11-29）
+
+77d7f3e的[46225343174](https://github.com/969981/ACNH_Resources/actions/runs/46225343174) success。01AAC918/91C构造35917E05，01AACB88比对字段hash，01AACBC4读取原版ItemRemake u32；01AAC850..01AACA80常量CRC32B序列恢复英文None、MyDesign、CommonAndMyDesign（日文なし、マイデザ、汎用&マイデザ）。01AAD050/01AAD090/01AAD0C0记录原版0/1/2序号，01AAD318读取、01AAD31C检查<=2、01AAD3A8写入。三项能力不同于mode字段及六项参数类型。英文CRC分别3751981041/3580584712/1950466997，日文1746233816/1123392290/806671838。原版1306条能力分布1026/122/158。mode1需能力2，mode2需1或2；未证实单一家具的具体公共图案许可/解锁条件。
+
+ItemRemakeCommonPattern原版220条，ItemRemakeCommonPatternCategory原版12条，90466AFD经英文label CRC关联11个非None分类各20条，保留5AEBBFB5资源名、8FB1ED85原始编号及A6B1A7FD/B7CCCD84两个未具名颜色CRC字段。目录覆盖不等于图案授权。FgRemakeFence原版79条、10个FD9AF1E1候选道具ID，C019A854变种索引0..7、34E5BFBD场景对象候选ID；79/79匹配ItemParam且79/79匹配其ItemRemake引用，9种8项、14756 ItemFenceIce 7项。10组ID 3402/4357/5207/5208/11711/11712/12894/14756/14758/14759；原版字段的实际场景转换消费者仍待闭合，未标记实机可用。
+
+01AE4840读取选择器A数量后按参数0走相邻04BC02E8映射，1..7读ItemRemake 924C8D08/8331E771/3ACA3C99/A1CB3383/1830E86B/094D8212/B0B659FA，返回<11或0；具体业务语义未确认。下一轮追C54EAAD9的十一项枚举及该组字段消费者。01AE4B30/01AE4C0C在01AE4D10及01AE5024资格下读取参数地址+2低10位、累加并上限999，不能认作改造色号。
+
+a29b405新增V1.8，a66b66f接入同一原版ELF+BCSV构建。实际[46225521127](https://github.com/969981/ACNH_Resources/actions/runs/46225521127) success；artifact [15294789599](https://github.com/969981/ACNH_Resources/actions/runs/46225521127/artifacts/15294789599)，3895837 bytes，SHA256 92110c8a691e23d7e2c779dbdab5fa92b6283d19cb56d7a7c455719dbdd9cfb2；SQLite SHA256 38d858eca93b4c400259dc12211f3a5a1ff3e37a87c138ee1f33a30d68c507a3。新增remake_ability_domain 3、remake_ability 1306、common_pattern_category 12、common_pattern_catalog 220、fence_variant_candidate 79；1785条原版改造引用全部关联，SQLite integrity/foreign_key检查通过，旧SDK 328、新SDK1353向量各自通过，enabled仍0。SKU未生成，未独立解压复核、未正式Release、未实机验证，生产商城/机器人未修改。
