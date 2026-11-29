@@ -45,7 +45,7 @@ def build(root,base,out):
  paths=subprocess.check_output(['git','ls-tree','-r','--name-only','HEAD'],cwd=root,text=True).splitlines()
  room=[x for x in paths if '/NpcRoom/' in x or '/NpcHouse/' in x]
  pack=(root/ROM/'Pack/StaticParam.pack').read_bytes()
- _,members=parse_sarc(decompress(pack)[0]);pack_matches=[n for n,b in members if 'NpcRoom' in n or 'NpcHouse' in n]
+ _,members=parse_sarc(pack if pack[:4]==b'SARC' else decompress(pack)[0]);pack_matches=[n for n,b in members if 'NpcRoom' in n or 'NpcHouse' in n]
  # Music item catalog, not evidence of per-villager assignment.
  music=db.execute("SELECT count(*) FROM item_catalog WHERE native_kind='Music'").fetchone()[0]
  assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok' and not db.execute('PRAGMA foreign_key_check').fetchall()
