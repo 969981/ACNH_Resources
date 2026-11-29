@@ -39,6 +39,9 @@ def page(db,sql,params,alias,opts,transform=lambda x:x):
  data=rows(db,sql+' AND '+alias+'.id>? ORDER BY '+alias+'.id LIMIT ?',(*params,after,limit+1))
  return {'items':[transform(r) for r in data[:limit]],'next_after_id':data[limit-1]['id'] if len(data)>limit else None,'limit':limit}
 def dispatch(db,path,opts):
+ if path.startswith('/v2/'):
+  from villager_v2 import dispatch_v2
+  return dispatch_v2(db,path,opts)
  locale=opts.get('locale','CNzh')
  if locale not in LOCALES:raise BadRequest('unsupported locale')
  q=opts.get('q','')
