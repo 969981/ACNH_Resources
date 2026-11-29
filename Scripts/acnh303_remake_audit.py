@@ -3,7 +3,7 @@ import argparse, collections, json, hashlib, zlib, csv
 from pathlib import Path
 from acnh303_item_capability_core import load_table, ID, NAME, KIND, NCA, DEC
 def run(root,out):
-    ir,ih=load_table(root,"ItemParam",11178,548,{ID:2,NAME:"text",KIND:"text","hash_CB5EB33F":2})
+    ir,ih=load_table(root,"ItemParam",11178,548,{ID:2,NAME:"text",KIND:"text","hash_CB5EB33F":2,"hash_7724BF93":4})
     rr,rh=load_table(root,"ItemRemake",1306,120,{ID:2,"hash_0CB402A3":2})
     target={int(x[ID]):x for x in rr}
     rows=[]
@@ -52,6 +52,19 @@ def run(root,out):
             "raw_u16":mask,"native_mask":mask&0xfffe,"raw_5_bytes":b.hex(),"csv_lossy":csv_lossy,
             "set_bits":[j for j in range(1,16) if mask&(1<<j)],
             "source_row_sha256":x["_row_sha256"],"runtime_verified":False})
+    # 01A7AF84/88, 01A7B098 and 01A7B588 prove the 7724BF93 consumer.
+    # Row order awaits independent ELF string-table comparison; join by unique label CRC.
+    label_index={zlib.crc32(x["english"].encode("utf-8"))&0xffffffff:x for x in op}
+    assert len(label_index)==162
+    item_outfit=[]
+    for x in ir:
+        key=int(x["hash_7724BF93"])
+        y=label_index[key]
+        item_outfit.append({"item_id":int(x[ID]),"field_crc32":key,"outfit_id":y["outfit_id"],
+            "bcsv_outfit_row_index":y["row_index"],"outfit_label":y["english"],"native_mask":y["native_mask"],
+            "source_item_sha256":x["_row_sha256"],"source_outfit_sha256":y["source_row_sha256"],
+            "evidence":"NATIVE_FIELD_AND_STATIC_CRC_JOIN","native_enum_order_verified":False,"runtime_verified":False})
+    assert len(item_outfit)==11178
     # Candidate ItemParam CRC columns matching outfit labels. Do not promote
     # match rates to native joins without the writer/consumer field evidence.
     im=json.loads((root/DEC/"ItemParam.json").read_text("utf-8"))
@@ -67,13 +80,13 @@ def run(root,out):
     crc_columns.sort(key=lambda x:max(x["english_matches"],x["japanese_matches"]),reverse=True)
     outfit_report={"row_count":len(op),"csv_lossy_count":sum(x["csv_lossy"] for x in op),"mask_counts":dict(collections.Counter(x["native_mask"] for x in op)),
         "bit_counts":dict(collections.Counter(b for x in op for b in x["set_bits"])),
-        "item_param_crc_candidates":crc_columns,"source_sha256":oh,"runtime_verified":False}
+        "item_param_crc_candidates":crc_columns,"native_field_join_count":len(item_outfit),"distinct_joined_outfit_count":len({x["outfit_id"] for x in item_outfit}),"outfit_label_counts":dict(collections.Counter(x["outfit_label"] for x in item_outfit)),"source_sha256":oh,"runtime_verified":False}
     report={"item_count":len(ir),"remake_count":len(rr),"sentinel_count":sum(int(x["hash_CB5EB33F"])==65535 for x in ir),
        "linked_count":len(rows),"missing":missing,"used_remake_count":len({x["remake_id"] for x in rows}),
        "selector_raw_counts":dict(collections.Counter(int(x["hash_0CB402A3"]) for x in rr)),
        "metadata_candidates":hits,"source_sha256":ih|rh,"runtime_verified":False}
     out.mkdir(parents=True,exist_ok=True)
-    for name,obj in (("remake_reference_audit.json",report),("remake_reference_rows.json",rows),("outfit_mask_rows.json",op),("outfit_mask_audit.json",outfit_report)):
+    for name,obj in (("remake_reference_audit.json",report),("remake_reference_rows.json",rows),("outfit_mask_rows.json",op),("outfit_mask_audit.json",outfit_report),("item_outfit_reference_rows.json",item_outfit)):
         (out/name).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
     print("ADB_OUTFIT_MASK",json.dumps(outfit_report,ensure_ascii=False,separators=(",",":")))
