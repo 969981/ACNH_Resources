@@ -10,7 +10,7 @@ from pathlib import Path
 from acnh303_item_capability_xrefs import branch_target, BASE
 
 # Ghidra VA, not Main RVA; alias and direct globals kept distinct.
-GLOBALS = (0x04BC00C8, 0x05326EC0, 0x05326EC8, 0x04BC0148, 0x04BC0288, 0x0532A7A0, 0x0532A7C8)
+GLOBALS = (0x04BC00C8, 0x05326EC0, 0x05326EC8, 0x04BC0148, 0x04BC0288, 0x0532A7A0, 0x0532A7C8, 0x04BC02E0)
 TARGETS = (0x01B14730,0x0277E788,0x0277E8B4,0x0277E9E0,0x016E49E4,
            0x0277E56C,0x0124C1E8,0x01B09000,0x0232697C,0x025579BC,
            0x02677890,0x0267BA70,0x01AF0020,0x01AF02D0,0x027FAA50,
@@ -19,7 +19,7 @@ TARGETS = (0x01B14730,0x0277E788,0x0277E8B4,0x0277E9E0,0x016E49E4,
            0x01A5A3E8,0x01A59500,0x01B14990,0x01AF2610,0x0277D6C4,
            0x01AED730,0x01AF28AC,0x01AF2E60,0x02806010,0x0277D7B4,
            0x01B032D0,0x02582D8C,0x02583354,0x01B04F00,0x028BCB18,
-           0x02813DF0,0x0277C210,0x01ADAB50,0x01AFD600,0x01AFCFA0,0x01AE4D10,0x01AFA2DC,0x01AFC110,0x01B09F44,0x01AEDF10,0x027FF9E0,0x01AD7260,0x01AF4C7C)
+           0x02813DF0,0x0277C210,0x01ADAB50,0x01AFD600,0x01AFCFA0,0x01AE4D10,0x01AFA2DC,0x01AFC110,0x01B09F44,0x01AEDF10,0x027FF9E0,0x01AD7260,0x01AF4C7C,0x01AFDCC4,0x01AFDD70,0x01AFDE50,0x01B006B0)
 def sha(b): return hashlib.sha256(b).hexdigest()
 def run(root,out):
     import acnh303_r100_nso_decode as dec
@@ -194,7 +194,7 @@ def run(root,out):
                 tr[domain+"_set_matches"]=len(set(x["label"] for x in tr["rows"] if "label" in x)&set(row[col] for row in expected))
             tr["distinct_crc32"]=len(set(x["crc32"] for x in tr["rows"] if "crc32" in x))
     parameter_globals={}
-    for va in (0x04BC0148,0x04BC0288,0x0532A7A0,0x0532A7C8):
+    for va in (0x04BC0148,0x04BC0288,0x0532A7A0,0x0532A7C8,0x04BC02E0):
         rv=va-BASE
         candidates={va,va+8}
         if rv in alias:
@@ -207,7 +207,10 @@ def run(root,out):
     parameter_chains={}
     for name,lo,hi in (("outfit",0x01A7AF00,0x01A7B590),("six_type",0x01A95D00,0x01A96710)):
         parameter_chains[name]=window(lo-BASE,0,hi-lo)
-    variant_calls={hex(a):[{"site_va":b["site_va"],"instructions":window(int(b["site_va"],16)-BASE,16,80)} for b in branches if int(b["target_va"],16)==a] for a in (0x01AFD600,0x01AD7260,0x01AFCFA0,0x01AF4C7C,0x01ADAB50)}
+    variant_calls={hex(a):[{"site_va":b["site_va"],"instructions":window(int(b["site_va"],16)-BASE,16,80)} for b in branches if int(b["target_va"],16)==a] for a in (0x01AFD600,0x01AD7260,0x01AFCFA0,0x01AF4C7C,0x01ADAB50,0x01AFDCC4,0x01AFDD70,0x01AFDE50,0x01B006B0)}
+    mode_refs=parameter_globals["0x4bc02e0"]["references"]
+    for x in mode_refs:
+        print("ADB_REMAKE_MODE_REF",json.dumps(x,separators=(",",":")))
     parameter_labels={
         "outfit_inline":extract(0x4928e80+0xbe0,162),
         "outfit_alternate":extract(relptr(0x04bbe238-BASE)+0x760,162),
