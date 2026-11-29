@@ -1,0 +1,58 @@
+name: ACNH House Geometry Audit
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_house_geometry_audit.py
+      - .github/workflows/acnh303-house-geometry-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/acnh303_house_geometry_audit.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.2.6 trimesh==4.7.4
+      - name: Fetch pinned geometry and original database
+        run: |
+          mkdir -p "$RUNNER_TEMP/inputs"
+          cd "$RUNNER_TEMP/inputs"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15294807695/zip" > base.zip
+          echo "a80ec1a2c506feec83b334c2d012a1da7b6cac7fa97be0042ac069b9a6e15c87  base.zip" | sha256sum -c -
+          unzip -q base.zip -d base
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15294649706/zip" > media-0.zip
+          echo "27630d4c44057dcb2eb16b40d87e67c1a937ec4debc384746a82e6564aa1d41f  media-0.zip" | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15295460768/zip" > media-1.zip
+          echo "add7d3946fe1b4998e29d633b1fec8cc1cc00c3df8ad38068ebc4e76e81db559  media-1.zip" | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15294878988/zip" > media-2.zip
+          echo "18b67e4c242c31f58695760e86857d5fa458bf7aa6051888a8fe678eeb7a588c  media-2.zip" | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15294983622/zip" > media-3.zip
+          echo "c5e9568ea756eb85b775c1f64c0308049e92562baca705c3daabf1af96ae79a3  media-3.zip" | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15295565482/zip" > media-4.zip
+          echo "4519296f9c539fea0645d8b901a3934df470cd8180b058a7e6bfbd660449df51  media-4.zip" | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15295620370/zip" > media-5.zip
+          echo "b53bf7b05adaeb68f6fcbbe7f076155177b80cb936d474fcdc609481b1a98fa5  media-5.zip" | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15295063004/zip" > media-6.zip
+          echo "283ba6a1fa1cf7092d920a007caef9c49d30981058e16ae865966dee7a1c31df  media-6.zip" | sha256sum -c -
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15295003272/zip" > media-7.zip
+          echo "ceb22da4f0c9cea1fb508efc9be1fd0a6e1a71241dc7426896f24968b6a83060  media-7.zip" | sha256sum -c -
+      - name: Audit actual exported component geometry
+        run: python Scripts/acnh303_house_geometry_audit.py --db "$RUNNER_TEMP/inputs/base/ACNHResourceCore.sqlite3" --inputs "$RUNNER_TEMP/inputs" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house-geometry-diagnostic
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
