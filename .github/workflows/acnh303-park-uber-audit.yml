@@ -1,0 +1,54 @@
+name: ACNH Park UBER Shader Option Audit
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_park_uber_option_audit.py
+      - .github/workflows/acnh303-park-uber-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/acnh_formats.py
+            /Scripts/acnh303_park_uber_option_audit.py
+            /e10617820db06889e1638499478da0de_NCA/1/Shader/Park_UBER_All.Nin_NX_NVN.szs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install zstandard==0.25.0
+      - name: Download pinned evidence
+        run: |
+          mkdir -p "$RUNNER_TEMP/inputs"
+          cd "$RUNNER_TEMP/inputs"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15296061736/zip" > shared-0.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15295658112/zip" > shared-512.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15295288992/zip" > shared-1024.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15296286739/zip" > shared-1536.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15296386249/zip" > shader-report.zip
+          sha256sum -c <<'SHA'
+          f5caf382f5cbb8ed560cd5096ffe7c55d0653cedd834156dd7eb769dd9155a2b  shared-0.zip
+          0763b23b226db86856ea9b55972ab0c699e1cf802d73854e719cba95db80cd9f  shared-512.zip
+          286358b67acaca9d2db48be5b03d490c0e3b8940ea91d526d91da0c9ca9e6d29  shared-1024.zip
+          0398ebe417eebb4b35aaf09f1ab4d30ba69cd34d5a894401926d422ab11ddad2  shared-1536.zip
+          ce7930606189f1ab382ca753bde57dceb07e2e276e5c94287717030fba481ae6  shader-report.zip
+          SHA
+      - name: Verify original BFSHA dictionary and texture sources
+        run: python Scripts/acnh303_park_uber_option_audit.py --inputs "$RUNNER_TEMP/inputs" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: park-uber-option-audit
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
