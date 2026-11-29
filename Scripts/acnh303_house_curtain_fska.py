@@ -22,7 +22,8 @@ def extract(b,member):
   clip['flags_raw']=u32(b,p+4);clip['rotation_mode']='EulerXYZ' if clip['flags_raw']&0x1000 else 'Quaternion'
   clip['bind_skeleton_pointer']=u64(b,p+0x18)
   for bone in clip['bones']:
-   assert bone['name'] in bones;bone['matched_model_bone_index']=bones[bone['name']]
+   assert bone['name'];bone['matched_model_bone_index']=bones.get(bone['name'])
+   bone['binding_status']='exact_name' if bone['name'] in bones else 'absent_in_component_skeleton'
    base={};ptr=bone['base_pose_pointer']
    for flag,key,count in ((8,'scale',3),(16,'rotation',4),(32,'translation',3)):
     if bone['flags_raw']&flag:
@@ -41,7 +42,7 @@ def extract(b,member):
      c['static_cubic_segments']=proof['segments'];c['scaled_endpoint_residue']=proof['max_abs_endpoint_residue']*abs(c['scale'])
    if clip['bind_index_ptr']:
     bi=u16(b,clip['bind_index_ptr']+bone['index']*2);bone['bind_index_raw']=bi
-    bone['bind_index_matches_name']=bi==bones[bone['name']]
+    bone['bind_index_matches_name']=bi==bones.get(bone['name'])
   clips.append(clip)
  return clips
 def run(root,plan,out):
@@ -55,7 +56,7 @@ def run(root,plan,out):
    try:
     r['fres_sha256']=sha(l['data']);r['clips'].extend(extract(l['data'],l['source_member']))
    except Exception as e:r['errors'].append(traceback.format_exc())
-  print(src['name'],[(c['name'],c['frame_count'],c['rotation_mode'],c['declared_curve_count']) for c in r['clips']],r['errors'],flush=True)
+  print(src['name'],[(c['name'],c['frame_count'],c['rotation_mode'],c['declared_curve_count']) for c in r['clips']],'unmatched',[(c['name'],b['name'],len(b['curves'])) for c in r['clips'] for b in c['bones'] if b['matched_model_bone_index'] is None],r['errors'],flush=True)
  out.mkdir(parents=True,exist_ok=True);(out/'report.json').write_text(json.dumps({'rows':rows},indent=2)+'\n')
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=Path('.'));p.add_argument('--plan',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();run(a.root,a.plan,a.out)
