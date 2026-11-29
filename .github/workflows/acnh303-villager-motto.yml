@@ -1,0 +1,42 @@
+name: ACNH VillagerCore V2 Motto and House Audit
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - ResourceCore/Database/build_villager_motto.py
+      - .github/workflows/acnh303-villager-motto.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/acnh_formats.py
+            /ResourceCore/Database/build_villager_motto.py
+            /e10617820db06889e1638499478da0de_NCA/1/Message/TalkSys_*.sarc.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Pack/StaticParam.pack
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install zstandard==0.23.0
+      - name: Download and verify V2 base
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15292159378/zip" > "$RUNNER_TEMP/v2.zip"
+          echo "ab264eaa409a3ec26eac3869171b83a2fe2c8e0fe79c82956134bd0c96168f33  $RUNNER_TEMP/v2.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/v2.zip" -d "$RUNNER_TEMP/base"
+      - name: Build motto extension and room inventory
+        run: python ResourceCore/Database/build_villager_motto.py --root . --base "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --out "$RUNNER_TEMP/motto"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ACNHResourceCore-VillagerCore-v2-motto-audit
+          path: ${{ runner.temp }}/motto/
+          if-no-files-found: error
