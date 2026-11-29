@@ -206,6 +206,9 @@ def run(root,out):
     for x in focus:
         print("ADB_HASH_FOCUS",json.dumps(x,separators=(",",":")))
     print("ADB_KIND_LABEL_TABLE",json.dumps(table_report,separators=(",",":")))
+    if kind_path.exists():
+        assert table_report["resolved"]==189, "native label extraction incomplete"
+        assert table_report["csv_count"]==189, "unexpected ItemKind CSV row count"
     print("ADB_KIND_CHAIN",json.dumps(chain,separators=(",",":")))
     for target,rows in call_focus.items():
         print("ADB_CALL_SITES",json.dumps({"target":target,"sites":[x["site_va"] for x in rows]},separators=(",",":")))
