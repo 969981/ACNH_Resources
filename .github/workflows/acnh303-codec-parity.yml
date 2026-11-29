@@ -9,6 +9,7 @@ on:
       - 'Scripts/acnh303_item_capability_v17.py'
       - 'Scripts/acnh303_item_capability_v18.py'
       - 'Scripts/acnh303_item_variant_core.py'
+      - 'Scripts/acnh303_variant_source_audit.py'
       - 'Scripts/acnh303_adb_native_xrefs.py'
       - 'Scripts/acnh303_codec_vectors.py'
       - 'Scripts/acnh303_item_record_codec.py'
@@ -30,6 +31,9 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Scripts/
+            /derived/3.0.3/ghidra12.2/c/32/01ae3210.c
+            /derived/3.0.3/ghidra12.2/c/3b/01ae3bc0.c
+            /e10617820db06889e1638499478da0de_NCA/1/Message/String_*.sarc.zs
             /e10617820db06889e1638499478da0de_NCA/0/main
             /e10617820db06889e1638499478da0de_NCA/0/main.elf
             /sdk/item-codec/
@@ -66,14 +70,20 @@ jobs:
       - run: node sdk/item-codec/typescript/test.ts artifacts/codec_vectors.json artifacts/remake_vectors.json
       - run: python Scripts/acnh303_item_capability_v15.py --base artifacts/capability --audit artifacts/remake --out artifacts/capability-v15
       - run: python Scripts/acnh303_item_capability_v15.py --base artifacts/capability --audit artifacts/remake --out artifacts/capability-v16 --v16
-      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6 zstandard==0.23.0
       - run: python Scripts/acnh303_adb_native_xrefs.py --root . --out artifacts/native
       - run: python Scripts/acnh303_item_capability_v17.py --root . --base artifacts/capability-v16 --native artifacts/native --out artifacts/capability-v17
       - run: python Scripts/acnh303_item_capability_v18.py --root . --base artifacts/capability-v17 --native artifacts/native --out artifacts/capability-v18
       - run: python Scripts/acnh303_item_variant_core.py --root . --base artifacts/capability-v18 --native artifacts/native --out artifacts/variant-v1
+      - run: python Scripts/acnh303_variant_source_audit.py --root . --out artifacts/variant-locale
       - uses: actions/upload-artifact@v4
         with:
-          name: acnh303-item-variant-core-v1.0
+          name: acnh303-variant-locale-source-v1
+          path: artifacts/variant-locale/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-item-variant-core-v1.0.1
           path: artifacts/variant-v1/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

@@ -22,7 +22,9 @@ def run(root,base,native,out):
     fabric_fields=["9938D8A6","20C3034E","31BE6937","8845B2DF","1344BDC5","AABF662D","BBC20C54","0239D7BC"]
     # Additional contiguous columns retained as raw data, not named color IDs.
     raw_a=["1B98FDF8","A3249A9D","F45A96C6","4CE6F1A3","1F6D2DC5","A7D14AA0","F0AF46FB","4813219E","12735D82","AACF3AE7","FDB136BC","450D51D9","16868DBF","AE3AEADA","F944E681","41F881E4"]
-    raw_b=["ECE3E00C","62C23ED0","BB9DEC57","03218B32","50AA5754","E8163031","BF683C6A","07D45B0F","5DB42713","E5084076","B2764C2D","0ACA2B48","5941F72E","E1FD904B","B6839C10","0E3FFB75"]
+    raw_b=["545F8769","ECE3E00C","BB9DEC57","03218B32","50AA5754","E8163031","BF683C6A","07D45B0F","5DB42713","E5084076","B2764C2D","0ACA2B48","5941F72E","E1FD904B","B6839C10","0E3FFB75"]
+    from acnh303_variant_source_audit import verify_selector_fields
+    selector_proof=verify_selector_fields(root,raw_a,raw_b)
     rr,rh=load_table(root,"ItemRemake",1306,120,{ID:2,"hash_C54EAAD9":4,**{"hash_"+f:4 for f in fields+fabric_fields},**{"hash_"+f:1 for f in raw_a+raw_b}})
     profiles={x["remake_id"]:x for x in read(base/"remake_selector_profiles.json")}
     props=[]
@@ -50,6 +52,7 @@ def run(root,base,native,out):
                 channel_rows.append((rid,channel,i,a,b,int(i<count),x["_row_sha256"]))
         rawfields.append((rid,json.dumps({f:int(x["hash_"+f]) for f in raw_a+raw_b},separators=(",",":")),x["_row_sha256"]))
     assert len(props)==len(fabric_props)==1306*8
+    assert len(channel_rows)==1306*16
     ir,ih=load_table(root,"ItemParam",11178,548,{ID:2,NAME:"text","hash_48EF0398":"text","hash_CB5EB33F":2})
     items={int(x[ID]):x for x in ir}
     with sqlite3.connect(base/"acnh_item_behavior.sqlite3") as db:
@@ -130,7 +133,7 @@ def run(root,base,native,out):
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute("SELECT count(*) FROM variant_candidate WHERE sku_enabled=1").fetchone()[0]==0
-    report={"schema":"acnh-item-variant-core-v1.0","source_commit":subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip(),
+    report={"schema":"acnh-item-variant-core-v1.0.1","selector_field_proof":selector_proof,"source_commit":subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip(),
         "base_manifest_sha256":sha(base/"manifest.json"),"native_focus_sha256":sha(native/"adb_native_focus.json"),"source_sha256":rh|ih,
         "property_domain":domain,"property_row_count":len(props),"fabric_property_row_count":len(fabric_props),"raw_field_row_count":len(rawfields),"statistics":dict(stats),
         "resource_ref_count":len(sources),"selector_channel_rows":len(channel_rows),"missing_icon_candidates":missing,"excluded_parent_reasons":dict(excluded),"sku_enabled":0,"runtime_verified":False,"pixel_verified":False,
