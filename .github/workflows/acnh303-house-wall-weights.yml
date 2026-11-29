@@ -1,0 +1,88 @@
+name: ACNH House Wall Weight Audit
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_house_wall_weights.py
+      - .github/workflows/acnh303-house-wall-weights.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          lfs: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing validated media dependencies
+        run: python -m pip install -r Scripts/requirements-media.txt numpy==2.2.6 scipy==1.15.3
+      - name: Select real source shard from pinned SQLite
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15294807695/zip" > "$RUNNER_TEMP/base.zip"
+          echo "a80ec1a2c506feec83b334c2d012a1da7b6cac7fa97be0042ac069b9a6e15c87  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+          python Scripts/acnh303_villager_house_media.py select --db "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --shard ${{ matrix.shard }} --out "$RUNNER_TEMP/plan"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/plan/sources.sparse"
+      - name: Download actual geometry shard
+        run: |
+          ids=(15294649706 15295460768 15294878988 15294983622 15295565482 15295620370 15295063004 15295003272)
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/${ids[${{ matrix.shard }}]}/zip" > "$RUNNER_TEMP/geometry.zip"
+      - name: Recover original FSKL and FSHP records
+        run: |
+          python Scripts/acnh303_house_wall_weights.py --root . --plan "$RUNNER_TEMP/plan/plan.json" --media "$RUNNER_TEMP/geometry.zip" --out "$RUNNER_TEMP/media"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: house-wall-weights-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/media/
+          if-no-files-found: error
+  aggregate:
+    runs-on: ubuntu-latest
+    needs: decode
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: house-wall-weights-*
+          path: media
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows=[];patches={}
+          for p in Path('media').glob('house-wall-weights-*/report.json'):
+              rows.extend(json.loads(p.read_text())['rows'])
+              patch=json.loads((p.parent/'patches.json').read_text())
+              assert not patches.keys()&patch.keys()
+              patches.update(patch)
+          assert len(rows)==len({r['path'] for r in rows})==101
+          shapes=[s for r in rows for s in r['shapes']]
+          assert len(shapes)==101
+          summary={'walls':101,'smooth_shapes':len(shapes),'errors':sum('error' in s for s in shapes),'matrix_domain_valid':sum(s.get('matrix_indices_in_declared_bones',False) for s in shapes),'local_range_valid':sum(s.get('local_indices_in_range',False) for s in shapes),'patch_candidates':len(patches),'vertices':sum(s.get('vertices',0) for s in shapes),'mismatches':sum(s.get('mismatches',0) for s in shapes),'ambiguous':sum(s.get('ambiguous',0) for s in shapes),'missing':sum(s.get('missing',0) for s in shapes),'rows':rows}
+          Path('house_wall_weight_report.json').write_text(json.dumps(summary,indent=2)+'\n')
+          Path('house_wall_weight_patches.json').write_text(json.dumps(patches,separators=(',',':'))+'\n')
+          print({k:v for k,v in summary.items() if k!='rows'})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house-wall-weight-report
+          path: |
+            house_wall_weight_report.json
+            house_wall_weight_patches.json
