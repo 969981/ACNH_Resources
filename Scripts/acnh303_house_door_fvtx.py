@@ -22,7 +22,7 @@ def native_attrs(b,shape):
  for i in range(n):
   q=a+16*i;name=string_at(b,u64(b,q));fmt=int.from_bytes(b[q+8:q+10],'big');off=u16(b,q+12);idx=u16(b,q+14);base,size,stride=buf[idx]
   rows[name]={'format':hex(fmt),'buffer':idx,'offset':off,'stride':stride}
-  formats={0x0518:('<f4',3),0x0515:('<f2',4),0x0302:('u1',1),0x0009:('u1',1),0x030b:('u1',4),0x000b:('u1',4),0x000a:('u1',2),0x010b:('u1',4)}
+  formats={0x0518:('<f4',3),0x0515:('<f2',4),0x0302:('u1',1),0x0009:('u1',1),0x030b:('u1',4),0x000b:('u1',4),0x000a:('u1',2),0x010b:('u1',4),0x0309:('u1',2),0x0109:('u1',2)}
   if name in ('_p0','_i0','_w0') and fmt in formats:
    dt,k=formats[fmt];dt=np.dtype(dt)
    assert off+dt.itemsize*k<=stride
