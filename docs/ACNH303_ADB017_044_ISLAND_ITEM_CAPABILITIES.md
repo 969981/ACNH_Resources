@@ -548,3 +548,7 @@ c65fb09新增独立V1.5增量构建，d58d874接入跨语言工作流。[4622198
 Ftr包含Ftr/Counter/Pillar/Gyroid/Bromide/Poster/DoorDeco/EventObjFtr；Tool包含FishingRod/Net/Shovel/Axe/Watering/Slingshot/ChangeStick/SubToolEatRemakeable/Basket/Lantern/SubToolRemakeable。Smartphone包含CraftPhoneCase/SmartPhone。原版case4 Fence返回record+6，case3/5分别按手机/手机壳与梯子返回record+4，case2另有工具参数门控；不推导具体颜色或图案bit宽。原版enum标签为参数分派，不是可改造能力保证。
 
 8eedc82的[46223073324](https://github.com/969981/ACNH_Resources/actions/runs/46223073324) success：所有11178条ItemParam的7724BF93原始u32与ItemOutfitInfo英文CRC匹配，无缺失，覆盖157/162类型。None 5189，Tops 1362，Onepiece 1076，Bottoms 776，HeadCap 513，Socks 364；其余含工具、手持物等，不能将5989条非None全认定为服装商品。b87bda8的46223150907 success，验证189条ItemKind原版字段对六项类型的静态join。V1.6候选befd05a/e38e015新增native_parameter_type、kind_parameter_type、item_outfit_reference三表，保留V1.5、原始数据和runtime未知。V1.6数据库自身尚未消费独立ELF产物核验，故native_enum_order_verified字段保守保留false（独立CI已匹配，需后续统一证明输入链），正式业务启用仍不变。构建验收[46223180112](https://github.com/969981/ACNH_Resources/actions/runs/46223180112)。后续优先完成统一原版枚举证据输入、1785条改造颜色/图案选择器细化、原始包装状态消费者；铃钱实际写入和地图移除仍未闭合。
+
+### 16.1 V1.6 实际验收
+
+46223180112已完成success。实际产物 [15294414976](https://github.com/969981/ACNH_Resources/actions/runs/46223180112/artifacts/15294414976)，3622291 bytes，SHA256 17df21fba7c5276eba78c9e864d96aea1c27c489c5cd7db1a29c89accf44b6c3；SQLite SHA256 16cf1b17e41433a4ab5de2c522bd4a68ccdfc67ca7875181c119357d95bb4add。manifest实际确认11178道具、6参数类型、189类别参数映射、11178服装参数静态关联、157不同outfit_id、candidate10486/review692、runtime_verified=false。SQLite integrity/foreign-key断言及前置跨语言CI均通过，未独立解压；V1.5同批仍保留为单独产物。正式Release未发布，生产应用未变更。
