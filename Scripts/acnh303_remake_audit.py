@@ -38,7 +38,8 @@ def run(root,out):
         b=raw[off:off+5]
         mask=int.from_bytes(b[:2],"little")
         decoded=x["hash_C89FB7AF"]
-        assert (not decoded and not any(b)) or (decoded.startswith("hex:") and bytes.fromhex(decoded[4:])==b)
+        expected=(bytes.fromhex(decoded[4:]) if decoded.startswith("hex:") else decoded.encode("utf-8").ljust(5,bytes(1)))
+        assert expected==b, (x["_row_index"],decoded,b.hex())
         op.append({"row_index":int(x["_row_index"]),"outfit_id":int(x[ID]),
             "english":x["hash_87BF00E8"],"japanese":x["hash_036E8EBE"],
             "raw_u16":mask,"native_mask":mask&0xfffe,"raw_5_bytes":b.hex(),
@@ -50,9 +51,10 @@ def run(root,out):
     labels={zlib.crc32(x["english"].encode("utf-8"))&0xffffffff for x in op}
     jp={zlib.crc32(x["japanese"].encode("utf-8"))&0xffffffff for x in op}
     crc_columns=[]
+    iraw=(root/NCA/"ItemParam.bcsv").read_bytes()
     for col in im["columns"]:
         if col["width_hint"]!=4:continue
-        values=[int(x[col["name"]]) for x in ir]
+        values=[int.from_bytes(iraw[int(x["_row_offset_raw"])+col["offset"]:int(x["_row_offset_raw"])+col["offset"]+4],"little") for x in ir]
         e=sum(v in labels for v in values);j=sum(v in jp for v in values)
         if e or j:crc_columns.append({"field":col["crc32"],"english_matches":e,"japanese_matches":j})
     crc_columns.sort(key=lambda x:max(x["english_matches"],x["japanese_matches"]),reverse=True)
