@@ -1,0 +1,47 @@
+name: ACNH House Skeleton Audit
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_house_skeleton_audit.py
+      - .github/workflows/acnh303-house-skeleton.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r Scripts/requirements-media.txt
+      - name: Fetch pinned source inventory
+        run: |
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15294807695/zip" > "$RUNNER_TEMP/base.zip"
+          echo "a80ec1a2c506feec83b334c2d012a1da7b6cac7fa97be0042ac069b9a6e15c87  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+          python - "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" > "$RUNNER_TEMP/paths" <<'PY'
+          import sqlite3,sys
+          db=sqlite3.connect(sys.argv[1])
+          for p, in db.execute("SELECT DISTINCT a.path FROM villager_exterior_part p JOIN house_model_reference h USING(role,unique_id) JOIN house_model_asset_candidate a ON a.resource_candidate=h.resource_candidate JOIN villager_v2_profile v USING(villager_id) WHERE v.label IN ('cat23','squ17','ant00') ORDER BY 1"):
+              print('/'+p)
+          PY
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/paths"
+      - name: Audit original skeleton and shape references
+        run: python Scripts/acnh303_house_skeleton_audit.py --db "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house-skeleton-audit
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
