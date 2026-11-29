@@ -1,0 +1,98 @@
+name: ACNH Villager House Media
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_villager_house_media.py
+      - .github/workflows/acnh303-villager-house-media.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          lfs: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing validated media dependencies
+        run: python -m pip install -r Scripts/requirements-media.txt
+      - name: Select real source shard from pinned SQLite
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15294807695/zip" > "$RUNNER_TEMP/base.zip"
+          echo "a80ec1a2c506feec83b334c2d012a1da7b6cac7fa97be0042ac069b9a6e15c87  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+          python Scripts/acnh303_villager_house_media.py select --db "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --shard ${{ matrix.shard }} --out "$RUNNER_TEMP/plan"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/plan/sources.sparse"
+      - name: Obtain published converter and verify SHA256
+        run: |
+          u=https://github.com/quatric/nintoolbox/releases/download/nightly-20261028
+          curl -fLsS --retry 3 "$u/nintoolbox-linux-x86_64.tar.gz" -o /tmp/nintoolbox-linux-x86_64.tar.gz
+          curl -fLsS --retry 3 "$u/SHA256SUMS.txt" -o /tmp/SHA256SUMS.txt
+          (cd /tmp && grep 'nintoolbox-linux-x86_64.tar.gz$' SHA256SUMS.txt | sha256sum -c -)
+          mkdir -p /tmp/nintoolbox
+          tar -xzf /tmp/nintoolbox-linux-x86_64.tar.gz -C /tmp/nintoolbox
+          for tool in wmdlt wimgt; do
+            find /tmp/nintoolbox -type f -name "$tool" -print -quit > "/tmp/$tool.path"
+            test -s "/tmp/$tool.path"
+            chmod +x "$(cat "/tmp/$tool.path")"
+          done
+      - name: Decode real original assets and verify outputs
+        run: |
+          python Scripts/acnh303_villager_house_media.py run --root . --plan "$RUNNER_TEMP/plan/plan.json" --out "$RUNNER_TEMP/media" --wmdlt "$(cat /tmp/wmdlt.path)" --wimgt "$(cat /tmp/wimgt.path)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: house-media-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/media/
+          if-no-files-found: error
+  aggregate:
+    runs-on: ubuntu-latest
+    needs: decode
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: house-media-*
+          path: media
+      - name: Independently verify all shard outputs and aggregate
+        run: |
+          python - <<'PY'
+          import collections,hashlib,json
+          from pathlib import Path
+          rows=[]
+          for p in sorted(Path('media').glob('house-media-*/report.json')):
+              r=json.loads(p.read_text())
+              for x in r['rows']:
+                  for l in x['leaves']:
+                      for y in l['outputs']:
+                          f=p.parent/y['path']
+                          assert hashlib.sha256(f.read_bytes()).hexdigest()==y['sha256']
+                  rows.append(x)
+          assert len(rows)==len({r['path'] for r in rows})==352
+          counts=dict(collections.Counter(r['status'] for r in rows))
+          summary={'sources':len(rows),'counts':counts,'glb_verified':sum(r['glb_verified'] for r in rows),'png_verified':sum(r['png_verified'] for r in rows),'runtime_verified':False,'material_binding_verified':False,'rows':rows}
+          Path('house_media_report.json').write_text(json.dumps(summary,indent=2)+'\n')
+          print(json.dumps({k:v for k,v in summary.items() if k!='rows'}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ACNH-villager-house-media-report
+          path: house_media_report.json
+          if-no-files-found: error
