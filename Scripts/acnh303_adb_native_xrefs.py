@@ -205,7 +205,7 @@ def run(root,out):
     for va in (0x01A7B568,0x01A7BB88,0x01A92C60,0x01A92D60,0x01A966E8,0x01A96704,0x01A970E8,0x01A97104):
         parameter_windows.append({"site_va":hex(va),"instructions":window(va-BASE,128,160)})
     parameter_chains={}
-    for name,lo,hi in (("outfit",0x01A7AF00,0x01A7B590),("six_type",0x01A95D00,0x01A96710)):
+    for name,lo,hi in (("outfit",0x01A7AF00,0x01A7B590),("six_type",0x01A95D00,0x01A96710),("remake_capability",0x01AACF00,0x01AAD3AC)):
         parameter_chains[name]=window(lo-BASE,0,hi-lo)
     variant_calls={hex(a):[{"site_va":b["site_va"],"instructions":window(int(b["site_va"],16)-BASE,16,80)} for b in branches if int(b["target_va"],16)==a] for a in (0x01AFD600,0x01AD7260,0x01AFCFA0,0x01AF4C7C,0x01ADAB50,0x01AFDCC4,0x01AFDD70,0x01AFDE50,0x01B006B0)}
     mode_refs=parameter_globals["0x4bc02e0"]["references"]
