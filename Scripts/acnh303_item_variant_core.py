@@ -19,13 +19,16 @@ def run(root,base,native,out):
     domain=[dict(index=i,english=e["label"],japanese=j["label"],english_crc32=e["crc32"],japanese_crc32=j["crc32"]) for i,(e,j) in enumerate(zip(en,jp))]
     index={x["english_crc32"]:x["index"] for x in domain}
     fields=["924C8D08","8331E771","3ACA3C99","A1CB3383","1830E86B","094D8212","B0B659FA"]
+    fabric_fields=["9938D8A6","20C3034E","31BE6937","8845B2DF","1344BDC5","AABF662D","BBC20C54","0239D7BC"]
     # Additional contiguous columns retained as raw data, not named color IDs.
     raw_a=["A3249A9D","F45A96C6","4CE6F1A3","1F6D2DC5","A7D14AA0","F0AF46FB","4813219E","12735D82","AACF3AE7","FDB136BC","450D51D9","16868DBF","AE3AEADA","F944E681","41F881E4"]
     raw_b=["ECE3E00C","62C23ED0","BB9DEC57","03218B32","50AA5754","E8163031","BF683C6A","07D45B0F","5DB42713","E5084076","B2764C2D","0ACA2B48","5941F72E","E1FD904B","B6839C10","0E3FFB75"]
-    rr,rh=load_table(root,"ItemRemake",1306,120,{ID:2,"hash_C54EAAD9":4,**{"hash_"+f:4 for f in fields},**{"hash_"+f:1 for f in raw_a+raw_b}})
+    rr,rh=load_table(root,"ItemRemake",1306,120,{ID:2,"hash_C54EAAD9":4,**{"hash_"+f:4 for f in fields+fabric_fields},**{"hash_"+f:1 for f in raw_a+raw_b}})
     profiles={x["remake_id"]:x for x in read(base/"remake_selector_profiles.json")}
     props=[]
     rawfields=[]
+    fabric_props=[]
+    fabric_prop_map={}
     prop_map={}
     for x in rr:
         rid=int(x[ID]);n=profiles[rid]["selector_a_count"]
@@ -34,8 +37,12 @@ def run(root,base,native,out):
         for i,v in enumerate(values):
             props.append((rid,i,v,int(i<n),x["_row_sha256"]))
             prop_map[rid,i]=v
+        for i,field in enumerate(fabric_fields):
+            v=int(x["hash_"+field]);assert 0<=v<11
+            fabric_props.append((rid,i,v,int(i<profiles[rid]["selector_b_count"]),x["_row_sha256"]))
+            fabric_prop_map[rid,i]=v
         rawfields.append((rid,json.dumps({f:int(x["hash_"+f]) for f in raw_a+raw_b},separators=(",",":")),x["_row_sha256"]))
-    assert len(props)==1306*8
+    assert len(props)==len(fabric_props)==1306*8
     ir,ih=load_table(root,"ItemParam",11178,548,{ID:2,NAME:"text","hash_48EF0398":"text","hash_CB5EB33F":2})
     items={int(x[ID]):x for x in ir}
     with sqlite3.connect(base/"acnh_item_behavior.sqlite3") as db:
@@ -81,7 +88,7 @@ def run(root,base,native,out):
                 fabric=prefix+model+"ReFabric"+str(f)+ext if fc else None
                 for role,files in (("layout",ls),("png",ps),("body",[body] if body and lookup(body) else []),("fabric",[fabric] if fabric and lookup(fabric) else [])):
                     for p in sorted(set(files)):sources.append((key,role,p,paths[p]))
-                candidates.append((key,item,b,f,b|(f<<5),prop_map[rid,b] if bc else None,
+                candidates.append((key,item,b,f,b|(f<<5),(fabric_prop_map[rid,f] if fc else 0) or (prop_map[rid,b] if bc else 0) or None,
                     len(set(ls)),len(set(ps)),int(bool(body and lookup(body))),int(bool(fabric and lookup(fabric)))))
                 stats["candidate_count"]+=1
                 stats["layout_candidate_count"]+=bool(ls)
@@ -96,6 +103,7 @@ def run(root,base,native,out):
         db.executescript("""
         CREATE TABLE remake_property_domain(native_index INTEGER PRIMARY KEY,english TEXT UNIQUE,japanese TEXT,english_crc32 INTEGER UNIQUE,japanese_crc32 INTEGER UNIQUE);
         CREATE TABLE remake_selector_property(remake_id INTEGER,body_index INTEGER,property_index INTEGER REFERENCES remake_property_domain(native_index),within_body_count INTEGER,source_row_sha256 TEXT,PRIMARY KEY(remake_id,body_index));
+        CREATE TABLE remake_fabric_property(remake_id INTEGER,fabric_index INTEGER,property_index INTEGER REFERENCES remake_property_domain(native_index),within_fabric_count INTEGER,source_row_sha256 TEXT,PRIMARY KEY(remake_id,fabric_index));
         CREATE TABLE remake_raw_fields(remake_id INTEGER PRIMARY KEY,raw_json TEXT,source_row_sha256 TEXT);
         CREATE TABLE variant_parent(item_id INTEGER PRIMARY KEY,internal_name TEXT,model_name TEXT,kind_label TEXT,remake_id INTEGER,body_count INTEGER,fabric_count INTEGER,ability_index INTEGER,ordinary_candidate INTEGER);
         CREATE TABLE variant_candidate(variant_key TEXT PRIMARY KEY,item_id INTEGER REFERENCES variant_parent(item_id),body_index INTEGER,fabric_index INTEGER,parameter_word_candidate INTEGER,property_index INTEGER REFERENCES remake_property_domain(native_index),layout_count INTEGER,png_count INTEGER,body_resource_exists INTEGER,fabric_resource_exists INTEGER, runtime_verified INTEGER DEFAULT 0 CHECK(runtime_verified=0), sku_enabled INTEGER DEFAULT 0 CHECK(sku_enabled=0), UNIQUE(item_id,body_index,fabric_index));
@@ -103,6 +111,7 @@ def run(root,base,native,out):
         """)
         db.executemany("INSERT INTO remake_property_domain VALUES (?,?,?,?,?)",[(x["index"],x["english"],x["japanese"],x["english_crc32"],x["japanese_crc32"]) for x in domain])
         db.executemany("INSERT INTO remake_selector_property VALUES (?,?,?,?,?)",props)
+        db.executemany("INSERT INTO remake_fabric_property VALUES (?,?,?,?,?)",fabric_props)
         db.executemany("INSERT INTO remake_raw_fields VALUES (?,?,?)",rawfields)
         db.executemany("INSERT INTO variant_parent VALUES (?,?,?,?,?,?,?,?,?)",parentrows)
         db.executemany("INSERT INTO variant_candidate(variant_key,item_id,body_index,fabric_index,parameter_word_candidate,property_index,layout_count,png_count,body_resource_exists,fabric_resource_exists) VALUES (?,?,?,?,?,?,?,?,?,?)",candidates)
@@ -112,9 +121,9 @@ def run(root,base,native,out):
         assert db.execute("SELECT count(*) FROM variant_candidate WHERE sku_enabled=1").fetchone()[0]==0
     report={"schema":"acnh-item-variant-core-v1.0","source_commit":subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip(),
         "base_manifest_sha256":sha(base/"manifest.json"),"native_focus_sha256":sha(native/"adb_native_focus.json"),"source_sha256":rh|ih,
-        "property_domain":domain,"property_row_count":len(props),"raw_field_row_count":len(rawfields),"statistics":dict(stats),
+        "property_domain":domain,"property_row_count":len(props),"fabric_property_row_count":len(fabric_props),"raw_field_row_count":len(rawfields),"statistics":dict(stats),
         "resource_ref_count":len(sources),"sku_enabled":0,"runtime_verified":False,"pixel_verified":False,
-        "limitations":["ordinary candidate grid not proof of combination legality","tree names/blob IDs only; PNG provenance and decode not independently verified","special photo, custom design and common patterns excluded","word candidate requires native resolved parameter pointer"]}
+        "limitations":["ordinary candidate grid not proof of combination legality","tree names/blob IDs only; PNG provenance and decode not independently verified","special photo, custom design and common patterns excluded","word candidate requires native resolved parameter pointer","property_index follows nonzero ordinary fabric then body, fallback ItemParam property unresolved; not a variant display name"]}
     report["sqlite_sha256"]=sha(out/"item_variant.sqlite3")
     (out/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("ADB_VARIANT_V1",json.dumps(report,ensure_ascii=False,separators=(",",":")))
