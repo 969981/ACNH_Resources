@@ -1,0 +1,39 @@
+name: ACNH VillagerCore V2 Room Preview
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - ResourceCore/Database/build_villager_room_preview.py
+      - .github/workflows/acnh303-villager-room-preview.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ResourceCore/Database/build_villager_room_preview.py
+            /UnPack/1/Bcsv/ItemSize.csv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch pinned layout database
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15294423078/zip" > "$RUNNER_TEMP/base.zip"
+          echo "f85aa17adaac5c1af0d81dc16a2af9036126a084558b38c5ab7fe65efbc8c87d  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+      - name: Build original size and model index
+        run: python ResourceCore/Database/build_villager_room_preview.py --root . --base "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --out "$RUNNER_TEMP/preview"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ACNHResourceCore-VillagerCore-v2-room-preview
+          path: ${{ runner.temp }}/preview/
+          if-no-files-found: error
