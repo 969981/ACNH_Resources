@@ -1,0 +1,43 @@
+name: ACNH Interior Model Index
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - ResourceCore/Database/build_villager_room_model_index.py
+      - .github/workflows/acnh303-room-model-index.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ResourceCore/Database/build_villager_room_model_index.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch pinned original database and shader evidence
+        run: |
+          mkdir -p "$RUNNER_TEMP/inputs"
+          cd "$RUNNER_TEMP/inputs"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15294807695/zip" > base.zip
+          echo "a80ec1a2c506feec83b334c2d012a1da7b6cac7fa97be0042ac069b9a6e15c87  base.zip" | sha256sum -c -
+          unzip -q base.zip -d base
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15296386249/zip" > shader.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15294798412/zip" > texture.zip
+      - name: Match source model names and inspect original glass materials
+        run: python ResourceCore/Database/build_villager_room_model_index.py --base "$RUNNER_TEMP/inputs/base/ACNHResourceCore.sqlite3" --inputs "$RUNNER_TEMP/inputs" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-model-index
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
