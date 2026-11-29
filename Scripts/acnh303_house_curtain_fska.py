@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Extract exact house FSKA records, base poses, full curve keys and native bone identity."""
-import argparse,collections,json,math,struct
+import argparse,collections,json,math,struct,traceback
 from pathlib import Path
 from acnh303_round20_fres_arrays import u16,u32,u64,bounded,decode_dictionary
 from acnh303_round21_anim_curves import parse_anim,ANIM_STRIDE
@@ -54,7 +54,7 @@ def run(root,plan,out):
    if l['format']!='bfres':continue
    try:
     r['fres_sha256']=sha(l['data']);r['clips'].extend(extract(l['data'],l['source_member']))
-   except Exception as e:r['errors'].append(type(e).__name__+': '+str(e))
+   except Exception as e:r['errors'].append(traceback.format_exc())
   print(src['name'],[(c['name'],c['frame_count'],c['rotation_mode'],c['declared_curve_count']) for c in r['clips']],r['errors'],flush=True)
  out.mkdir(parents=True,exist_ok=True);(out/'report.json').write_text(json.dumps({'rows':rows},indent=2)+'\n')
 if __name__=='__main__':
