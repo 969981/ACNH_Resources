@@ -4,6 +4,7 @@ on:
     branches: [3.0.3_Unpack]
     paths:
       - 'Scripts/acnh303_remake_audit.py'
+      - 'Scripts/acnh303_remake_codec.py'
       - 'Scripts/acnh303_item_capability_v15.py'
       - 'Scripts/acnh303_item_capability_v17.py'
       - 'Scripts/acnh303_adb_native_xrefs.py'
@@ -52,8 +53,9 @@ jobs:
       - run: python Scripts/acnh303_item_capability_core.py --root . --out artifacts/capability
       - run: python Scripts/acnh303_remake_audit.py --root . --out artifacts/remake
       - run: python Scripts/acnh303_codec_vectors.py artifacts/capability/item_special_denominations.json artifacts/codec_vectors.json
-      - run: dotnet run --project sdk/item-codec/csharp/ItemCodec.csproj -c Release -- artifacts/codec_vectors.json
-      - run: node sdk/item-codec/typescript/test.ts artifacts/codec_vectors.json
+      - run: python Scripts/acnh303_remake_codec.py artifacts/remake_vectors.json
+      - run: dotnet run --project sdk/item-codec/csharp/ItemCodec.csproj -c Release -- artifacts/codec_vectors.json artifacts/remake_vectors.json
+      - run: node sdk/item-codec/typescript/test.ts artifacts/codec_vectors.json artifacts/remake_vectors.json
       - run: python Scripts/acnh303_item_capability_v15.py --base artifacts/capability --audit artifacts/remake --out artifacts/capability-v15
       - run: python Scripts/acnh303_item_capability_v15.py --base artifacts/capability --audit artifacts/remake --out artifacts/capability-v16 --v16
       - run: python -m pip install lz4==4.4.4 capstone==5.0.6
@@ -80,4 +82,5 @@ jobs:
           path: |
             artifacts/remake/
             artifacts/codec_vectors.json
+            artifacts/remake_vectors.json
           if-no-files-found: error
