@@ -19,7 +19,7 @@ TARGETS = (0x01B14730,0x0277E788,0x0277E8B4,0x0277E9E0,0x016E49E4,
            0x01A5A3E8,0x01A59500,0x01B14990,0x01AF2610,0x0277D6C4,
            0x01AED730,0x01AF28AC,0x01AF2E60,0x02806010,0x0277D7B4,
            0x01B032D0,0x02582D8C,0x02583354,0x01B04F00,0x028BCB18,
-           0x02813DF0,0x0277C210,0x01ADAB50,0x01AFD600,0x01AFCFA0,0x01AE4D10,0x01AFA2DC,0x01AFC110,0x01B09F44,0x01AEDF10,0x027FF9E0,0x01AD7260,0x01AF4C7C,0x01AFDCC4,0x01AFDD70,0x01AFDE50,0x01B006B0)
+           0x02813DF0,0x0277C210,0x01ADAB50,0x01AFD600,0x01AFCFA0,0x01AE4D10,0x01AFA2DC,0x01AFC110,0x01B09F44,0x01AEDF10,0x027FF9E0,0x01AD7260,0x01AF4C7C,0x01AFDCC4,0x01AFDD70,0x01AFDE50,0x01B006B0,0x01AE4840,0x03853B94)
 def sha(b): return hashlib.sha256(b).hexdigest()
 def run(root,out):
     import acnh303_r100_nso_decode as dec
@@ -205,9 +205,9 @@ def run(root,out):
     for va in (0x01A7B568,0x01A7BB88,0x01A92C60,0x01A92D60,0x01A966E8,0x01A96704,0x01A970E8,0x01A97104):
         parameter_windows.append({"site_va":hex(va),"instructions":window(va-BASE,128,160)})
     parameter_chains={}
-    for name,lo,hi in (("outfit",0x01A7AF00,0x01A7B590),("six_type",0x01A95D00,0x01A96710),("remake_capability",0x01AAC400,0x01AAD3AC),("remake_capability_cold",0x01AADE40,0x01AAE350)):
+    for name,lo,hi in (("outfit",0x01A7AF00,0x01A7B590),("six_type",0x01A95D00,0x01A96710),("remake_capability",0x01AAC400,0x01AAD3AC),("remake_capability_cold",0x01AADE40,0x01AAE350),("remake_eleven",0x01AAD3AC,0x01AAD5A0),("remake_eleven_full",0x01AAD5A0,0x01AADE40)):
         parameter_chains[name]=window(lo-BASE,0,hi-lo)
-    variant_calls={hex(a):[{"site_va":b["site_va"],"instructions":window(int(b["site_va"],16)-BASE,16,80)} for b in branches if int(b["target_va"],16)==a] for a in (0x01AFD600,0x01AD7260,0x01AFCFA0,0x01AF4C7C,0x01ADAB50,0x01AFDCC4,0x01AFDD70,0x01AFDE50,0x01B006B0)}
+    variant_calls={hex(a):[{"site_va":b["site_va"],"instructions":window(int(b["site_va"],16)-BASE,16,80)} for b in branches if int(b["target_va"],16)==a] for a in (0x01AFD600,0x01AD7260,0x01AFCFA0,0x01AF4C7C,0x01ADAB50,0x01AFDCC4,0x01AFDD70,0x01AFDE50,0x01B006B0,0x01AE4840,0x03853B94)}
     mode_refs=parameter_globals["0x4bc02e0"]["references"]
     for x in mode_refs:
         print("ADB_REMAKE_MODE_REF",json.dumps(x,separators=(",",":")))
