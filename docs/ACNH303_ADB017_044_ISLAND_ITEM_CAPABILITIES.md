@@ -478,3 +478,24 @@ ADB-088 双原版字符串域已验收；ADB-089 静态数量模型通过；ADB-
 实际 [46220962545](https://github.com/969981/ACNH_Resources/actions/runs/46220962545) success，artifact [15293712584](https://github.com/969981/ACNH_Resources/actions/runs/46220962545/artifacts/15293712584)，2280720 bytes，SHA256 f6b6638d7bb2a667c588539b2a91c0eb881972845b341dce3bb5ada63bdcd05c；SQLite SHA256 2cbb4362d5f66801e419e4cf86e99f519c88faffccecf47b965c8d6b80c27cf4。实际manifest：opaque 10808、ordinary_count_low_byte_conditional 252、denomination_id_lookup_only 118；8条字段证据；118个面额索引全量核验；13335个普通堆叠算术组合保持通过；runtime字段仍全部NULL、enabled=0。此次未独立解包SQLite，仅验收CI实际日志/产物元数据。
 
 ADB-085大头菜静态写入链增强、Money待闭合；ADB-086动作资源/空间检查已追至下层，地图实际移除待确认；ADB-091/092部分位域确定，业务命名未知；ADB-093 Python离线参考模块已通过CI，C#/TypeScript SDK及商城/编辑器/机器人接入未实施；ADB-094 V1.4 CI通过。下一阶段优先核对01ADAB50的源表与C89FB7AF、01AFD600指针分支、ItemRemake参数与包装/变种语义；确认钱袋实际写入和地图事务；以同一JSON规则及测试向量生成跨语言SDK。原版资源、生产网站和机器人保持不变。
+
+
+## 14. 第九轮：ItemRemake 引用闭合、ItemOutfitInfo 候选源及跨语言编解码（2026-11-29）
+
+### 14.1 ADB-096 全量原始改造记录关联
+
+实际 CI [46221510732](https://github.com/969981/ACNH_Resources/actions/runs/46221510732) success；产物 [15293913376](https://github.com/969981/ACNH_Resources/actions/runs/46221510732/artifacts/15293913376)，151466 bytes，SHA256 51c3176a49a9e0ba30abd7cd73e62e1c0f6673212a3d9a63e139843e5c2b3c1c。新增Scripts/acnh303_remake_audit.py，以原始BCSV字节验证ItemParam CB5EB33F（offset276/u16）与ItemRemake 54706054（offset80/u16）之间引用。11178条道具中9393条为65535哨兵，1785条有引用，覆盖全部1306条ItemRemake，缺失0。原始ItemRemake BCSV SHA256 2de2e462e8d62ff630d8b242b7d96ebb2e1b3451c1e9add813e4bd23ae528697。输出remake_reference_audit.json及remake_reference_rows.json，包含双方行SHA256与选择器原始值。引用存在不等价于实机可改造。
+
+01AFCFA0 从ItemParam读取CB5EB33F、排除-1、在DAT_0532A7C8对象按ID查记录，再读取0CB402A3低字节（signed char）；值<8则返回值+1，否则返回0。1306行原始u16分布：255=1046，1=6，2=19，3=38，4=47，5=23，6=32，7=95。255的低字节为-1，候选返回0；其余选择器仅保存原始值和条件算术结果，不能认定是颜色数量或家具改造类型。未复核所有运行时回退分支。
+
+### 14.2 ADB-095 162行来源候选、另一个六项参数分派
+
+全量扫描BCSV元数据，ItemOutfitInfo同时满足162行与C89FB7AF字段（offset143）。CSV width_hint=5是推断宽度，01ADAB50实际读取u16再清除bit0；因此下一版从原始BCSV读取前2字节而不是按5字节整数解释。01ADAB50消费04BC0148→DAT_05326AF0的162类映射，并从DAT_0532A7A0取参数记录。01AFD600则使用另一个04BC0288→DAT_05327160映射，检查枚举<6，case1受类别CanFtr门控，case2调用01AE4D10，case3受类别0xA8或0x61门控，case4类别0x78返回record+6，case5类别0x9D返回record+4；其他分支返回NULL。两种枚举域不可混淆。尚未完整恢复6项枚举的名称和原版初始化写入者。
+
+原版专项 [46221550290](https://github.com/969981/ACNH_Resources/actions/runs/46221550290) success。实际日志中的有界地址形成引用候选：04BC0148及其数据别名90，04BC0288及其数据别名11，DAT_0532A7A0及+8为36，DAT_0532A7C8及+8为21。候选包括01A7B568/01A7BB88（162类）、01A92C60/01A92D60/01A966E8/01A96704/01A970E8/01A97104（六项类别），不能直接将引用计数当成写入者数量。后续按原始指令窗口验证hash域、数组填充及类型字符串。
+
+### 14.3 ADB-098～100 跨语言离线SDK已实际验收
+
+新增sdk/item-codec/csharp/ItemRecord.cs、ItemCodec.csproj及Program.cs；sdk/item-codec/typescript/item-record.ts及test.ts。Python生成统一测试向量Scripts/acnh303_codec_vectors.py，真实V1.4数据库作为118面额的来源。CI46221510732实际输出vectors 4 203 121；C# vectors passed: 328，TypeScript vectors passed: 328。四组原始记录往返、197个有效普通数量、6个拒绝场景、118种面额及3种无效查询；Python生成向量和自测通过。数量接口要求显式instanceEligible参数，保留其余字节，无实时内存/地图/存档写入。当前为参考实现，C#以net8.0测试工程验收，TypeScript以Node24执行类型剥离模式测试，未独立进行tsc类型检查或发布NuGet/npm包，生产接入未实施。V1.4仍为当前主数据库，未发布V1.5。
+
+扩展ItemOutfitInfo原始BCSV审计提交8b92ab0，首次工作流46221613069失败，之后778dd66补充稀疏检出ItemOutfitInfo.csv及原版bcsv；[46221625710](https://github.com/969981/ACNH_Resources/actions/runs/46221625710) 当前待验收。追加审计会读取143起5字节、验证CSV hex表示、以实际u16记录native_mask，并对ItemParam各4字节列统计英/日标签CRC匹配数。只将CRC覆盖作为候选证据，不自动认定运行时关联。仍未独立解压产物或进行实机验证，地图移除、铃钱原生写入与包装业务语义尚未闭合。
