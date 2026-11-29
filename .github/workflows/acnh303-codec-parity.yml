@@ -11,6 +11,7 @@ on:
       - 'Scripts/acnh303_item_variant_core.py'
       - 'Scripts/acnh303_variant_source_audit.py'
       - 'Scripts/acnh303_variant_v11_candidate.py'
+      - 'Scripts/acnh303_variant_v111_candidate.py'
       - 'Scripts/acnh303_adb_native_xrefs.py'
       - 'Scripts/acnh303_codec_vectors.py'
       - 'Scripts/acnh303_item_record_codec.py'
@@ -80,6 +81,12 @@ jobs:
       - run: python Scripts/acnh303_item_variant_core.py --root . --base artifacts/capability-v18 --native artifacts/native --out artifacts/variant-v1
       - run: python Scripts/acnh303_variant_source_audit.py --root . --out artifacts/variant-locale
       - run: python Scripts/acnh303_variant_v11_candidate.py --root . --base artifacts/capability-v18 --variant artifacts/variant-v1 --locale artifacts/variant-locale --out artifacts/variant-v11-candidate
+      - run: python Scripts/acnh303_variant_v111_candidate.py --root . --src artifacts/variant-v11-candidate --out artifacts/variant-v111-candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-item-variant-core-v1.1.1-candidate
+          path: artifacts/variant-v111-candidate/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: acnh303-item-variant-core-v1.1-candidate
