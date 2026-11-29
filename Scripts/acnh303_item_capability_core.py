@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ADB ItemCapabilityCore V1.2: ROM static rules and separate delivery policy.
+"""ADB ItemCapabilityCore V1.3: ROM static rules and separate delivery policy.
 
 Never equates CanPut with pickup. Kind association uses original label CRC32.
 Inputs are checked against raw BCSV; outputs are new files, not ROM edits.
@@ -22,6 +22,7 @@ FLAGS = ("CanBury", "CanEat", "CanFtr", "CanGift", "CanNpcBirthdayPresent",
     "CanNpcPresent", "CanPlant", "CanPut", "CanPutWallAndFloor", "CanSell",
     "CanSellSimple", "CanSetChest", "CanSetCloset", "CanSetInTrashBox",
     "CanSetItem", "CanUsePhotoStudio", "CantTakeOver", "IsCollectAchievement")
+LABEL_JP = "hash_036E8EBE"
 KIND_HASH = "hash_5270EB75"
 SECONDARY = "hash_0CE69142"  # raw u16, meaning unresolved
 PRICE = "hash_718B024D"  # CRC32("Price s32")
@@ -145,7 +146,33 @@ def item_record(r, kinds, crc_index):
             "source_row_index":int(r["_row_index"]), "source_row_offset":int(r["_row_offset_raw"]),
             "source_row_sha256":r["_row_sha256"], **dict.fromkeys(RUNTIME)}
 
+def ordinary_merge_model(a,b,limit,compatible=True):
+    """Static arithmetic model only; no record identity or runtime validation."""
+    if not compatible or not 2<=limit<=255 or not 1<=a<=limit or not 1<=b<=limit:
+        return None
+    total=a+b
+    # Native 01AF4104 compares low bytes; refuse overflow rather than infer.
+    if total>255:return None
+    return min(total,limit),max(0,total-limit)
+
+def stack_model_selftest():
+    for limit in (3,5,10,30,50,99):
+        for a in range(1,limit+1):
+            for b in range(1,limit+1):
+                first,second=ordinary_merge_model(a,b,limit)
+                assert first+second==a+b and 1<=first<=limit and 0<=second<=limit
+                assert first==min(a+b,limit)
+                assert first-1 in range(limit)
+                if second:assert second-1 in range(limit)
+        assert ordinary_merge_model(0,1,limit) is None
+        assert ordinary_merge_model(1,limit+1,limit) is None
+        assert ordinary_merge_model(1,1,limit,False) is None
+    assert ordinary_merge_model(1,1,-1) is None
+    assert ordinary_merge_model(1,1,0) is None
+    assert ordinary_merge_model(255,1,255) is None
+
 def selftest():
+    stack_model_selftest()
     flags = {x:0 for x in FLAGS}
     flags["CanSetItem"] = 1
     kinds = {"Fish":{"flags":flags,"stack_s16":0}, "Ftr":{"flags":flags,"stack_s16":0},
@@ -178,10 +205,17 @@ def jsonwrite(p, o):
 
 def run(root,out):
     root, out = root.resolve(),out.resolve()
-    kr, ks = load_table(root,"ItemKind",189,152,{ID:2,LABEL:"text",STACK:2,SECONDARY:2,**{flag_hash(n):1 for n in FLAGS}})
+    kr, ks = load_table(root,"ItemKind",189,152,{ID:2,LABEL:"text",LABEL_JP:"text",STACK:2,SECONDARY:2,**{flag_hash(n):1 for n in FLAGS}})
     ir, ins = load_table(root,"ItemParam",11178,548,{ID:2,KIND:"text",NAME:"text",KIND_HASH:4,PRICE:4})
     kinds = {r[LABEL]:rule_record(r) for r in kr}
     assert len(kinds)==189
+    enum_rows=[{"bcsv_row_index":int(r["_row_index"]),"english_label":r[LABEL],
+                "japanese_label":r[LABEL_JP],"english_crc32":label_crc(r[LABEL]),
+                "japanese_crc32":label_crc(r[LABEL_JP]),"kind_id":int(r[ID])} for r in kr]
+    assert len({x["english_crc32"] for x in enum_rows})==189
+    assert len({x["japanese_crc32"] for x in enum_rows})==189
+    assert [(x["bcsv_row_index"],x["english_label"]) for x in enum_rows if x["english_label"] in ("Money","Turnip","TurnipExpired")]==[(89,"Turnip"),(90,"TurnipExpired"),(134,"Money")]
+    stack_model_selftest()
     secondary_counts=collections.Counter(int(k["raw_fields"][SECONDARY]) for k in kinds.values())
     assert sum(secondary_counts.values())==189
     idx = kind_crc_index(kinds)
@@ -262,6 +296,9 @@ def run(root,out):
           secondary_capacity_raw_u16 INTEGER NOT NULL CHECK(secondary_capacity_raw_u16 BETWEEN 0 AND 65535),
           special_drop_candidate INTEGER NOT NULL CHECK(special_drop_candidate IN (0,1)),
           runtime_verified INTEGER NOT NULL CHECK(runtime_verified=0));
+        CREATE TABLE item_kind_label_domain(bcsv_row_index INTEGER PRIMARY KEY, english_label TEXT UNIQUE NOT NULL REFERENCES item_kind_rule(label),
+          japanese_label TEXT UNIQUE NOT NULL, english_crc32 INTEGER UNIQUE NOT NULL,
+          japanese_crc32 INTEGER UNIQUE NOT NULL, kind_id INTEGER UNIQUE NOT NULL);
         CREATE TABLE native_static_evidence(evidence_id TEXT PRIMARY KEY, function_va TEXT NOT NULL,
           field_crc32 TEXT, interpretation TEXT NOT NULL, evidence_level TEXT NOT NULL CHECK(evidence_level='NATIVE_STATIC'));
         CREATE INDEX static_special_drop_idx ON item_static_behavior_profile(special_drop_candidate);
@@ -283,8 +320,11 @@ def run(root,out):
             [(x["item_id"],x["base_kind"],x["static_can_set_chest"],x["static_can_gift"],
               x["ordinary_stack_rule_positive"],x["secondary_capacity_raw_u16"],
               x["special_drop_candidate"],x["runtime_verified"]) for x in profiles])
+        db.executemany("INSERT INTO item_kind_label_domain VALUES (?,?,?,?,?,?)",
+            [(x["bcsv_row_index"],x["english_label"],x["japanese_label"],x["english_crc32"],x["japanese_crc32"],x["kind_id"]) for x in enum_rows])
         db.executemany("INSERT INTO native_static_evidence VALUES (?,?,?,?,?)",evidence)
         db.commit()
+        assert db.execute("SELECT count(*) FROM item_kind_label_domain").fetchone()[0]==189
         assert db.execute("SELECT count(*) FROM item_static_behavior_profile").fetchone()[0]==11178
         assert db.execute("SELECT count(*) FROM item_static_behavior_profile WHERE special_drop_candidate=1").fetchone()[0]==548
         assert db.execute("SELECT count(*) FROM item_static_behavior_profile WHERE runtime_verified<>0").fetchone()[0]==0
@@ -304,10 +344,12 @@ def run(root,out):
         jsonwrite(p/"item_special_drop_candidates_v1.json",special)
         jsonwrite(p/"native_static_evidence_v1.json",[
             dict(zip(("evidence_id","function_va","field_crc32","interpretation","evidence_level"),x)) for x in evidence])
-        summary={"schema":"acnh-item-capability-core-v1.2","game_version":"3.0.3",
+        jsonwrite(p/"item_kind_label_domains_v1.json",enum_rows)
+        summary={"schema":"acnh-item-capability-core-v1.3","game_version":"3.0.3",
             "item_count":len(items),"kind_count":len(kinds),"kind_associations":dict(assoc),
             "kind_used_count":186,"kind_unresolved":0,"kind_join_field":KIND_HASH,
             "secondary_capacity_kind_raw_counts":dict(secondary_counts),
+            "kind_label_domain_count":len(enum_rows),"ordinary_stack_model_cases":sum(n*n for n in (3,5,10,30,50,99)),
             "static_behavior_profile_count":len(profiles),"special_drop_candidate_count":len(special),
             "native_static_evidence_count":len(evidence),
             "static_chest_counts":dict(collections.Counter(x["static_can_set_chest"] for x in profiles)),
