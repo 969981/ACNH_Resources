@@ -12,6 +12,7 @@ on:
       - 'Scripts/acnh303_variant_source_audit.py'
       - 'Scripts/acnh303_variant_v11_candidate.py'
       - 'Scripts/acnh303_variant_v111_candidate.py'
+      - 'Scripts/acnh303_variant_v112_candidate.py'
       - 'Scripts/acnh303_adb_native_xrefs.py'
       - 'Scripts/acnh303_codec_vectors.py'
       - 'Scripts/acnh303_item_record_codec.py'
@@ -33,6 +34,10 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Scripts/
+            /derived/3.0.3/ghidra12.2/c/e3/01afe3e0.c
+            /derived/3.0.3/ghidra12.2/c/3a/01ae3a80.c
+            /derived/3.0.3/ghidra12.2/c/ee/01afee38.c
+            /derived/3.0.3/ghidra12.2/c/ee/01afeef4.c
             /derived/3.0.3/ghidra12.2/c/32/01ae3210.c
             /derived/3.0.3/ghidra12.2/c/3b/01ae3bc0.c
             /e10617820db06889e1638499478da0de_NCA/1/Message/String_*.sarc.zs
@@ -82,6 +87,12 @@ jobs:
       - run: python Scripts/acnh303_variant_source_audit.py --root . --out artifacts/variant-locale
       - run: python Scripts/acnh303_variant_v11_candidate.py --root . --base artifacts/capability-v18 --variant artifacts/variant-v1 --locale artifacts/variant-locale --out artifacts/variant-v11-candidate
       - run: python Scripts/acnh303_variant_v111_candidate.py --root . --src artifacts/variant-v11-candidate --out artifacts/variant-v111-candidate
+      - run: python Scripts/acnh303_variant_v112_candidate.py --root . --src artifacts/variant-v111-candidate --native artifacts/native --out artifacts/variant-v112-candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-item-variant-core-v1.1.2-candidate
+          path: artifacts/variant-v112-candidate/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: acnh303-item-variant-core-v1.1.1-candidate
