@@ -1,0 +1,59 @@
+name: ACNH 3.0.3 Remake and cross-language item codec
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_remake_audit.py'
+      - 'Scripts/acnh303_codec_vectors.py'
+      - 'Scripts/acnh303_item_record_codec.py'
+      - 'Scripts/acnh303_item_capability_core.py'
+      - 'sdk/item-codec/**'
+      - '.github/workflows/acnh303-codec-parity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/acnh303_item_capability_core.py
+            /Scripts/acnh303_item_record_codec.py
+            /Scripts/acnh303_remake_audit.py
+            /Scripts/acnh303_codec_vectors.py
+            /sdk/item-codec/
+            /UnPack/1/Bcsv/*.json
+            /UnPack/1/Bcsv/ItemKind.csv
+            /UnPack/1/Bcsv/ItemParam.csv
+            /UnPack/1/Bcsv/ItemRemake.csv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemKind.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemRemake.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python Scripts/acnh303_item_capability_core.py --selftest
+      - run: python Scripts/acnh303_item_capability_core.py --root . --out artifacts/capability
+      - run: python Scripts/acnh303_remake_audit.py --root . --out artifacts/remake
+      - run: python Scripts/acnh303_codec_vectors.py artifacts/capability/item_special_denominations.json artifacts/codec_vectors.json
+      - run: dotnet run --project sdk/item-codec/csharp/ItemCodec.csproj -c Release -- artifacts/codec_vectors.json
+      - run: node sdk/item-codec/typescript/test.ts artifacts/codec_vectors.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-remake-codec-parity
+          path: |
+            artifacts/remake/
+            artifacts/codec_vectors.json
+          if-no-files-found: error
