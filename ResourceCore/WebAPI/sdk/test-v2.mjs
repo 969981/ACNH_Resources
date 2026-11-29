@@ -5,7 +5,7 @@ const meta=await api.villagerV2Meta();assert.equal(meta.villagers,417);
 let total=0;
 for(let after=-1;;){
  const p=await api.villagersV2({after_id:after,limit:100});
- for(const v of p.items){total++;const d=await api.villagerV2(v.id);assert.equal(d.id,v.id);assert.equal(d.locales.length,14);assert.equal(d.default_items.length,6);assert.equal(d.preferences.length,6);assert.equal(d.can_adopt,null);assert.equal(d.house.music_item_id,null)}
+ for(const v of p.items){total++;const d=await api.villagerV2(v.id);assert.equal(d.id,v.id);assert.equal(d.locales.length,14);assert.equal(d.default_items.length,6);assert.equal(d.preferences.length,6);assert.equal(d.can_adopt,null);if(meta.room_items_available){assert(d.house.music_item_id!==null);assert(d.room_items.some(x=>x.role==='room_music'&&x.item_id===d.house.music_item_id))}else{assert.equal(d.house.music_item_id,null);assert.equal(d.room_items.length,0)};if(meta.room_items_available&&meta.motto_available){assert(d.motto);assert(d.locales.every(x=>x.motto))}}
  if(p.next_after_id===null)break;assert(p.next_after_id>after);after=p.next_after_id;
 }
 assert.equal(total,417);
