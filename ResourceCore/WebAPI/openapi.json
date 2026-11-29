@@ -1,0 +1,1868 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ACNH ResourceCore Catalog API",
+    "version": "1.0.0-preview",
+    "description": "Read-only 3.0.3 catalog. Raw flags and candidate quantity are not runtime proof. Null means unknown, never permission. No order or listing mutation endpoints."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8765",
+      "description": "Local reference server"
+    }
+  ],
+  "paths": {
+    "/v1/meta": {
+      "get": {
+        "operationId": "getMeta",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/categories": {
+      "get": {
+        "operationId": "getCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Categories"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/items": {
+      "get": {
+        "operationId": "listItems",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CNzh",
+                "TWzh",
+                "JPja",
+                "USen",
+                "EUen",
+                "KRko",
+                "EUde",
+                "EUfr",
+                "EUes",
+                "EUit",
+                "EUnl",
+                "EUru",
+                "USes",
+                "USfr"
+              ],
+              "default": "CNzh"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "after_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": -1,
+              "maximum": 65535,
+              "default": -1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ui",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "series",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quantity_mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ordinary_stack_guarded",
+                "non_stack_guard_returns_one",
+                "nominal_id"
+              ]
+            }
+          },
+          {
+            "name": "has_image",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "name": "dlc_route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "name": "collaboration",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sanrio",
+                "mario",
+                "lego",
+                "zelda",
+                "splatoon",
+                "pocket_camp"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/items/{id}": {
+      "get": {
+        "operationId": "getItem",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CNzh",
+                "TWzh",
+                "JPja",
+                "USen",
+                "EUen",
+                "KRko",
+                "EUde",
+                "EUfr",
+                "EUes",
+                "EUit",
+                "EUnl",
+                "EUru",
+                "USes",
+                "USfr"
+              ],
+              "default": "CNzh"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/villagers": {
+      "get": {
+        "operationId": "listVillagers",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CNzh",
+                "TWzh",
+                "JPja",
+                "USen",
+                "EUen",
+                "KRko",
+                "EUde",
+                "EUfr",
+                "EUes",
+                "EUit",
+                "EUnl",
+                "EUru",
+                "USes",
+                "USfr"
+              ],
+              "default": "CNzh"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "after_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": -1,
+              "maximum": 65535,
+              "default": -1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "collaboration",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ordinary",
+                "sanrio",
+                "splatoon",
+                "zelda"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillagerPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/villagers/{id}": {
+      "get": {
+        "operationId": "getVillager",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CNzh",
+                "TWzh",
+                "JPja",
+                "USen",
+                "EUen",
+                "KRko",
+                "EUde",
+                "EUfr",
+                "EUes",
+                "EUit",
+                "EUnl",
+                "EUru",
+                "USes",
+                "USfr"
+              ],
+              "default": "CNzh"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillagerDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recipes/{id}": {
+      "get": {
+        "operationId": "getRecipe",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CNzh",
+                "TWzh",
+                "JPja",
+                "USen",
+                "EUen",
+                "KRko",
+                "EUde",
+                "EUfr",
+                "EUes",
+                "EUit",
+                "EUnl",
+                "EUru",
+                "USes",
+                "USfr"
+              ],
+              "default": "CNzh"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Meta": {
+        "type": "object",
+        "required": [
+          "schema",
+          "game_version",
+          "runtime_verified",
+          "locales",
+          "counts"
+        ],
+        "properties": {
+          "schema": {
+            "const": "acnh-resource-core-catalog-api-v1"
+          },
+          "game_version": {
+            "type": "string"
+          },
+          "runtime_verified": {
+            "type": "boolean"
+          },
+          "locales": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CNzh",
+                "TWzh",
+                "JPja",
+                "USen",
+                "EUen",
+                "KRko",
+                "EUde",
+                "EUfr",
+                "EUes",
+                "EUit",
+                "EUnl",
+                "EUru",
+                "USes",
+                "USfr"
+              ]
+            }
+          },
+          "counts": {
+            "type": "object",
+            "required": [
+              "item",
+              "villager",
+              "recipe",
+              "image_asset"
+            ],
+            "properties": {
+              "item": {
+                "type": "integer"
+              },
+              "villager": {
+                "type": "integer"
+              },
+              "recipe": {
+                "type": "integer"
+              },
+              "image_asset": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "Categories": {
+        "type": "object",
+        "required": [
+          "web",
+          "native",
+          "ui",
+          "sources"
+        ],
+        "properties": {
+          "web": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "item_count"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "item_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "native": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "item_count"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "item_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "ui": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "item_count"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "item_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "item_count"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "item_count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Item": {
+        "type": "object",
+        "required": [
+          "id",
+          "resource_name",
+          "native_kind",
+          "raw_kind",
+          "web_category_candidate",
+          "ui_category",
+          "ui_group_crc",
+          "acquisition_source",
+          "static_unlock_flag",
+          "remake_id",
+          "furniture_group_candidate",
+          "name",
+          "name_status",
+          "img",
+          "closet_img",
+          "quantity_mode",
+          "raw_stack_limit",
+          "nominal_amount",
+          "nominal_unit",
+          "max_stack_candidate",
+          "max_stack_verified",
+          "raw_can_set_item",
+          "raw_can_put",
+          "raw_cant_take_over",
+          "can_inventory",
+          "can_pickup",
+          "can_drop",
+          "can_cross_island",
+          "can_auto_deliver",
+          "dlc_acquisition_route_candidate",
+          "collaboration_source_group",
+          "delivery_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "resource_name": {
+            "type": "string"
+          },
+          "native_kind": {
+            "type": "string"
+          },
+          "raw_kind": {
+            "type": "string"
+          },
+          "web_category_candidate": {
+            "type": "string"
+          },
+          "ui_category": {
+            "type": "string"
+          },
+          "ui_group_crc": {
+            "type": "integer"
+          },
+          "acquisition_source": {
+            "type": "string"
+          },
+          "static_unlock_flag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remake_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "furniture_group_candidate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name_status": {
+            "type": "string"
+          },
+          "img": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closet_img": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity_mode": {
+            "type": "string",
+            "enum": [
+              "ordinary_stack_guarded",
+              "non_stack_guard_returns_one",
+              "nominal_id"
+            ]
+          },
+          "raw_stack_limit": {
+            "type": "integer"
+          },
+          "nominal_amount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "nominal_unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "bell",
+              "turnip",
+              null
+            ]
+          },
+          "max_stack_candidate": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_stack_verified": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "raw_can_set_item": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "raw_can_put": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "raw_cant_take_over": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "can_inventory": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_pickup": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_drop": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_cross_island": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_auto_deliver": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "dlc_acquisition_route_candidate": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "collaboration_source_group": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "sanrio",
+              "mario",
+              "lego",
+              "zelda",
+              "splatoon",
+              "pocket_camp",
+              null
+            ]
+          },
+          "delivery_status": {
+            "type": "string",
+            "enum": [
+              "review",
+              "verified_allowed",
+              "verified_denied"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ItemDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "resource_name",
+          "native_kind",
+          "raw_kind",
+          "web_category_candidate",
+          "ui_category",
+          "ui_group_crc",
+          "acquisition_source",
+          "static_unlock_flag",
+          "remake_id",
+          "furniture_group_candidate",
+          "name",
+          "name_status",
+          "img",
+          "closet_img",
+          "quantity_mode",
+          "raw_stack_limit",
+          "nominal_amount",
+          "nominal_unit",
+          "max_stack_candidate",
+          "max_stack_verified",
+          "raw_can_set_item",
+          "raw_can_put",
+          "raw_cant_take_over",
+          "can_inventory",
+          "can_pickup",
+          "can_drop",
+          "can_cross_island",
+          "can_auto_deliver",
+          "dlc_acquisition_route_candidate",
+          "collaboration_source_group",
+          "delivery_status",
+          "contexts",
+          "recipe_ids"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "resource_name": {
+            "type": "string"
+          },
+          "native_kind": {
+            "type": "string"
+          },
+          "raw_kind": {
+            "type": "string"
+          },
+          "web_category_candidate": {
+            "type": "string"
+          },
+          "ui_category": {
+            "type": "string"
+          },
+          "ui_group_crc": {
+            "type": "integer"
+          },
+          "acquisition_source": {
+            "type": "string"
+          },
+          "static_unlock_flag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remake_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "furniture_group_candidate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name_status": {
+            "type": "string"
+          },
+          "img": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closet_img": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity_mode": {
+            "type": "string",
+            "enum": [
+              "ordinary_stack_guarded",
+              "non_stack_guard_returns_one",
+              "nominal_id"
+            ]
+          },
+          "raw_stack_limit": {
+            "type": "integer"
+          },
+          "nominal_amount": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "nominal_unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "bell",
+              "turnip",
+              null
+            ]
+          },
+          "max_stack_candidate": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_stack_verified": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "raw_can_set_item": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "raw_can_put": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "raw_cant_take_over": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "can_inventory": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_pickup": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_drop": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_cross_island": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_auto_deliver": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "dlc_acquisition_route_candidate": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "collaboration_source_group": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "sanrio",
+              "mario",
+              "lego",
+              "zelda",
+              "splatoon",
+              "pocket_camp",
+              null
+            ]
+          },
+          "delivery_status": {
+            "type": "string",
+            "enum": [
+              "review",
+              "verified_allowed",
+              "verified_denied"
+            ]
+          },
+          "contexts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "context",
+                "can_pickup",
+                "can_drop",
+                "can_carry_across_island",
+                "can_save_after_return",
+                "can_auto_deliver"
+              ],
+              "properties": {
+                "context": {
+                  "type": "string"
+                },
+                "can_pickup": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    0,
+                    1,
+                    null
+                  ]
+                },
+                "can_drop": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    0,
+                    1,
+                    null
+                  ]
+                },
+                "can_carry_across_island": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    0,
+                    1,
+                    null
+                  ]
+                },
+                "can_save_after_return": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    0,
+                    1,
+                    null
+                  ]
+                },
+                "can_auto_deliver": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    0,
+                    1,
+                    null
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "recipe_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ItemPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "next_after_id",
+          "limit"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "next_after_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "Villager": {
+        "type": "object",
+        "required": [
+          "id",
+          "res_name",
+          "name",
+          "collaboration_group",
+          "birthday",
+          "hobby_candidate",
+          "photo_item_id",
+          "poster_item_id",
+          "can_adopt",
+          "can_invite",
+          "can_amiibo_invite"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "res_name": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "collaboration_group": {
+            "type": "string",
+            "enum": [
+              "ordinary",
+              "sanrio",
+              "splatoon",
+              "zelda"
+            ]
+          },
+          "birthday": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hobby_candidate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "photo_item_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "poster_item_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "can_adopt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_invite": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_amiibo_invite": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "VillagerPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "next_after_id",
+          "limit"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Villager"
+            }
+          },
+          "next_after_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "VillagerDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "res_name",
+          "name",
+          "collaboration_group",
+          "birthday",
+          "hobby_candidate",
+          "photo_item_id",
+          "poster_item_id",
+          "can_adopt",
+          "can_invite",
+          "can_amiibo_invite",
+          "images",
+          "moveout_branches",
+          "recruitment_contexts"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "res_name": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "collaboration_group": {
+            "type": "string",
+            "enum": [
+              "ordinary",
+              "sanrio",
+              "splatoon",
+              "zelda"
+            ]
+          },
+          "birthday": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hobby_candidate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "photo_item_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "poster_item_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "can_adopt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_invite": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "can_amiibo_invite": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              0,
+              1,
+              null
+            ]
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "family",
+                "path",
+                "mapping_evidence"
+              ],
+              "properties": {
+                "family": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "mapping_evidence": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "moveout_branches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "node",
+                "valid_actor_case",
+                "target_node",
+                "graph_reaches_inducement",
+                "eligibility"
+              ],
+              "properties": {
+                "node": {
+                  "type": "integer"
+                },
+                "valid_actor_case": {
+                  "type": "integer",
+                  "enum": [
+                    0,
+                    1
+                  ]
+                },
+                "target_node": {
+                  "type": "integer"
+                },
+                "graph_reaches_inducement": {
+                  "type": "integer",
+                  "enum": [
+                    0,
+                    1
+                  ]
+                },
+                "eligibility": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    0,
+                    1,
+                    null
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "recruitment_contexts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "context",
+                "eligibility",
+                "reason"
+              ],
+              "properties": {
+                "context": {
+                  "type": "string"
+                },
+                "eligibility": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    0,
+                    1,
+                    null
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Recipe": {
+        "type": "object",
+        "required": [
+          "id",
+          "output_item_id",
+          "output_name",
+          "semantic_status",
+          "materials"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "output_item_id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "output_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "semantic_status": {
+            "type": "string"
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "slot",
+                "item_id",
+                "name",
+                "quantity_candidate",
+                "semantic_status"
+              ],
+              "properties": {
+                "slot": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "item_id": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quantity_candidate": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "semantic_status": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
