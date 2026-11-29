@@ -1,0 +1,79 @@
+name: ACNH House Curtain FSKA
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_house_curtain_fska.py
+      - .github/workflows/acnh303-house-curtain-fska.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          lfs: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing validated media dependencies
+        run: python -m pip install -r Scripts/requirements-media.txt
+      - name: Select real source shard from pinned SQLite
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15294807695/zip" > "$RUNNER_TEMP/base.zip"
+          echo "a80ec1a2c506feec83b334c2d012a1da7b6cac7fa97be0042ac069b9a6e15c87  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+          python Scripts/acnh303_villager_house_media.py select --db "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --shard ${{ matrix.shard }} --out "$RUNNER_TEMP/plan"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/plan/sources.sparse"
+      - name: Extract original FSKA curves and base poses
+        run: |
+          python Scripts/acnh303_house_curtain_fska.py --root . --plan "$RUNNER_TEMP/plan/plan.json" --out "$RUNNER_TEMP/media"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: house-curtain-fska-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/media/
+          if-no-files-found: error
+  aggregate:
+    runs-on: ubuntu-latest
+    needs: decode
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: house-curtain-fska-*
+          path: media
+      - run: |
+          python - <<'PY'
+          import json,collections
+          from pathlib import Path
+          rows=[r for p in Path('media').glob('house-curtain-fska-*/report.json') for r in json.loads(p.read_text())['rows']]
+          assert len(rows)==len({r['path'] for r in rows})==101
+          clips=[c for r in rows for c in r['clips']]
+          bones=[b for c in clips for b in c['bones']]
+          curves=[c for b in bones for c in b['curves']]
+          summary={'walls':101,'clips':len(clips),'errors':sum(len(r['errors']) for r in rows),'clip_names':dict(collections.Counter(c['name'] for c in clips)),'frame_counts':dict(collections.Counter(c['frame_count'] for c in clips)),'rotation_modes':dict(collections.Counter(c['rotation_mode'] for c in clips)),'bones':len(bones),'bone_names':dict(collections.Counter(b['name'] for b in bones)),'curve_count':len(curves),'curve_modes':dict(collections.Counter(c['mode'] for c in curves)),'targets':dict(collections.Counter(c['target'] for c in curves)),'keyframes':sum(c['keyframe_count'] for c in curves),'cubic_segments':sum(c.get('static_cubic_segments',0) for c in curves),'max_scaled_endpoint_residue':max((c.get('scaled_endpoint_residue',0) for c in curves),default=0),'native_runtime_verified':False,'rows':rows}
+          Path('house_curtain_fska_report.json').write_text(json.dumps(summary,indent=2)+'\n')
+          print({k:v for k,v in summary.items() if k!='rows'})
+          assert summary['errors']==0 and len(clips)==202
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: house-curtain-fska-report
+          path: house_curtain_fska_report.json
