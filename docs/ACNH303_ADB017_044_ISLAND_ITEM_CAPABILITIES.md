@@ -573,3 +573,12 @@ Ftr包含Ftr/Counter/Pillar/Gyroid/Bromide/Poster/DoorDeco/EventObjFtr；Tool包
 0fcf2b0新增Scripts/acnh303_item_capability_v17.py；97cd308接入同一工作流，以实际匹配原版NSO/ELF生成adb_native_focus.json及summary，硬断言Build ID及四域原版标签逐行一致、各域CRC32唯一；校验V1.6输入manifest所有文件SHA。只有通过这些检查才将11178条outfit引用的native_enum_order_verified置1，outfit_item_join_verified=true为静态证据而非实机。新增remake_selector_profile 1306行、remake_selector_profiles.json、native_parameter_domain_proof.json，并验证1785条引用全部可关联选择器、SQLite integrity_check/foreign_key_check、enabled仍0。未写具名颜色/图案接口。
 
 实际[46223530058](https://github.com/969981/ACNH_Resources/actions/runs/46223530058) success；artifact [15294544385](https://github.com/969981/ACNH_Resources/actions/runs/46223530058/artifacts/15294544385)，3739612 bytes，SHA256 603a18465dccb84961c38e3960182cc5044209fde6ec216946279afa54466987；SQLite SHA256 a00e7efdd81b3fe1f87d039a0b31e63c4e5f4fadde947de08c814226d52e9af3；native_focus SHA256 9c3f55a814ff842ad62a38ba64e71a1915bc71dedaa77d0d4cf14a2babe3bcb4。原版四域162+162+6+6已在同流水线验证。V1.5/V1.6同批保留。未独立解压产物、未正式Release、未实机验证或修改商城/机器人。下一阶段追01AFDCCx/01AFDD70/01AFDE50各完整函数起始地址、模式0/1/2的业务输入、自定义图案边界及服装互斥消费者；原版铃钱写入、地图删除和包装仍待闭合。
+
+
+## 18. 第十三轮：改造模式写入、编号归一化及跨语言参考实现（2026-11-29）
+
+- 01AFDCC4完整函数：B选择器非零，输入为0或signed输入小于B数量；先清模式bits3..4，再要求输入高16位为0、B非零、参数指针非NULL，写bits5..12。原版存在先改模式后失败的路径，不等价于原子操作。
+- 01AFDD70：B非零，01B006B0返回2，signed输入<256；写模式1，再检查高16位及B/指针，写低8位到bits5..12。不能仅凭bit模式命名具体图案类别。
+- 01AFDE50：排除原版PTR_DAT_04BB3170所指哨兵（实际值尚未提取），B非零且01B006B0为1或2；输入u16，高5位分组、bits7..10子类型、低7位编号。00706E58初始化32项顺序0..31的分组列表；分组26、子类型2、低7位<9的路径模式2且附加值=100+低7位（加0xC80）；其他路径要求(input & 0x7C)<=99，等价低7位0..99，写模式2和低7位。上述只是静态编号转换，不证明图案实际存在/已解锁。原版可能先改模式后返回失败，离线SDK刻意仅建模正常成功路径及拒绝，不复制部分副作用。
+- 01B006B0经ItemParam CB5EB33F取得ItemRemake记录，04BC02E0映射表读取u16<3，失败回退0。0253c13的[46224654675](https://github.com/969981/ACNH_Resources/actions/runs/46224654675) success；04BC02E0数据别名05327170/05327178，01AAD384读取count并边界检查、01AAD3A0取对象、01AAD3A4取data、01AAD3A8 STRH W9,[X10,W8,SXTW#1]实际写入；相邻01AAD59C属于04BC02E8，不混用。01AFDCC4直接B/BL=13、01AFDD70=10、01AFDE50=10、01B006B0=12；不等价于唯一调用者数量。6b601dc追加上游01AACF00..01AAD3AC指令，[46224791826](https://github.com/969981/ACNH_Resources/actions/runs/46224791826)待验收。
+- eff3263、5c5d012、12568be新增Python/C#/TypeScript离线RemakeCodec，显式instance eligible、B数量1..8、能力0..2由调用者提供，模式0值0..B-1、模式1能力2且0..255、模式2能力1/2且普通0..99或显式special 0..8归一化到100..108。只修改word mask0x1FF8，保留0xE007；不接受mode3，不构造原生图案ID、不直接修改8字节道具或游戏。d02c57c/813f140增加两端测试，56ce260接入CI。46224760824的Python/C#/TypeScript测试步骤已通过，最终上传及完整工作流当时尚未结束。当前V1.7仍为正式已验收数据库，V1.8暂不构建，待三项能力表字段和原版标签闭合后再纳入逐条改造profile。生产商城/机器人、原版资源未修改，未实机验证。
