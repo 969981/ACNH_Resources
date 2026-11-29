@@ -7,6 +7,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit,parse_qs
 SCHEMA='acnh-resource-core-catalog-api-v1'
 BASE_SHA='7e123dfb12a82d0f60923912856299e66efa7ee0c3d1eafcf72926491c52ad76'
+COLLAB_SOURCES={'sanrio':tuple('SanrioCollabo'+(str(i) if i>1 else '') for i in range(1,7)),'mario':('MarioCollabo',),'lego':('NESTCollabo',),'zelda':('ZeldaCollabo',),'splatoon':('SplatoonCollabo',),'pocket_camp':('DeliveryPocketCamp',)}
+COLLAB_BY_SOURCE={s:k for k,v in COLLAB_SOURCES.items() for s in v}
 LOCALES='CNzh TWzh JPja USen EUen KRko EUde EUfr EUes EUit EUnl EUru USes USfr'.split()
 class BadRequest(ValueError): pass
 def connect(path):
@@ -28,6 +30,7 @@ ITEM="""SELECT i.id,i.resource_name,c.native_kind,c.raw_kind,c.web_category_cand
 VILLAGER="""SELECT v.id,v.res_name,l.name,v.collaboration_group,v.birthday,v.hobby_candidate,v.photo_item_id,v.poster_item_id,v.can_adopt,v.can_invite,v.can_amiibo_invite FROM villager v JOIN villager_locale l ON l.villager_id=v.id AND l.locale=?"""
 def enrich_item(r):
  # No generic legacy type/count: quantity is a definition, not an order request.
+ r['collaboration_source_group']=COLLAB_BY_SOURCE.get(r['acquisition_source'])
  r['delivery_status']='review' if r['can_auto_deliver'] is None else 'verified_allowed' if r['can_auto_deliver']==1 else 'verified_denied'
  return r
 def page(db,sql,params,alias,opts,transform=lambda x:x):
@@ -47,11 +50,15 @@ def dispatch(db,path,opts):
   return {'web':rows(db,'SELECT web_category_candidate AS key,COUNT(*) AS item_count FROM item_catalog GROUP BY 1 ORDER BY 1'),'native':rows(db,'SELECT native_kind AS key,COUNT(*) AS item_count FROM item_catalog GROUP BY 1 ORDER BY 1'),'ui':rows(db,'SELECT ui_category AS key,COUNT(*) AS item_count FROM item_catalog GROUP BY 1 ORDER BY 1'),'sources':rows(db,'SELECT acquisition_source AS key,COUNT(*) AS item_count FROM item_catalog GROUP BY 1 ORDER BY 1')}
  if path=='/v1/items':
   filters={'category':'c.web_category_candidate','kind':'c.native_kind','ui':'c.ui_category','source':'c.acquisition_source','series':'g.original_enum_name','quantity_mode':'q.mode'}
-  if set(opts)-common-set(filters)-{'has_image','dlc_route'}:raise BadRequest('unknown item filter')
+  if set(opts)-common-set(filters)-{'has_image','dlc_route','collaboration'}:raise BadRequest('unknown item filter')
   sql=ITEM+' WHERE 1=1';args=[locale]
   if q:sql+=" AND (l.name LIKE ? ESCAPE '!' OR i.resource_name LIKE ? ESCAPE '!')";args.extend([like(q),like(q)])
   for k,col in filters.items():
    if k in opts:sql+=' AND '+col+'=?';args.append(opts[k])
+  if 'collaboration' in opts:
+   group=opts['collaboration']
+   if group not in COLLAB_SOURCES:raise BadRequest('unsupported collaboration source group')
+   sources=COLLAB_SOURCES[group];sql+=' AND c.acquisition_source IN ('+','.join('?' for _ in sources)+')';args.extend(sources)
   for k,col in [('has_image','m.item_image_path'),('dlc_route','d.item_id')]:
    if k in opts:sql+=' AND '+col+(' IS NOT NULL' if integer(opts[k],k,0,1) else ' IS NULL')
   return page(db,sql,args,'i',opts,enrich_item)
@@ -98,6 +105,8 @@ def selftest(path):
   assert len(seen)==11178
   assert sum(x['item_count'] for x in dispatch(db,'/v1/categories',{})['web'])==11178
   assert len(dispatch(db,'/v1/villagers',{'collaboration':'sanrio'})['items'])==6
+  for group,n in {'sanrio':79,'mario':33,'lego':20,'zelda':28,'splatoon':28,'pocket_camp':11}.items():
+   p=dispatch(db,'/v1/items',{'collaboration':group,'limit':'100'});assert len(p['items'])==n and p['next_after_id'] is None and all(x['collaboration_source_group']==group for x in p['items'])
   for loc in LOCALES:assert dispatch(db,'/v1/items',{'locale':loc,'limit':'1'})['items']
   i=min(seen);assert len(dispatch(db,'/v1/items/'+str(i),{})['contexts'])==6
   for r, in db.execute('SELECT id FROM recipe'):
