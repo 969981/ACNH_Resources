@@ -19,7 +19,7 @@ TARGETS = (0x01B14730,0x0277E788,0x0277E8B4,0x0277E9E0,0x016E49E4,
            0x01A5A3E8,0x01A59500,0x01B14990,0x01AF2610,0x0277D6C4,
            0x01AED730,0x01AF28AC,0x01AF2E60,0x02806010,0x0277D7B4,
            0x01B032D0,0x02582D8C,0x02583354,0x01B04F00,0x028BCB18,
-           0x02813DF0,0x0277C210,0x01ADAB50,0x01AFD600,0x01AFCFA0,0x01AE4D10,0x01AFA2DC,0x01AFC110,0x01B09F44,0x01AEDF10,0x027FF9E0)
+           0x02813DF0,0x0277C210,0x01ADAB50,0x01AFD600,0x01AFCFA0,0x01AE4D10,0x01AFA2DC,0x01AFC110,0x01B09F44,0x01AEDF10,0x027FF9E0,0x01AD7260,0x01AF4C7C)
 def sha(b): return hashlib.sha256(b).hexdigest()
 def run(root,out):
     import acnh303_r100_nso_decode as dec
@@ -207,6 +207,7 @@ def run(root,out):
     parameter_chains={}
     for name,lo,hi in (("outfit",0x01A7AF00,0x01A7B590),("six_type",0x01A95D00,0x01A96710)):
         parameter_chains[name]=window(lo-BASE,0,hi-lo)
+    variant_calls={hex(a):[{"site_va":b["site_va"],"instructions":window(int(b["site_va"],16)-BASE,16,80)} for b in branches if int(b["target_va"],16)==a] for a in (0x01AFD600,0x01AD7260,0x01AFCFA0,0x01AF4C7C,0x01ADAB50)}
     parameter_labels={
         "outfit_inline":extract(0x4928e80+0xbe0,162),
         "outfit_alternate":extract(relptr(0x04bbe238-BASE)+0x760,162),
@@ -217,7 +218,7 @@ def run(root,out):
     assert parameter_labels["outfit_inline"]["resolved"]==162
     assert parameter_labels["outfit_alternate"]["resolved"]==162
     assert all(parameter_labels[k]["resolved"]==6 for k in ("six_type_a","six_type_b"))
-    focused={"parameter_labels":parameter_labels,"parameter_chains":parameter_chains,"parameter_windows":parameter_windows,"parameter_globals":parameter_globals,"alternate_kind_label_table":alternate_report,"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
+    focused={"variant_calls":variant_calls,"parameter_labels":parameter_labels,"parameter_chains":parameter_chains,"parameter_windows":parameter_windows,"parameter_globals":parameter_globals,"alternate_kind_label_table":alternate_report,"kind_label_table":table_report,"kind_hash_to_writer_interval":chain,"denomination_pickup_calls":call_focus,"writer_focus":writer_focus,"schema":"acnh303-adb-native-focus-v2.1","hash_focus":focus,
              "bounded_indirect_store_candidates":indirect,
              "branch_counts":{hex(a+BASE):sum(int(x["target_va"],16)==a+BASE for x in branches) for a in sorted(targets)},
              "runtime_verified":False}
@@ -248,6 +249,10 @@ def run(root,out):
         assert table_report["japanese_order_matches"]==189 and table_report["distinct_crc32"]==189
         assert alternate_report["resolved"]==189, "alternate label extraction incomplete"
         assert alternate_report["english_order_matches"]==189 and alternate_report["distinct_crc32"]==189, "alternate domain not confirmed"
+    for name,rows in variant_calls.items():
+        print("ADB_VARIANT_SITES",json.dumps({"target":name,"sites":[r["site_va"] for r in rows]},separators=(",",":")))
+        for row in rows:
+            print("ADB_VARIANT_CALL",json.dumps({"target":name,**row},separators=(",",":")))
     for name,ins in parameter_chains.items():
         print("ADB_PARAMETER_CHAIN",json.dumps({"name":name,"instructions":ins},separators=(",",":")))
     for x in parameter_windows:
