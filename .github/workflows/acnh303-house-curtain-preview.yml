@@ -1,0 +1,57 @@
+name: ACNH House Curtain Preview
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - ResourceCore/Database/build_house_curtain_preview.py
+      - .github/workflows/acnh303-house-curtain-preview.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ResourceCore/Database/build_house_curtain_preview.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch pinned source evidence
+        run: |
+          mkdir -p "$RUNNER_TEMP/inputs"
+          cd "$RUNNER_TEMP/inputs"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15316824177/zip" > fska.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15296687126/zip" > skeleton.zip
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15317003665/zip" > browser.zip
+      - name: Validate dynamic binding and generate animated preview
+        run: python ResourceCore/Database/build_house_curtain_preview.py --inputs "$RUNNER_TEMP/inputs" --out "$RUNNER_TEMP/result"
+      - name: Cross-language numeric tests and syntax check
+        run: |
+          cd "$RUNNER_TEMP/result"
+          node curve_test.cjs
+          python - <<'PY'
+          import re,json
+          from pathlib import Path
+          html=Path('house_browser_animated.html').read_text()
+          data=json.loads(re.search(r'<script id="curtains" type="application/json">(.*?)</script>',html,re.S)[1])
+          assert data==json.loads(Path('curtain_tracks.json').read_text())
+          Path('viewer.js').write_text(re.search(r'<script>\s*(.*?)</script>',html,re.S)[1])
+          PY
+          node --check viewer.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house-curtain-preview
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
