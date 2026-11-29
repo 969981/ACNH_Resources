@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ADB ItemCapabilityCore V1.3: ROM static rules and separate delivery policy.
+"""ADB ItemCapabilityCore V1.4: ROM static rules and separate delivery policy.
 
 Never equates CanPut with pickup. Kind association uses original label CRC32.
 Inputs are checked against raw BCSV; outputs are new files, not ROM edits.
@@ -13,6 +13,7 @@ import sqlite3
 import tempfile
 import zlib
 from pathlib import Path
+import acnh303_item_record_codec as codec
 
 NCA = "e10617820db06889e1638499478da0de_NCA/1/Bcsv"
 DEC = "UnPack/1/Bcsv"
@@ -172,6 +173,7 @@ def stack_model_selftest():
     assert ordinary_merge_model(255,1,255) is None
 
 def selftest():
+    codec.selftest()
     stack_model_selftest()
     flags = {x:0 for x in FLAGS}
     flags["CanSetItem"] = 1
@@ -240,6 +242,35 @@ def run(root,out):
     assert collections.Counter(x["nominal_unit"] for x in denom)=={"bell":108,"turnip":10}
     assert sorted(x["nominal_amount"] for x in denom if x["nominal_unit"]=="turnip")==list(range(10,101,10))
     assert len({x["base_kind"] for x in items})==186
+    codec.selftest()
+    denom_index=codec.denomination_index(denom)
+    assert len(denom_index)==118
+    for x in denom:
+        assert codec.denomination_item_id(denom_index,x["nominal_unit"],x["nominal_amount"])==x["item_id"]
+    assert codec.denomination_item_id(denom_index,"turnip",10)==2632
+    assert codec.denomination_item_id(denom_index,"bell",99000)==2212
+    codec_profiles=[]
+    for x in items:
+        mode=x["quantity_model"]
+        model=("ordinary_count_low_byte_conditional" if mode=="ordinary_stack_candidate" else
+               "denomination_id_lookup_only" if mode=="denomination_item_id" else "opaque")
+        codec_profiles.append({"item_id":x["item_id"],"model":model,
+            "ordinary_count_mask":255 if model=="ordinary_count_low_byte_conditional" else None,
+            "ordinary_count_bias":1 if model=="ordinary_count_low_byte_conditional" else None,
+            "requires_instance_eligibility":model=="ordinary_count_low_byte_conditional",
+            "nominal_unit":x["nominal_unit"],"nominal_amount":x["nominal_amount"],
+            "remaining_bits_semantics":None,"runtime_verified":False})
+    assert len(codec_profiles)==11178
+    codec_rules=[
+        {"id":"record_layout","offset":0,"width":8,"mask":None,"native_va":["01AD5D04","0277B494"],"meaning":"u16/u8/u8/u32 little endian"},
+        {"id":"ordinary_count","offset":4,"width":1,"mask":255,"native_va":["01AF02D0","01AF2BC0"],"meaning":"conditional quantity minus one"},
+        {"id":"flag2_low2","offset":2,"width":1,"mask":3,"native_va":["01AFA2DC"],"meaning":None},
+        {"id":"flag2_bit2","offset":2,"width":1,"mask":4,"native_va":["01AFA2DC"],"meaning":None},
+        {"id":"flag2_bit5","offset":2,"width":1,"mask":32,"native_va":["01AFC110","01AE59B0"],"meaning":None},
+        {"id":"free_param_bit16","offset":4,"width":4,"mask":65536,"native_va":["01B09F44"],"meaning":None},
+        {"id":"turnip_denomination","offset":0,"width":2,"mask":65535,"native_va":["01AEDD20","01AEDF10","027FF9E0"],"meaning":"exact denomination item ID, conditional constructor"},
+        {"id":"bell_denomination","offset":0,"width":2,"mask":65535,"native_va":["027FE840","01AED730"],"meaning":"nominal ID lookup; write transaction unresolved"}]
+
     # Static evidence only: no runtime outcome is derived from these fields.
     special=[x for x in items if tuple(x["static_flags"][k] for k in
              ("CanSetItem","CanPut","CantTakeOver"))==(1,0,0)]
@@ -296,6 +327,9 @@ def run(root,out):
           secondary_capacity_raw_u16 INTEGER NOT NULL CHECK(secondary_capacity_raw_u16 BETWEEN 0 AND 65535),
           special_drop_candidate INTEGER NOT NULL CHECK(special_drop_candidate IN (0,1)),
           runtime_verified INTEGER NOT NULL CHECK(runtime_verified=0));
+        CREATE TABLE item_record_codec_profile(item_id INTEGER PRIMARY KEY REFERENCES item_identity(item_id),
+          model TEXT NOT NULL, record_json TEXT NOT NULL);
+        CREATE TABLE item_record_field_evidence(rule_id TEXT PRIMARY KEY, record_json TEXT NOT NULL);
         CREATE TABLE item_kind_label_domain(bcsv_row_index INTEGER PRIMARY KEY, english_label TEXT UNIQUE NOT NULL REFERENCES item_kind_rule(label),
           japanese_label TEXT UNIQUE NOT NULL, english_crc32 INTEGER UNIQUE NOT NULL,
           japanese_crc32 INTEGER UNIQUE NOT NULL, kind_id INTEGER UNIQUE NOT NULL);
@@ -320,10 +354,16 @@ def run(root,out):
             [(x["item_id"],x["base_kind"],x["static_can_set_chest"],x["static_can_gift"],
               x["ordinary_stack_rule_positive"],x["secondary_capacity_raw_u16"],
               x["special_drop_candidate"],x["runtime_verified"]) for x in profiles])
+        db.executemany("INSERT INTO item_record_codec_profile VALUES (?,?,?)",
+            [(x["item_id"],x["model"],json.dumps(x)) for x in codec_profiles])
+        db.executemany("INSERT INTO item_record_field_evidence VALUES (?,?)",
+            [(x["id"],json.dumps(x)) for x in codec_rules])
         db.executemany("INSERT INTO item_kind_label_domain VALUES (?,?,?,?,?,?)",
             [(x["bcsv_row_index"],x["english_label"],x["japanese_label"],x["english_crc32"],x["japanese_crc32"],x["kind_id"]) for x in enum_rows])
         db.executemany("INSERT INTO native_static_evidence VALUES (?,?,?,?,?)",evidence)
         db.commit()
+        assert db.execute("SELECT count(*) FROM item_record_codec_profile").fetchone()[0]==11178
+        assert db.execute("SELECT count(*) FROM item_record_field_evidence").fetchone()[0]==len(codec_rules)
         assert db.execute("SELECT count(*) FROM item_kind_label_domain").fetchone()[0]==189
         assert db.execute("SELECT count(*) FROM item_static_behavior_profile").fetchone()[0]==11178
         assert db.execute("SELECT count(*) FROM item_static_behavior_profile WHERE special_drop_candidate=1").fetchone()[0]==548
@@ -345,10 +385,15 @@ def run(root,out):
         jsonwrite(p/"native_static_evidence_v1.json",[
             dict(zip(("evidence_id","function_va","field_crc32","interpretation","evidence_level"),x)) for x in evidence])
         jsonwrite(p/"item_kind_label_domains_v1.json",enum_rows)
-        summary={"schema":"acnh-item-capability-core-v1.3","game_version":"3.0.3",
+        jsonwrite(p/"item_record_codec_profiles_v1.json",codec_profiles)
+        jsonwrite(p/"item_record_field_evidence_v1.json",codec_rules)
+        (p/"acnh303_item_record_codec.py").write_bytes(Path(codec.__file__).read_bytes())
+        summary={"schema":"acnh-item-capability-core-v1.4","game_version":"3.0.3",
             "item_count":len(items),"kind_count":len(kinds),"kind_associations":dict(assoc),
             "kind_used_count":186,"kind_unresolved":0,"kind_join_field":KIND_HASH,
             "secondary_capacity_kind_raw_counts":dict(secondary_counts),
+            "codec_profile_counts":dict(collections.Counter(x["model"] for x in codec_profiles)),
+            "codec_field_evidence_count":len(codec_rules),"denomination_lookup_verified":len(denom_index),
             "kind_label_domain_count":len(enum_rows),"ordinary_stack_model_cases":sum(n*n for n in (3,5,10,30,50,99)),
             "static_behavior_profile_count":len(profiles),"special_drop_candidate_count":len(special),
             "native_static_evidence_count":len(evidence),
