@@ -499,3 +499,8 @@ ADB-085大头菜静态写入链增强、Money待闭合；ADB-086动作资源/空
 新增sdk/item-codec/csharp/ItemRecord.cs、ItemCodec.csproj及Program.cs；sdk/item-codec/typescript/item-record.ts及test.ts。Python生成统一测试向量Scripts/acnh303_codec_vectors.py，真实V1.4数据库作为118面额的来源。CI46221510732实际输出vectors 4 203 121；C# vectors passed: 328，TypeScript vectors passed: 328。四组原始记录往返、197个有效普通数量、6个拒绝场景、118种面额及3种无效查询；Python生成向量和自测通过。数量接口要求显式instanceEligible参数，保留其余字节，无实时内存/地图/存档写入。当前为参考实现，C#以net8.0测试工程验收，TypeScript以Node24执行类型剥离模式测试，未独立进行tsc类型检查或发布NuGet/npm包，生产接入未实施。V1.4仍为当前主数据库，未发布V1.5。
 
 扩展ItemOutfitInfo原始BCSV审计提交8b92ab0，首次工作流46221613069失败，之后778dd66补充稀疏检出ItemOutfitInfo.csv及原版bcsv；[46221625710](https://github.com/969981/ACNH_Resources/actions/runs/46221625710) 当前待验收。追加审计会读取143起5字节、验证CSV hex表示、以实际u16记录native_mask，并对ItemParam各4字节列统计英/日标签CRC匹配数。只将CRC覆盖作为候选证据，不自动认定运行时关联。仍未独立解压产物或进行实机验证，地图移除、铃钱原生写入与包装业务语义尚未闭合。
+
+
+### 14.4 补充：参数分支具体类别及审计错误修正
+
+结合已验收189类原版行序，01AFD600的case3对应0xA8 SmartPhone（168）或0x61 CraftPhoneCase（97），case4对应0x78 Fence（120，返回record+6），case5对应0x9D SettingLadder（157，返回record+4）。仅确认条件与指针，不据此推导颜色数量或位宽。46221625710实际失败于CSV末列格式断言：部分5字节原始值在CSV被解码为可打印短字符串（空格、p、反引号、@），而非hex。a082327修正为hex直接解码、其他文本按UTF-8补零至5字节后与原始行比较；ItemParam候选CRC扫描直接读取原始4字节，不假设CSV全部为十进制。修复CI [46221713278](https://github.com/969981/ACNH_Resources/actions/runs/46221713278) 待实际验收。原版引用审计、328个跨语言向量的既有通过结果仍有效。
