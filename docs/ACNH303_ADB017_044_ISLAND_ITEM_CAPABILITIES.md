@@ -422,3 +422,33 @@ ADB-078及ADB-083静态构建CI已验收，ADB-080/081/082为部分原版静态�
 ### 11.4 原版标签提取验收边界
 
 CI 46214046378 虽然 success，但实际日志 resolved=0、189条均报 unterminated string，原因是提取器将 NUL 写成字面反斜杠+0。不是原版标签缺失，不能算验收。已提交 bc584e1 修复为 bytes(1)，88b81b1 增加 resolved==189 与 CSV count==189 的硬断言；对应 CI [46214135823](https://github.com/969981/ACNH_Resources/actions/runs/46214135823)、[46214152001](https://github.com/969981/ACNH_Resources/actions/runs/46214152001) 尚未取得新结果。下轮优先读取实际标签及匹配数，若行序不同则单独保存原版枚举索引映射，不改写既有静态数据库。
+
+
+## 12. 第七轮：双字符串域完全恢复与 ItemCapabilityCore V1.3（2026-11-29）
+
+### 12.1 ADB-088 实际验收与上一轮解释修正
+
+[46214152001](https://github.com/969981/ACNH_Resources/actions/runs/46214152001) success，artifact 15290248824，SHA256 efa9ead295512f81bd9894fe06ea083e9bd2cc14cf662e2820f85f8da04c9ba9。189条均解析成功；旧报告与英文列匹配为0，是比较域不一致，并非类别缺失。独立将实际CI日志与ItemKind CSV逐行比较，日文列hash_036E8EBE为189/189。
+
+提交 [c1f7137](https://github.com/969981/ACNH_Resources/commit/c1f7137aff5bcb0f45d58c96cb2f21c4d8a68d0b) 修正域比较，并沿01A88150的GOT 04BB8F90相对重定位+0x830提取第二套字符串表。实际 [46216741112](https://github.com/969981/ACNH_Resources/actions/runs/46216741112) success；artifact [15291759430](https://github.com/969981/ACNH_Resources/actions/runs/46216741112/artifacts/15291759430)，3052915 bytes，SHA256 0497288bb45a75e2bd5a307c0871e8e31d717679b94fafaaea71ebf6803acdd6。两套指针表均由原版NSO重定位恢复，CI硬断言189条、正确域逐行一致、189个不同CRC32。
+
+| 域 | 原版指针表VA | BCSV列 | 逐行 | CRC32唯一 |
+|---|---|---|---:|---:|
+| 日文 | 04A1DD80 | 036E8EBE | 189/189 | 189 |
+| 英文 | 0495C4B0 | 87BF00E8 | 189/189 | 189 |
+
+01A74118检查BCSV头+0xB；非零路径01A74120→01A88150，传入字段hash及NULL字符串，按英文表查找；另一条内联路径计算日文表CRC32。这是两种字符串域，不应将上一节内联日文CRC分支直接等同于英文静态join。11,178条ItemParam的5270EB75字段均按英文域与原版BCSV验证关联（V1.1～V1.3）。本轮确认两套域的枚举行序一致，未读取运行时数组内容、未恢复全部分配入口。0x59=89=Turnip，0x5A=90=TurnipExpired，0x86=134=Money，已由双原版表及BCSV证实，不要与ItemKind hash_54706054字段中的kind_id混淆。
+
+### 12.2 ADB-089/090 实际构建
+
+提交 [be2a284](https://github.com/969981/ACNH_Resources/commit/be2a2844b2906cc6e51bf01a32af1563eafe1780)，[46216805879](https://github.com/969981/ACNH_Resources/actions/runs/46216805879) success。实际 artifact [15292750092](https://github.com/969981/ACNH_Resources/actions/runs/46216805879/artifacts/15292750092)，2149695 bytes，SHA256 afd7c6f0f98fdb5eaf38ab92023d3de277043724f953372d5daa6de602e860c7；SQLite SHA256 c44fefc1acdc4d3d3da3225cb4279e3c648a2876d6c6b67de2e4dfb7a6994097。新增 item_kind_label_domain 表（189行）及 item_kind_label_domains_v1.json，包含BCSV行号、英文/日文标签和各自CRC32、原始kind_id。BCSV日文标签同时逐行回读原始二进制字段，避免只依赖CSV。生成器基于原始BCSV独立构建，原版ELF域表由另一专项CI交叉验收。
+
+普通堆叠数量模型穷举3/5/10/30/50/99六类上限的13335种正数有序组合，并覆盖不兼容、0数量、超上限、特殊-1、低字节溢出拒绝。模型是静态算术参考，不调用游戏原生代码，不代表实际实例兼容或实机堆叠通过。所有11,178运行时能力字段仍NULL，正式enabled仍0。保留旧表与字段。CI日志验收成功，未独立解包SQLite。
+
+### 12.3 普通记录布局与地图动作新证据
+
+01AD5D04 明确将8字节输入复制进上下文+8（u16）、+0xA/+0xB（u8）、+0xC（u32）；与01AF2BC0成功时写context+0xC单字节的路径结合，普通堆叠数量编码对应实际8字节记录+4的低字节（quantity-1），而非将整个u32 FreeParam覆盖。仍须01AF0020、兼容性与类别上限验证。
+
+022CA650（被022BBC50调用）搜索由PTR_DAT_04BBC218管理的资源槽（0x518步长，候选+0x2C状态=0），构造携带8字节道具、玩家索引、两个坐标候选和模式3的描述对象，调用022B1CB0。022B1CB0在入口+0x11为非零时检查索引、资源对象和虚函数类型谓词，并复制描述字段至目标对象+0xC..+0x2F；随后调用013930E4并返回低位结果。上述属于动作资源填充及后续分派证据；目前没有证据可将其命名为地图格子删除，022CA650返回void，亦不证明拾取/地图移除原子事务。下一步追013930E4、02649BF0后续调用及专用地图对象写入者。
+
+ADB-088 双原版字符串域已验收；ADB-089 静态数量模型通过；ADB-090 V1.3 CI通过；ADB-084分配、ADB-085特殊面额写入、ADB-086地图移除、ADB-087实机离岛重载仍未完成。原版资源及商城/机器人不改。
