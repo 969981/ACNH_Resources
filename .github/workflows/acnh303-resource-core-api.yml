@@ -1,0 +1,65 @@
+name: ACNH ResourceCore V1 Catalog API
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - ResourceCore/WebAPI/**
+      - .github/workflows/acnh303-resource-core-api.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ResourceCore/WebAPI/
+            /ResourceCore/Database/image-recruitment-output/ACNHResourceCore.sqlite3.gz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify database and catalog queries
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/api-proof"
+          gzip -dc ResourceCore/Database/image-recruitment-output/ACNHResourceCore.sqlite3.gz > "$RUNNER_TEMP/resource.sqlite3"
+          python ResourceCore/WebAPI/catalog_api.py "$RUNNER_TEMP/resource.sqlite3" --selftest > "$RUNNER_TEMP/api-proof/selftest.json"
+          cat "$RUNNER_TEMP/api-proof/selftest.json"
+      - name: HTTP smoke test
+        run: |
+          set -eu
+          python ResourceCore/WebAPI/catalog_api.py "$RUNNER_TEMP/resource.sqlite3" --port 8765 > "$RUNNER_TEMP/api.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          python - <<'PY'
+          import json,urllib.request,urllib.error,time,os
+          base='http://127.0.0.1:8765'
+          for _ in range(50):
+              try:
+                  urllib.request.urlopen(base+'/v1/meta',timeout=1).close()
+                  break
+              except OSError:time.sleep(.1)
+          def get(p):
+              with urllib.request.urlopen(base+p,timeout=10) as r:
+                  return json.load(r)
+          meta=get('/v1/meta')
+          assert meta['counts']['item']==11178
+          items=get('/v1/items?limit=2&locale=JPja')
+          assert len(items['items'])==2
+          detail=get('/v1/items/'+str(items['items'][0]['id']))
+          assert len(detail['contexts'])==6 and detail['can_auto_deliver'] is None
+          assert len(get('/v1/villagers?collaboration=sanrio')['items'])==6
+          for p,status in [('/v1/items?limit=101',400),('/v1/items?locale=invalid',400),('/v1/unknown',404)]:
+              try: get(p);raise AssertionError(p)
+              except urllib.error.HTTPError as e:assert e.code==status
+          with open(os.environ['RUNNER_TEMP']+'/api-proof/http-smoke.json','w') as f:json.dump({'meta':meta,'pagination':True,'detail':True,'sanrio':True,'invalid_requests':True},f)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ACNHResourceCore-v1-api-proof
+          path: ${{ runner.temp }}/api-proof/
+          if-no-files-found: error
