@@ -28,6 +28,10 @@ export interface Recipe {id:number;output_item_id:number;output_name:string|null
 export interface PageQuery {locale?:Locale;q?:string;after_id?:number;limit?:number}
 export interface ItemQuery extends PageQuery {category?:string;kind?:string;ui?:string;source?:string;series?:string;quantity_mode?:QuantityMode;has_image?:Flag;dlc_route?:Flag;collaboration?:Collaboration}
 export interface VillagerQuery extends PageQuery {collaboration?:VillagerGroup}
+export interface VillagerV2Meta {schema:'acnh-villager-core-v2-preview';runtime_verified:boolean;villagers:number;locales:Locale[];motto_available:boolean;style_labels_verified:boolean}
+export interface VillagerV2 {id:number;res_name:string;label:string;species_code:string;looks_key:string;looks_id:number;gender_group:'boy'|'girl';hobby_candidate:string|null;birthday:string|null;collaboration_group:VillagerGroup;locale:Locale;name:string;default_phrase:string;initial_remake_raw:number;talk_type_raw:number;npc_color_raw:number;wall_type_raw:number;floor_type_raw:number;can_adopt:VerifiedFlag;can_invite:VerifiedFlag;can_amiibo_invite:VerifiedFlag;layout_status:string;music_status:string;music_item_id:number|null;image_candidate:string|null;motto:string|null}
+export interface VillagerV2Detail extends VillagerV2 {locales:{locale:Locale;name:string;default_phrase:string}[];preferences:{role:'color_1'|'color_2'|'style_1'|'style_2'|'tag_1'|'tag_2';raw_value:number;evidence:string;color_key_candidate:string|null}[];default_items:{role:string;item_id:number;resource_name:string;name:string|null;img:string|null}[];amiibo_records:{source_row:number;character_code_raw:number;card_index_raw:number;type_raw:number;evidence:string;can_invite:VerifiedFlag}[];images:VillagerDetail['images'];recruitment_contexts:VillagerDetail['recruitment_contexts'];house:{room_resource_candidate:string;wall_type_raw:number;floor_type_raw:number;layout_status:string;music_item_id:number|null;music_status:string}}
+export interface VillagerV2Query extends VillagerQuery {species?:string;looks?:string;hobby?:string;gender?:'boy'|'girl';color_raw?:number;style_raw?:number}
 export class CatalogError extends Error {constructor(public readonly status:number,message:string){super(message);this.name='CatalogError'}}
 function checkInt(n:number,min:number,max:number,label:string){if(!Number.isSafeInteger(n)||n<min||n>max)throw new RangeError(label)}
 export class CatalogClient {
@@ -51,6 +55,9 @@ export class CatalogClient {
  villagers(q:VillagerQuery={},signal?:AbortSignal){this.checkPage(q);return this.get<Page<Villager>>('v1/villagers',q,signal)}
  villager(id:number,locale:Locale='CNzh',signal?:AbortSignal){checkInt(id,0,65535,'id');return this.get<VillagerDetail>('v1/villagers/'+id,{locale},signal)}
  recipe(id:number,locale:Locale='CNzh',signal?:AbortSignal){checkInt(id,0,65535,'id');return this.get<Recipe>('v1/recipes/'+id,{locale},signal)}
+ villagerV2Meta(signal?:AbortSignal){return this.get<VillagerV2Meta>('v2/villagers/meta',{},signal)}
+ villagersV2(q:VillagerV2Query={},signal?:AbortSignal){this.checkPage(q);if(q.color_raw!==undefined)checkInt(q.color_raw,0,14,'color_raw');if(q.style_raw!==undefined)checkInt(q.style_raw,0,6,'style_raw');return this.get<Page<VillagerV2>>('v2/villagers',q,signal)}
+ villagerV2(id:number,locale:Locale='CNzh',signal?:AbortSignal){checkInt(id,0,65535,'id');return this.get<VillagerV2Detail>('v2/villagers/'+id,{locale},signal)}
  async *allItems(q:Omit<ItemQuery,'after_id'>={},signal?:AbortSignal):AsyncGenerator<Item>{
   let after=-1;
   do {
