@@ -4,6 +4,7 @@ on:
     branches: [3.0.3_Unpack]
     paths:
       - 'Scripts/acnh303_remake_audit.py'
+      - 'Scripts/acnh303_item_capability_v15.py'
       - 'Scripts/acnh303_codec_vectors.py'
       - 'Scripts/acnh303_item_record_codec.py'
       - 'Scripts/acnh303_item_capability_core.py'
@@ -26,6 +27,7 @@ jobs:
             /Scripts/acnh303_item_capability_core.py
             /Scripts/acnh303_item_record_codec.py
             /Scripts/acnh303_remake_audit.py
+            /Scripts/acnh303_item_capability_v15.py
             /Scripts/acnh303_codec_vectors.py
             /sdk/item-codec/
             /UnPack/1/Bcsv/*.json
@@ -52,6 +54,12 @@ jobs:
       - run: python Scripts/acnh303_codec_vectors.py artifacts/capability/item_special_denominations.json artifacts/codec_vectors.json
       - run: dotnet run --project sdk/item-codec/csharp/ItemCodec.csproj -c Release -- artifacts/codec_vectors.json
       - run: node sdk/item-codec/typescript/test.ts artifacts/codec_vectors.json
+      - run: python Scripts/acnh303_item_capability_v15.py --base artifacts/capability --audit artifacts/remake --out artifacts/capability-v15
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-item-capability-core-v1.5
+          path: artifacts/capability-v15/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: acnh303-remake-codec-parity
