@@ -164,7 +164,7 @@ def run(root,out):
             buf=bytearray()
             for j in range(256):
                 b=raw(ptr+j,1)
-                if b==b"\\0":break
+                if b==bytes(1):break
                 buf.extend(b)
             else:raise ValueError("unterminated string")
             label=buf.decode("utf-8")
