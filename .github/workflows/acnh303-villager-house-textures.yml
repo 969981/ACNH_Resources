@@ -1,0 +1,94 @@
+name: ACNH Villager House Textures
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_house_texture_replay.py
+      - .github/workflows/acnh303-villager-house-textures.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          lfs: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing validated media dependencies
+        run: python -m pip install -r Scripts/requirements-media.txt
+      - name: Select real source shard from pinned SQLite
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15294807695/zip" > "$RUNNER_TEMP/base.zip"
+          echo "a80ec1a2c506feec83b334c2d012a1da7b6cac7fa97be0042ac069b9a6e15c87  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+          python Scripts/acnh303_villager_house_media.py select --db "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --shard ${{ matrix.shard }} --out "$RUNNER_TEMP/plan"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/plan/sources.sparse"
+      - name: Obtain published converter and verify SHA256
+        run: |
+          u=https://github.com/quatric/nintoolbox/releases/download/nightly-20261127
+          curl -fLsS --retry 3 "$u/nintoolbox-linux-x86_64.tar.gz" -o /tmp/nintoolbox-linux-x86_64.tar.gz
+          echo "89de9cfebd199cdf2581cc363b5535fbf47b9e6762faae9221f77280516d2be8  /tmp/nintoolbox-linux-x86_64.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/nintoolbox
+          tar -xzf /tmp/nintoolbox-linux-x86_64.tar.gz -C /tmp/nintoolbox
+          for tool in wmdlt wimgt; do
+            find /tmp/nintoolbox -type f -name "$tool" -print -quit > "/tmp/$tool.path"
+            test -s "/tmp/$tool.path"
+            chmod +x "$(cat "/tmp/$tool.path")"
+          done
+      - name: Recover original FMAT references and decode embedded BNTX
+        run: |
+          python Scripts/acnh303_house_texture_replay.py --root . --plan "$RUNNER_TEMP/plan/plan.json" --out "$RUNNER_TEMP/media" --wimgt "$(cat /tmp/wimgt.path)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: house-textures-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/media/
+          if-no-files-found: error
+  aggregate:
+    runs-on: ubuntu-latest
+    needs: decode
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: house-textures-*
+          path: media
+      - name: Verify all native texture reports and PNG digests
+        run: |
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          rows=[]
+          for p in Path('media').glob('house-textures-*/report.json'):
+              for r in json.loads(p.read_text())['rows']:
+                  for b in r['bntx']:
+                      for f in b['pngs']:
+                          assert hashlib.sha256((p.parent/f['path']).read_bytes()).hexdigest()==f['sha256']
+                  rows.append(r)
+          assert len(rows)==len({r['path'] for r in rows})==352
+          report={'sources':352,'materials':sum(len(r['materials']) for r in rows),'bntx':sum(len(r['bntx']) for r in rows),'textures':sum(len(b['textures']) for r in rows for b in r['bntx']),'pngs':sum(len(b['pngs']) for r in rows for b in r['bntx']),'sources_with_errors':sum(bool(r['errors'] or any('error' in b for b in r['bntx'])) for r in rows),'runtime_verified':False,'sampler_binding_verified':False,'rows':rows}
+          Path('house_texture_report.json').write_text(json.dumps(report,ensure_ascii=False)+'\n')
+          print({k:v for k,v in report.items() if k!='rows'})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house-texture-report
+          path: house_texture_report.json
+          if-no-files-found: error
