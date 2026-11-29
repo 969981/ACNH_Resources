@@ -1,0 +1,46 @@
+name: ACNH House Shared Texture Continuation
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - .github/workflows/acnh303-house-shared-texture-rest.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        offset: [512, 1024, 1536]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          lfs: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r Scripts/requirements.txt
+      - name: Select original candidate paths
+        run: |
+          gh api "/repos/${GITHUB_REPOSITORY}/actions/artifacts/15294807695/zip" > "$RUNNER_TEMP/base.zip"
+          echo "a80ec1a2c506feec83b334c2d012a1da7b6cac7fa97be0042ac069b9a6e15c87  $RUNNER_TEMP/base.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/base.zip" -d "$RUNNER_TEMP/base"
+          python Scripts/acnh303_house_shared_texture_probe.py select --db "$RUNNER_TEMP/base/ACNHResourceCore.sqlite3" --out "$RUNNER_TEMP/plan" --offset ${{ matrix.offset }}
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/plan/sources.sparse"
+      - name: Read actual original BRTI tables and collect exact names
+        run: python Scripts/acnh303_house_shared_texture_probe.py run --plan "$RUNNER_TEMP/plan/plan.json" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: house-shared-texture-rest-${{ matrix.offset }}
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
