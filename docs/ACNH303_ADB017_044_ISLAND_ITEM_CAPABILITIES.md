@@ -504,3 +504,27 @@ ADB-085大头菜静态写入链增强、Money待闭合；ADB-086动作资源/空
 ### 14.4 补充：参数分支具体类别及审计错误修正
 
 结合已验收189类原版行序，01AFD600的case3对应0xA8 SmartPhone（168）或0x61 CraftPhoneCase（97），case4对应0x78 Fence（120，返回record+6），case5对应0x9D SettingLadder（157，返回record+4）。仅确认条件与指针，不据此推导颜色数量或位宽。46221625710实际失败于CSV末列格式断言：部分5字节原始值在CSV被解码为可打印短字符串（空格、p、反引号、@），而非hex。a082327修正为hex直接解码、其他文本按UTF-8补零至5字节后与原始行比较；ItemParam候选CRC扫描直接读取原始4字节，不假设CSV全部为十进制。修复CI [46221713278](https://github.com/969981/ACNH_Resources/actions/runs/46221713278) 待实际验收。原版引用审计、328个跨语言向量的既有通过结果仍有效。
+
+
+## 15. 第十轮：原始服装位域恢复、V1.5及参数表生命周期（2026-11-29）
+
+### 15.1 ADB-095 原始位域审计实际通过
+
+46221713278失败于首行断言：CSV空字符串对应原始5字节0002000000，证明通用转换器NUL截断导致实际数据缺失。6654a97修改审计器：hex表示必须全字节一致，文本表示校验NUL前UTF-8前缀，记录尾部信息是否丢失，始终以原始BCSV前2字节计算u16并清除bit0，保留全5字节及行SHA。实际 [46221926304](https://github.com/969981/ACNH_Resources/actions/runs/46221926304) success，162行完整，136行CSV有损。原版ItemOutfitInfo SHA256 3b54df231cbb5d5fbee880e5d5eb372c5ddec112ae70af77c42bde710d461d33。
+
+原版mask分布：512=128，2=8，256=5，4/8/14/8204/1024各2，其余4104/12290/4098/4106/128/32/112/96/0/64/2048各1。Bit9有128行，Bit1有13行，Bit3有8行，Bit2有6行，Bit8有5行，其余bit4/5/6/7/10/11/12/13部分出现。具体服装槽位语义未确认。
+
+ItemParam raw 4字节CRC候选扫描：7724BF93匹配11178/11178英文标签，9A3FB47C为11171，094E5AF8为11165等；高覆盖可能来自共同默认值，尚未证明真实关联。后续必须排除默认值并核对原版字段hash→字符串解析→数组写入，禁止将该候选直接写为正式道具关联。
+
+### 15.2 ADB-102 原版参数数组实际写入与分配
+
+提交0637fc0的[46221936927](https://github.com/969981/ACNH_Resources/actions/runs/46221936927) success。实际原始指令：
+- 01A7B568从GOT04BC0148取得对象，01A7B574读取count，01A7B578/7C边界判断，01A7B584读取+8数据指针，01A7B588 STRH W8,[X10,W9,SXTW#1] 写入。W9来自BCSV行号计算，W8从栈恢复，完整上游字段仍待闭合。
+- 01A7BB88/01A7BBA8使用相邻独立GOT04BC0150，不是04BC0148写入。紧随01A7B5A8/AC出现9FEB9DA6是下一字段处理，不能误认成前一写入字段。
+- 01A92C60读取04BC0288，01A92C6C计算W20×2字节，01A92CB0调用资源分配虚函数+30，01A92CB8/CC0保存count/data；01A92D10/1C/28/34/4C按u16清零。
+- 01A966E8/01A96704读取04BC0288，01A966F0/F4/F8检查范围，01A96708读取+8，01A9670C STRH W9,[X10,W8,SXTW#1]写入行序对应的枚举。01A92D60及01A970E8/01A9710C属于相邻独立04BC0290对象。
+- 新增656347b，上游完整区间采集01A7AF00..01A7B590、01A95D00..01A96710，[46222014187](https://github.com/969981/ACNH_Resources/actions/runs/46222014187)尚未验收。六项枚举名称、原版字段hash及每类关联仍未知。
+
+### 15.3 ADB-101 V1.5 实际构建
+
+c65fb09新增独立V1.5增量构建，d58d874接入跨语言工作流。[46221980560](https://github.com/969981/ACNH_Resources/actions/runs/46221980560) success，实际artifact [15294555596](https://github.com/969981/ACNH_Resources/actions/runs/46221980560/artifacts/15294555596)，2596683 bytes，SHA256 88acb818072e1094fad13093ffda30ca9b7bd9e091530d444d5c4b4bd84b9c48，SQLite SHA256 99ca3069357316d0640542afc310d831c454d1ad611e71f8db9fc7f621d20606。保留V1.4全部已有内容，验证输入manifest文件SHA，新增item_remake_reference 1785行（覆盖1306不同remake_id）及outfit_parameter_mask 162行，含raw_u16、native_mask、raw_5_bytes、csv_lossy、来源行SHA；独立保存4份审计JSON。SQLite完整性及外键检查通过，原有11,178道具、candidate10486/review692、enabled0及runtime_verified=false保持。outfit_item_join_verified=false，未将候选CRC关联落入道具级正式表。未独立解压复核产物，未正式Release，未接入生产商城/机器人。
