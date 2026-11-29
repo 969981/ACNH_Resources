@@ -31,8 +31,8 @@ def options(b,values,d):
   choices=dictionary(b,num(b,p+8,8));cv=num(b,p+16,8)
   n,default,branch,flag,key,index,shift,mask,padding=struct.unpack_from('<BBHBBBBII',b,p+24)
   assert len(choices)==n and default<n,(name,n,len(choices),default)
-  vals=[num(b,cv+4*j,4) for j in range(n)]
-  rows.append({'name':name,'offset':p,'choices':choices,'choice_values':vals,'default_index':default,'default_choice':choices[default],'branch_offset':branch,'flag':flag,'key_offset':key,'bit_index':index,'bit_shift':shift,'bit_mask':mask})
+  vals=[num(b,cv+4*j,4) for j in range(n)] if cv else None
+  rows.append({'name':name,'offset':p,'choices':choices,'choice_values':vals,'choice_values_pointer':cv,'default_index':default,'default_choice':choices[default],'branch_offset':branch,'flag':flag,'key_offset':key,'bit_index':index,'bit_shift':shift,'bit_mask':mask})
  return rows
 def shader(root):
  raw=(root/SOURCE).read_bytes();assert blob(raw)==BLOB
