@@ -16,3 +16,14 @@ for(const x of v.queries){
     check(actual===x.item_id);
 }
 console.log("TypeScript vectors passed:",count);
+
+if(process.argv[3]){
+    const {encodeRemake}=await import("./remake-codec.ts");
+    const rv=JSON.parse(readFileSync(process.argv[3],"utf8"));let passed=0;
+    for(const v of rv){
+        let actual:number|null=null;
+        try{actual=encodeRemake(v.word,v.mode,v.value,v.count,v.cap,v.eligible,v.special);}catch(e){if(!(e instanceof RangeError))throw e;}
+        if(actual!==v.expected)throw new Error("remake vector mismatch");passed++;
+    }
+    console.log("TypeScript remake vectors passed:",passed);
+}
