@@ -16,7 +16,10 @@ TARGETS = (0x01B14730,0x0277E788,0x0277E8B4,0x0277E9E0,0x016E49E4,
            0x02677890,0x0267BA70,0x01AF0020,0x01AF02D0,0x027FAA50,
            0x0242E2CC,0x026738B0,0x02673A50,0x027FE840,0x027FC440,
            0x02805B60,0x02806344,0x02677C70,0x01AEDD20,0x01AF0964,
-           0x01A5A3E8,0x01A59500,0x01B14990,0x01AF2610,0x0277D6C4)
+           0x01A5A3E8,0x01A59500,0x01B14990,0x01AF2610,0x0277D6C4,
+           0x01AED730,0x01AF28AC,0x01AF2E60,0x02806010,0x0277D7B4,
+           0x01B032D0,0x02582D8C,0x02583354,0x01B04F00,0x028BCB18,
+           0x02813DF0,0x0277C210)
 def sha(b): return hashlib.sha256(b).hexdigest()
 def run(root,out):
     import acnh303_r100_nso_decode as dec
@@ -97,6 +100,43 @@ def run(root,out):
                 scale=8 if (f&0xFFC00000)==0xF9000000 else 4
                 a=page+((f>>10)&0xfff)*scale
                 if a in addresses:add_ref(pc,pc+4*step,a,"ADRP_STR")
+    # Focus on the exact hash lead and nearby call edges; retain original bytes.
+    focus=[]
+    for h in hash_refs:
+        pc=int(h["site_va"],16)-BASE
+        ctx=window(pc,96,256)
+        edges=[]
+        for ins in ctx:
+            va=int(ins["va"],16)-BASE
+            w=struct.unpack("<I",bytes.fromhex(ins["bytes"]))[0]
+            dest=branch_target(w,va)
+            if dest is not None:
+                edges.append({"site_va":ins["va"],"target_va":hex(dest+BASE),
+                              "mnemonic":ins["mnemonic"]})
+        focus.append({"hash_site_va":h["site_va"],"consumer_va":h["consumer_va"],
+                      "instructions":ctx,"nearby_branch_candidates":edges,
+                      "field_consumer_proven":False})
+    # An address formed through ADR/ADRP+ADD can be used by a later store.
+    # This bounded syntactic scan intentionally does not claim register liveness,
+    # object identity, reachability, or array-content writes.
+    import re
+    indirect=[]
+    for x in refs:
+        if x["form"] not in ("ADR","ADRP_ADD","ADRP_LDR"):continue
+        site=int(x["consumer_va"],16)-BASE
+        ins=window(site,0,68)
+        if not ins:continue
+        reg=ins[0]["operands"].split(",",1)[0].strip()
+        if not re.fullmatch(r"x[0-9]+",reg):continue
+        for op in ins[1:]:
+            if op["mnemonic"].startswith(("str","stp","stur","stlr")) and re.search(r"\["+reg+r"(?:,|\])",op["operands"]):
+                indirect.append({"address_site":x["consumer_va"],"formed_va":x["formed_va"],
+                                 "form":x["form"],"register":reg,"store":op,
+                                 "writer_proven":False})
+    focused={"schema":"acnh303-adb-native-focus-v2","hash_focus":focus,
+             "bounded_indirect_store_candidates":indirect,
+             "branch_counts":{hex(a+BASE):sum(int(x["target_va"],16)==a+BASE for x in branches) for a in sorted(targets)},
+             "runtime_verified":False}
     report={"schema":"acnh303-adb-native-xref-v1","elf_sha256":sha(elf),
             "nso_sha256":sha(nso),"build_id":nso[0x40:0x60].hex(),
             "global_vas":[hex(a) for a in GLOBALS],
@@ -110,7 +150,13 @@ def run(root,out):
             "direct_store_candidates":sum(x["form"]=="ADRP_STR" for x in refs),
             "build_id":report["build_id"],"runtime_verified":False}
     (out/"adb_native_summary.json").write_text(json.dumps(counts,indent=2)+"\n",encoding="utf-8")
+    (out/"adb_native_focus.json").write_text(json.dumps(focused,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(counts,indent=2))
+    print("ADB_FOCUS_SUMMARY",json.dumps({"hash_sites":[{"site":x["hash_site_va"],"consumer":x["consumer_va"],"edges":x["nearby_branch_candidates"]} for x in focus],"indirect_store_candidates":len(indirect),"branch_counts":focused["branch_counts"]},separators=(",",":")))
+    for x in focus:
+        print("ADB_HASH_FOCUS",json.dumps(x,separators=(",",":")))
+    for x in indirect[:30]:
+        print("ADB_STORE_CANDIDATE",json.dumps(x,separators=(",",":")))
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,default=Path("."))
