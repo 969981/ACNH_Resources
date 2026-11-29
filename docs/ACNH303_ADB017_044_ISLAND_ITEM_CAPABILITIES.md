@@ -552,3 +552,24 @@ Ftr包含Ftr/Counter/Pillar/Gyroid/Bromide/Poster/DoorDeco/EventObjFtr；Tool包
 ### 16.1 V1.6 实际验收
 
 46223180112已完成success。实际产物 [15294414976](https://github.com/969981/ACNH_Resources/actions/runs/46223180112/artifacts/15294414976)，3622291 bytes，SHA256 17df21fba7c5276eba78c9e864d96aea1c27c489c5cd7db1a29c89accf44b6c3；SQLite SHA256 16cf1b17e41433a4ab5de2c522bd4a68ccdfc67ca7875181c119357d95bb4add。manifest实际确认11178道具、6参数类型、189类别参数映射、11178服装参数静态关联、157不同outfit_id、candidate10486/review692、runtime_verified=false。SQLite integrity/foreign-key断言及前置跨语言CI均通过，未独立解压；V1.5同批仍保留为单独产物。正式Release未发布，生产应用未变更。
+
+
+## 17. 第十二轮：改造选择器、参数位域及同流水线原版证明 V1.7（2026-11-29）
+
+### 17.1 两套选择器全量原始数据
+
+01AD7260读取ItemParam CB5EB33F后查ItemRemake，读取B0304B0D（offset99/s8），有效正常路径signed<8时返回signed+1，否则0。01AFCFA0同理读取0CB402A3（offset118低字节/s8）。原版两者有独立资源缺失/回退路径，不可把纯表模型当成任意实例的原生返回值。1306条原始BCSV字段全量验证通过，A数量分布0:50,1:3,2:91,3:177,4:231,5:199,6:195,7:106,8:254；B数量分布0:1046,2:6,3:19,4:38,5:47,6:23,7:32,8:95。A非零1256行，B非零260行。未确认所有类别的业务名称、默认值及合法颜色/图案组合。
+
+### 17.2 原版实际半字读写证据
+
+571cfa5的[46223480589](https://github.com/969981/ACNH_Resources/actions/runs/46223480589) success，原版直接B/BL候选数：01AFD600=221，01AD7260=408，01AFCFA0=142，01AF4C7C=2，01ADAB50=126；非独立调用者数量，不覆盖间接调用。
+- 01AF28AC的Fence 0x78分支调用01AD7260、01AFD600，读取u16&7，超出选择器A数量或不可用时回退0，再比较双方；Fence参数指针为record+6。实际01AF2B34/6C的指令窗口在专项产物中。
+- 00BE2C30调用A数量，00BE2C34/38比较输入，00BE2C40调用参数地址，44检查NULL，48 LDRH，4C UBFX X9,X20,#0x20,#3，50 AND W8,W8,#0xFFF8，54 ORR，58 STRH，证实低3位写入及其他位保留。
+- 01AFDD00调用参数地址，01AFDD0C UBFIZ W8,W8,#3,#2，01AFDD14 AND W9,W9,#0xFFFFFFE7，18 ORR，1C STRH，写bit3..4模式0；01AFDDD4..01AFDDF0相同写法模式1；01AFDFB8..01AFDFD4及01AFE02C..01AFE048写模式2。01AF4C7C检查mask0x18==0x10（模式2）。业务名称待证实。
+- 01AFDD38调用参数地址，01AFDD40 LDRH，44 UBFIZ W9,W19,#5,#8，48 AND W8,W8,#0xFFFFE01F，4C ORR，50 STRH，确认bit5..12八位值。01AFDFEC..01AFE004存在七位值后加0xC80；01AFE060..01AFE078七位值直接写入。不能把后八位一概命名为普通图案号；需结合模式、原版自定义图案目录及输入范围。上述是已证实的条件式u16局部写入，不是所有FreeParam通用位域。
+
+### 17.3 V1.7 同流水线原版证据集成
+
+0fcf2b0新增Scripts/acnh303_item_capability_v17.py；97cd308接入同一工作流，以实际匹配原版NSO/ELF生成adb_native_focus.json及summary，硬断言Build ID及四域原版标签逐行一致、各域CRC32唯一；校验V1.6输入manifest所有文件SHA。只有通过这些检查才将11178条outfit引用的native_enum_order_verified置1，outfit_item_join_verified=true为静态证据而非实机。新增remake_selector_profile 1306行、remake_selector_profiles.json、native_parameter_domain_proof.json，并验证1785条引用全部可关联选择器、SQLite integrity_check/foreign_key_check、enabled仍0。未写具名颜色/图案接口。
+
+实际[46223530058](https://github.com/969981/ACNH_Resources/actions/runs/46223530058) success；artifact [15294544385](https://github.com/969981/ACNH_Resources/actions/runs/46223530058/artifacts/15294544385)，3739612 bytes，SHA256 603a18465dccb84961c38e3960182cc5044209fde6ec216946279afa54466987；SQLite SHA256 a00e7efdd81b3fe1f87d039a0b31e63c4e5f4fadde947de08c814226d52e9af3；native_focus SHA256 9c3f55a814ff842ad62a38ba64e71a1915bc71dedaa77d0d4cf14a2babe3bcb4。原版四域162+162+6+6已在同流水线验证。V1.5/V1.6同批保留。未独立解压产物、未正式Release、未实机验证或修改商城/机器人。下一阶段追01AFDCCx/01AFDD70/01AFDE50各完整函数起始地址、模式0/1/2的业务输入、自定义图案边界及服装互斥消费者；原版铃钱写入、地图删除和包装仍待闭合。
