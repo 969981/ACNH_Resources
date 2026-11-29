@@ -22,7 +22,7 @@ def select(root,dbfile,out,offset=0,limit=512):
  selected.sort(key=lambda r:(not bool(re.search(r'house|curtain|window|wintersnow',Path(r['path']).name,re.I)),r['path']))
  out.mkdir(parents=True,exist_ok=True)
  (out/'plan.json').write_text(json.dumps({'tree_entries':all_count,'candidate_count':len(selected),'offset':offset,'limit':limit,'selected':selected[offset:offset+limit],'excluded_by_cap':len(selected)-len(selected[offset:offset+limit])},indent=2)+'\n')
- (out/'sources.sparse').write_text(''.join('/'+r['path']+'\n' for r in selected[:512]))
+ (out/'sources.sparse').write_text(''.join('/'+r['path']+'\n' for r in selected[offset:offset+limit]))
 def run(root,plan,out):
  p=json.loads(plan.read_text());rows=[]
  for r in p['selected']:
@@ -39,7 +39,7 @@ def run(root,plan,out):
   except Exception as e:rec['errors'].append(str(e))
  out.mkdir(parents=True,exist_ok=True)
  found=collections.Counter(t['name'] for r in rows for t in r['matches'])
- report={'tree_entries':p['tree_entries'],'candidate_count':p['candidate_count'],'scanned':len(rows),'excluded_by_cap':p['excluded_by_cap'],'found':dict(found),'unresolved':sorted(TARGETS-set(found)),'runtime_binding_verified':False,'rows':rows}
+ report={'tree_entries':p['tree_entries'],'candidate_count':p['candidate_count'],'scanned':len(rows),'offset':p.get('offset',0),'excluded_by_cap':p['excluded_by_cap'],'found':dict(found),'unresolved':sorted(TARGETS-set(found)),'runtime_binding_verified':False,'rows':rows}
  (out/'shared_texture_report.json').write_text(json.dumps(report,indent=2)+'\n');print({k:v for k,v in report.items() if k!='rows'})
 if __name__=='__main__':
  a=argparse.ArgumentParser();sp=a.add_subparsers(dest='cmd',required=True);p=sp.add_parser('select');p.add_argument('--root',type=Path,default=Path('.'));p.add_argument('--db',type=Path,required=True);p.add_argument('--offset',type=int,default=0);p.add_argument('--limit',type=int,default=512);p.add_argument('--out',type=Path,required=True);p=sp.add_parser('run');p.add_argument('--root',type=Path,default=Path('.'));p.add_argument('--plan',type=Path,required=True);p.add_argument('--out',type=Path,required=True);x=a.parse_args()
