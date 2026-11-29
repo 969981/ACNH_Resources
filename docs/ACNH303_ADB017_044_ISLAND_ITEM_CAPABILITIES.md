@@ -597,3 +597,16 @@ ItemRemakeCommonPattern原版220条，ItemRemakeCommonPatternCategory原版12条
 01AE4840读取选择器A数量后按参数0走相邻04BC02E8映射，1..7读ItemRemake 924C8D08/8331E771/3ACA3C99/A1CB3383/1830E86B/094D8212/B0B659FA，返回<11或0；具体业务语义未确认。下一轮追C54EAAD9的十一项枚举及该组字段消费者。01AE4B30/01AE4C0C在01AE4D10及01AE5024资格下读取参数地址+2低10位、累加并上限999，不能认作改造色号。
 
 a29b405新增V1.8，a66b66f接入同一原版ELF+BCSV构建。实际[46225521127](https://github.com/969981/ACNH_Resources/actions/runs/46225521127) success；artifact [15294789599](https://github.com/969981/ACNH_Resources/actions/runs/46225521127/artifacts/15294789599)，3895837 bytes，SHA256 92110c8a691e23d7e2c779dbdab5fa92b6283d19cb56d7a7c455719dbdd9cfb2；SQLite SHA256 38d858eca93b4c400259dc12211f3a5a1ff3e37a87c138ee1f33a30d68c507a3。新增remake_ability_domain 3、remake_ability 1306、common_pattern_category 12、common_pattern_catalog 220、fence_variant_candidate 79；1785条原版改造引用全部关联，SQLite integrity/foreign_key检查通过，旧SDK 328、新SDK1353向量各自通过，enabled仍0。SKU未生成，未独立解压复核、未正式Release、未实机验证，生产商城/机器人未修改。
+
+
+## 20. 第十五轮：十一项颜色属性、主体与图案双索引及 ItemVariantCore V1.0（2026-11-29）
+
+7768921的[46225754209](https://github.com/969981/ACNH_Resources/actions/runs/46225754209) success。01AAD464比对C54EAAD9（W27在01AAC910构造），01AAD4A4读取u32，01AAD4CC/01AAD4E4调用01A890E0/01A895B0，边界11，01AAD59C写04BC02E8表。01A890E0的原版英文11项字符串表VA04A1E688，01A895B0通过GOT04BC01D0+0x80得到日文表VA04A1E760。bac5fd7的46225844943提取成功但初始命名域反了，46225977801实际因KeyError 3751981041失败；c04b023修正英文/日文域，[46226008478](https://github.com/969981/ACNH_Resources/actions/runs/46226008478)通过。枚举0 None/なし，1 Warm/暖色，2 White/ホワイト，3 Yellow/イエロー，4 Orange/オレンジ，5 Red/レッド，6 Pink/ピンク，7 Purple/パープル，8 Blue/ブルー，9 LightBlue/みずいろ，10 Green/グリーン；C54EAAD9全1306行CRC匹配。这个是颜色属性域，不是所有家具具体颜色变种名称。
+
+01AE4840按主体索引0从C54EAAD9枚举表取值，1..7读924C8D08/8331E771/3ACA3C99/A1CB3383/1830E86B/094D8212/B0B659FA；01AE4560按普通图案索引0..7读9938D8A6/20C3034E/31BE6937/8845B2DF/1344BDC5/AABF662D/BBC20C54/0239D7BC。01AE43F4优先普通模式0的图案非零属性（原版模式3归一化0），再主体非零属性，最后ItemParam的DAT_05326D18/+8映射（未恢复源字段）。本轮不把这些属性命名为实际可售颜色名称。
+
+01AFE3E0/01AFEEF4/01AE3A80确认主体ReBodyN及普通图案ReFabricN，模型stem来自ItemParam 48EF0398；模式1/2使用ReFabric0并另行覆盖。01AFEE38验证B非零、能力2、mode1、归一化索引<220；01AFF000从公共图案读取5AEBBFB5资源名。模式1写入可容纳255但220..255无该目录资源。原版mode2读取路径默认范围100，特定运行时状态上限108（注意是排他上限，之前setter可产生108，读写边界仍需复核）。不生成公共图案/自定义图案SKU。
+
+5caf809新增Scripts/acnh303_item_variant_core.py，9fb2505接入联合CI，9e37bf9追加图案颜色属性及非零优先规则。实际[46226061430](https://github.com/969981/ACNH_Resources/actions/runs/46226061430) success，artifact [15295378424](https://github.com/969981/ACNH_Resources/actions/runs/46226061430/artifacts/15295378424)，2837343 bytes，SHA256 b3f04975d915957231db9382091f1990854c4f5c69d049f2854778e255cc3837；SQLite SHA256 ef87330522fa03ee622cf8feb31d061c37a9238f9459358b129bd60f7025d6db。独立数据库item_variant.sqlite3包含1741家具参数类型且有关联的父道具、排除479（照片特殊路径/空模型/零选择器等）、1262候选父道具、13056普通组合候选、13054 Layout文件名匹配、13054已有PNG文件名匹配、2两者都缺失、0多Layout冲突，46838源文件引用（含模型与图标），10448主体颜色属性槽及10448图案属性槽。用git ls-tree HEAD精确路径和blob SHA核对，未独立解码PNG/BFRES，PNG目录可能含CDN。普通组合是静态候选，不证明游戏合法组合。所有SKU启用为0，runtime_verified=false，pixel_verified=false。V1.8能力数据库保留。
+
+01AE3210与01AE3BC0另外分别读取两条0..14范围的u8通道；主体字段83..98、图案字段101..102及104..117，共32项，按各自索引选两字段。6bde322追加完整32字段（补1B98FDF8）、remake_selector_channels 预期1306×16=20896行、缺图具体名单、排除原因、Babybed 56组合断言；此增强版本待实际CI验收，当前通过产物仍为46226061430。通道的15项名称及原版回退优先顺序需要后续验证。未正式Release、未独立解压复核、未实机验证，商城/机器人未变更。
