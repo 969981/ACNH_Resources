@@ -78,6 +78,93 @@ def texture_neighborhood(data,info,sites):
         s["next_12_instruction_field_coincidences"]=matches
     return sites
 
+def handle_bindings(target,sites):
+    """Cross-check reference NVN combined texture layout against native tables."""
+    expected_masks={
+        "mReBody":{"mReBody_Alb":"rgb","mReBody_Nrm":"rg","mReBody_Mix":"rgb","mReBody_OP":"a"},
+        "mLight":{"mLight_Alb":"rgb","mLight_Nrm":"rg","mLight_Mix":"rga","mLight_Emi":"rgb"},
+    }[target["material"]]
+    archive={x["fragment"]:x["name"] for x in target["shader"]["sampler_locations"] if x["fragment"]>=0}
+    reflection=target["shader"]["fragment_reflection"]
+    require(reflection is not None,"missing fragment reflection")
+    reflected=collections.defaultdict(list)
+    for x in reflection["samplers"]:
+        if isinstance(x["slot"],int):reflected[x["slot"]].append(x["name"])
+    rows=[]
+    for s in sites:
+        h=s["texture_handle_immediate"]
+        require(h>=8 and (h-8)%2==0,"noncombined handle candidate")
+        slot=(h-8)//2
+        links=[x for x in target["material_sampler_links"] if x["fragment"]==slot]
+        require(len(links)<=1,"ambiguous material slot")
+        row={"offset":s["byte_offset"],"handle_word_index":h,"driver_cbuf_byte_offset":h*4,
+             "reference_fragment_slot":slot,"archive_sampler_name":archive.get(slot),
+             "reflection_names_at_slot":reflected.get(slot,[]),"mask":s["component_mask"],
+             "material_texture":links[0]["texture"] if links else None,
+             "candidate_component_registers":s["candidate_component_registers"]}
+        if links:
+            require(archive.get(slot)==links[0]["shader_sampler"],"archive sampler table mismatch")
+            require(expected_masks[row["material_texture"]]==row["mask"],"material sampling mask mismatch")
+        rows.append(row)
+    material_rows=[r for r in rows if r["material_texture"]]
+    require(len(material_rows)==4 and {r["material_texture"] for r in material_rows}==set(expected_masks),"missing material texture")
+    return {"reference_formula":"handle word index = 8 + 2 * fragment slot; c2 byte offset = 0x20 + 8 * slot",
+            "reference_url":"https://github.com/seedds/nxnative/blob/main/dm/gfx/README.md",
+            "material_slots_matched":len(material_rows),"material_rows":material_rows,
+            "all_sites":rows,"all_archive_slot_names_present":all(r["archive_sampler_name"] is not None for r in rows),
+            "native_runtime_verified":False}
+
+def predicate_candidates(data,info,bindings):
+    """Decode actual FSETP and KIL operand fields without claiming a CFG/SSA proof."""
+    words=[(p,struct.unpack_from("<Q",data,p)[0]) for p in range(info["instruction_offset"],info["end_exclusive"],8)
+           if (p-info["instruction_offset"])%32!=0]
+    comparisons=[]; kills=[]
+    for p,w in words:
+        form=None
+        if w&0xfff0000000000000==0x5bb0000000000000:form="register"
+        elif w&0xfff0000000000000==0x4bb0000000000000:form="constant_buffer"
+        elif w&0xfef0000000000000==0x36b0000000000000:form="float_immediate"
+        if form:
+            row={"offset":p,"form":form,"predicate_destinations":[(w>>3)&7,w&7],
+                 "guard_predicate_raw":(w>>16)&15,"predicate_input_raw":(w>>39)&15,
+                 "source_register":(w>>8)&255}
+            if form=="register":row["source2_register"]=(w>>20)&255
+            elif form=="constant_buffer":
+                row["constant_bank"]=(w>>34)&31
+                row["constant_byte_offset"]=((w>>20)&0x3fff)*4
+            else:
+                bits=(((w>>20)&0x7ffff)|(((w>>56)&1)<<19))<<12
+                row["immediate_ieee754_bits"]=f"{bits:08x}"
+                value=struct.unpack("<f",struct.pack("<I",bits))[0]
+                if value==value and abs(value)!=float("inf"):row["immediate_float"]=value
+            comparisons.append(row)
+        if w&0xfff0000000000000==0xe330000000000000:
+            guard=(w>>16)&15
+            earlier=[x for x in comparisons if (guard&7) in x["predicate_destinations"] and guard&7!=7]
+            kills.append({"offset":p,"guard_predicate_raw":guard,
+                          "nearest_earlier_fsetp_writing_predicate_candidate":earlier[-1] if earlier else None})
+    op=[r for r in bindings["material_rows"] if r["material_texture"]=="mReBody_OP"]
+    if op:
+        regs={x["register"] for x in op[0]["candidate_component_registers"]}
+        for k in kills:
+            c=k["nearest_earlier_fsetp_writing_predicate_candidate"]
+            k["comparison_reads_candidate_op_register"]=bool(c and (c["source_register"] in regs or c.get("source2_register") in regs))
+    return {"fsetp_sites":comparisons,"kil_sites":kills,"cfg_verified":False,"predicate_reaching_definition_verified":False,"op_alpha_formula_verified":False}
+
+def compare_control_payloads(payloads):
+    a,b=(payloads[p] for p in (1312,3568))
+    require(len(a)==len(b)==2176,"control payload size")
+    runs=[];start=None
+    for i,(x,y) in enumerate(zip(a,b)):
+        if x!=y and start is None:start=i
+        if x==y and start is not None:runs.append([start,i]);start=None
+    if start is not None:runs.append([start,len(a)])
+    return {"size":len(a),"different_bytes":sum(x!=y for x,y in zip(a,b)),
+            "different_u32_words":sum(a[i:i+4]!=b[i:i+4] for i in range(0,len(a),4)),
+            "different_ranges_start_end_exclusive":runs,
+            "same_prefix_bytes":runs[0][0] if runs else len(a),
+            "control_code_is_static_texture_handle_table_verified":False}
+
 def run(native,evidence,envydis,out):
     out.mkdir(parents=True,exist_ok=False)
     manifest=json.loads(evidence.read_text("utf-8"))
@@ -85,12 +172,14 @@ def run(native,evidence,envydis,out):
     targets={x["program_index"]:x for x in manifest["targets"]}
     require(set(targets)==set(EXPECTED),"target set mismatch")
     results=[]
+    payloads={}
     names=("tex","texs","tlds","tld","txq","tld4","tld4s","tmml","txd","kil","exit","bra","fadd","fmul","ffma","mufu","fsetp","fsel","sel","ipa")
     pattern=re.compile(r"\b("+"|".join(names)+r")\b",re.IGNORECASE)
     for program,(variation,expected_code,expected_control) in EXPECTED.items():
         stem=f"program-{program}-variation-{variation}"
         data=(native/(stem+".fragment.nvn")).read_bytes()
         control=(native/(stem+".fragment.control")).read_bytes()
+        payloads[program]=control
         t=targets[program]
         require(t["variation_index"]==variation,"variation mismatch")
         require(sha(data)==expected_code==t["shader"]["fragment"]["bytecode_sha256"],"bytecode hash mismatch")
@@ -119,15 +208,22 @@ def run(native,evidence,envydis,out):
         grouped=collections.defaultdict(list)
         for site in sites: grouped[site["texture_handle_immediate"]].append(site["component_mask"])
         print("PARK_UBER_TEXS_SITES "+json.dumps({"program":program,"sites":[{k:v for k,v in s.items() if k!="next_12_instruction_field_coincidences"} for s in sites],"handle_masks":dict(grouped)},separators=(",",":")))
+        bindings=handle_bindings(t,sites)
+        predicates=predicate_candidates(data,info,bindings)
+        require(len(predicates["kil_sites"])==counts["kil"],"KIL decoder count mismatch")
+        print("PARK_UBER_HANDLE_LINKS "+json.dumps({"program":program,**bindings},separators=(",",":")))
+        print("PARK_UBER_PREDICATE_CANDIDATES "+json.dumps({"program":program,**predicates},separators=(",",":")))
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
              "bytecode_sha256":sha(data),"control_sha256":sha(control),"assembly_sha256":sha(asm.encode("utf-8")),
              "assembly_line_count":len(lines),"mnemonic_counts":dict(sorted(counts.items())),
              "texture_and_control_line_indices":sample,
              "decoder_unknown_line_count":sum(bool(re.search(r"\bunknown\b|<unknown>|\?\?\?",line,re.I)) for line in lines),
-             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
+             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
         results.append(row)
-        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites")},separators=(",",":")))
-    report={"schema":"acnh303-park-uber-maxwell-disassembly-v1","envytools_commit":ENVYTOOLS_COMMIT,
+        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates")},separators=(",",":")))
+    comparison=compare_control_payloads(payloads)
+    print("PARK_UBER_CONTROL_DIFF "+json.dumps(comparison,separators=(",",":")))
+    report={"control_payload_comparison":comparison,"schema":"acnh303-park-uber-maxwell-disassembly-v1","envytools_commit":ENVYTOOLS_COMMIT,
             "targets":results,"raw_binary_uploaded":False,"full_assembly_uploaded":False,
             "native_runtime_verified":False,"channel_semantics_verified":False}
     (out/"maxwell-disassembly-evidence.json").write_text(json.dumps(report,indent=2)+"\n","utf-8")
