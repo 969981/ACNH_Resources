@@ -4,7 +4,7 @@ on:
     branches: [3.0.3_Unpack]
     paths:
       - 'Scripts/resource_upgrade_*.py'
-      - 'Scripts/test_resource_upgrade.py'
+      - 'Scripts/test_resource_upgrade*.py'
       - 'Scripts/acnh_formats.py'
       - '.github/workflows/acnh-resource-upgrade.yml'
   workflow_dispatch:
@@ -26,11 +26,14 @@ jobs:
             /Scripts/resource_upgrade_inventory.py
             /Scripts/resource_upgrade_bcsv.py
             /Scripts/test_resource_upgrade.py
+            /Scripts/test_resource_upgrade_records.py
+            /Scripts/resource_upgrade_records.py
+            /Scripts/resource_upgrade_msbt.py
             /Scripts/acnh_formats.py
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m unittest discover -s Scripts -p test_resource_upgrade.py -v
+      - run: python -m unittest discover -s Scripts -p 'test_resource_upgrade*.py' -v
   original-bcsv:
     runs-on: ubuntu-latest
     steps:
@@ -66,4 +69,44 @@ jobs:
               if name == "ItemParam":
                   assert s["column_count"] == 107 and s["row_size"] == 548
               print(name, s["row_count"], s["column_count"], s["sha256"])
+          PY
+  original-records-msbt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/acnh_formats.py
+            /Scripts/resource_upgrade_bcsv.py
+            /Scripts/resource_upgrade_records.py
+            /Scripts/resource_upgrade_msbt.py
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Message/String_*.sarc.zs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install zstandard
+      - name: Verify original keys and all String archive labels
+        run: |
+          PYTHONPATH=Scripts python - <<'PY'
+          from pathlib import Path
+          from resource_upgrade_records import diff_records
+          from resource_upgrade_msbt import read_archive, inspect_msbt, compare_msbt
+          root=Path("e10617820db06889e1638499478da0de_NCA/1")
+          p=root/"Bcsv/ItemParam.bcsv"
+          assert diff_records(p,p,"54706054")["counts"]["unchanged"]==11178
+          archives=sorted((root/"Message").glob("String_*.sarc.zs"))
+          assert len(archives)==14
+          count=0
+          for p in archives:
+              for name,data in read_archive(p)["members"].items():
+                  if not name.endswith(".msbt"): continue
+                  a=inspect_msbt(data)
+                  r=compare_msbt(a,a)
+                  assert not any(r.values()), name
+                  count+=1
+          assert count==1862, count
+          print("verified original ItemParam IDs and MSBT members:",11178,count)
           PY

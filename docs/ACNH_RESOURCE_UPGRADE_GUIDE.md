@@ -125,3 +125,16 @@ python -m unittest discover -s Scripts -p test_resource_upgrade.py -v
 按相对表路径、CRC32 字段哈希、顺序、偏移、推断宽度、记录长度和数量比较，输出新增/删除表、新增/删除字段、字段变化及内容变化。行数变化而字段结构不变归入 content_changed。schema_changed 必须人工核对下游字段映射。BCSV 不编码业务类型，width_hint 不能当作类型证明；重复哈希、非法偏移、截断等直接失败，不输出假成功。此工具只检查结构，不证明字段语义或逐条记录的业务变化。
 
 专项 CI：[acnh-resource-upgrade.yml](../.github/workflows/acnh-resource-upgrade.yml)，Windows/Linux × Python 3.11/3.13 合成回归，另有三个 3.0.3 原版 BCSV 与既有解析器对照。未来版本必须以实际新 RomFS 运行并审核报告，不能把合成测试当作新版本真实验收。
+
+## 7. V1.2 记录级更新检查
+
+V1.1 的 CI #46441160068 五个 job 均成功。新增工具：
+
+```sh
+python Scripts/resource_upgrade_records.py --old OLD/Bcsv/ItemParam.bcsv --new NEW/Bcsv/ItemParam.bcsv --key-hash 54706054 --out item-diff.json
+python Scripts/resource_upgrade_msbt.py --old-romfs OLD --new-romfs NEW --out message-diff.json
+```
+
+- BCSV 使用已验证的 unsigned little-endian 主键 CRC32；ItemParam 为 54706054。字段结构变化时拒绝自动记录比较；重复键或缺键直接报错。行排序单独报告；首四字节为行 bookkeeping 不计入 payload 差异。新增/删除 ID 和变化字段的原始 hex 独立保存。其他表必须先证明主键与宽度，不能套用 ItemParam 主键。
+- MSBT 以 archive/member/label 为身份，同一 TXT2 index 的多个 alias 保留；比较原始 TXT2 字节区间 SHA 而非有损 Unicode 转换，保留控制码差异检测。Index 移动、无标签记录、其它 section 和新增/删除 member 分开。原始区间可能包括终止符或 padding，raw_span_changed 不等价于实际显示文本变化；报告不直接输出游戏文本。未变化包以 SHA 跳过。支持 Message 下所有 *.sarc.zs，不含 App.msbp。
+- 新增 10 项合成测试，以及 11178 个原版道具主键、14 个 String 包/1862 MSBT 的真实自比较 CI；实际跨版本验收仍需新版本 RomFS。
