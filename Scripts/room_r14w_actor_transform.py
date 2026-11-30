@@ -60,6 +60,35 @@ def main(root,walls,catalog,out):
     assert sum(len({t["slots"][hex(i*8)] for t in tables})==1 for i in range(35))==25
     assert [t["slots"]["0xf8"] for t in tables]==["0x1538ea8","0x153afb0","0x153ccd8","0x153e274"]
     save(out/"controller_tables.json",tables)
+    # Find ADRP + unsigned 64-bit LDR / ADD address candidates. This is a
+    # syntactic scan, not register-liveness analysis or exhaustive xrefs.
+    addresses={0x04bbd438,0x04bbd440,0x04bbd448,0x04bbd450,0x04bb27a8,0x04bb5ce0,0x0519d040,0x05292338}
+    pages={a&~0xfff for a in addresses}
+    got_hits=[]
+    for off,(word,) in enumerate(struct.iter_unpack("<I",code[:len(code)//4*4])):
+        if word&0x9f000000!=0x90000000:continue
+        va=start+BASE+off*4
+        imm=((word>>5)&0x7ffff)<<2|((word>>29)&3)
+        if imm&0x100000:imm-=0x200000
+        page=(va&~0xfff)+(imm<<12)
+        if page not in pages:continue
+        rd=word&31
+        for delta in range(1,9):
+            k=(off+delta)*4
+            if k+4>len(code):break
+            w=struct.unpack_from("<I",code,k)[0]
+            if ((w>>5)&31)!=rd:continue
+            if w&0xffc00000==0xf9400000:
+                address=page+((w>>10)&0xfff)*8
+                mode="ldr64"
+            elif w&0xff800000==0x91000000:
+                address=page+(((w>>10)&0xfff)<<(12 if w&(1<<22) else 0))
+                mode="add64"
+            else:continue
+            if address in addresses:
+                lo=max(start+BASE,va-0x40);hi=min(start+BASE+len(code),va+delta*4+0x84)
+                got_hits.append({"adrp":hex(va),"consumer":hex(va+delta*4),"address":hex(address),"mode":mode,"context":window(lo,hi-lo)})
+    save(out/"controller_scene_reference_candidates.json",got_hits)
     # Byte-checked windows for the missing controller implementations.
     for va in (0x01538ea8,0x0153afb0,0x0153ccd8,0x0153b170,0x0153df48,0x0153d1d4,0x0153bf40):
         windows[hex(va)]=window(va,0x100)
