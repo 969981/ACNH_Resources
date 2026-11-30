@@ -560,6 +560,38 @@ def run(root,out):
     (out/"arrival_callback_tables.json").write_text(json.dumps(table_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_CALLBACK_TABLES",json.dumps({"shapes":[[t["name"],t["shape_begin_va"],t["shape_end_exclusive_va"],len(t["shape_records"])] for t in tables],
           "data_references":len(data_refs),"code_address_candidates":len(code_refs),"unique_methods":len(targets)}))
+    # Authenticate NetWaitDemo Kind literals and its separate jump table.
+    wait_kinds=(("cStartSave",0x4853728),("cEndSave",0x4853735),
+                ("cVisitorArrive",0x4853740),("cEnterDream",0x4853751),
+                ("cExitDream",0x485375f),("cStartGym",0x485376c))
+    wait_jump=matched(0x4069c84,6)
+    if wait_jump is None:raise ValueError("unmatched wait kind jump table")
+    wait_cases=[]
+    for k,(name,addr) in enumerate(wait_kinds):
+        literal=matched(addr,len(name)+1)
+        if literal!=name.encode("ascii")+bytes(1):
+            raise ValueError("wait kind literal drift "+name)
+        target=0xc87e58+4*wait_jump[k]
+        if not 0xc87e58<=target<0xc88048:
+            raise ValueError("invalid wait kind target")
+        wait_cases.append({"kind":name,"index":k,"literal_rva":hex(addr),
+            "raw_byte":wait_jump[k],"target_rva":hex(target),"entry_window":window(target,0x80)})
+    # Authenticate three independent callback descriptor pairs.
+    pairs=[]
+    for q in (0x4955ba8,0x49561c8,0x4956748):
+        if ptr(q)!=0x1c59a40 or ptr(q+0x10)!=0x1c59a4c:
+            raise ValueError("state4 callback pair drift")
+        raw=matched(q,0x20)
+        if raw is None:raise ValueError("state4 callback descriptor missing")
+        pairs.append({"slot_rva":hex(q),"raw":raw.hex(),"set_target":hex(ptr(q)),
+                      "poll_target":hex(ptr(q+0x10)),"trailing_words_zero":raw[8:16]==bytes(8) and raw[24:32]==bytes(8)})
+    report_wait={"schema":"acnh303-wait-kind-dispatch-v1","table_rva":"0x4069c84",
+                 "base_rva":"0xc87e58","raw":wait_jump.hex(),"cases":wait_cases,
+                 "state4_descriptor_pairs":pairs,"runtime_verified":False}
+    (out/"arrival_wait_kind_dispatch.json").write_text(json.dumps(report_wait,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_WAIT_KIND_DISPATCH",json.dumps({"raw":wait_jump.hex(),
+         "cases":[{"kind":c["kind"],"index":c["index"],"target_rva":c["target_rva"]} for c in wait_cases],
+         "pairs":len(pairs),"runtime_verified":False}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
