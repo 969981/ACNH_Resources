@@ -1,0 +1,3 @@
+# ADB-142 V1.2 RC1 packaging
+V1.1.4 and both SDKs passed CI 46328572782. Parasol evidence CI 46329124326 passed: 3 decompressed BFRES, 12 BNTX texture entries, no parse errors. Exact composite PNGs still missing; no pixel proof. Preserve latest asset import parent 5072e915.
+Package copies V1.1.4 unchanged as item_variant.sqlite3, includes explicit SDK source, OpenAPI, README and evidence, verifies SHA256 file list and DB constraints. Re-run actual TypeScript/C# API tests against packaged DB before upload. No production deployment, no release/tag until package CI succeeds. Existing V1.1.3 and V1.1.4 server support retained. No speculative index changes.

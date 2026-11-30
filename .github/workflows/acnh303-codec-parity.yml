@@ -119,6 +119,25 @@ jobs:
           name: acnh303-item-variant-core-v1.1.4-candidate
           path: artifacts/variant-v114-candidate/
           if-no-files-found: error
+      - name: Build V1.2 RC1 package
+        run: python sdk/item-variant/python/package_rc.py --root . --src artifacts/variant-v114-candidate --perf artifacts/variant-api-perf --out artifacts/variant-v12-rc1
+      - name: Verify packaged SDKs against packaged database
+        shell: bash
+        run: |
+          pkg=artifacts/variant-v12-rc1
+          python "$pkg/sdk/python/package_rc.py" --verify --out "$pkg"
+          python "$pkg/sdk/python/server.py" --src "$pkg" --port 8766 > /tmp/variant-rc1.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/variant-rc1.log' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8766/v1/variants/health && break; sleep 1; done
+          node "$pkg/sdk/typescript/test.ts" http://127.0.0.1:8766
+          dotnet run --project "$pkg/sdk/csharp/VariantClient.csproj" -c Release --artifacts-path /tmp/variant-rc-build -- http://127.0.0.1:8766
+          python "$pkg/sdk/python/package_rc.py" --verify --out "$pkg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-item-variant-core-v1.2.0-rc.1
+          path: artifacts/variant-v12-rc1/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: acnh303-item-variant-core-v1.1.3-candidate

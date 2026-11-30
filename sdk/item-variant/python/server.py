@@ -102,9 +102,16 @@ def dispatch(db,path,params):
 def main():
     a=argparse.ArgumentParser();a.add_argument("--src",type=Path,required=True);a.add_argument("--port",type=int,default=8765);v=a.parse_args()
     manifest=json.loads((v.src/"manifest.json").read_text("utf-8"))
-    p=v.src/"item_variant_v113_candidate.sqlite3"
-    assert manifest["schema"]=="acnh-item-variant-core-v1.1.3-candidate"
-    assert hashlib.sha256(p.read_bytes()).hexdigest()==manifest["sqlite_sha256"]
+    schemas={"acnh-item-variant-core-v1.1.3-candidate":"item_variant_v113_candidate.sqlite3",
+             "acnh-item-variant-core-v1.1.4-candidate":"item_variant_v114_candidate.sqlite3",
+             "acnh-item-variant-release-v1.2.0-rc.1":"item_variant.sqlite3"}
+    filename=schemas.get(manifest.get("schema"))
+    if filename is None:raise ValueError("unsupported database schema")
+    p=v.src/filename
+    if manifest.get("runtime_verified") is not False or manifest.get("sku_enabled")!=0:
+        raise ValueError("unexpected candidate flags")
+    if hashlib.sha256(p.read_bytes()).hexdigest()!=manifest["sqlite_sha256"]:
+        raise ValueError("database SHA256 mismatch")
     uri=p.resolve().as_uri()+"?mode=ro&immutable=1"
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
