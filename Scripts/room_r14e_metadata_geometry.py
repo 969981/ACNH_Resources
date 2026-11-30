@@ -26,9 +26,9 @@ def dicts(b,base,start,end):
     hits=[]
     for f in range(start,end,8):
         p=u64(b,base+f)
-        if not p or not bounded(b,p,24) or b[p:p+4]!=b"_DIC":continue
+        if not p or not bounded(b,p,24) or b[p:p+4] not in (b"_DIC",b"\0\0\0\0"):continue
         n=u32(b,p+4)
-        if n>4096:continue
+        if not 0<n<=4096:continue
         d=decode_dictionary(b,p,n)
         if d["status"]!="count_and_name_keys_confirmed":continue
         keys=[string_at(b,u64(b,p+8+i*16+8)) for i in range(1,n+1)]
@@ -74,7 +74,7 @@ def glb_metrics(path):
     planes=[{"y_glb":k,"triangles":n,"triangle_area_sum":area} for k,(n,area) in sorted(groups.items(),key=lambda kv:kv[1][1],reverse=True)[:20]]
     return {**valid,"vertices":len(v),"triangles":len(f),"bounds_min":v.min(axis=0).tolist(),"bounds_max":v.max(axis=0).tolist(),"horizontal_plane_candidates":planes,"native_height_verified":False}
 def main():
-    p=argparse.ArgumentParser();p.add_argument("mode",choices=["prepare","audit","geometry"]);p.add_argument("--out",default="room-r14e-output");p.add_argument("--wmdlt");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("mode",choices=["prepare","audit","geometry","raw"]);p.add_argument("--out",default="room-r14e-output");p.add_argument("--wmdlt");a=p.parse_args()
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     inv=inventory();sources=[]
     for name,i in inv.items():
@@ -116,6 +116,20 @@ def main():
         save(out/"metadata_summary.json",summary);print("R14E_METADATA",json.dumps(summary))
         assert len(rows)==len(paths) and summary["support_variants"]==496 and summary["all_variants"]==510
         assert not any(x["status"]=="source_error" for x in rows)
+    elif a.mode=="raw":
+        dest=out/"pilot-originals";dest.mkdir(exist_ok=True);rows=[]
+        for name,expected in sorted(BASE_PIN.items()):
+            path=inv[name]["base"];raw=Path(path).read_bytes()
+            if sha(raw)!=expected:raise ValueError("R14D SHA changed: "+name)
+            bs=[(member,b) for member,k,b in leaves(raw,path) if k=="bfres" and inspect(b)["model_count"]>0]
+            if len(bs)!=1:raise ValueError("not one actual geometry leaf: "+name)
+            member,b=bs[0]
+            rawfile=dest/(name+".zs");fresfile=dest/(name+".bfres")
+            rawfile.write_bytes(raw);fresfile.write_bytes(b)
+            rows.append({"name":name,"path":path,"member":member,"compressed":rawfile.name,"source_sha256":sha(raw),"source_git_blob_sha1":gitsha(raw),"bfres":fresfile.name,"bfres_sha256":sha(b),"bfres_bytes":len(b)})
+        save(out/"pilot_originals.json",rows)
+        print("R14E_RAW",json.dumps({"source_models":len(rows),"source_bytes":sum((dest/x["compressed"]).stat().st_size for x in rows),"fres_bytes":sum(x["bfres_bytes"] for x in rows)}))
+        assert len(rows)==15
     else:
         assert a.wmdlt and Path(a.wmdlt).is_file()
         dest=out/"glb";dest.mkdir(exist_ok=True);rows=[]
