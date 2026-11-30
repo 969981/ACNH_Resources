@@ -2,6 +2,7 @@
 import bpy,sys,json,hashlib,argparse
 from pathlib import Path
 from mathutils import Vector
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from acnh303_parasol_blender_compare import setup,bounds,point,light,sha,require
 def run(candidate,out):
     out.mkdir(parents=True,exist_ok=False);m=json.loads((candidate/"manifest.json").read_text());records=[]
