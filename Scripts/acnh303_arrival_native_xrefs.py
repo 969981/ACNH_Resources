@@ -927,6 +927,46 @@ def run(root,out):
     print("ARRIVAL_ROOTED_TRANSITION_MASK",json.dumps({"rooted":len(rooted_rmw),
        "by_operation":[[op,mask,n] for (op,mask),n in sorted(rmw_summary.items())],
        "final_pairs":final_pairs}))
+    # Autosave coordinator: distinct from Session and the input lock.
+    save_owner=ptr(0x4ab27f0)
+    if save_owner!=0x546aa70:raise ValueError("save coordinator root drift")
+    save_specs=(("allocate_publish",0x25bd8bc,0xe4),("destroy",0x25bd774,0xc0),
+                ("initialize",0x25bd9a0,0x1664),("non_idle_predicate",0x25c3834,0x60),
+                ("idle_consumer",0x26c3440,0x300),("another_idle_consumer",0x26c413c,0x180),
+                ("join_start",0x1c58b7c,0x220),("join_end",0x1c56068,0x408))
+    save_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in save_specs]
+    save_targets={a:n for n,a,_ in save_specs}
+    save_calls=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+4*k;t=branch_target(w,a)
+        if t in save_targets:
+            save_calls.append({"site_va":va(a),"target_va":va(t),"name":save_targets[t],
+                               "context":window(a-0x20,0x48)})
+    # Extract original strings in the initializer's address formations.
+    # Text names are evidence; numeric index/callback bindings remain separate.
+    save_names=[]; seen_names=set()
+    for i in ins(0x25bd9a0,0x1664):
+        w=int.from_bytes(i.bytes,"little");a=adr_target(w,i.address);page=adrp_target(w,i.address)
+        formed=[a] if a is not None else []
+        if page is not None:
+            for f in ins(i.address+4,0x20):
+                fw=int.from_bytes(f.bytes,"little");ad=add_imm(fw)
+                if ad and ad["rn"]==(w&31):formed.append(page+ad["imm"])
+                if f.mnemonic in ("b","bl","blr","br","ret"):break
+        for a in formed:
+            b=matched(a,80)
+            if b is None or not b.startswith(b"State::"):continue
+            name=b.split(bytes(1),1)[0].decode("ascii",errors="replace")
+            if (i.address,name) in seen_names:continue
+            seen_names.add((i.address,name))
+            save_names.append({"site_va":va(i.address),"string_va":va(a),"name":name,
+                               "context":window(i.address-0x10,0x38)})
+    save_report={"schema":"acnh303-arrival-autosave-coordinator-v1","root_rva":hex(save_owner),
+                 "focus":save_windows,"direct_branches":save_calls,"state_name_candidates":save_names,
+                 "runtime_verified":False,"limits":"Bounded windows and names are not a complete CFG. State registration and idle semantics reviewed separately in C. No game calls or memory writes."}
+    (out/"arrival_autosave_coordinator.json").write_text(json.dumps(save_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_AUTOSAVE_COORDINATOR",json.dumps({"root":hex(save_owner),"names":len(save_names),
+        "direct_branches":len(save_calls),"windows":len(save_windows)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
