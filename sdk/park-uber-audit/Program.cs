@@ -4,6 +4,8 @@ using ShaderLibrary;
 
 if (args.Length != 3) throw new ArgumentException("bfsha material-manifest output-directory");
 var bytes=File.ReadAllBytes(args[0]);
+var digest=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+if(digest!="912fea96a6671db31f2cee83d72e8754af1851247c5f3742f21b715b174b1049") throw new InvalidDataException("unexpected native BFSHA SHA256");
 var archive=new BfshaFile(new MemoryStream(bytes));
 var models=Enumerable.Range(0,archive.ShaderModels.Count).Select(i=>archive.ShaderModels.GetKey(i)).ToArray();
 if (!models.Contains("park_uber")) throw new InvalidDataException("park_uber not present");
@@ -22,8 +24,14 @@ if (descriptors.Select(d=>d.option.Name).Distinct().Count()!=descriptors.Count)t
 var dictionary=descriptors.Select(d=>new {
     name=d.option.Name,dynamic_option=d.dynamic,key_word=d.index,mask=d.option.Bit32Mask,shift=d.option.Bit32Shift,
     default_index=d.option.DefaultChoiceIdx,
-    choices=Enumerable.Range(0,d.option.Choices.Count).Select(i=>new {index=i,name=d.option.Choices.GetKey(i),raw_value=i<d.option.ChoiceValues.Length?(uint?)d.option.ChoiceValues[i]:null}).ToArray()
+    raw_value_array_present=d.option.ChoiceValues is not null,
+    raw_value_array_length=d.option.ChoiceValues?.Length ?? 0,
+    choices=Enumerable.Range(0,d.option.Choices.Count).Select(i=>new {index=i,name=d.option.Choices.GetKey(i),raw_value=d.option.ChoiceValues is { } values && i<values.Length?(uint?)values[i]:null}).ToArray()
 }).ToArray();
+Directory.CreateDirectory(args[2]);
+var json=new JsonSerializerOptions{WriteIndented=true};
+File.WriteAllText(Path.Combine(args[2],"option-dictionary.json"),JsonSerializer.Serialize(dictionary,json));
+Console.WriteLine($"PARK_UBER_DICTIONARY static={model.StaticOptions.Count} dynamic={model.DynamicOptions.Count} programs={model.Programs.Count} variations={model.BnshFile.Variations.Count} key_words={stride} missing_choice_value_arrays={dictionary.Count(d=>!d.raw_value_array_present)}");
 using var doc=JsonDocument.Parse(File.ReadAllText(args[1]));
 var reports=new List<object>();
 foreach(var mat in doc.RootElement.GetProperty("materials").EnumerateArray()){
@@ -64,8 +72,5 @@ foreach(var mat in doc.RootElement.GetProperty("materials").EnumerateArray()){
         reference_context=context,context_invalid=contextInvalid,context_match_count=matches.Length,context_candidates=matches});
     Console.WriteLine("PARK_UBER_MATCH "+JsonSerializer.Serialize(new {material=name,recognized=known.Length,unknown=unknown.Length,invalid=invalid.Length,missing=missing.Length,static_matches=staticMatches.Count,provided_matches=providedMatches.Count,context_matches=matches.Length,program_sample=matches.Take(8).Select(x=>new {x.program_index,x.variation_index,x.variation_in_bounds})}));
 }
-Directory.CreateDirectory(args[2]);
-var json=new JsonSerializerOptions{WriteIndented=true};
-File.WriteAllText(Path.Combine(args[2],"option-dictionary.json"),JsonSerializer.Serialize(dictionary,json));
-File.WriteAllText(Path.Combine(args[2],"manifest.json"),JsonSerializer.Serialize(new {schema="acnh303-park-uber-key-table-v1",library_commit="2e4bcd1a8ad902b42f2136c2bc26609fa4a3be68",archive_sha256=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),archive_name=archive.Name,models,static_options=model.StaticOptions.Count,dynamic_options=model.DynamicOptions.Count,programs=model.Programs.Count,variations=model.BnshFile.Variations.Count,static_key_words=model.StaticKeyLength,dynamic_key_words=model.DynamicKeyLength,materials=reports,native_runtime_verified=false,channel_semantics_verified=false},json));
+File.WriteAllText(Path.Combine(args[2],"manifest.json"),JsonSerializer.Serialize(new {schema="acnh303-park-uber-key-table-v1",library_commit="2e4bcd1a8ad902b42f2136c2bc26609fa4a3be68",archive_sha256=digest,archive_name=archive.Name,models,static_options=model.StaticOptions.Count,dynamic_options=model.DynamicOptions.Count,programs=model.Programs.Count,variations=model.BnshFile.Variations.Count,static_key_words=model.StaticKeyLength,dynamic_key_words=model.DynamicKeyLength,missing_choice_value_arrays=dictionary.Count(d=>!d.raw_value_array_present),materials=reports,native_runtime_verified=false,channel_semantics_verified=false},json));
 Console.WriteLine($"PARK_UBER_DICTIONARY static={model.StaticOptions.Count} dynamic={model.DynamicOptions.Count} programs={model.Programs.Count} variations={model.BnshFile.Variations.Count} key_words={stride}");
