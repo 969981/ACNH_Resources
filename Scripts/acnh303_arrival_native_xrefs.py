@@ -1210,6 +1210,31 @@ def run(root,out):
          "stage_names":[x["name"] for x in descriptor_tables[0]["entries"]],
          "ai_names":[x["name"] for x in descriptor_tables[1]["entries"]],
          "field_aliases":len(field_aliases),"field_access_candidates":len(field_access)}))
+    # Exact dispatch bytes and bounded helper windows; all lookups remain static.
+    dispatch_specs=(("stage",0x406a474,40,2,0xefd104,0xefcfe0,0xefe40c),
+                    ("player_ai",0x406a2f4,11,1,0xea158c,0xea1450,0xea1620))
+    exact_dispatch=[]
+    for label,table,count,width,base,lo,hi in dispatch_specs:
+        data=matched(table,count*width)
+        if data is None:raise ValueError("query dispatch table missing "+label)
+        entries=[]
+        for j in range(count):
+            delta=int.from_bytes(data[j*width:(j+1)*width],"little")
+            target=base+4*delta
+            if not lo<=target<hi:raise ValueError("query dispatch target outside method "+label)
+            entries.append({"index":j,"delta":delta,"target_rva":hex(target),"window":window(target,min(0x70,hi-target))})
+        exact_dispatch.append({"name":label,"table_rva":hex(table),"raw":data.hex(),"entries":entries})
+    helper_specs=(("ai_actor_lookup",0x24581e0,0x1d0),
+                  ("bridge_enum",0x2a61020,0xf4),("slope_enum",0x2a61630,0xf4),
+                  ("structure_record_reader",0x1260490,0x250))
+    dispatch_report={"schema":"acnh303-query-dispatch-v1","tables":exact_dispatch,
+        "helpers":[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in helper_specs],
+        "actor_manager_got_rva":"0x4ab27c0","actor_manager_root_rva":hex(ptr(0x4ab27c0)) if ptr(0x4ab27c0) is not None else None,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Query parameter indices are not live state enums. Target windows may overlap. No game invocation, writes or runtime inference."}
+    (out/"arrival_query_dispatch.json").write_text(json.dumps(dispatch_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_QUERY_DISPATCH",json.dumps({"tables":[{"name":t["name"],"count":len(t["entries"]),"raw":t["raw"]} for t in exact_dispatch],
+        "actor_manager_root_rva":dispatch_report["actor_manager_root_rva"]}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
