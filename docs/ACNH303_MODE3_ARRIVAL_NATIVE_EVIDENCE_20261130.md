@@ -204,3 +204,28 @@ Mode3 +511: 全 text scalar overlap 7115（store 750），直接 B/BL 3116（not
 原始调度器：A RVA 1C453F4，B poll RVA 1C45F04、next entry RVA 1C45F6C，C poll RVA 1C46A90、next entry RVA 1C46B00，另有 short flow RVA 1C437EC。A 路径 RVA 1C45420..44：LDRSW index; table+index*32; LDR X9,[X19,#3C0]; LDP X8,X10,[record,#10]; ADD X0,X9,X10,ASR#1; TBZ W10,#0; bit0非零则 LDR vptr,[X0] / LDR X8,[vptr,X8]; BLR X8。由此确认第二字高位为有符号 this adjustment（右移1），bit0 选择间接虚表路径；第一字为直接函数地址或虚表偏移。此为 ARM64 成员回调描述符 ABI 形状，不声称官方类型名。重要：receiver 来自 +3C0，而非直接使用持有 +3C8/+3D8 的 X19；Set4 的 receiver+3D0 与 EventFlow 所取 OnlineOwner+10 session+3D0 是否同一地址仍需证明。
 
 Poll 返回0：留在当前记录；返回1：index++，小于 count 时清 +3D0/+3DE，再取下一记录的第一描述符执行；达到 count 走结束分支。其他非零：清表与index，单独处理返回2（B路径转状态0x26）；不把2命名为全局错误码。+3DC 每次更新加1，+3DE 非空表轮询时加1并在推进下一记录时清零，暂称更新计数/当前记录轮询计数，非真实时间。A poll call 1C45444 / next entry tail BR 1C454B4；C 同类；B 为 BLR 后继续尾部。正常三表抵达回调下一条均为 1C557C4/1C557D0，后续剩余记录均为6条（包含紧邻一条，不能当作完成点），即 22-15-1、27-20-1、23-16-1。Alt 分支不含该回调，不能将缺失等同异常。后续须核对 +3C0 对象发布及与 OnlineOwner+10 的同一性、104个方法业务分类、表终结转换及控制权恢复。保持 runtime_verified=false、production_eligible=false。
+
+## 第七阶段：JoinGame 抵达后的六步与 Receiver 静态闭环
+
+回读 [Run 46441223600](https://github.com/969981/ACNH_Resources/actions/runs/46441223600) 成功产物 15389388299，实际下载1430203 bytes，独立计算 SHA256 44c57f22bd7346818fe0e95cfee6d62954ef39ba4b8c91fae70b034d00380171 与 GitHub digest 相等；ZIP 14份JSON。依据并行研究《跨岛飞行与远方岛屿抵达判定》原版状态注册记录，A/B/C分别为 cJoinGame(0x0F)、cHostAcceptNewVisitor(0x13)、cVisitorAcceptNewVisitor(0x15)。三套主表状态4之后均有六步，原始回调地址（Main RVA，enter/poll）逐条从 arrival_flow_records.json 读取：
+
+|相对步|JoinGame|HostAccept|VisitorAccept|
+|---|---|---|---|
+|1|1C557C4/1C557D0|同左|同左|
+|2|1C559B4/1C559B8|同左|同左|
+|3|1C598B8/1C598E4|1C597F8/1C597FC|同JoinGame|
+|4|1C54E24/1C54E2C|同左|同左|
+|5|1C59B30/1C59B5C|1C59A70/1C59A74|同JoinGame|
+|6|1C56064/1C56068|1C56470/1C56474|同HostAccept|
+
+实际读取 arrival_callback_tables.json 初始化窗口：1C4199C STR X19,[X19,#3C0]，即 receiver 初始化为自身；arrival_join_completion.json 的 owner_publish 窗口 1CBC614/628 设置分配大小0xAC0，1CBC634 BL 1C41828，1CBC638 STR X21,[X19,#10]。和先前原版 C (01dbc4e8.c) 与 root GOT 04AB27D0 对账，支持同一 Session 静态对象链；不排除运行时重绑定，未做真机观测。
+
+JoinGame 后六步原始方法窗口分析：
+1. 1C557C4 为短返回；1C557D0 依据AA0==3选择hash 0xC0A38BC3或0xD0E53F94，遍历注册链并解析玩家索引，1C55950调用 RVA 2817D90，bit0为0返回0；成功进入另一间接调用并返回1。是演出请求/参数提交路径，不命名为演出结束。
+2. 1C559B8 检查全局字节门禁、对象+330→+8==4、注册hash及1CA7080；满足路径后1C55AB8调用1C535C0再返回1。[01da7080.c](../derived/3.0.3/ghidra12.2/c/70/01da7080.c) blob 462d4e1b142fa9055034c262c248c1fd9189d983 检查多个任务/记录并可清理字段，非纯getter。[01d535c0.c](../derived/3.0.3/ghidra12.2/c/35/01d535c0.c) blob f801c083fba933779f70673ce5d71e87f9f02b29 清理Session+A5C/A90，部分路径调用资源辅助方法。不能直接当玩家控制锁。
+3. 1C598B8 设置参数0x10调用1C66F58(receiver+260)，poll 1C598E4读取byte+264。
+4. 1C54E2C 调用receiver+968辅助函数，再读+9C4；3→1，4→写+3E8=0x1E并返回2，其他→0。
+5. 1C59B30 与第3步调用同一helper但参数0x15，poll 1C59B5C读取+264。[01d66f58.c](../derived/3.0.3/ghidra12.2/c/6f/01d66f58.c) blob b8659315b33b7d5058ff00ddc7ad3c2682c87b5a 证实两参数分别设置receiver+260为0x11/0x16、清+264，并存在原版请求队列路径；本研究不构造或发送消息，+264置位者仍待确认。
+6. 1C56068 为终止谓词，普通/备用分别调用281A000/281C3B0。实际读 [02930ce0.c](../derived/3.0.3/ghidra12.2/c/0c/02930ce0.c) blob d81edfdf9a96af84253c558714148fb5076ec7ab：检查全局门禁及请求对象字符串状态，更新请求对象+9C、+B8及+BC..CC，返回是否接纳。故末步成功不等于演出实际结束；原版末步会清全局对象+43C bit3，具体 root 与生命周期待证。
+
+新增扫描 [f00ee58](https://github.com/969981/ACNH_Resources/commit/f00ee58bbe47ba6e508677180b0e82c7521a9a3c)：对三个主表共18条后续记录、receiver publication、完成谓词GOT 04AB27F0 相对重定位、+43C scalar access候选及九个专项窗口建立独立 arrival_post_completion.json，含已知清除指令正向对照。偏移重合不是对象证明，扫描非穷尽；新CI结果待回读。保持 runtime_verified=false、production_eligible=false。
