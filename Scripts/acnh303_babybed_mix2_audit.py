@@ -264,6 +264,22 @@ def mix2_lifetime(data,info,words,sample):
         "result_reads":[{"instruction":z["instruction"],"local_candidate":z["interval"]["straight_line_candidate"]} for z in v["result_lifetime"]["reads"]],
         "next_overwrite":v["result_lifetime"]["first_classified_overwrite"]
         } for v in uses],separators=(",",":")))
+    # Follow the second edge-dependent group to its shared material coefficient.
+    terminal=[]
+    for producer,reg,multiply in ((9520,11,9584),(9528,10,9616),(9544,9,9608)):
+        d=words[multiply]["instruction"]
+        require(d["mnemonic"]=="fmul" and d["operands"]==[{"kind":"register","register":reg},{"kind":"constant_buffer","bank":6,"byte_offset":164}],"edge terminal multiply")
+        terminal.append({"instruction":d,"edge_product_interval":interval(producer,multiply,reg),
+                         "result_lifetime":forward(multiply,d["destination"])})
+    tail=[{"offset":pos,"kind":x["kind"],"writes":x.get("writes",[]),
+           "instruction":x.get("instruction")} for pos,x in words.items() if pos>=9960]
+    output_candidates=[{"register":reg,"origin":deep_slice(reg,info["exit_offset"])}
+                       for reg in range(4)]
+    report["edge_terminal_products"]=terminal
+    report["fragment_tail"]={"instructions":tail,"low_register_candidates":output_candidates,
+                             "output_abi_verified":False}
+    print("BABYBED_EDGE_TERMINAL "+json.dumps(compact(terminal),separators=(",",":")))
+    print("BABYBED_FRAGMENT_TAIL "+json.dumps(tail,separators=(",",":")))
     print("BABYBED_MIX2_CONTROL "+json.dumps(controls,separators=(",",":")))
     return report
 
@@ -331,10 +347,11 @@ def run(native,evidence,out,material_links=None):
             raw=bytes.fromhex(x["raw_hex"])
             if len(raw)%4:continue
             for n,v in enumerate(struct.unpack("<"+"f"*(len(raw)//4),raw)):
-                if off+n*4 in (124,144,208,212,216,220,224,228,232):
+                if off+n*4 in (124,144,156,164,208,212,216,220,224,228,232):
                     params.append({"parameter":x["name"],"component":n,"offset":off+n*4,"value":v,"raw_hex":raw[n*4:n*4+4].hex()})
-        require(sorted(x["offset"] for x in params)==[124,144,208,212,216,220,224,228,232],"Mix2 uniform offset coverage")
-        report["mix2_uniform_candidates"]=params
+        require(sorted(x["offset"] for x in params)==[124,144,156,164,208,212,216,220,224,228,232],"Mix2 uniform offset coverage")
+        report["mix2_uniform_candidates"]=[x for x in params if x["offset"] not in (156,164)]
+        report["mix2_edge_uniform_candidates"]=[x for x in params if x["offset"] in (156,164)]
         print("BABYBED_MIX2_UNIFORMS "+json.dumps({"params":params,"hardware_bank_mapping_verified":False},separators=(",",":")))
     (out/"manifest.json").write_text(json.dumps(report,indent=2)+"\n")
     require(any(r["program"]==5712 and r["mix2_traces"] for r in results),"no direct TEXS Mix2 candidate")
