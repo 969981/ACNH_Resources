@@ -1086,9 +1086,9 @@ def run(root,out):
                  ("demo_related_player_type_consumer",0x974b78,0x500),
                  ("demo_related_reset_a",0x1cacb50,0x90),
                  ("demo_related_reset_b",0x1cab520,0x90),
-                 ("wait_callback_slot2",0x228fa18,0x9c),
-                 ("move_callback_slot2",0x2290770,0x9c),
-                 ("demo_wait_callback_slot2",0x2291854,0x78))
+                 ("wait_after_warp_callback_slot2",0x228fa18,0x9c),
+                 ("turn_callback_slot2",0x2290770,0x9c),
+                 ("demo_move_callback_slot2",0x2291854,0x78))
     actor_reg_calls=[]
     for i in ins(0x2287054,0x808c):
         w=int.from_bytes(i.bytes,"little")
@@ -1547,7 +1547,42 @@ def run(root,out):
     print("ARRIVAL_PLAYER_BEHAVIOR_REGISTRY",json.dumps({"records":len(behavior_records),
         "unique_names":len({r["name"] for r in behavior_records}),
         "three_callback_candidates":sum(len(r["callback_store_candidates"])==3 for r in behavior_records),
-        "selected":[{"index":r["index"],"name":r["name"],"callback_store_candidates":r["callback_store_candidates"]} for r in behavior_records if r["name"] in ("Wait","Move","DemoWait","State::Wait","State::Move","State::DemoWait")]}))
+        "selected":[{"index":r["index"],"name":r["name"],"callback_store_candidates":r["callback_store_candidates"]} for r in behavior_records if r["name"] in ("State::cWait","State::cMove","State::cDemoWait","State::cWaitAfterWarp","State::cTurn","State::cDemoMove")]}))
+    # Validate labels against registration records, not inferred callback shapes.
+    role_specs=((0,"cHide",None),(2,"cWaitNoController",0x228f3a8),
+        (5,"cWait",0x228f894),(6,"cWaitAfterWarp",0x228fa18),
+        (12,"cMove",0x22905bc),(13,"cTurn",0x2290770),
+        (14,"cRemoteMove",0x2290928),(21,"cDemoWait",0x2291684),
+        (22,"cDemoMove",0x2291854),(23,"cDemoTurn",0x22919cc),
+        (25,"cMenuWait",0x2291d80),(66,"cSubHostSceneChangeWait",0x2296368),
+        (67,"cSubHostWaitMainHostDoorOutEnd",0x229651c),(238,"cLanding",0x22a9dfc))
+    by_behavior_index={r["index"]:r for r in behavior_records}
+    role_windows=[]
+    for state_id,label,update in role_specs:
+        rec=by_behavior_index[state_id]
+        if rec["name"]!="State::"+label:raise ValueError("behavior name drift "+label)
+        observed=rec["callback_store_candidates"].get("0x20",{}).get("target_rva")
+        if observed!=(hex(update) if update is not None else None):
+            raise ValueError("behavior callback drift "+label)
+        methods=[]
+        for slot,descriptor in sorted(rec["callback_store_candidates"].items()):
+            entry=int(descriptor["target_rva"],16)
+            rows=ins(entry,0x140)
+            methods.append({"slot":slot,"entry_rva":hex(entry),"window":list(map(row,rows)),
+                "direct_edges":[{**row(i),"target_rva":hex(branch_target(int.from_bytes(i.bytes,"little"),i.address))}
+                    for i in rows if i.mnemonic in ("b","bl") and branch_target(int.from_bytes(i.bytes,"little"),i.address) is not None]})
+        role_windows.append({"state_id":state_id,"name":rec["name"],"methods":methods,
+                             "registration_rva":rec["registration_rva"]})
+    if by_behavior_index[0]["callback_store_candidates"]:
+        raise ValueError("cHide unexpected explicit descriptors")
+    behavior_role_report={"schema":"acnh303-behavior-role-audit-v1","records":role_windows,
+        "registration_helper":window(0x3dbaf40,0x120),
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Names and slots are registry-proven; bounded windows not complete CFG. State name alone does not imply input permission or travel. Missing explicit cHide stores do not establish absent runtime callbacks."}
+    (out/"arrival_behavior_role_audit.json").write_text(json.dumps(behavior_role_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_BEHAVIOR_ROLE_AUDIT",json.dumps({"names":len(role_windows),
+        "descriptor_windows":sum(len(x["methods"]) for x in role_windows),
+        "cHide_explicit_descriptor_count":len(by_behavior_index[0]["callback_store_candidates"])}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
