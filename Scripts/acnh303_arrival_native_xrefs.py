@@ -1105,6 +1105,43 @@ def run(root,out):
     (out/"arrival_player_control.json").write_text(json.dumps(actor_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_PLAYER_CONTROL",json.dumps({"control_verified":True,"registry_direct_name_call_candidates":len(actor_reg_calls),
         "demo_owner_alias_expected_match":demo_alias==0x4ca4ab8,"windows":len(actor_specs)}))
+    # Player state update gates, movement consumers, and handle registry.
+    control_sites=((0x228fa18,"e8f982520868683888040037"),(0x228fa70,"246dff97"),
+                   (0x2290770,"e8f982520868683888040037"),(0x22907c8,"a4200294"),
+                   (0x2291854,"e8f982520868683868030037"),
+                   (0x228fa4c,"0019407a"),(0x22907a4,"0019407a"),(0x2291878,"0019407a"))
+    for a,h in control_sites:
+        if matched(a,len(bytes.fromhex(h)))!=bytes.fromhex(h):
+            raise ValueError("actor callback byte drift "+hex(a))
+    if len(actor_reg_calls)!=329:raise ValueError("actor registration count drift")
+    player_handle_gots=[]
+    for n,a in (("actor_registry",0x4ab27c0),("player_handle_owner",0x4ab4718),
+                ("player_index_context",0x4ab39b0),("default_player_index",0x4ab32e0),
+                ("session",0x4ab27d0),("fallback_player_index",0x4ab5038)):
+        dest=ptr(a)
+        player_handle_gots.append({"name":n,"got_rva":hex(a),"target_rva":hex(dest) if dest is not None else None})
+    control_focus=[]
+    for n,a,s in (("wait_business",0x226af00,0x800),("move_business",0x2318a58,0x500),
+                  ("turn_to_move_candidate",0x231a6f4,0x400),("transition",0x3dbb160,0x100),
+                  ("player_handle_consumer",0x245af6c,0x400),("local_player_handle_consumer",0x2224acc,0x200),
+                  ("handle_resolver_a",0x61cb58,0x180),("handle_resolver_b",0x61c8d0,0x180),
+                  ("actor_registry_insert",0x663500,0x140),("actor_descriptor_register",0x6621e0,0x250),
+                  ("actor_manager_factory_candidate",0x2255090,0x100),("player_factory_candidate",0x220cc20,0x100),
+                  ("wait_animation_predicate",0x221fa2c,0x100)):
+        edges=[]
+        rows=ins(a,s)
+        for i in rows:
+            t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if t is not None and i.mnemonic in ("b","bl"):
+                edges.append({**row(i),"target_rva":hex(t)})
+        control_focus.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"direct_edges":edges})
+    control_v2={"schema":"acnh303-player-update-handle-v2","verified_callback_sites":len(control_sites),
+        "registry_call_count":len(actor_reg_calls),"got_aliases":player_handle_gots,"focus":control_focus,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Callback gates also apply to DemoWait; update eligibility is not input permission. Bounded static windows, not full CFG. Handle candidate requires type, identity, lifecycle and coherent runtime snapshot validation."}
+    (out/"arrival_player_update_handle.json").write_text(json.dumps(control_v2,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_PLAYER_UPDATE_HANDLE",json.dumps({"verified_callback_sites":len(control_sites),"registry_call_count":len(actor_reg_calls),
+        "got_aliases":player_handle_gots,"windows":len(control_focus),"runtime_verified":False}))
     # Authenticated query address points and their bounded execution windows.
     query_specs=(("SystemCheckNowStage",0x48705c0,0xefcfe0,0x142c),
                  ("PlayerCheckAI",0x486cd70,0xea1450,0x1d0),
