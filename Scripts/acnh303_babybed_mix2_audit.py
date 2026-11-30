@@ -11,11 +11,37 @@ def layout(data):
     require(len(data)>=0x100 and len(data)%8==0 and struct.unpack_from("<I",data)[0]==0x12345678,"NVN header")
     start=0x80
     words=[(p,struct.unpack_from("<Q",data,p)[0]) for p in range(start,len(data),8) if (p-start)%32]
-    ends=[(a,b) for (a,x),(b,y) in zip(words,words[1:]) if x==0xe30000000007000f and y==0xe2400fffff87000f]
-    require(len(ends)==1,"unique EXIT / terminal loop "+str(ends))
-    stop=ends[0][1]+8
+    exits=[(p,w) for p,w in words if w&0xfff0000000000000==0xe300000000000000]
+    branches=[]
+    for p,w in words:
+        if w&0xfff0000000000020!=0xe240000000000000:continue
+        rel=(w>>20)&0xffffff
+        if rel&0x800000:rel-=0x1000000
+        target=p+8+rel
+        if target>=start and (target-start)%32==0:target+=8
+        branches.append({"offset":p,"target":target,"guard":(w>>16)&15,"cc":w&31,"raw":f"{w:016x}"})
+    print("BABYBED_LAYOUT_DIAGNOSTIC "+json.dumps({"bytes":len(data),"sha256":sha(data),
+        "exits":[{"offset":p,"raw":f"{w:016x}","guard":(w>>16)&15,"cc":w&31} for p,w in exits],
+        "last_branches":branches[-12:],"tail":[{"offset":p,"raw":f"{w:016x}"} for p,w in words[-20:]]},separators=(",",":")),flush=True)
+    unconditional=[p for p,w in exits if (w>>16)&15==7 and w&31==15]
+    require(unconditional,"no unconditional EXIT candidate")
+    exit_at=unconditional[-1]
+    # A terminal loop can be separated from EXIT by scheduling or padding.
+    # Only accept a self-loop with unconditional predicate and condition.
+    loops=[x for x in branches if x["offset"]>exit_at and x["target"]==x["offset"] and x["guard"]==7 and x["cc"]==15]
+    terminal=loops[0]["offset"] if len(loops)==1 else None
+    stop=terminal+8 if terminal is not None else exit_at+8
     require(all(struct.unpack_from("<Q",data,p)[0]>>63==0 for p in range(start,stop,32)),"scheduling words")
-    return {"instruction_offset":start,"end_exclusive":stop,"exit_offset":ends[0][0],"terminal_loop_offset":ends[0][1],"trailing_bytes":len(data)-stop}
+    addresses={p for p,w in words if p<stop}
+    outside=[x for x in branches if x["offset"]<stop and x["target"] not in addresses]
+    # If no loop is established, keep an explicitly bounded prefix, not a full CFG.
+    info={"instruction_offset":start,"end_exclusive":stop,"exit_offset":exit_at,
+        "terminal_loop_offset":terminal,"trailing_bytes":len(data)-stop,
+        "terminal_pair_verified":terminal is not None and not outside,"out_of_prefix_branches":outside,
+        "complete_cfg_verified":False}
+    print("BABYBED_LAYOUT_PREFIX "+json.dumps(info,separators=(",",":")),flush=True)
+    return info
+
 def classify(p,w):
     d=decode_selected_float(p,w)
     if d:return {"kind":"decoded","writes":[d["destination"]],"instruction":d}
@@ -76,6 +102,7 @@ def run(native,evidence,out):
     report={"schema":"acnh303-babybed-mix2-evidence-v1","programs":results,"native_runtime_verified":False,"production_render_enabled":False}
     (out/"manifest.json").write_text(json.dumps(report,indent=2)+"\n")
     require(any(r["program"]==5712 and r["mix2_traces"] for r in results),"no direct TEXS Mix2 candidate")
+    require(all(not r["layout"]["out_of_prefix_branches"] for r in results),"direct branch escapes bounded prefix")
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for n in ("native","evidence","out"):p.add_argument("--"+n,type=Path,required=True)
