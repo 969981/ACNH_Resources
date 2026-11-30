@@ -214,3 +214,9 @@ Windows 一键入口新增 item-metadata 阶段。输出 items.csv（完整原�
 ## 15. MetadataCore 全字段双语导出
 
 上一轮 #46459375408 三项 CI 已通过，普通村民名称 5838，原图来源 1934、关联 1913 条；#46456354182 剩余 419 个源均实际 decoded。新增 resource_upgrade_full_metadata.py，读取已通过来源 SHA 和 SQLite integrity 的两套元数据库，生成独立 metadata-full/。13 张原版表的 447 个字段均独立成列；3 张全量宽表 items_full、villagers_full、special_npcs_full 分别 186/115/105 列，普通和特殊 NPC 不混合字段域。每张表均有机器 CSV、英文键｜中文说明 CSV、内嵌 schema 的 JSON、统一 metadata_full.sqlite3 物理表。每个 SQLite 表及视图所有列在 column_dictionary 逐一登记；native_field 与 native_row 保留原版字段字节视图 raw_<Table>_fields。未知字段仍用 hash 名称和中文未恢复说明；不会捏造语义。字段文本保留原始解析值而非猜测类型。JSON null/SQLite NULL 在 CSV 中显示空值，空文本与 null 需用 JSON/SQLite 区分。CI 逐单元格核对 JSON、双语 CSV 和 SQLite，新增专项尚待验收。
+
+## 16. 字段中文说明与原版多语言文本分层
+
+用户确认：稳定英文键/原版字段名只需中文说明，不必翻译成 14 种语言；游戏原版有本地化文本才保留全部地区语言，不人工生成伪原版名称。V1.1 全字段 CI #46460248877 3/3，全局 #46460249016 6/6 通过，完整产物 artifact 15398311311。
+
+新增 resource_upgrade_npc_text.py，直接使用已验证 catalog.sqlite3 中原版 Npc/*.msbt 文本。R76 已记录 STR_NNpcPhrase 每语言 417 条和 STR_SNpcName 每语言 74 条；新增导出全部原版 label、文本、控制码解析状态及语言包 SHA，并尝试普通村民口头禅精确 label 关联；特殊 NPC 仅唯一资源 key 精确 label 候选，重复资源名留待研究，不使用行号猜测。输出 npc_original_text 和 npc_text_links 的 CSV/双语 CSV/内嵌中文 schema JSON、SQLite 与 column_dictionary，接入 Windows 入口。具体关联成功率待本轮 CI，不能把原版文本条数当作已关联人数。

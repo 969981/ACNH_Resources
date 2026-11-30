@@ -5,6 +5,7 @@ on:
     paths:
       - 'Scripts/resource_upgrade_catalog.py'
       - 'Scripts/resource_upgrade_full_metadata.py'
+      - 'Scripts/resource_upgrade_npc_text.py'
       - 'Scripts/resource_upgrade_villager_metadata.py'
       - 'metadata/villager-field-dictionary.json'
       - 'Scripts/resource_upgrade_item_metadata.py'
@@ -169,6 +170,27 @@ jobs:
               assert db.execute("SELECT count(*) FROM raw_NmlNpcParam_fields").fetchone()[0]==417*41
           print("All CSV JSON SQLite cells and Chinese columns verified")
           PY
+      - name: Export actual NPC localized text and exact label evidence
+        run: |
+          python Scripts/resource_upgrade_npc_text.py --catalog artifacts/catalog/catalog.sqlite3 --version 3.0.3 --out artifacts/npc-text
+          python - <<'PY'
+          import sqlite3,json
+          from pathlib import Path
+          p=Path("artifacts/npc-text")
+          m=json.loads((p/"manifest.json").read_text())
+          assert m["member_counts"]["Npc/STR_NNpcPhrase.msbt"]==5838
+          assert m["member_counts"]["Npc/STR_SNpcName.msbt"]==1036
+          assert m["link_slots"]==6874
+          with sqlite3.connect(p/"npc_localized_text.sqlite3") as db:
+              assert db.execute("SELECT count(*) FROM npc_text_links WHERE npc_type='normal'").fetchone()[0]==5838
+              assert db.execute("SELECT count(*) FROM npc_text_links WHERE status='duplicate_resource_key_review'").fetchone()[0]==56
+          print(m["counts"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npc-localized-text-zh
+          path: artifacts/npc-text/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
