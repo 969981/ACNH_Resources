@@ -1142,6 +1142,51 @@ def run(root,out):
     (out/"arrival_player_update_handle.json").write_text(json.dumps(control_v2,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_PLAYER_UPDATE_HANDLE",json.dumps({"verified_callback_sites":len(control_sites),"registry_call_count":len(actor_reg_calls),
         "got_aliases":player_handle_gots,"windows":len(control_focus),"runtime_verified":False}))
+    # Lifecycle and handle provenance, with explicit source/consumer separation.
+    handle_roots={"actor_registry":(0x4ab27c0,0x4b93e08),
+                  "player_handle_owner":(0x4ab4718,0x53f5738),
+                  "index_context":(0x4ab39b0,0x4bd19d8),
+                  "default_index":(0x4ab32e0,0x538e140),
+                  "session":(0x4ab27d0,0x527d558),
+                  "fallback_index":(0x4ab5038,0x538e168)}
+    for name,(got,target) in handle_roots.items():
+        if ptr(got)!=target:raise ValueError("handle root alias drift "+name)
+    fallback_handle=ptr(0x4ab3238)
+    lifecycle_specs=(
+        ("actor_mgr_publish",0x63fdac,0xd8),("actor_mgr_destroy",0x63fc64,0x148),
+        ("actor_mgr_init",0x63fe84,0x460),("actor_create_and_handle",0x6402e0,0x3e0),
+        ("registry_insert_and_generation",0x663500,0x200),
+        ("player_owner_publish",0x2414944,0xe0),("player_owner_destroy",0x24147fc,0x148),
+        ("player_owner_init",0x2414a24,0x800),
+        ("player_handle_create_publish",0x22564c0,0x900),
+        ("player_handle_reset_a",0x24176f0,0x100),("player_handle_reset_b",0x2417c80,0x100),
+        ("player_handle_getter",0x242cb54,0x100),("index_reverse_lookup",0x242fe74,0x280),
+        ("explicit_player_actor_consumer",0x24581e0,0x300),
+        ("reset_consumer_a",0x721780,0x500),("reset_consumer_b",0x724be0,0x500))
+    lifecycle=[]
+    for n,a,s in lifecycle_specs:
+        rows=ins(a,s)
+        edges=[]
+        for i in rows:
+            t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if t is not None and i.mnemonic in ("b","bl"):
+                edges.append({**row(i),"target_rva":hex(t)})
+        lifecycle.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"direct_edges":edges})
+    by_name={x["name"]:x for x in lifecycle}
+    expected_edges=(("actor_mgr_publish",0x63fe84),("player_owner_publish",0x2414a24),
+                    ("actor_create_and_handle",0x663500),("player_handle_create_publish",0x6402e0))
+    for n,target in expected_edges:
+        if not any(int(e["target_rva"],16)==target for e in by_name[n]["direct_edges"]):
+            raise ValueError("handle lifecycle edge missing "+n)
+    lifecycle_report={"schema":"acnh303-player-handle-lifecycle-v1",
+        "roots":[{"name":n,"got_rva":hex(g),"target_rva":hex(t)} for n,(g,t) in handle_roots.items()],
+        "fallback_handle_got_rva":"0x4ab3238","fallback_handle_target_rva":hex(fallback_handle) if fallback_handle is not None else None,
+        "verified_edges":[{"source":n,"target_rva":hex(t)} for n,t in expected_edges],
+        "focus":lifecycle,"runtime_verified":False,"production_eligible":False,
+        "limits":"Exact GOT aliases and direct call edges; bounded instruction windows do not prove all writers or runtime lifetimes. External readers must reject stale handles, invalid index, null and incoherent snapshots. No game calls or writes."}
+    (out/"arrival_player_handle_lifecycle.json").write_text(json.dumps(lifecycle_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_PLAYER_HANDLE_LIFECYCLE",json.dumps({"roots":len(handle_roots),"edges":len(expected_edges),
+        "windows":len(lifecycle),"fallback_handle_target_rva":lifecycle_report["fallback_handle_target_rva"],"runtime_verified":False}))
     # Authenticated query address points and their bounded execution windows.
     query_specs=(("SystemCheckNowStage",0x48705c0,0xefcfe0,0x142c),
                  ("PlayerCheckAI",0x486cd70,0xea1450,0x1d0),
