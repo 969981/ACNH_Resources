@@ -174,6 +174,36 @@ def mix2_lifetime(data,info,words,sample):
     gchain={"center":words[3408]["instruction"],"combine":gd,"base_origin":backward(38,4104),"result_lifetime":forward(4104,20),"intervals":[interval(start,3408,11),interval(3408,4104,11)]}
     report.update(rgb_chains=chains,g_chain=gchain)
     print("BABYBED_MIX2_CHAINS "+json.dumps({"rgb":[{"base_register":c["base_register"],"local_candidate":c["local_candidate"],"base_writer":c["base_origin"].get("writer"),"result_reads":c["result_lifetime"]["reads"],"intervals":c["intervals"]} for c in chains],"g":gchain},separators=(",",":")))
+    # Resolve the next local RGB polynomial, checking both operands rather than
+    # assuming a register name retains its value through an intervening write.
+    downstream=[]
+    for c,poly,blend,f0,y,delta,out in ((3920,4008,4072,4040,5,8,49),(3952,4024,4088,4360,42,20,50),(3976,4048,4112,4392,9,2,51)):
+        d=words[poly]["instruction"];e=words[blend]["instruction"];f=words[f0]["instruction"]
+        require(d["mnemonic"]=="ffma" and d["destination"]==delta and d["negate_c"] and not d["negate_b"] and d["operands"]==[{"kind":"register","register":y}]*3,"polynomial identity")
+        require(e["mnemonic"]=="ffma" and e["destination"]==out and not e["negate_b"] and not e["negate_c"] and e["operands"]==[{"kind":"register","register":51},{"kind":"register","register":delta},{"kind":"register","register":y}],"blend identity")
+        require(f["mnemonic"]=="fadd" and f["negate_b"] and f["operands"]==[{"kind":"register","register":y},{"kind":"constant_buffer","bank":6,"byte_offset":124}],"F0 subtraction")
+        checks=[interval(c,poly,y),interval(c,blend,y),interval(poly,blend,delta),interval(c,f0,y)]
+        row={"y_producer":c,"polynomial":d,"blend":e,"f0_subtract":f,"intervals":checks,
+             "blend_factor_origin":backward(51,blend),"result_lifetime":forward(blend,out)}
+        downstream.append(row)
+    # R51 is also the destination of the final blend; check the earlier
+    # shared multiplier reaching all three operations before that overwrite.
+    factor_writers=[r["blend_factor_origin"].get("writer") for r in downstream]
+    factor_same=all(x==factor_writers[0] for x in factor_writers)
+    factor_spans=[r["blend_factor_origin"].get("interval") for r in downstream]
+    # The G exponential's source is traced separately, including the original
+    # exponent input R14 before FMUL with the bank-6 coefficient.
+    exp=words[3472]["instruction"];rro=words[3688]["instruction"];ex2=words[3704]["instruction"]
+    require(exp["mnemonic"]=="fmul" and exp["operands"]==[{"kind":"register","register":14},{"kind":"constant_buffer","bank":6,"byte_offset":144}],"G exponent input")
+    require(rro["mnemonic"]=="rro" and rro["function"]=="ex2" and ex2["mnemonic"]=="mufu" and ex2["function"]=="ex2","G exp2")
+    exponent={"multiply":exp,"rro":rro,"exp2":ex2,"input_origin":backward(14,3472),
+        "intervals":[interval(3472,3688,38),interval(3688,3704,38),interval(3704,4104,38)]}
+    report.update(downstream_rgb=downstream,shared_blend_factor_same_writer=factor_same,
+        g_exponential=exponent)
+    print("BABYBED_MIX2_DOWNSTREAM "+json.dumps({"rgb":[{"polynomial":r["polynomial"],"blend":r["blend"],
+        "f0_subtract":r["f0_subtract"],"local_checks":r["intervals"],"blend_factor_origin":r["blend_factor_origin"],
+        "result_reads":r["result_lifetime"]["reads"]} for r in downstream],
+        "factor_same_writer":factor_same,"factor_spans":factor_spans,"g_exponential":exponent},separators=(",",":")))
     print("BABYBED_MIX2_CONTROL "+json.dumps(controls,separators=(",",":")))
     return report
 
@@ -241,9 +271,9 @@ def run(native,evidence,out,material_links=None):
             raw=bytes.fromhex(x["raw_hex"])
             if len(raw)%4:continue
             for n,v in enumerate(struct.unpack("<"+"f"*(len(raw)//4),raw)):
-                if off+n*4 in (208,212,216,220):
+                if off+n*4 in (124,144,208,212,216,220,224,228,232):
                     params.append({"parameter":x["name"],"component":n,"offset":off+n*4,"value":v,"raw_hex":raw[n*4:n*4+4].hex()})
-        require(sorted(x["offset"] for x in params)==[208,212,216,220],"Mix2 uniform offset coverage")
+        require(sorted(x["offset"] for x in params)==[124,144,208,212,216,220,224,228,232],"Mix2 uniform offset coverage")
         report["mix2_uniform_candidates"]=params
         print("BABYBED_MIX2_UNIFORMS "+json.dumps({"params":params,"hardware_bank_mapping_verified":False},separators=(",",":")))
     (out/"manifest.json").write_text(json.dumps(report,indent=2)+"\n")
