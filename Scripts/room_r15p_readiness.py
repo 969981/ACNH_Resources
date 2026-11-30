@@ -35,7 +35,7 @@ def main(req,paths,prior,converted,textures,out):
    for i in need:missscore[i]+=1/gaps
    for i in ms:sscore[i]+=1/gaps
   rows.append(dict(npc=r['npc'],actual=len(r['placements']),ready=len(r['placements'])-len(missing),missing=missing,missing_model_ids=sorted(need),missing_surface_ids=ms,total_resource_gaps=gaps,blockers=block,runtime_verified=False))
- assert len(rows)==417 and cnt['actual']==5173 and cnt['ready']>=2009 and 104<=len(ids)<=136
+ assert len(rows)==417 and cnt==dict(actual=5173,ready=2416,both_surfaces=123,full_furniture=3,full_resources=3) and len(keys)==587 and len(ids)==135 and len(surf)==76
  # Reserve up to 24 furniture and 12 surfaces for rooms with few unresolved resources.
  selected_models=set();selected_surfaces=set();target_rooms=[]
  candidates=[r for r in rows if r['total_resource_gaps'] and not r['blockers']]
@@ -65,6 +65,7 @@ def main(req,paths,prior,converted,textures,out):
  save(out/'room_readiness.json',rows);save(out/'color_key_index.json',[dict(item_id=k[0],free_param=k[1],additional_param=k[2],**v) for k,v in sorted(keys.items())])
  save(out/'near_completion.json',sorted(rows,key=lambda x:(x['total_resource_gaps'],x['npc']))[:40])
  report=dict(cnt,rooms=len(rows),geometry_model_ids_with_color=len(ids),color_keys=len(keys),surfaces=len(surf),batch04_models=len(targets),batch04_surfaces=len(surfaces),batch04_paths=len(selected),batch04_targeted_models=len(targeted_models),batch04_targeted_surfaces=len(targeted_surfaces),batch04_potential_room_completions=potential,batch04_model_placements=sum(p['instance_count'] for p in targets),runtime_verified=False)
+ assert report['batch04_paths']==201 and report['batch04_targeted_models']==23 and report['batch04_targeted_surfaces']==1 and report['batch04_model_placements']==244 and len(potential)==17,report
  save(out/'report.json',report)
  db=sqlite3.connect(out/'room_readiness.sqlite3');db.execute('CREATE TABLE room(npc TEXT PRIMARY KEY,actual INTEGER,ready INTEGER,total_resource_gaps INTEGER,record_json TEXT)');db.executemany('INSERT INTO room VALUES(?,?,?,?,?)',[(r['npc'],r['actual'],r['ready'],r['total_resource_gaps'],json.dumps(r,ensure_ascii=False)) for r in rows]);db.commit();assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok';db.close()
  print(json.dumps(report,ensure_ascii=False));print('NEAR_COMPLETION',json.dumps([(r['npc'],r['total_resource_gaps'],r['missing_model_ids'],r['missing_surface_ids'],r['blockers']) for r in sorted(rows,key=lambda x:(x['total_resource_gaps'],x['npc']))[:10]],ensure_ascii=False))
