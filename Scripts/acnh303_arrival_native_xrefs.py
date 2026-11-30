@@ -967,6 +967,62 @@ def run(root,out):
     (out/"arrival_autosave_coordinator.json").write_text(json.dumps(save_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_AUTOSAVE_COORDINATOR",json.dumps({"root":hex(save_owner),"names":len(save_names),
         "direct_branches":len(save_calls),"windows":len(save_windows)}))
+    # Independent original EventFlow factory candidates for stage and current
+    # field, plus player AI. Do not conflate stage category and island identity.
+    from acnh303_r95_native_eventflags import murmur3
+    field_names=("EventFlowQuerySystemCheckNowStage",
+                 "EventFlowQueryStructureIsExistBridgeSlopeCurrentField",
+                 "EventFlowQueryPlayerCheckAI")
+    field_hashes={murmur3(n):n for n in field_names}
+    field_factories=[]
+    for q,rr in sorted(rel.items()):
+        t=ptr(q)
+        if t is None or not(start<=t<end and t%4==0):continue
+        b=matched(q-8,16)
+        if b is None:continue
+        h=int.from_bytes(b[:4],"little")
+        if h not in field_hashes:continue
+        # Recover address formations along constructor windows. These are
+        # candidate vtable address points, not a verified execution slot.
+        regs={};stores=[]
+        for i in ins(t,0x300):
+            w=int.from_bytes(i.bytes,"little");rd=w&31;new={}
+            a=adr_target(w,i.address);page=adrp_target(w,i.address)
+            ad=add_imm(w);ld=ldr_uimm(w)
+            if a is not None:new[rd]=a
+            elif page is not None:new[rd]=page
+            elif ad and ad["rn"] in regs:new[ad["rd"]]=regs[ad["rn"]]+ad["imm"]
+            elif ld and ld["rn"] in regs and w&0xffc00000==0xf9400000:
+                v=ptr(regs[ld["rn"]]+ld["imm"])
+                if v is not None:new[ld["rt"]]=v
+            if i.mnemonic=="mov" and len(i.operands)==2 and all(o.type==ARM64_OP_REG for o in i.operands):
+                d,s=[idx(i,o.reg) for o in i.operands]
+                if s in regs and d is not None:new[d]=regs[s]
+            if i.mnemonic in ("str","stur","stp") and i.operands and i.operands[0].type==ARM64_OP_REG:
+                v=regs.get(idx(i,i.operands[0].reg))
+                if v is not None:
+                    table=slots(v)
+                    if any(x["entry_window"] for x in table):
+                        stores.append({**row(i),"address_point_candidate_va":va(v),"slots":table})
+            if i.mnemonic in ("ret","br"):break
+            # Reset across branch joins; a fallthrough window alone is not CFG.
+            if i.mnemonic in ("bl","blr"):regs={k:v for k,v in regs.items() if 19<=k<=28}
+            elif i.mnemonic=="b" or i.mnemonic.startswith("b.") or i.mnemonic in ("cbz","cbnz","tbz","tbnz"):
+                regs={}
+            else:
+                try:
+                    for rr in i.regs_access()[1]:regs.pop(idx(i,rr),None)
+                except Exception:regs={}
+            regs.update(new)
+        field_factories.append({"name":field_hashes[h],"hash":hex(h),"record_va":va(q-8),
+            "constructor_va":va(t),"raw":b.hex(),"constructor_window":window(t,0x300),
+            "vtable_store_candidates":stores})
+    field_report={"schema":"acnh303-current-field-query-candidates-v1",
+                 "hashes":{n:hex(murmur3(n)) for n in field_names},
+                 "factories":field_factories,"runtime_verified":False,
+                 "limits":"Factory hash records and linear vptr candidates do not establish query callback semantics. Stage type is not unique island identity; no game calls or memory writes."}
+    (out/"arrival_current_field_queries.json").write_text(json.dumps(field_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CURRENT_FIELD_QUERIES",json.dumps({"factories":[[f["name"],f["constructor_va"],len(f["vtable_store_candidates"])] for f in field_factories]}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
