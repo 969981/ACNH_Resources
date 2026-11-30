@@ -264,8 +264,25 @@ def alpha_register_window(data,info):
         if hits:
             result.append({"offset":p,"opcode_high16":f"{word>>48:04x}",
                            "guard_raw":(word>>16)&15,"register_field_candidates":fields,"hits":hits})
-    return {"start":0xB8,"end_inclusive":0x370,"rows":result,
-            "operand_roles_verified":False,"complete_reaching_definition_verified":False}
+    # Pinned envytools gm107.c: register FADD opcode and source modifiers.
+    w=struct.unpack_from("<Q",data,0x350)[0]
+    require(w&0xfff8000000000000==0x5c58000000000000,"expected FADD")
+    fadd={"offset":0x350,"mnemonic":"fadd","destination":w&255,"source_a":(w>>8)&255,
+          "source_b":(w>>20)&255,"guard_raw":(w>>16)&15,
+          "saturate":bool(w&(1<<50)),"negate_a":bool(w&(1<<48)),
+          "absolute_a":bool(w&(1<<46)),"negate_b":bool(w&(1<<45)),
+          "absolute_b":bool(w&(1<<49)),"flush_to_zero":bool(w&(1<<44))}
+    require((fadd["destination"],fadd["source_a"],fadd["source_b"],fadd["guard_raw"])==(10,7,255,7),"FADD operands")
+    # Check each instruction from the producer through the compare; no raw-field
+    # match is treated as a decoded write without an opcode-specific rule.
+    between=[]
+    for p in range(0x358,0x370,8):
+        if (p-info["instruction_offset"])%32==0:continue
+        q=struct.unpack_from("<Q",data,p)[0]
+        between.append({"offset":p,"opcode_high16":f"{q>>48:04x}","low_byte":q&255})
+    return {"start":0xB8,"end_inclusive":0x370,"rows":result,"decoded_fadd":fadd,
+            "instructions_between_fadd_and_fsetp":between,
+            "operand_roles_verified_for_fadd":True,"complete_reaching_definition_verified":False}
 
 def compare_control_payloads(payloads):
     a,b=(payloads[p] for p in (1312,3568))
