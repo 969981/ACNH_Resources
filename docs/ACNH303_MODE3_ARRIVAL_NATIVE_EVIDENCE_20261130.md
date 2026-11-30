@@ -146,3 +146,16 @@ C 交叉核对：[02702f58.c](../derived/3.0.3/ghidra12.2/c/2f/02702f58.c) blob 
 NetWaitDemo 候选方法 RVA C87DE8：从 online owner RVA 527D558→+10 取 session，读取+380、+3D0、+3D4、+3D8，以及 machine+472/+476 等；C87F20 检查+3D0与1不等，C8801C比较2，C88000置 action+B0=1。尚未核对 Kind 字符串/跳表，不能把每条分支命名为具体演出。构造器清零及其他流程清零说明单一+3D0==0没有抵达特异性。set4/poll4 的 X0 owner 仍需调用/重定位绑定；不能从唯一立即数候选推导唯一生产者。
 
 新增扫描器 [06aa482](https://github.com/969981/ACNH_Resources/commit/06aa4824c310ba5d151417fddde405c97f818ace)：认证 set4 的全部12字节；收集 set3/poll3/set4/poll4、消息处理、NetWaitDemo、manager completion 候选的直接 B/BL 和相对重定位引用；保存完整局部窗口及邻接表，输出 arrival_wait_bindings.json。邻接表不自动等于虚表，尚无 runtime owner 证据。新 CI 结果需回读，不修改生产状态机。
+## 第四阶段：Set4/Poll4 注册与 NetWaitDemo Kind 解析
+
+[Run 46437193989](https://github.com/969981/ACNH_Resources/actions/runs/46437193989) success；[Run 46437541446](https://github.com/969981/ACNH_Resources/actions/runs/46437541446) success，后者 artifact 15387806318 561622 bytes，实际下载并复算 SHA256 810ec6c25de253c5c5269e86027f32b86abc70843d986afab811c7149346d61f，9份JSON均解析。Set4/Poll4 3对，Set3/Poll3 2对，目标直接 B/BL 0；不代表无间接调用。以下为 Main RVA：
+|组|Set3|Poll3|Set4|Poll4|
+|---|---|---|---|---|
+|A|未证|未证|4955BA8|4955BB8|
+|B|4956168|4956178|49561C8|49561D8|
+|C|49566E8|49566F8|4956748|4956758|
+每条指针后有8字节0；间隔0x10，暂称回调描述记录，不断言 C++ ABI 或角色。Poll4 的谓词为 field!=4，不是 field==0；异常退出也可能满足谓词。
+
+原始 NetWaitDemo Kind parser RVA C879A8..C87DE8（exclusive），逐字符比较/NUL与整数写入确认 cStartSave=0、cEndSave=1、cVisitorArrive=2、cEnterDream=3、cExitDream=4、cStartGym=5。未识别字符串可保留调用者初始化的0。NetWaitDemo 实质方法 RVA C87DE8，重定位槽 RVA 4853710。读取参数后调用 parser，CMP #5，BR RVA C87E54，表 RVA 4069C84，base C87E58，六个无符号 byte offset，target=base+4*byte。该枚举独立于 NextStep 和 Session 状态。新扫描器 [6b1be8f](https://github.com/969981/ACNH_Resources/commit/6b1be8ff990bd7ae8eb99fa87fa372b8b6ae7dd0) 校验六条原始 NUL 字符串、跳表及三组32字节回调描述记录，CI 46439615787 待回读。
+
+Mode3 完成回调真实入口 RVA 25EEA60（之前 25EE9A4 实为 RET）：先 LDRB mgr+511，零直接 RET；非零读取 request mask +508，按各请求位对 +50C..510 OR 4，然后清 +508/+511，以 mgr+458、w1=0 tail B 3DBB160。入口 RVA 25EE9C4 先清 +511 后向受锁队列登记含 mgr+4E8 指针的记录；尚未确认 +511 的全部写入者、任务成功与失败语义。故 Bit2 是完成回写候选，不是构造成功或场景 ready 的独立保证。保留 runtime_verified=false、production_eligible=false。
