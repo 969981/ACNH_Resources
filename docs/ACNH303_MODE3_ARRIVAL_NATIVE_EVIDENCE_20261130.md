@@ -159,3 +159,17 @@ NetWaitDemo 候选方法 RVA C87DE8：从 online owner RVA 527D558→+10 取 ses
 原始 NetWaitDemo Kind parser RVA C879A8..C87DE8（exclusive），逐字符比较/NUL与整数写入确认 cStartSave=0、cEndSave=1、cVisitorArrive=2、cEnterDream=3、cExitDream=4、cStartGym=5。未识别字符串可保留调用者初始化的0。NetWaitDemo 实质方法 RVA C87DE8，重定位槽 RVA 4853710。读取参数后调用 parser，CMP #5，BR RVA C87E54，表 RVA 4069C84，base C87E58，六个无符号 byte offset，target=base+4*byte。该枚举独立于 NextStep 和 Session 状态。新扫描器 [6b1be8f](https://github.com/969981/ACNH_Resources/commit/6b1be8ff990bd7ae8eb99fa87fa372b8b6ae7dd0) 校验六条原始 NUL 字符串、跳表及三组32字节回调描述记录，CI 46439615787 待回读。
 
 Mode3 完成回调真实入口 RVA 25EEA60（之前 25EE9A4 实为 RET）：先 LDRB mgr+511，零直接 RET；非零读取 request mask +508，按各请求位对 +50C..510 OR 4，然后清 +508/+511，以 mgr+458、w1=0 tail B 3DBB160。入口 RVA 25EE9C4 先清 +511 后向受锁队列登记含 mgr+4E8 指针的记录；尚未确认 +511 的全部写入者、任务成功与失败语义。故 Bit2 是完成回写候选，不是构造成功或场景 ready 的独立保证。保留 runtime_verified=false、production_eligible=false。
+
+## 第五阶段：回调表真实边界、流程计数与完成门禁
+
+[Run 46439591212](https://github.com/969981/ACNH_Resources/actions/runs/46439591212) success；artifact 15387858693 实际下载 711568 bytes，SHA256 0e5fcd4ca4f79d84e43fc859305615ebcbe354f0addd176c348632fef45350b3 与 GitHub digest 一致。arrival_callback_tables.json 有196个独立方法地址、34个代码地址形成候选、0个精确数据重定位引用。连续16B shape 扫描范围重叠，不作真实数组边界。
+
+关键修正：代码窗口直接证明 +3C8 保存流程记录表首；+3D4 是该表记录数候选，+3D8 是记录索引候选，不是玩家数。RVA 1C437BC..D0 将表 49556E8 写入+3C8、清+3D8、以64位0x100000000同时写+3D0=0/+3D4=1。RVA 1C43818..1C43828 LDRSW +3D8、ADD table,index,LSL#5、LDP [record+10]；NetWaitDemo RVA C87EC8 的 stride 0x20 和 C87FEC 的 count-1 比较与此相符。三个含 Set4/Poll4 的真实表首/计数由初始化路径直接给出：
+|表首RVA|记录数|排他末端RVA|Set4/Poll4零基记录索引|初始化证据|
+|---|---:|---|---:|---|
+|49559C8|22|4955C88|15|1C453A4..1C453B8：+3C8=table, +3D0=0, +3D4=22|
+|4955F48|27|49562A8|20|1C45C24..1C45C5C：+AA0!=3 分支|
+|4956548|23|4956828|16|1C469D4..1C46A14：+AA0!=3 分支|
+末端恰为同一选择路径的另一表首，支持边界。另一路 +AA0==3 分别选择 4955C88/17、49562A8/19、4956828/14；首组分支 RVA 1C45270..1C45288。3组表角色及32B record第二字的精确 ABI 尚未证实。Set4 与 Poll4 分别占 record+0/+10，两个调整字段为0；不把它们视为任意可调用的游戏接口。+3D8 的完整更新语义与间接调用 receiver 仍需验证。
+
+[Run 46439615787](https://github.com/969981/ACNH_Resources/actions/runs/46439615787) failed：新增代码局部 raw 字节变量覆盖 decode 返回的 raw 读取函数，ptr(q)→matched→raw(a,n) 触发 TypeError。修复 [de6b070](https://github.com/969981/ACNH_Resources/commit/de6b070689b365fca74730dbb745d00e53e3c753)，改用 pair_bytes，并保留原始严格字符串/表/重定位门禁；新增 +511 重叠整数 scalar load/store、manager callback B/BL 与重定位候选扫描，输出 mode3_completion_gate.json。完成回调前8字节认证；排除间接及派生地址的覆盖限制明确。新 [Run 46440292061](https://github.com/969981/ACNH_Resources/actions/runs/46440292061) 尚待回读。+511 真正置位者未确认，实机及生产逻辑不变。
