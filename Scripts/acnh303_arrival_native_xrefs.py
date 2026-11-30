@@ -1187,6 +1187,39 @@ def run(root,out):
     (out/"arrival_player_handle_lifecycle.json").write_text(json.dumps(lifecycle_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_PLAYER_HANDLE_LIFECYCLE",json.dumps({"roots":len(handle_roots),"edges":len(expected_edges),
         "windows":len(lifecycle),"fallback_handle_target_rva":lifecycle_report["fallback_handle_target_rva"],"runtime_verified":False}))
+    # Actor lifecycle activation and removal: bounded original instruction evidence.
+    activation_specs=(
+        ("actor_mgr_load_workers",0x640afc,0x588),("registry_container_init",0x6633b0,0x150),
+        ("actor_base_constructor",0x5f94c0,0x300),("actor_component_init",0x5f98d0,0x6f0),
+        ("actor_mgr_activation_and_delete",0x641460,0xc00),("actor_unregister_request",0x5fb3d0,0x220),
+        ("actor_deactivate",0x5faf20,0x220),("actor_transition_request",0x5fb5f0,0x180),
+        ("component_update_registration",0x5fa6b0,0x370),("actor_update_dispatch",0x5faa20,0x140),
+        ("actor_calculation_worker",0x6410b0,0x3b0),("actor_load_thread_name_consumer",0x2601110,0x170),
+        ("load_callback_a",0x640788,0x28),("load_callback_b",0x6407b0,0x1dc),
+        ("load_callback_c",0x64098c,0x20),("load_callback_d",0x6409ac,0x150),
+        ("load_callback_e",0x64109c,0x14))
+    activation=[]
+    for n,a,s in activation_specs:
+        rows=ins(a,s)
+        edges=[]
+        for i in rows:
+            t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if t is not None and i.mnemonic in ("b","bl"):
+                edges.append({**row(i),"target_rva":hex(t)})
+        activation.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"direct_edges":edges})
+    activation_by_name={x["name"]:x for x in activation}
+    activation_edges=(("actor_mgr_load_workers",0x6633b0),
+                      ("actor_mgr_activation_and_delete",0x5fb3d0),
+                      ("actor_mgr_activation_and_delete",0x5fa6b0))
+    for n,t in activation_edges:
+        if not any(int(e["target_rva"],16)==t for e in activation_by_name[n]["direct_edges"]):
+            raise ValueError("actor activation edge missing "+n)
+    activation_report={"schema":"acnh303-actor-activation-v1","focus":activation,
+        "verified_edges":[{"source":n,"target_rva":hex(t)} for n,t in activation_edges],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Bounded direct edges and disassembly only. C evidence links bit4 to activation and bit1 to deletion; these are not universal input permission or scene readiness. Worker names are not proof of two serial loading stages."}
+    (out/"arrival_actor_activation.json").write_text(json.dumps(activation_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_ACTOR_ACTIVATION",json.dumps({"windows":len(activation),"edges":len(activation_edges),"runtime_verified":False}))
     # Authenticated query address points and their bounded execution windows.
     query_specs=(("SystemCheckNowStage",0x48705c0,0xefcfe0,0x142c),
                  ("PlayerCheckAI",0x486cd70,0xea1450,0x1d0),
