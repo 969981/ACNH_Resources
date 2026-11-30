@@ -728,6 +728,62 @@ def run(root,out):
     (out/"arrival_join_completion.json").write_text(json.dumps(join_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_JOIN_COMPLETION",json.dumps({"tables":len(join_tables),"steps":sum(t["count"] for t in join_tables),
         "unique_callbacks":len(join_entries),"focus_windows":len(focus_windows)}))
+    # Post-arrival completion comparison: use the six actual final records,
+    # not guessed state values. Track the independent scene/demo lock candidate.
+    post_tables=[]
+    for t in flow_tables:
+        if not t["arrival_indices"]:continue
+        idx4=t["arrival_indices"][0]
+        tail=t["records"][idx4+1:]
+        if len(tail)!=6:raise ValueError("post-arrival record count drift")
+        post_tables.append({"label":t["label"],"arrival_index":idx4,"tail":tail})
+    # Verify receiver self-publication and owner publication from authenticated bytes.
+    receiver_sites=(0x1c4199c,0x1cbc638)
+    receiver_rows=[]
+    for a in receiver_sites:
+        ii=ins(a,4)
+        if len(ii)!=1 or ii[0].mnemonic!="str":raise ValueError("receiver publication drift")
+        receiver_rows.append(row(ii[0]))
+    # Resolve the GOT entry used by the final JoinGame predicate.
+    root_slot=0x4ab27f0
+    root_target=ptr(root_slot)
+    if root_target is None:raise ValueError("missing completion root relocation")
+    root_aliases=[hex(q) for q,rr in rel.items() if rr.get("addend")==root_target and ptr(q)==root_target]
+    lock_accesses=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        pc=start+4*k
+        op=w&0x3fc00000
+        if op not in (0x39000000,0x39400000):continue
+        width=1<<((w>>30)&3);disp=((w>>10)&0xfff)*width
+        if not disp<=0x43c<disp+width:continue
+        item={"rva":hex(pc),"kind":"store" if op==0x39000000 else "load",
+              "width":width,"disp":hex(disp),"opcode":struct.pack("<I",w).hex(),
+              "base_reg":(w>>5)&31,"rt":w&31,"owner_verified":False}
+        if item["kind"]=="store" and (0x1b00000<=pc<0x1d00000 or 0x2800000<=pc<0x2840000):
+            item["context"]=window(pc-0x20,0x40)
+        lock_accesses.append(item)
+    post_specs=(("session_self_receiver",0x1c41970,0x60),
+                ("owner_session_publish",0x1cbc600,0x60),
+                ("demo_request_gate",0x2830ce0,0x230),
+                ("shared_post_arrival_poll",0x1c557d0,0x1e4),
+                ("shared_post_arrival_gate",0x1c559b8,0x128),
+                ("post_arrival_helper",0x1ca7080,0x1b0),
+                ("local_wait_helper",0x1c66f58,0x220),
+                ("host_visitor_final_poll",0x1c56474,0x400),
+                ("join_final_poll",0x1c56068,0x408))
+    post_focus=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in post_specs]
+    if not any(x["rva"]=="0x1c5644c" and x["kind"]=="store" for x in lock_accesses):
+        raise ValueError("known final predicate flag clear missing")
+    post_report={"schema":"acnh303-post-arrival-v1","tables":post_tables,
+        "receiver_publication":receiver_rows,"completion_root":{"got_rva":hex(root_slot),
+        "target_rva":hex(root_target),"aliases":root_aliases},
+        "flag_access_candidates":lock_accesses,"focus":post_focus,
+        "runtime_verified":False,"limits":"Scalar immediate offset overlap does not establish object identity. Final predicate has side effects; no external invocation."}
+    (out/"arrival_post_completion.json").write_text(json.dumps(post_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_POST_COMPLETION",json.dumps({"tables":len(post_tables),
+        "tail_records":sum(len(t["tail"]) for t in post_tables),
+        "completion_root":hex(root_target),"root_aliases":len(root_aliases),
+        "flag_access_candidates":len(lock_accesses),"flag_store_candidates":sum(x["kind"]=="store" for x in lock_accesses)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
