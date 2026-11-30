@@ -192,3 +192,9 @@ Windows 入口（先安装 Scripts/requirements-media.txt 依赖，并准备已�
 ````
 
 入口依次执行历史审核、统一审计、SQLite/JSON、图片队列；输出必须新目录，任一阶段失败停止。未自动发布或回滚。CI 独立验证真实 3.0.3 数据库/28 shards、两张真实历史图片队列与 stale 拒绝、PowerShell 语法；尚非全量 Windows E2E 验收。
+
+## 12. V1.7 NPC 复合主键和剩余原版图片转换
+
+V1.6 CI #46455478070：图片执行器、PowerShell 语法成功，数据库实际失败于 duplicate NPC ResName。真实原版 SpNpcParam 74 行但仅 72 不同 ResName，NpcSpTkk/NpcSpRcm 各重复两条。新版 catalog-v2 用 (npc_type,source_index) 作为 NPC 及语言关联键，ResName 非唯一索引；普通 NPC key 仍要求唯一。JSON NPC shard 增加类型/源行号，原版行完整保留。新增 kind 表保留分类 ID、原始堆叠 u16/s16、候选容量、18 个原版规则标记；负数哨兵不推断容量。仍不是运行时拾取证明。CI 加入 74/72、两组重复值、5838 普通村民精确语言链接和外键专项验收。
+
+新增 resource_upgrade_pending_images.py 只执行完整历史报告中 needs_decode 的源；已复用项重新校验源 SHA，拒绝缺失/重复源或历史 failed。真实剩余 419 个源为历史基线，CI 重建审核并对实际剩余集合调用固定稳定解码器。多纹理、名称不一致仍显式失败并保留报告及成功图片 artifact；不自动提交图片，不将未成功记录当作已转换。此次尚未取得实际转换结果。

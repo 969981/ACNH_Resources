@@ -54,6 +54,13 @@ jobs:
           with sqlite3.connect(p/"catalog.sqlite3") as db:
               assert db.execute("SELECT count(*) FROM item_locale").fetchone()[0]==156492
               assert db.execute("SELECT count(*) FROM npc_locale").fetchone()[0]==6874
+              assert db.execute("SELECT count(*) FROM kind").fetchone()[0]==189
+              assert db.execute("SELECT count(*) FROM npc WHERE npc_type='special'").fetchone()[0]==74
+              assert db.execute("SELECT count(DISTINCT res_name) FROM npc WHERE npc_type='special'").fetchone()[0]==72
+              for name in ("NpcSpTkk","NpcSpRcm"):
+                  assert db.execute("SELECT count(*) FROM npc WHERE res_name=?",(name,)).fetchone()[0]==2
+              assert db.execute("SELECT count(*) FROM npc_locale WHERE npc_type='normal' AND status='exact_label'").fetchone()[0]==5838
+              assert not db.execute("PRAGMA foreign_key_check").fetchall()
           print(m["counts"])
           PY
       - uses: actions/upload-artifact@v4
