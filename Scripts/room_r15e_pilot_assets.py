@@ -53,9 +53,16 @@ def audit(inputs,out):
             p=Path(s["path"]);b=p.read_bytes();assert hashlib.sha1(("blob %d\0"%len(b)).encode()+b).hexdigest()==s["git_blob"],p
             result=dict(model=r["model"],kind=r["kind"],**s,source_sha256=sha(b),leaves=[])
             for j,l in enumerate(find_leaf(b,s["path"])):
-                if l["format"]!="bfres":continue
+                if l["format"]=="bntx":
+                    t=l["data"];assert t[:4]==b"BNTX" and struct.unpack_from("<I",t,0x1c)[0]==len(t)
+                    q=rawdir/(s["stem"]+"-"+str(j)+".bntx");q.write_bytes(t)
+                    result["leaves"].append(dict(format="bntx",member=l["source_member"],origin_type=l.get("origin_type"),bntx=dict(file=q.name,sha256=sha(t),size=len(t))))
+                    continue
+                if l["format"]!="bfres":
+                    result["leaves"].append(dict(format=l["format"],member=l["source_member"],sha256=sha(l["data"]),size=len(l["data"])))
+                    continue
                 f=l["data"];name=s["stem"]+"-"+str(j);dest=rawdir/(name+".bfres");dest.write_bytes(f)
-                m=dict(file=dest.name,sha256=sha(f),member=l["source_member"])
+                m=dict(format="bfres",file=dest.name,sha256=sha(f),member=l["source_member"])
                 try:
                     info=inspect(f);m["fres_metadata"]=info
                     if info["model_count"]:
@@ -75,7 +82,7 @@ def audit(inputs,out):
                 result["leaves"].append(m)
             results.append(result)
     save(out/"asset_evidence.json",results)
-    report=dict(targets=len(rec),placement_targets=41,surface_targets=6,shell_targets=3,base_found=sum(any(s["role"]=="base" for s in r["sources"]) for r in rec),missing=[r["model"] for r in rec if not r["sources"]],sources=len(results),fres_leaves=sum(len(r["leaves"]) for r in results),bntx=sum("bntx" in m for r in results for m in r["leaves"]),geometry_raw_decoded=sum("geometry" in m for r in results for m in r["leaves"]),runtime_verified=False)
+    report=dict(targets=len(rec),placement_targets=41,surface_targets=6,shell_targets=3,base_found=sum(any(s["role"]=="base" for s in r["sources"]) for r in rec),missing=[r["model"] for r in rec if not r["sources"]],sources=len(results),fres_leaves=sum(m["format"]=="bfres" for r in results for m in r["leaves"]),bntx=sum("bntx" in m for r in results for m in r["leaves"]),geometry_raw_decoded=sum("geometry" in m for r in results for m in r["leaves"]),runtime_verified=False)
     save(out/"report.json",report);print(json.dumps(report))
     assert report["fres_leaves"]>0
 if __name__=="__main__":
