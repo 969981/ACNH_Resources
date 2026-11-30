@@ -35,9 +35,10 @@ def main(root,out,baseline):
     kr,_=load_table(root,"ItemKind",189,152,{idf:2,label:"text","hash_036E8EBE":"text","hash_4C9BA961":2,**{flag_hash(n):1 for n in FLAGS}})
     ir,_=load_table(root,"ItemParam",11178,548,{idf:2,"hash_FC275E86":"text","hash_3FEBC642":"text","hash_5270EB75":4,"hash_718B024D":4})
     kinds={r[label]:rule_record(r) for r in kr}; kidx=kind_crc_index(kinds)
-    sr=rows(dec/"ItemSize.csv")
+    sr,_=load_table(root,"ItemSize",28,80,{idf:2,label:"text","hash_16B8F524":1,"hash_BCB13DAF":1})
     sz=unique(sr,lambda r:crc(r[label]))
-    icons=unique(rows(dec/"ItemMenuIcon.csv"),lambda r:crc(r[label]))
+    icon_rows,_=load_table(root,"ItemMenuIcon",618,136,{idf:2,label:"text"})
+    icons=unique(icon_rows,lambda r:crc(r[label]))
     fields=json.loads((dec/"ItemParam.json").read_text("utf-8"))["columns"]
     assert len(fields)==107
     raw=(root/NCA/"Bcsv/ItemParam.bcsv").read_bytes()
@@ -53,7 +54,7 @@ def main(root,out,baseline):
     ids={int(r[idf]) for r in ir}
     assert len(ids)==11178 and set(names)=={(i,l) for i in ids for l in LOCALES}
     with (out/"items_complete.csv").open("w",encoding="utf-8-sig",newline="") as fc, gzip.open(out/"items_raw107_and_names.jsonl.gz","wt",encoding="utf-8") as fj:
-        columns=["item_id","item_id_hex","id_le_hex","internal_name","original_kind","base_kind","native_kind_id","native_kind_id_hex","kind_crc32_hex","size_label","native_size_id","native_size_id_hex","size_crc32_hex","width_tiles","depth_or_height_tiles","surface","menu_icon_label","native_menu_icon_id","menu_icon_crc32_hex","stack_raw_s16","stack_candidate","quantity_model","nominal_amount","nominal_unit","price_raw_u32","source_row_offset","source_row_sha256"]+list(FLAGS)+["name_"+l for l in LOCALES]+["name_status_"+l for l in LOCALES]
+        columns=["item_id","item_id_hex","id_le_hex","internal_name","original_kind","base_kind","native_kind_id","native_kind_id_hex","kind_crc32_hex","size_label","native_size_id","native_size_id_hex","size_crc32_hex","width_tiles","depth_or_height_tiles","surface","menu_icon_label","native_menu_icon_id","menu_icon_crc32_hex","stack_raw_s16","stack_candidate","quantity_model","nominal_amount","nominal_unit","price_raw_u32","price_raw_s32","source_row_offset","source_row_sha256"]+list(FLAGS)+["name_"+l for l in LOCALES]+["name_status_"+l for l in LOCALES]
         w=csv.DictWriter(fc,fieldnames=columns);w.writeheader()
         for r in sorted(ir,key=lambda r:int(r[idf])):
             x=item_record(r,kinds,kidx); i=x["item_id"]; k=kinds[x["base_kind"]]; kinds_used[x["base_kind"]]+=1
@@ -62,13 +63,13 @@ def main(root,out,baseline):
             s=sz.get(sc); icon=icons.get(ic); counts["size_matched" if s else "size_unresolved"]+=1; counts["icon_matched" if icon else "icon_unresolved"]+=1
             surface=None
             if s: surface=s[label].rsplit("_",1)[-1] if s[label].endswith(("_Wall","_Rug","_Pillar")) else "Floor"
-            record={"item_id":i,"item_id_hex":hx(i),"id_le_hex":struct.pack("<H",i).hex().upper(),"internal_name":x["internal_name"],"original_kind":x["original_kind"],"base_kind":x["base_kind"],"native_kind_id":k["kind_id"],"native_kind_id_hex":hx(k["kind_id"]),"kind_crc32_hex":hx(x["kind_label_crc32"],8),"size_label":s[label] if s else None,"native_size_id":int(s[idf]) if s else None,"native_size_id_hex":hx(int(s[idf])) if s else None,"size_crc32_hex":hx(sc,8),"width_tiles":int(s["hash_16B8F524"])/2 if s else None,"depth_or_height_tiles":int(s["hash_BCB13DAF"])/2 if s else None,"surface":surface,"menu_icon_label":icon[label] if icon else None,"native_menu_icon_id":int(icon[idf]) if icon else None,"menu_icon_crc32_hex":hx(ic,8),"stack_raw_s16":x["max_stack_raw_s16"],"stack_candidate":x["max_stack_candidate"],"quantity_model":x["quantity_model"],"nominal_amount":x["nominal_amount"],"nominal_unit":x["nominal_unit"],"price_raw_u32":int(r["hash_718B024D"]),"source_row_offset":off,"source_row_sha256":hashlib.sha256(b).hexdigest(),**x["static_flags"]}
+            record={"item_id":i,"item_id_hex":hx(i),"id_le_hex":struct.pack("<H",i).hex().upper(),"internal_name":x["internal_name"],"original_kind":x["original_kind"],"base_kind":x["base_kind"],"native_kind_id":k["kind_id"],"native_kind_id_hex":hx(k["kind_id"]),"kind_crc32_hex":hx(x["kind_label_crc32"],8),"size_label":s[label] if s else None,"native_size_id":int(s[idf]) if s else None,"native_size_id_hex":hx(int(s[idf])) if s else None,"size_crc32_hex":hx(sc,8),"width_tiles":int(s["hash_16B8F524"])/2 if s else None,"depth_or_height_tiles":int(s["hash_BCB13DAF"])/2 if s else None,"surface":surface,"menu_icon_label":icon[label] if icon else None,"native_menu_icon_id":int(icon[idf]) if icon else None,"menu_icon_crc32_hex":hx(ic,8),"stack_raw_s16":x["max_stack_raw_s16"],"stack_candidate":x["max_stack_candidate"],"quantity_model":x["quantity_model"],"nominal_amount":x["nominal_amount"],"nominal_unit":x["nominal_unit"],"price_raw_u32":int(r["hash_718B024D"]),"price_raw_s32":int.from_bytes(b[240:244],"little",signed=True),"source_row_offset":off,"source_row_sha256":hashlib.sha256(b).hexdigest(),**x["static_flags"]}
             lang={l:names[i,l] for l in LOCALES}
             for l,n in lang.items():
                 record["name_"+l]=n["name"];record["name_status_"+l]=n["status"];names_status[str(n["status"])]+=1
             w.writerow(record)
             fj.write(json.dumps({"item":record,"names":lang,"raw_row_hex":b.hex(),"raw_field_hex":{c["name"]:b[c["offset"]:c["offset"]+c["width_hint"]].hex() for c in fields},"raw_values":{c["name"]:r[c["name"]] for c in fields}},ensure_ascii=False)+"\n")
-    report={"item_count":len(ids),"native_kind_count":len(kinds),"used_kind_count":len(kinds_used),"native_size_count":len(sz),"native_icon_count":len(icons),"name_slots":len(names),"name_status":dict(names_status),"matches":dict(counts),"category_counts":dict(kinds_used),"runtime_verified":False,"note":"size and icon join by native label CRC32; unknowns stay null; sizes are nominal not collision shapes"}
+    report={"schema":"acnh-item-resource-core-v1","item_count":len(ids),"native_kind_count":len(kinds),"used_kind_count":len(kinds_used),"native_size_count":len(sz),"native_icon_count":len(icons),"name_slots":len(names),"name_status":dict(names_status),"matches":dict(counts),"category_counts":dict(kinds_used),"runtime_verified":False,"note":"size and icon join by native label CRC32; unknowns stay null; sizes are nominal not collision shapes"}
     (out/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False))
 if __name__=="__main__":
