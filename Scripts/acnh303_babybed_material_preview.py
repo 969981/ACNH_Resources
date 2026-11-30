@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Evidence-bound Babybed albedo/normal preview; Mix and UV semantics remain candidates."""
-import argparse,copy,hashlib,io,json,tempfile
+import argparse,copy,hashlib,io,json,tempfile,re
 from pathlib import Path
 from PIL import Image
 from acnh303_babybed_texture_export import extract,convert
@@ -37,8 +37,18 @@ def run(root,wimgt,geometry,plan,out):
         with tempfile.TemporaryDirectory() as td:
             decoded=convert(wimgt,b,Path(td),180)
             require(len(decoded)==len(c["native_textures"]),"PNG count")
+            by_index={}
+            for path,_,_ in decoded:
+                match=re.fullmatch(r"decoded\.img([0-9]{3})\.png",path.name)
+                if match:idx=int(match[1])
+                elif len(decoded)==1 and path.name=="decoded.png":idx=0
+                else:raise ValueError(f"{stem}: unexpected decoder filename {path.name}")
+                require(idx not in by_index,"duplicate PNG index")
+                by_index[idx]=path
+            require(set(by_index)==set(range(len(c["native_textures"]))),"decoder index coverage")
+            print("BABYBED_PNG_INDEX "+json.dumps({"source":stem,"files":{str(k):v.name for k,v in by_index.items()}},separators=(",",":")))
             for t in c["native_textures"]:
-                file=next(x[0] for x in decoded if x[0].name==f"decoded.img{t['index']:03d}.png")
+                file=by_index[t["index"]]
                 raw_png=file.read_bytes()
                 with Image.open(io.BytesIO(raw_png)) as im:
                     require(im.size==(t["width"],t["height"]),"PNG size")
