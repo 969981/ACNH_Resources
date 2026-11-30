@@ -1,0 +1,42 @@
+name: ACNH Room Surface Collision Evidence
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_room_floor_surface_pbc.py
+      - .github/workflows/acnh303-room-surface-pbc.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r Scripts/requirements-media.txt numpy==2.2.6 trimesh==4.7.4
+      - name: Get pinned evidence and original PBC resources
+        run: |
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15320119493/zip" > "$RUNNER_TEMP/evidence.zip"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15320716454/zip" > "$RUNNER_TEMP/floor.zip"
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15319948500/zip" > "$RUNNER_TEMP/pilot.zip"
+          python Scripts/acnh303_room_floor_surface_pbc.py select --evidence "$RUNNER_TEMP/evidence.zip" --out "$RUNNER_TEMP/plan"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/plan/sources.sparse"
+      - name: Measure actual geometry and inspect collision payloads
+        run: python Scripts/acnh303_room_floor_surface_pbc.py run --plan "$RUNNER_TEMP/plan/plan.json" --floor "$RUNNER_TEMP/floor.zip" --pilot "$RUNNER_TEMP/pilot.zip" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-surface-pbc-evidence
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
