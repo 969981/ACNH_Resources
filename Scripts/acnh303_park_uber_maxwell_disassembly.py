@@ -665,6 +665,41 @@ def local_register_interference(data,info,program):
                 overwrite=entry;break
         result["mix_g_complement_output_uses"].append({"producer":d,"uses":uses[:16],
             "total_reads":len(uses),"first_classified_overwrite":overwrite})
+    # Bounded forward def-use slices for Mix.G complement and the additional
+    # B/A channels. Never follow a reused register beyond its first overwrite.
+    def forward(reg,start,depth=0):
+        uses=[];overwrite=None
+        for p,w in words.items():
+            if p<=start:continue
+            entry=classify(p,w); d=entry.get("instruction")
+            if d and reg in regs_only(d):
+                check=interval(start,p,reg)
+                row={"instruction":d,"interval":check,
+                     "local_read_verified":check["no_intervening_write_proved"] and not check["control_flow_instructions"]}
+                if depth<1 and row["local_read_verified"] and d["destination"]!=255:
+                    row["output_uses"]=forward(d["destination"],p,depth+1)
+                uses.append(row)
+            if reg in entry.get("writes",[]):
+                overwrite=entry;break
+        return {"register":reg,"producer_offset":start,"uses":uses[:12],"total_reads":len(uses),
+                "first_classified_overwrite":overwrite}
+    result["mix_g_secondary_traces"]=[]
+    for candidate in result["mix_g_complement_output_uses"]:
+        for use in candidate["uses"]:
+            d=use["instruction"]
+            result["mix_g_secondary_traces"].append({"instruction":d,
+                "other_inputs":[trace(v["register"],d["offset"]) for v in d["operands"]
+                    if v["kind"]=="register" and v["register"]!=candidate["producer"]["destination"]],
+                "output":forward(d["destination"],d["offset"])})
+    result["mix_extra_channel_output_traces"]=[forward(x["instruction"]["destination"],x["instruction"]["offset"])
+        for x in mix[2]["direct_arithmetic_reads"]]
+    # Inspect all supported arithmetic cbuf operands for the five PBR offsets.
+    # This is broader than the earlier six-form uniform scan, not a full ISA audit.
+    result["mix_pbr_uniform_arithmetic_sites"]=[]
+    for p,w in words.items():
+        d=decode_selected_float(p,w)
+        if d and any(v["kind"]=="constant_buffer" and v["bank"]==6 and v["byte_offset"] in (120,124,128,132,312) for v in d["operands"]):
+            result["mix_pbr_uniform_arithmetic_sites"].append(d)
     result["mix_extra_channel_consumer_trace"]=[]
     for read in mix[2]["direct_arithmetic_reads"]:
         d=read["instruction"]
@@ -928,13 +963,24 @@ def run(native,evidence,envydis,out):
                 if value==value and abs(value)!=float("inf"):
                     matches.append({"name":param["name"],"component":(offset-start)//4,"value":value,"start":start})
             mix_params[hex(offset)]=matches
+        def summarize_forward(t):
+            return {"register":t["register"],"producer_offset":t["producer_offset"],
+                "reads":[{"instruction":x["instruction"],"verified":x["local_read_verified"]} for x in t["uses"]],
+                "first_overwrite":t["first_classified_overwrite"],"total_reads":t["total_reads"]}
+        print("PARK_UBER_MIX_SECONDARY "+json.dumps({"program":program,
+            "g":[{"instruction":x["instruction"],"output":summarize_forward(x["output"])} for x in interference["mix_g_secondary_traces"]],
+            "extra":[summarize_forward(x) for x in interference["mix_extra_channel_output_traces"]],
+            "uniform_sites":interference["mix_pbr_uniform_arithmetic_sites"]},separators=(",",":")))
         print("PARK_UBER_MIX_PARAMETERS "+json.dumps({"program":program,"offset_matches":mix_params,
             "hardware_bank_mapping_verified":False},separators=(",",":")))
         mix_evidence={"schema":"acnh303-mix-material-core-v1","program":program,"variation":variation,
             "source_fragment_sha256":t["shader"]["fragment"]["bytecode_sha256"],"texture_sampling_evidence":mix,
             "sample_lifetimes":interference["mix_sample_lifetimes"],"parameter_offset_matches":mix_params,
             "r_channel_ffma":interference["mix_r_ffma_pairs"],"r_channel_lerp_candidate":interference["mix_r_lerp_candidate"],
-            "g_channel_complement_output_uses":interference["mix_g_complement_output_uses"],"g_channel_complement_candidates":interference["mix_g_complement_candidates"],
+            "g_channel_complement_output_uses":interference["mix_g_complement_output_uses"],
+            "g_channel_secondary_traces":interference["mix_g_secondary_traces"],
+            "extra_channel_output_traces":interference["mix_extra_channel_output_traces"],
+            "pbr_uniform_arithmetic_sites":interference["mix_pbr_uniform_arithmetic_sites"],"g_channel_complement_candidates":interference["mix_g_complement_candidates"],
             "extra_channel_consumer_trace":interference["mix_extra_channel_consumer_trace"],"hardware_bank_mapping_verified":False,
             "channel_semantics_verified":False,"native_runtime_verified":False,"production_render_enabled":False}
         (out/f"mix-material-core-v1-program-{program}.json").write_text(json.dumps(mix_evidence,indent=2)+"\n","utf-8")
