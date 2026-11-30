@@ -101,6 +101,68 @@ def classify(p,w):
         return {"offset":p,"kind":"fsetp","writes":[]}
     return {"offset":p,"kind":"unknown","opcode_high16":f"{w>>48:04x}","low_byte":w&255}
 
+def mix2_lifetime(data,info,words,sample):
+    """Separate linear arithmetic from control metadata, retain conservative barriers."""
+    addresses=list(words)
+    controls=[]
+    for p,x in words.items():
+        if not x.get("control_flow"):continue
+        w=struct.unpack_from("<Q",data,p)[0]
+        row={"offset":p,"kind":x["kind"],"raw":f"{w:016x}","guard_raw":(w>>16)&15}
+        if x["kind"] in ("bra","ssy"):
+            rel=(w>>20)&0xffffff
+            if rel&0x800000:rel-=0x1000000
+            target=p+8+rel
+            if target>=info["instruction_offset"] and (target-info["instruction_offset"])%32==0:target+=8
+            row.update(target=target,target_in_instruction_range=target in words)
+        controls.append(row)
+    def interval(start,end,reg):
+        middle=[x for p,x in words.items() if start<p<end]
+        writes=[x for x in middle if reg in x.get("writes",[])]
+        unknown=[x for x in middle if x["kind"]=="unknown"]
+        ctrl=[x for x in controls if start<x["offset"]<end]
+        entries=[x for x in controls if x["kind"]=="bra" and not start<=x["offset"]<end and start<x.get("target",-1)<=end]
+        # SSY establishes a reconvergence target, not an immediate branch.
+        # Do not ignore SYNC or any possible external branch entering this span.
+        straight=not writes and not unknown and not entries and all(x["kind"]=="ssy" and x["target_in_instruction_range"] for x in ctrl)
+        return {"start":start,"end":end,"register":reg,"writes":writes,"unknown":unknown,"controls":ctrl,
+                "external_direct_branch_entries":entries,"linear_no_write":not writes and not unknown,
+                "straight_line_candidate":straight,"full_cfg_verified":False}
+    def forward(start,reg):
+        reads=[];overwrite=None
+        for p,x in words.items():
+            if p<=start:continue
+            d=x.get("instruction")
+            if d and any(v["kind"]=="register" and v["register"]==reg for v in d["operands"]):
+                reads.append({"instruction":d,"interval":interval(start,p,reg)})
+            if reg in x.get("writes",[]):
+                overwrite=x;break
+        return {"producer":start,"register":reg,"reads":reads,"first_classified_overwrite":overwrite}
+    def backward(reg,end,depth=0):
+        if reg==255:return {"register":reg,"zero_register":True}
+        prev=[x for p,x in words.items() if p<end and reg in x.get("writes",[])]
+        if not prev:return {"register":reg,"consumer":end,"writer_found":False}
+        x=prev[-1];d=x.get("instruction")
+        row={"writer":x,"interval":interval(x["offset"],end,reg)}
+        if depth<2 and d:
+            row["inputs"]=[backward(v["register"],x["offset"],depth+1) for v in d["operands"] if v["kind"]=="register"]
+        return row
+    start=sample["byte_offset"]
+    r=forward(start,10);g=forward(start,11)
+    centered=forward(3408,11)
+    products=[]
+    for p in (3848,3864,3896):
+        d=words[p].get("instruction")
+        require(d and d["mnemonic"]=="fmul" and d["saturate"] and d["operands"][0]["register"]==10,"Mix2 product identity")
+        products.append({"instruction":d,"other_operand":backward(d["operands"][1]["register"],p),"output":forward(p,d["destination"])})
+    require(words[3408]["instruction"]["mnemonic"]=="fadd_imm20","centered identity")
+    report={"sample_r":r,"sample_g":g,"centered_g":centered,"products":products,
+        "controls":controls,"full_cfg_verified":False,"physical_semantics_verified":False}
+    print("BABYBED_MIX2_LIFETIME "+json.dumps({"sample_r":r,"sample_g":g,"centered_g":centered,
+        "products":[{"instruction":x["instruction"],"other_operand_writer":x["other_operand"].get("writer"),"output":x["output"]} for x in products]},separators=(",",":")))
+    print("BABYBED_MIX2_CONTROL "+json.dumps(controls,separators=(",",":")))
+    return report
+
 def run(native,evidence,out):
     out.mkdir(parents=True,exist_ok=False)
     m=json.loads(evidence.read_text());require(m["schema"]=="acnh303-babybed-fragment-targets-v1","schema")
@@ -146,6 +208,9 @@ def run(native,evidence,out):
         print("BABYBED_OPCODE_COVERAGE "+json.dumps({"program":t["program_index"],"instructions":len(words),"unknown":unknown},separators=(",",":")))
         row={"program":t["program_index"],"variation":t["variation_index"],"materials":t["materials"],"fragment_sha256":sha(data),"layout":info,
              "texture_sites":bindings,"mix2_traces":traces,"native_runtime_verified":False}
+        if row["program"]==5712:
+            require(len(mix2)==1,"Mix2 sample count")
+            row["mix2_lifetime"]=mix2_lifetime(data,info,words,mix2[0])
         results.append(row)
         print("BABYBED_FRAGMENT_SITES "+json.dumps({"program":row["program"],"sites":[{"offset":s["byte_offset"],"mask":s["component_mask"],"slot":s["reference_slot"],"sampler":s["archive_sampler"],"reflection":s["reflection_names"]} for s in bindings]},separators=(",",":")))
         for trace in traces:print("BABYBED_MIX2_TRACE "+json.dumps(trace,separators=(",",":")))
