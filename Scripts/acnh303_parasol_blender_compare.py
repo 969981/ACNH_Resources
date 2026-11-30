@@ -85,21 +85,30 @@ def run(v3,v4,out):
                             "material_import":mats})
             print("PARASOL_RENDER "+json.dumps(records[-1],separators=(",",":")),flush=True)
         if version==4:
-            # Diagnostic only: bypass both alpha mask and backface culling.
-            # This does not modify the source GLB or native material claims.
-            for material in {m for o in meshes for m in o.data.materials if m}:
+            # Factorial diagnostic: vary each render control independently.
+            materials={m for o in meshes for m in o.data.materials if m}
+            saved=[]
+            for material in materials:
                 p=next(n for n in material.node_tree.nodes if n.type=="BSDF_PRINCIPLED")
-                for link in list(p.inputs["Alpha"].links):material.node_tree.links.remove(link)
-                p.inputs["Alpha"].default_value=1.0
-                material.use_backface_culling=False
-            cam.location=center+Vector((2,-3,1.4)).normalized()*radius*4
-            point(cam,center)
-            file=out/f"body{body}_v4_front_opaque_diagnostic.png"
-            scene.render.filepath=str(file.resolve());bpy.ops.render.render(write_still=True)
-            require(file.is_file(),"opaque diagnostic missing")
-            diagnostics.append({"body":body,"file":file.name,"file_sha256":sha(file),
-                                "alpha_bypassed":True,"backface_culling_disabled":True})
-    (out/"render-manifest.json").write_text(json.dumps({"schema":"acnh303-parasol-v3-v4-render-v1",
+                alpha=p.inputs["Alpha"]
+                saved.append((material,alpha,alpha.default_value,[link.from_socket for link in alpha.links],material.use_backface_culling))
+            for mode,bypass,uncull in (("alpha_only",True,False),("culling_only",False,True),("both",True,True)):
+                for material,alpha,default,links,culling in saved:
+                    for link in list(alpha.links):material.node_tree.links.remove(link)
+                    alpha.default_value=1.0 if bypass else default
+                    if not bypass:
+                        for source in links:material.node_tree.links.new(source,alpha)
+                    material.use_backface_culling=False if uncull else culling
+                for name,direction in (("front",(2,-3,1.4)),("rear",(-2,3,1.8))):
+                    cam.location=center+Vector(direction).normalized()*radius*4
+                    point(cam,center)
+                    file=out/f"body{body}_v4_{name}_{mode}.png"
+                    scene.render.filepath=str(file.resolve());bpy.ops.render.render(write_still=True)
+                    require(file.is_file(),"factorial diagnostic missing")
+                    diagnostics.append({"body":body,"view":name,"mode":mode,"file":file.name,"file_sha256":sha(file),
+                                        "alpha_bypassed":bypass,"backface_culling_disabled":uncull,
+                                        "camera_location":list(cam.location),"ortho_scale":cam.data.ortho_scale})
+    (out/"render-manifest.json").write_text(json.dumps({"schema":"acnh303-parasol-v3-v4-render-v2",
       "blender":bpy.app.version_string,"engine":"CYCLES CPU","samples":24,"resolution":[512,512],
       "native_game_render_verified":False,"records":records,"opaque_diagnostics":diagnostics},indent=2)+"\n")
 if __name__=="__main__":

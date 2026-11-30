@@ -42,17 +42,38 @@ def main(root):
             x=j*512+128;y=i*288+24
             sheet.paste(im,(x,y),im)
             draw.text((j*512+12,i*288+6),f"Body {body} | {view} | V{j+3}",fill=(30,30,30))
-    diagnostics=[]
+    diagnostics=[];diagnostic_images={}
     for d in m.get("opaque_diagnostics",[]):
         p=root/d["file"];assert hashlib.sha256(p.read_bytes()).hexdigest()==d["file_sha256"]
         a=np.asarray(Image.open(p).convert("RGBA"));assert a.shape==(512,512,4)
-        before=coverage(images[(d["body"],4,"front")]);after=coverage(a)
-        row={"body":d["body"],"masked":before,"opaque_diagnostic":after}
+        body,view,mode=d["body"],d["view"],d["mode"]
+        key=(body,view,mode);assert key not in diagnostic_images
+        assert (d["alpha_bypassed"],d["backface_culling_disabled"])=={"alpha_only":(True,False),"culling_only":(False,True),"both":(True,True)}[mode]
+        r=rows[(body,4,view)]
+        assert d["camera_location"]==r["camera_location"] and d["ortho_scale"]==r["ortho_scale"]
+        diagnostic_images[key]=a
+        before=coverage(images[(body,4,view)]);after=coverage(a)
+        row={"body":body,"view":view,"mode":mode,"masked":before,"diagnostic":after,
+             "rgba_sha256":hashlib.sha256(a.tobytes()).hexdigest()}
         diagnostics.append(row)
-        print("PARASOL_OPACITY_DIAGNOSTIC "+json.dumps({"body":d["body"],"masked":{k:v for k,v in before.items() if k!="alpha_histogram"},"opaque":{k:v for k,v in after.items() if k!="alpha_histogram"}},separators=(",",":")))
-    assert len(diagnostics)==2
+        print("PARASOL_FACTORIAL "+json.dumps({"body":body,"view":view,"mode":mode,
+            "baseline_pixels":before["alpha_gt127"],"diagnostic_pixels":after["alpha_gt127"],
+            "rgba_sha256":row["rgba_sha256"]},separators=(",",":")))
+    assert set(diagnostic_images)=={(b,v,m) for b in (0,1) for v in ("front","rear") for m in ("alpha_only","culling_only","both")}
+    variants=[]
+    for view in ("front","rear"):
+        for mode in ("baseline","alpha_only","culling_only","both"):
+            a,b=(images[(i,4,view)] if mode=="baseline" else diagnostic_images[(i,view,mode)] for i in (0,1))
+            common=(a[:,:,3]>127)&(b[:,:,3]>127)
+            delta=np.abs(a[:,:,:3].astype(np.int16)-b[:,:,:3].astype(np.int16))
+            row={"view":view,"mode":mode,"shared_opaque_pixels":int(common.sum()),
+                 "rgba_changed_pixels":int(np.count_nonzero(np.any(a!=b,axis=2))),
+                 "rgb_changed_in_shared_opaque_pixels":int(np.count_nonzero(np.any(delta[common]!=0,axis=1))),
+                 "rgb_mae_in_shared_opaque_pixels":float(delta[common].mean()) if common.any() else None}
+            variants.append(row)
+            print("PARASOL_BODY_VARIANT "+json.dumps(row,separators=(",",":")))
     sheet.save(root/"comparison-contact-sheet.png")
-    (root/"pixel-audit.json").write_text(json.dumps({"schema":"acnh303-parasol-render-pixel-diff-v1",
-       "comparisons":comparisons,"opacity_diagnostics":diagnostics,"visual_review_coverage_passed":all(x["sufficient_opaque_coverage_for_visual_review"] for x in comparisons),"native_game_reference_available":False},indent=2)+"\n")
+    (root/"pixel-audit.json").write_text(json.dumps({"schema":"acnh303-parasol-render-pixel-diff-v2",
+       "comparisons":comparisons,"opacity_diagnostics":diagnostics,"body_variant_comparisons":variants,"visual_review_coverage_passed":all(x["sufficient_opaque_coverage_for_visual_review"] for x in comparisons),"native_game_reference_available":False},indent=2)+"\n")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--root",type=Path,required=True);main(p.parse_args().root)
