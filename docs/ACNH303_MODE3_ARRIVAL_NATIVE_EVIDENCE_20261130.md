@@ -276,3 +276,13 @@ PlayerCheckAI 参数0..10：cGetDemo_PickupFullItem,cGetDemo_ScoopFullItem,cGetD
 BridgeSlope 四项分派：case0→EFCC10（A）、case1→EFCC3C（B）、case2→EFCC20（A且B）、case3→EFCC30（A或B），满足条件时返回0，否则1。A/B分别读取 [02b61020.c](../derived/3.0.3/ghidra12.2/c/10/02b61020.c) blob f82c6fef196ddcf13ded4ea4cc9b2a24c0542c70 和 [02b61630.c](../derived/3.0.3/ghidra12.2/c/16/02b61630.c) blob 3093e2b00e92f3f4bd1b77439ea2afac974e8b84；原始指令对账，两者参数0均读取FieldSystem+1F8槽，经场景+148附属接口、+8取得结构目录，枚举时调用1260490，并分别安装不同回调描述符 RVA49A4B50/49A4BC8。实际读取 [01360490.c](../derived/3.0.3/ghidra12.2/c/04/01360490.c) blob 64c8a5edaf72a6f451247a585e847726a08bb235，取得结构记录、解析资源映射及坐标/类型；不证明唯一岛屿身份。两个helper可在场景为空时选静态备用接口，外部观察不可将无结构解释为未抵达。具体A/B桥/坡对应仍需回调体证实。
 
 新增 [d8d3410](https://github.com/969981/ACNH_Resources/commit/d8d341061008120242a79c463aaaf3a11c025a30)：认证40项Stage u16跳表和11项AI u8跳表，扩展Actor lookup及结构记录辅助窗口、GOT重定位，输出 arrival_query_dispatch.json。仅静态证据、不调用或写入游戏、不记录玩家身份值。CI待回读，runtime_verified=false、production_eligible=false。
+
+## 第十二阶段：玩家行为注册与更新门禁
+
+[Run 46457302682](https://github.com/969981/ACNH_Resources/actions/runs/46457302682) success，artifact 15397307055 2722185 bytes，本地实际 zipfile/json 解包26份JSON并复算 SHA256 ac086a0c533e0503ebdf1421e11a43abb684a2b098315cf2996ae465171417e9，与GitHub digest一致。arrival_query_dispatch.json 的40项Stage及11项AI跳表均已导出。ActorManager GOT 4AB27C0→4B93E08；PlayerHandleOwner 4AB4718→53F5738；index context 4AB39B0→4BD19D8；default index 4AB32E0→538E140；session 4AB27D0→527D558；fallback index 4AB5038→538E168。arrival_player_update_handle.json 实际8个callback byte control、6 GOT、13窗口。Field/Backend线性root provenance扫描结果0 loads/0 stores，不能证明槽位没有读写者。
+
+Wait 228FA18→226AF00、Move 2290770→2318A58、DemoWait 2291854 均以 Actor+17CF bit0、Actor+60→+1138附属对象的AE/B4组合为更新门禁，随后取Actor+70→+280行为编号，超过148(hex)或空对象时按0处理。Wait/Move调用业务函数后比较前后编号，相同则递增Actor+1C04；DemoWait短路径也可递增该字段，因此不是输入许可。Wait业务226B144、Move业务2318C80/2318F44、转向候选231AA6C调用3DBB160，部分路径的state machine receiver是Actor+70对象+278。不能调用这些有副作用的更新方法来检测到达。
+
+实际逐项回读329个注册调用上下文，328处通过mov w1 immediate/wzr解析编号；唯一间接常量0x228ED10 mov w1,w20，原始0x2287278 mov w20,#0x140，寄存器跨调用按AAPCS64保留；这组编号覆盖0..328。每组调用前在栈上形成名称描述符，原始指令中常见三组STP reg,xzr写入局部描述符+10/+20/+30，仍需独立证明回调角色与接收者。新增 [de5131f](https://github.com/969981/ACNH_Resources/commit/de5131f599921c812849d7c9e6283e45a7accd0e)，局部寄存器追踪、名称原始字节验证、编号覆盖断言及三个callback store候选，输出arrival_player_behavior_registry.json；新CI 46459309552待验收，未提前声明名称或回调覆盖数量。
+
+从实际stage跳表窗口再核对参数4 cField→EFD264、14 cMysteryTourIsland→EFD8B4、32 cKappeiIsland→EFDBBC，分别加载位编号3/0x11/0x1F后汇合EFDC6C；33 cCloudIsland→EFDBD8，构造hash DB5D97B8后转EFDD8C。这证明Query参数索引不等于实际场景类别标志。目标岛身份仍须独立验证。当前研究为静态、只读，不修改正式机器人，runtime_verified=false, production_eligible=false。
