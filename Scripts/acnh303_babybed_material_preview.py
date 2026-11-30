@@ -16,7 +16,7 @@ def require(ok,msg):
 def sha(b):return hashlib.sha256(b).hexdigest()
 def png(im):
     f=io.BytesIO();im.save(f,format="PNG");return f.getvalue()
-def run(root,wimgt,geometry,plan,out):
+def run(root,wimgt,geometry,plan,out,channel=None):
     out.mkdir(parents=True,exist_ok=False)
     geom=json.loads((geometry/"manifest.json").read_text())
     require(geom["schema"]=="acnh303-babybed-geometry-program-v1","geometry schema")
@@ -25,8 +25,28 @@ def run(root,wimgt,geometry,plan,out):
     require(sha(raw)==geom_record["glb"]["sha256"],"geometry digest")
     plan_doc=json.loads(plan.read_text())
     require(plan_doc["schema"]=="acnh303-babybed-variant-name-plan-v1" and len(plan_doc["combinations"])==56,"variant plan")
-    samples=[x for x in plan_doc["combinations"] if (x["body"],x["fabric"]) in ((0,0),(7,6))]
-    require(len(samples)==2,"sample coverage")
+    policy=None;channel_rows={}
+    if channel is not None:
+        evidence=json.loads(channel.read_text())
+        require(evidence["schema"]=="acnh303-babybed-channel-audit-v1","channel schema")
+        channel_rows={(r["source"],r["texture"]):r for r in evidence["texture_rows"]}
+        require(len(channel_rows)==37,"channel coverage")
+        policy={}
+        for m in evidence["materials"]:
+            opts={o["key"]:o["value"] for o in m["selected_options"]}
+            uv={}
+            for kind,k in (("Alb","albed_texcoord"),("Nrm","normal_texcoord"),("Mix","spec_texcoord"),("Mix2","expand0_texcoord")):
+                coord=int(opts[k]);require(opts[f"enable_tex_coord{coord}"]=="1","disabled texture coordinate")
+                uv[kind]=int(opts[f"tex_coord{coord}_uv"])
+            policy[m["material"]]=uv
+        require(policy=={"mBody":{"Alb":0,"Nrm":0,"Mix":0,"Mix2":0},
+                         "mReBody":{"Alb":0,"Nrm":0,"Mix":0,"Mix2":0},
+                         "mReFabric":{"Alb":1,"Nrm":0,"Mix":0,"Mix2":0}},"unexpected source UV policy")
+        samples=plan_doc["combinations"];modes=(1,)
+    else:
+        samples=[x for x in plan_doc["combinations"] if (x["body"],x["fabric"]) in ((0,0),(7,6))]
+        modes=(0,1)
+    require(len(samples)==(56 if policy else 2),"sample coverage")
     needed={r["candidate"]["source"] for s in samples for r in s["references"]}
     cache={}
     for stem in sorted(needed):
@@ -59,9 +79,10 @@ def run(root,wimgt,geometry,plan,out):
                     values,_,_=decode_mip(b,info,0);xyz,outside=normal_xyz(values,True)
                     result.update(normal=png(Image.frombytes("RGB",(t["width"],t["height"]),xyz)),normal_pixel_sha256=sha(xyz),outside=outside)
                 cache[stem,t["name"]]=result
-    outputs=[]
+    outputs=[];resources={}
+    if policy: (out/'textures').mkdir()
     for sample in samples:
-        for fabric_uv in (0,1):
+        for fabric_uv in modes:
             g=copy.deepcopy(original);b=bytearray(buf);bindings=[]
             for m in g["materials"]:
                 name=m["name"];refs=[r for r in sample["references"] if r["material"]==name]
@@ -74,13 +95,25 @@ def run(root,wimgt,geometry,plan,out):
                     kind=t.rsplit("_",1)[-1]
                     payload=e["normal"] if kind=="Nrm" else e["raw"]
                     idx=append_png(g,b,payload,t+("_float_xyz" if kind=="Nrm" else ""))
-                    uv=fabric_uv if name=="mReFabric" and kind=="Alb" else 0
+                    uv=policy[name][kind] if policy else (fabric_uv if name=="mReFabric" and kind=="Alb" else 0)
+                    cr=channel_rows.get((c["source"],t))
+                    if policy:
+                        require(cr is not None and cr["bntx_sha256"]==e["bntx_sha256"] and cr["format"]==e["format"],"channel source identity")
+                        digest=sha(payload);resource=resources.setdefault(digest,{"file":f"textures/{digest}.png","bytes":len(payload),"references":[]})
+                        if not (out/resource["file"]).exists():(out/resource["file"]).write_bytes(payload)
+                        resource["references"].append({"body":sample["body"],"fabric":sample["fabric"],"material":name,"texture":t,"source":c["source"]})
                     if kind=="Alb":pbr["baseColorTexture"]={"index":idx,"texCoord":uv}
                     elif kind=="Nrm":m["normalTexture"]={"index":idx,"texCoord":uv,"scale":1.0}
                     else:require(kind in ("Mix","Mix2"),"unexpected texture")
                     bindings.append({"material":name,"texture":t,"source":c["source"],"texture_index":idx,
                        "png_sha256":sha(payload),"bntx_sha256":e["bntx_sha256"],"bound_to_pbr":kind in ("Alb","Nrm"),
                        "uv_candidate":uv if kind in ("Alb","Nrm") else None,"normal_pixel_sha256":e.get("normal_pixel_sha256")})
+                if policy:
+                    for record in bindings:
+                        if record["material"]!=name:continue
+                        cr=channel_rows[record["source"],record["texture"]]
+                        record["native_component_selectors"]=cr["selectors_raw"]
+                        record["uv_source_fmat"]=policy[name][record["texture"].rsplit("_",1)[-1]]
                 m["alphaMode"]="OPAQUE"
             g.setdefault("extras",{})["acnh_babybed_preview"]={"body":sample["body"],"fabric":sample["fabric"],
                 "fabric_albedo_uv_candidate":fabric_uv,"bindings":bindings,"native_runtime_verified":False,
@@ -97,11 +130,20 @@ def run(root,wimgt,geometry,plan,out):
             row={"body":sample["body"],"fabric":sample["fabric"],"fabric_albedo_uv_candidate":fabric_uv,
                 "file":dest.name,"sha256":sha(final),"source_geometry_sha256":sha(raw),"bindings":bindings,
                 "native_runtime_verified":False}
-            outputs.append(row);print("BABYBED_PREVIEW "+json.dumps({**row,"bindings":[{k:v for k,v in x.items() if k!="bntx_sha256"} for x in bindings]},separators=(",",":")))
-    require(len(outputs)==4,"preview coverage")
-    (out/"manifest.json").write_text(json.dumps({"schema":"acnh303-babybed-albedo-normal-preview-v1",
-        "outputs":outputs,"native_runtime_verified":False,"production_render_enabled":False,"sku_enabled":False},indent=2)+"\n")
+            outputs.append(row)
+            print("BABYBED_PREVIEW "+json.dumps({**row,"bindings":len(bindings)} if policy else {**row,"bindings":[{k:v for k,v in x.items() if k!="bntx_sha256"} for x in bindings]},separators=(",",":")))
+    require(len(outputs)==(56 if policy else 4),"preview coverage")
+    if policy:
+        require({(x["body"],x["fabric"]) for x in outputs}=={(i,j) for i in range(8) for j in range(7)},"full matrix")
+        require(sum(len(x["references"]) for x in resources.values())==560,"dedup references")
+        require(all(sha((out/x["file"]).read_bytes())==k for k,x in resources.items()),"resource hash")
+        summary={"models":len(outputs),"texture_references":560,"unique_pngs":len(resources),"source_textures":len(cache),"bound_pbr_references":336}
+        (out/"texture-index.json").write_text(json.dumps({"schema":"acnh303-babybed-texture-index-v1","resources":resources,"summary":summary},indent=2)+"\n")
+        print("BABYBED_BATCH_SUMMARY "+json.dumps(summary,separators=(",",":")))
+    (out/"manifest.json").write_text(json.dumps({"schema":"acnh303-babybed-batch-preview-v1" if policy else "acnh303-babybed-albedo-normal-preview-v1",
+        "source_uv_policy":policy,"outputs":outputs,"native_runtime_verified":False,"production_render_enabled":False,"sku_enabled":False},indent=2)+"\n")
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for n in ("root","wimgt","geometry","plan","out"):p.add_argument("--"+n,type=Path,required=True)
-    a=p.parse_args();run(a.root,a.wimgt,a.geometry,a.plan,a.out)
+    p.add_argument("--channel",type=Path)
+    a=p.parse_args();run(a.root,a.wimgt,a.geometry,a.plan,a.out,a.channel)
