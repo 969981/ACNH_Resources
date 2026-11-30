@@ -869,6 +869,64 @@ def run(root,out):
     (out/"arrival_demo_lifecycle.json").write_text(json.dumps(demo_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_DEMO_LIFECYCLE",json.dumps({"flag_root":hex(flag_root),"scalar_candidates":len(candidates),
         "global_xrefs":len(xrefs),"hash_matches":hash_matches,"strings_checked":checked}))
+    # Cross-check exact root-proven local read/modify/write patterns instead of
+    # counting unrelated structures with the same displacement.
+    # Only a contiguous rooted sequence with identical receiver and value
+    # registers is admitted; broader patterns remain in scalar_candidates.
+    rooted_rmw=[]; rooted_seen=set()
+    known_flow_entries=sorted(flow_methods)
+    for xr in xrefs:
+        if xr["address_va"] not in (va(flag_got),va(flag_root)):continue
+        a=int(xr["site_va"],16)-BASE
+        # At a GOT load or direct ADD, the destination holds the address
+        # of the pointer slot, not the live object.
+        rr=ins(a,4)
+        if len(rr)!=1:continue
+        i=rr[0]
+        if i.mnemonic not in ("ldr","add","adr"):continue
+        if not i.operands or i.operands[0].type!=ARM64_OP_REG:continue
+        rname=i.reg_name(i.operands[0].reg)
+        rows=ins(a+4,0x20)
+        # Require explicit dereference and null gate followed by three
+        # consecutive instructions using the same 32-bit mask register.
+        if len(rows)<5:continue
+        deref,gate,load,modify,store=rows[:5]
+        if deref.mnemonic!="ldr" or deref.op_str!=f"{rname}, [{rname}]":continue
+        if gate.mnemonic!="cbz" or not gate.op_str.startswith(rname+", "):continue
+        if load.mnemonic!="ldr" or store.mnemonic!="str":continue
+        v=load.op_str.split(", ")[0]
+        if not v.startswith("w") or load.op_str!=f"{v}, [{rname}, #0x43c]" or store.op_str!=load.op_str:continue
+        if modify.mnemonic not in ("orr","and") or len(modify.operands)!=3 or modify.operands[2].type!=2:continue
+        if not modify.op_str.startswith(f"{v}, {v}, "):continue
+        if gate.operands[1].type!=2 or gate.operands[1].imm!=store.address+4:continue
+        if store.address in rooted_seen:continue
+        rooted_seen.add(store.address)
+        mask=modify.operands[2].imm&0xffffffff
+        prev=max((b for b in known_flow_entries if b<=store.address),default=None)
+        rooted_rmw.append({"store_rva":hex(store.address),"operation":modify.mnemonic,
+           "mask":hex(mask),"root_form_rva":hex(a),"root_address_va":xr["address_va"],
+           "nearest_flow_entry_rva":hex(prev) if prev is not None and store.address-prev<0x800 else None,
+           "window":list(map(row,[i,deref,gate,load,modify,store]))})
+    expected={"0x1c58d84","0x1c5644c"}
+    if not expected.issubset({r["store_rva"] for r in rooted_rmw}):
+        raise ValueError("rooted bit3 positive controls missing")
+    from collections import Counter
+    rmw_summary=Counter((r["operation"],r["mask"]) for r in rooted_rmw)
+    # Identify exact flow membership of shared helpers only when their
+    # addresses occur in the already authenticated 122 records.
+    final_pairs=[]
+    for t in flow_tables:
+        rec=t["records"][-1]
+        final_pairs.append({"label":t["label"],"last_index":rec["index"],
+          "enter":rec["first"]["target_rva"],"poll":rec["second"]["target_rva"]})
+    rooted_report={"schema":"acnh303-rooted-transition-mask-v1",
+       "root_rva":hex(flag_root),"rooted_rmw":sorted(rooted_rmw,key=lambda r:int(r["store_rva"],16)),
+       "final_pairs":final_pairs,"positive_controls":sorted(expected),"runtime_verified":False,
+       "limits":"Only contiguous root-dereference/null-gate/read/modify/write sequences. Nearest entry is a hint, not function ownership. No writes or game invocation."}
+    (out/"arrival_rooted_transition_mask.json").write_text(json.dumps(rooted_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_ROOTED_TRANSITION_MASK",json.dumps({"rooted":len(rooted_rmw),
+       "by_operation":[[op,mask,n] for (op,mask),n in sorted(rmw_summary.items())],
+       "final_pairs":final_pairs}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
