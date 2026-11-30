@@ -384,6 +384,57 @@ def selected_material_arithmetic(data,info,bindings,program):
                             "complete_reaching_definitions_verified":False}
     return result
 
+def normalization_and_emission_audit(data,info,target,evidence_dir,program):
+    """Verify local arithmetic patterns and inventory all uniform offset matches."""
+    words={p:struct.unpack_from("<Q",data,p)[0] for p in range(info["instruction_offset"],info["end_exclusive"],8)
+           if (p-info["instruction_offset"])%32}
+    # Exact local arithmetic skeleton, independent of the source-vector semantics.
+    spec={1312:((808,856,888,904,936,944,968),2,(15,9,3),(42,46,39),(9,15,3)),
+          3568:((1008,1032,1048,1064,1096,1104,1112),4,(2,7,5),(31,43,37),(7,2,5))}
+    offsets,acc,xyz,dests,ordered=spec[program]
+    rows=[decode_selected_float(p,words[p]) for p in offsets]
+    require(all(rows),"normalization opcode missing")
+    def regs(row):return [x["register"] for x in row["operands"] if x["kind"]=="register"]
+    require([x["mnemonic"] for x in rows]==["fmul","ffma","ffma","mufu","fmul","fmul","fmul"],"normalization opcode sequence")
+    require([x["destination"] for x in rows]==[acc]*4+list(dests),"normalization destinations")
+    require([regs(x) for x in rows]==[[xyz[0],xyz[0]],[xyz[1],xyz[1],acc],[xyz[2],xyz[2],acc],[acc]]+[[v,acc] for v in ordered],"normalization operands")
+    require(rows[3]["function"]=="rsq","normalization RSQ")
+    require(all(x["guard_raw"]==7 and not x["saturate"] and not any(x.get(k,False) for k in ("negate_a","negate_b","negate_c","absolute_a","absolute_b")) and x.get("scale_raw",0)==0 for x in rows),"normalization modifiers")
+    # Intervening instructions retained for further reaching-definition checks.
+    intervening=[]
+    for p,w in words.items():
+        if offsets[0]<p<offsets[-1] and p not in offsets:
+            d=decode_selected_float(p,w)
+            intervening.append(d or {"offset":p,"opcode_high16":f"{w>>48:04x}","unclassified":True})
+    result={"normalization":{"selected_instructions":rows,"squared_length_register":acc,
+            "input_registers":list(xyz),"output_registers":list(dests),"output_input_order":list(ordered),
+            "local_arithmetic_pattern_verified":True,"intervening_instructions":intervening,
+            "source_vector_semantics_verified":False,"complete_reaching_definitions_verified":False}}
+    if program==3568:
+        materials=json.loads((evidence_dir/"material-links.json").read_text("utf-8"))
+        material=next(x for x in materials if x["material"]==target["material"])
+        matches={}
+        for offset in (0x8c,0x11c):
+            candidates=[]
+            for p in material["parameter_links"]:
+                start=p.get("reference_renderer_offset_candidate")
+                if not isinstance(start,int) or not p.get("direct_float_copy_candidate"):continue
+                raw=bytes.fromhex(p["raw_hex"])
+                if len(raw)!=p["source_size"] or len(raw)%4 or not start<=offset<start+len(raw) or (offset-start)%4:continue
+                value=struct.unpack_from("<f",raw,offset-start)[0]
+                if value==value and abs(value)!=float("inf"):
+                    candidates.append({"name":p["name"],"parameter_start":start,"component":(offset-start)//4,"value":value})
+            matches[hex(offset)]=candidates
+        writers=[]
+        for p,w in words.items():
+            if not 2416<p<8680:continue
+            d=decode_selected_float(p,w)
+            if d and d["destination"]==9:writers.append(d)
+        result["emission"]={"material_offset_candidates":matches,"decoded_r9_writers":writers,
+                            "all_parameter_names_searched":True,"hardware_bank_mapping_verified":False,
+                            "r9_reaching_definition_verified":False}
+    return result
+
 def compare_control_payloads(payloads):
     a,b=(payloads[p] for p in (1312,3568))
     require(len(a)==len(b)==2176,"control payload size")
@@ -458,14 +509,16 @@ def run(native,evidence,envydis,out):
         print("PARK_UBER_MATERIAL_REGISTER_NEIGHBORHOODS "+json.dumps({"program":program,**neighborhoods},separators=(",",":")))
         arithmetic=selected_material_arithmetic(data,info,bindings,program)
         print("PARK_UBER_SELECTED_MATERIAL_ARITHMETIC "+json.dumps({"program":program,**arithmetic},separators=(",",":")))
+        norm_emi=normalization_and_emission_audit(data,info,t,evidence.parent,program)
+        print("PARK_UBER_NORMALIZATION_EMISSION "+json.dumps({"program":program,**norm_emi},separators=(",",":")))
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
              "bytecode_sha256":sha(data),"control_sha256":sha(control),"assembly_sha256":sha(asm.encode("utf-8")),
              "assembly_line_count":len(lines),"mnemonic_counts":dict(sorted(counts.items())),
              "texture_and_control_line_indices":sample,
              "decoder_unknown_line_count":sum(bool(re.search(r"\bunknown\b|<unknown>|\?\?\?",line,re.I)) for line in lines),
-             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"alpha_register_window":alpha_window,"emission_ffma_audit":emission_audit,"material_register_neighborhoods":neighborhoods,"selected_material_arithmetic":arithmetic,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
+             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"alpha_register_window":alpha_window,"emission_ffma_audit":emission_audit,"material_register_neighborhoods":neighborhoods,"selected_material_arithmetic":arithmetic,"normalization_emission_audit":norm_emi,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
         results.append(row)
-        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit","alpha_register_window","emission_ffma_audit","material_register_neighborhoods","selected_material_arithmetic")},separators=(",",":")))
+        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit","alpha_register_window","emission_ffma_audit","material_register_neighborhoods","selected_material_arithmetic","normalization_emission_audit")},separators=(",",":")))
     comparison=compare_control_payloads(payloads)
     print("PARK_UBER_CONTROL_DIFF "+json.dumps(comparison,separators=(",",":")))
     report={"control_payload_comparison":comparison,"schema":"acnh303-park-uber-maxwell-disassembly-v1","envytools_commit":ENVYTOOLS_COMMIT,
