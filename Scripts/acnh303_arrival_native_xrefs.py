@@ -1071,6 +1071,40 @@ def run(root,out):
     (out/"arrival_current_field_candidates.json").write_text(json.dumps(scene_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_CURRENT_FIELD",json.dumps({"root":hex(scene_root),"aliases":len(scene_aliases),
         "refs":len(scene_refs),"selector_contexts":len(scene_selectors),"focus":len(scene_focus)}))
+    # Original byte control and bounded character/demo evidence windows.
+    actor_control=bytes.fromhex("683a40f9e80000b4098142b93f210571")
+    if matched(0x2219134,len(actor_control))!=actor_control:
+        raise ValueError("player behavior consumer control mismatch")
+    actor_specs=(("player_behavior_registry",0x2287054,0x808c),
+                 ("player_state_consumer",0x221910c,0x100),
+                 ("player_actor_registration",0x2229eb0,0x220),
+                 ("player_actor_mgr_registration",0x22599d0,0x220),
+                 ("demo_mgr_actor_registration",0x97a5a0,0xc0),
+                 ("demo_mgr_actor_factory",0x97a280,0x80),
+                 ("demo_related_owner_publish",0x97130c,0xe4),
+                 ("demo_related_owner_destroy",0x9711c4,0x100),
+                 ("demo_related_player_type_consumer",0x974b78,0x500),
+                 ("demo_related_reset_a",0x1cacb50,0x90),
+                 ("demo_related_reset_b",0x1cab520,0x90),
+                 ("wait_callback_slot2",0x228fa18,0x9c),
+                 ("move_callback_slot2",0x2290770,0x9c),
+                 ("demo_wait_callback_slot2",0x2291854,0x78))
+    actor_reg_calls=[]
+    for i in ins(0x2287054,0x808c):
+        w=int.from_bytes(i.bytes,"little")
+        if branch_target(w,i.address)==0x3dbaf40:
+            actor_reg_calls.append({"site":row(i),"context":window(i.address-0x20,0x24)})
+    demo_alias=ptr(0x4ab6270)
+    actor_report={"schema":"acnh303-arrival-player-control-v1","control_verified":True,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in actor_specs],
+        "registry_direct_name_call_candidates":actor_reg_calls,
+        "demo_owner_got_rva":"0x4ab6270","demo_owner_alias_rva":hex(demo_alias) if demo_alias is not None else None,
+        "demo_owner_alias_expected_match":demo_alias==0x4ca4ab8,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Bounded original instruction windows; direct name calls are not complete state or receiver binding. Actor manager resolution and input permission are unverified."}
+    (out/"arrival_player_control.json").write_text(json.dumps(actor_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_PLAYER_CONTROL",json.dumps({"control_verified":True,"registry_direct_name_call_candidates":len(actor_reg_calls),
+        "demo_owner_alias_expected_match":demo_alias==0x4ca4ab8,"windows":len(actor_specs)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
