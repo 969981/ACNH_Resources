@@ -1,0 +1,52 @@
+name: R15D conditional furniture transform core
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r15d_transform_core.py'
+      - '.github/workflows/room-r15d-transform-core.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14v-parent-wall
+          run-id: 46349679589
+          github-token: ${{ github.token }}
+          path: artifacts/inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14t-placement-core
+          run-id: 46346846007
+          github-token: ${{ github.token }}
+          path: artifacts/inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15b-height-core
+          run-id: 46357521008
+          github-token: ${{ github.token }}
+          path: artifacts/inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14w-actor-transform
+          run-id: 46356299695
+          github-token: ${{ github.token }}
+          path: artifacts/inputs
+      - run: python Scripts/room_r15d_transform_core.py --inputs artifacts/inputs --out artifacts/r15d
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r15d-transform-core
+          path: artifacts/r15d/
+          if-no-files-found: error
