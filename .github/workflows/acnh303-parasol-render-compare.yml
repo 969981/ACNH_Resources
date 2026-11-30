@@ -1,0 +1,51 @@
+name: ACNH 3.0.3 Parasol V3 V4 visual comparison
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_parasol_blender_compare.py'
+      - 'Scripts/acnh303_parasol_render_pixel_audit.py'
+      - '.github/workflows/acnh303-parasol-render-compare.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow numpy
+      - name: Install Blender CPU renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender
+          blender --version
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-parasol-material-v3-alpha-candidate
+          run-id: 46339305627
+          github-token: ${{ github.token }}
+          path: artifacts/v3
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-parasol-material-v4-pbr-candidate
+          run-id: 46344950268
+          github-token: ${{ github.token }}
+          path: artifacts/v4
+      - name: Render both versions
+        run: blender -b -t 4 --python-exit-code 1 --python Scripts/acnh303_parasol_blender_compare.py -- --v3 artifacts/v3 --v4 artifacts/v4 --out artifacts/comparison
+      - name: Audit rendered pixels
+        run: python Scripts/acnh303_parasol_render_pixel_audit.py --root artifacts/comparison
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-parasol-v3-v4-render-comparison
+          path: artifacts/comparison/
+          if-no-files-found: warn
