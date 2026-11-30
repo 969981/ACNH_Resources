@@ -51,10 +51,10 @@ def main(root,walls,catalog,out):
     results=[];counts=collections.Counter()
     for p in rows:
         c=cat[p["item_id"]];w,h=c["half_cells"]
-        # Same restricted static instance profile as R14V, but size getter
-        # returns unrotated ItemSize dimensions; actor field correspondence
-        # and active scene bounds remain unverified.
-        eligible=(not p["is_room_marker"] and c["ordinary_instance_profile"]["kind_can_ftr"] and not (p["system_param"]&0x3c) and c["kind_enum"] not in (164,166) and 0<=c["place_enum"]<=9 and min(w,h)>0)
+        # Size getter does not require a floor support place enum.
+        # Restrict to clear instance bits, identity lookup and non-special kind.
+        # Static dimensions remain conditional on row/actor provenance.
+        eligible=(not p["is_room_marker"] and c["ordinary_instance_profile"]["kind_can_ftr"] and not (p["system_param"]&0x3c) and p["additional_param"]==0 and c["kind_enum"] not in (164,166) and min(w,h)>0)
         q={"npc":p["npc"],"item_id":p["item_id"],"ordinal":p["ordinal"],"layer":p["layer"],"anchor":[p["unit_x"],p["unit_z"]],"static_size_half_cells":[w,h],"conditional_actor_center":None,"native_xyz":None,"runtime_verified":False}
         if eligible:
             q["conditional_actor_center"]=[5*(p["unit_x"]+w/2),0,5*(p["unit_z"]+h/2)]
@@ -63,6 +63,7 @@ def main(root,walls,catalog,out):
         else:counts["excluded_marker" if p["is_room_marker"] else "excluded_profile"]+=1
         results.append(q)
     assert sum(counts[k] for k in ("candidate","excluded_marker","excluded_profile"))==608
+    assert (counts["candidate"],counts["different_from_cell_center"],counts["excluded_marker"],counts["excluded_profile"])==(538,538,20,50)
     for w,h in [(1,1),(2,2),(4,2),(4,4),(6,4)]:
         for a in (-7,0,26,37):
             assert (a*5+(a+w-1)*5+5)*.5==5*(a+w/2)
