@@ -97,6 +97,24 @@ def main(root,walls,catalog,out):
     for va,n in [(0x01538ea8,0x174),(0x0153afb0,0x1c0),(0x0153b170,0x6b8),(0x0153ccd8,0x118),(0x0153a17c,0x2b0),(0x00705c50,0x160),(0x0099aad0,0x200),(0x015bc77c,0x240),(0x015cb668,0x260),(0x0093b024,0x120)]:
         windows[hex(va)]=window(va,n)
     save(out/"native_windows.json",windows)
+    # R15D: bounded owner-neighborhood scan. Offset match does not establish
+    # owner identity; include paired stores and overlapping qword stores.
+    owner_window=window(0x0146cc00,0x3e84)
+    owner_writes=[]
+    import re
+    for ins in owner_window["rows"]:
+        m=re.search(r"^((?:stp|str|stur|stnp)(?:b|h)?)[ ]+(.+), \\[x([0-9]+), #(-?0x[0-9a-f]+|-?[0-9]+)\\]",ins["instruction"])
+        if not m:continue
+        off=int(m.group(4),0)
+        regs=m.group(2).split(", ")
+        widths={"w":4,"x":8,"s":4,"d":8,"q":16,"b":1,"h":2}
+        n=sum(widths.get(reg[0],0) for reg in regs)
+        if m.group(1).endswith("b"):n=1
+        elif m.group(1).endswith("h"):n=2
+        if any(off<=x<off+n for x in (0x2a4,0x2d0,0xa90,0x68)):
+            owner_writes.append(ins)
+    save(out/"owner_neighborhood_window.json",owner_window)
+    save(out/"owner_field_write_candidates.json",owner_writes)
     rows=load(walls);cat={r["item_id"]:r for r in load(catalog)}
     assert len(rows)==608 and len(cat)==11178
     assert len({(p["npc"],p["ordinal"]) for p in rows})==608
