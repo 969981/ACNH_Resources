@@ -1,0 +1,71 @@
+name: ACNH 3.0.3 Babybed 56 combination HD icons
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_babybed_batch_blender.py'
+      - 'Scripts/acnh303_babybed_batch_icon_audit.py'
+      - '.github/workflows/acnh303-babybed-batch-icons.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        body: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Scripts
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-babybed-batch-preview-v1
+          run-id: 46409936912
+          github-token: ${{ github.token }}
+          path: artifacts/input
+      - name: Render seven fabric previews
+        run: |
+          model=$(find artifacts/input -name FtrBabybed_b0_f0_fabric_uv1.glb)
+          test -f "$model"
+          blender -b -t 4 --python-exit-code 1 --python Scripts/acnh303_babybed_batch_blender.py -- --candidate "$(dirname "$model")" --body ${{ matrix.body }} --out artifacts/icons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: babybed-icon-shard-${{ matrix.body }}
+          path: artifacts/icons/
+          if-no-files-found: error
+  verify:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow numpy
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-babybed-batch-preview-v1
+          run-id: 46409936912
+          github-token: ${{ github.token }}
+          path: artifacts/input
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: babybed-icon-shard-*
+          path: artifacts/shards
+      - run: python Scripts/acnh303_babybed_batch_icon_audit.py --root artifacts/shards --candidate artifacts/input --out artifacts/verified
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-babybed-batch-icons-v1
+          path: artifacts/verified/
+          if-no-files-found: error
