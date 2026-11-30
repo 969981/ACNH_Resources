@@ -1,0 +1,72 @@
+name: ACNH 3.0.3 ItemVariantCore RC1 isolated package validation
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - '.github/workflows/acnh303-variant-rc1-isolated.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VARIANT_UPSTREAM_RUN_ID: '46328572782'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: sdk/item-variant
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Verify upstream successful run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VARIANT_UPSTREAM_RUN_ID" --jq .conclusion)" = success
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-item-variant-core-v1.1.4-candidate
+          run-id: 46328572782
+          github-token: ${{ github.token }}
+          path: artifacts/variant-v114-candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-variant-api-query-perf-v1
+          run-id: 46328572782
+          github-token: ${{ github.token }}
+          path: artifacts/variant-api-perf
+      - name: Verify known accepted database bytes
+        run: echo "9f30ebdd7b89d6cb44373a4656b72aa581757dfadcbf57b77829dbffcece36b9  artifacts/variant-v114-candidate/item_variant_v114_candidate.sqlite3" | sha256sum -c -
+      - name: Build RC1 and validate full database once
+        run: python sdk/item-variant/python/package_rc.py --root . --src artifacts/variant-v114-candidate --perf artifacts/variant-api-perf --out artifacts/variant-v12-rc1
+      - name: Verify and test isolated package
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg=artifacts/variant-v12-rc1
+          python "$pkg/sdk/python/package_rc.py" --verify --hash-only --out "$pkg"
+          python "$pkg/sdk/python/server.py" --src "$pkg" --port 8766 > /tmp/variant-rc1.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/variant-rc1.log' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8766/v1/variants/health && break; sleep 1; done
+          node "$pkg/sdk/typescript/test.ts" http://127.0.0.1:8766
+          # Copy exact packaged C# source before compilation so obj/bin never pollute the manifest.
+          cp -a "$pkg/sdk/csharp" "$RUNNER_TEMP/variant-rc-csharp"
+          diff -r "$pkg/sdk/csharp" "$RUNNER_TEMP/variant-rc-csharp"
+          dotnet run --project "$RUNNER_TEMP/variant-rc-csharp/VariantClient.csproj" -c Release -- http://127.0.0.1:8766
+          python "$pkg/sdk/python/package_rc.py" --verify --hash-only --out "$pkg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-item-variant-core-v1.2.0-rc.1
+          path: artifacts/variant-v12-rc1/
+          if-no-files-found: error

@@ -50,13 +50,13 @@ def build(root,src,perf,out):
     files={p.relative_to(out).as_posix():{"sha256":sha(p),"bytes":p.stat().st_size} for p in sorted(out.rglob("*")) if p.is_file()}
     manifest={"schema":SCHEMA,"version":VERSION,"database_schema":m["schema"],"database_file":"item_variant.sqlite3",
         "sqlite_sha256":sha(out/"item_variant.sqlite3"),"source_commit":os.environ.get("GITHUB_SHA"),
-        "build_run_id":os.environ.get("GITHUB_RUN_ID"),"counts":counts,"missing_ordinary_icon_candidates":missing,
+        "build_run_id":os.environ.get("GITHUB_RUN_ID"),"upstream_verified_run_id":os.environ.get("VARIANT_UPSTREAM_RUN_ID"),"counts":counts,"missing_ordinary_icon_candidates":missing,
         "runtime_verified":False,"pixel_verified":False,"sku_enabled":0,"files":files,
         "limits":["static candidates only","unknown MSBT text remains null","photo placement not separate SKU","custom design content not portable","performance report measured on V1.1.3; not a network benchmark"]}
     write(out/"manifest.json",manifest)
-    verify(out)
+    verify(out,full=False)
     print("ADB_VARIANT_RC1",json.dumps({k:v for k,v in manifest.items() if k!="files"},ensure_ascii=False,separators=(",",":")))
-def verify(out):
+def verify(out,full=True):
     m=read(out/"manifest.json")
     assert m["schema"]==SCHEMA and m["database_file"]=="item_variant.sqlite3" and m["version"]==VERSION
     assert m["runtime_verified"] is False and m["pixel_verified"] is False and m["sku_enabled"]==0
@@ -66,12 +66,13 @@ def verify(out):
         p=out/name;assert p.is_file() and p.stat().st_size==info["bytes"] and sha(p)==info["sha256"],name
     p=out/m["database_file"]
     assert sha(p)==m["sqlite_sha256"]
-    counts,missing=inspect(p);assert counts==m["counts"] and missing==m["missing_ordinary_icon_candidates"]
+    if full:
+        counts,missing=inspect(p);assert counts==m["counts"] and missing==m["missing_ordinary_icon_candidates"]
     print("ADB_VARIANT_RC1_INTEGRITY PASS")
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--root",type=Path,default=Path("."));p.add_argument("--src",type=Path);p.add_argument("--perf",type=Path);p.add_argument("--out",type=Path,required=True);p.add_argument("--verify",action="store_true")
+    p=argparse.ArgumentParser();p.add_argument("--root",type=Path,default=Path("."));p.add_argument("--src",type=Path);p.add_argument("--perf",type=Path);p.add_argument("--out",type=Path,required=True);p.add_argument("--verify",action="store_true");p.add_argument("--hash-only",action="store_true")
     a=p.parse_args()
-    if a.verify:verify(a.out)
+    if a.verify:verify(a.out,full=not a.hash_only)
     else:
         if not a.src or not a.perf:p.error("--src and --perf required for build")
         build(a.root,a.src,a.perf,a.out)
