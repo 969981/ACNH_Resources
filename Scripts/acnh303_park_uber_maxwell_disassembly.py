@@ -328,6 +328,62 @@ def material_register_neighborhoods(data,info,bindings,program):
           "low_byte_is_not_always_a_destination":True,"reaching_definitions_verified":False}
     return result
 
+def decode_selected_float(p,w):
+    """Opcode-specific operands from pinned envytools gm107.c."""
+    k=w&0xfff8000000000000;f=w&0xff80000000000000
+    reg=lambda n:{"kind":"register","register":n}
+    word=(w>>20)&0x3fff
+    if word&0x2000:word-=0x4000
+    cb={"kind":"constant_buffer","bank":(w>>34)&31,"byte_offset":word*4}
+    a,b,c=reg((w>>8)&255),reg((w>>20)&255),reg((w>>39)&255)
+    row={"offset":p,"destination":w&255,"guard_raw":(w>>16)&15,"saturate":bool(w&(1<<50))}
+    if k==0x5080000000000000:
+        op=(w>>20)&15
+        names=("cos","sin","ex2","lg2","rcp","rsq","rcp64h","rsq64h","sqrt")
+        row.update(mnemonic="mufu",function=names[op] if op<len(names) else "unknown",operands=[a],
+                   negate_a=bool(w&(1<<48)),absolute_a=bool(w&(1<<46)))
+    elif k in (0x5c68000000000000,0x4c68000000000000):
+        row.update(mnemonic="fmul",operands=[a,b if k==0x5c68000000000000 else cb],
+                   negate_b=bool(w&(1<<48)),scale_raw=(w>>41)&7,flush_mode_raw=(w>>44)&3)
+    elif k in (0x5c58000000000000,0x4c58000000000000):
+        row.update(mnemonic="fadd",operands=[a,b if k==0x5c58000000000000 else cb],
+                   negate_a=bool(w&(1<<48)),absolute_a=bool(w&(1<<46)),
+                   negate_b=bool(w&(1<<45)),absolute_b=bool(w&(1<<49)))
+    elif f in (0x5980000000000000,0x4980000000000000,0x5180000000000000):
+        operands={0x5980000000000000:[a,b,c],0x4980000000000000:[a,cb,c],
+                  0x5180000000000000:[a,c,cb]}[f]
+        row.update(mnemonic="ffma",operands=operands,negate_b=bool(w&(1<<48)),
+                   negate_c=bool(w&(1<<49)),flush_mode_raw=(w>>53)&3,rounding_raw=(w>>51)&3)
+    else:return None
+    return row
+
+def selected_material_arithmetic(data,info,bindings,program):
+    """Separate real arithmetic operands from coincidental bitfield matches."""
+    words=[(p,struct.unpack_from("<Q",data,p)[0]) for p in range(info["instruction_offset"],info["end_exclusive"],8)
+           if (p-info["instruction_offset"])%32]
+    normal=next(x for x in bindings["material_rows"] if x["material_texture"].endswith("_Nrm"))
+    regs={x["register"] for x in normal["candidate_component_registers"]}
+    after=[(p,w) for p,w in words if p>normal["offset"]][:96]
+    normal_rows=[];excluded=[]
+    for p,w in after:
+        d=decode_selected_float(p,w)
+        if not d:continue
+        reads={x["register"] for x in d["operands"] if x["kind"]=="register"}
+        if regs.intersection(reads) or d["destination"] in regs:normal_rows.append(d)
+        elif d["mnemonic"]=="mufu" and (w>>20)&255 in regs:excluded.append(d)
+    result={"normal":{"sample_offset":normal["offset"],"sample_registers":sorted(regs),
+              "decoded_arithmetic":normal_rows,"excluded_mufu_selector_coincidences":excluded,
+              "instruction_window":96,"reaching_definitions_verified":False}}
+    if program==3568:
+        offsets=(7608,7656,7920,8376,8664,8680,8728,8744,8752,8776,8784,8792)
+        lookup=dict(words);rows=[]
+        for p in offsets:
+            d=decode_selected_float(p,lookup[p]);require(d is not None,"expected selected float instruction")
+            rows.append(d)
+        result["emission"]={"selected_producers_and_consumers":rows,"all_operands_decoded":True,
+                            "complete_reaching_definitions_verified":False}
+    return result
+
 def compare_control_payloads(payloads):
     a,b=(payloads[p] for p in (1312,3568))
     require(len(a)==len(b)==2176,"control payload size")
@@ -400,14 +456,16 @@ def run(native,evidence,envydis,out):
         if emission_audit:print("PARK_UBER_EMISSION_FFMA "+json.dumps(emission_audit,separators=(",",":")))
         neighborhoods=material_register_neighborhoods(data,info,bindings,program)
         print("PARK_UBER_MATERIAL_REGISTER_NEIGHBORHOODS "+json.dumps({"program":program,**neighborhoods},separators=(",",":")))
+        arithmetic=selected_material_arithmetic(data,info,bindings,program)
+        print("PARK_UBER_SELECTED_MATERIAL_ARITHMETIC "+json.dumps({"program":program,**arithmetic},separators=(",",":")))
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
              "bytecode_sha256":sha(data),"control_sha256":sha(control),"assembly_sha256":sha(asm.encode("utf-8")),
              "assembly_line_count":len(lines),"mnemonic_counts":dict(sorted(counts.items())),
              "texture_and_control_line_indices":sample,
              "decoder_unknown_line_count":sum(bool(re.search(r"\bunknown\b|<unknown>|\?\?\?",line,re.I)) for line in lines),
-             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"alpha_register_window":alpha_window,"emission_ffma_audit":emission_audit,"material_register_neighborhoods":neighborhoods,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
+             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"alpha_register_window":alpha_window,"emission_ffma_audit":emission_audit,"material_register_neighborhoods":neighborhoods,"selected_material_arithmetic":arithmetic,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
         results.append(row)
-        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit","alpha_register_window","emission_ffma_audit","material_register_neighborhoods")},separators=(",",":")))
+        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit","alpha_register_window","emission_ffma_audit","material_register_neighborhoods","selected_material_arithmetic")},separators=(",",":")))
     comparison=compare_control_payloads(payloads)
     print("PARK_UBER_CONTROL_DIFF "+json.dumps(comparison,separators=(",",":")))
     report={"control_payload_comparison":comparison,"schema":"acnh303-park-uber-maxwell-disassembly-v1","envytools_commit":ENVYTOOLS_COMMIT,
