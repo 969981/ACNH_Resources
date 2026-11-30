@@ -337,7 +337,13 @@ def decode_selected_float(p,w):
     cb={"kind":"constant_buffer","bank":(w>>34)&31,"byte_offset":word*4}
     a,b,c=reg((w>>8)&255),reg((w>>20)&255),reg((w>>39)&255)
     row={"offset":p,"destination":w&255,"guard_raw":(w>>16)&15,"saturate":bool(w&(1<<50))}
-    if k==0x5080000000000000:
+    if w&0xff00000000000000==0x1e00000000000000:
+        bits=(w>>20)&0xffffffff
+        value=struct.unpack("<f",struct.pack("<I",bits))[0]
+        row.update(mnemonic="fmul32i",operands=[a,{"kind":"float_immediate","bits":f"{bits:08x}",
+                   "value":value if value==value and abs(value)!=float("inf") else None}],
+                   saturate=bool(w&(1<<55)),flush_mode_raw=(w>>53)&3)
+    elif k==0x5080000000000000:
         op=(w>>20)&15
         names=("cos","sin","ex2","lg2","rcp","rsq","rcp64h","rsq64h","sqrt")
         row.update(mnemonic="mufu",function=names[op] if op<len(names) else "unknown",operands=[a],
@@ -435,6 +441,46 @@ def normalization_and_emission_audit(data,info,target,evidence_dir,program):
                             "r9_reaching_definition_verified":False}
     return result
 
+def local_register_interference(data,info,program):
+    """Conservative interval audit: unknown opcodes never imply no register writes."""
+    words={p:struct.unpack_from("<Q",data,p)[0] for p in range(info["instruction_offset"],info["end_exclusive"],8)
+           if (p-info["instruction_offset"])%32}
+    def classify(p,w):
+        d=decode_selected_float(p,w)
+        if d:return {"offset":p,"kind":"decoded_float","instruction":d,"writes":[d["destination"]] if d["destination"]!=255 else []}
+        if w&0xfff8000000000000==0xf0f0000000000000:
+            return {"offset":p,"kind":"depbar","writes":[]}
+        if (w&0xfff0000000000000 in (0x5bb0000000000000,0x4bb0000000000000) or
+            w&0xfef0000000000000==0x36b0000000000000):
+            return {"offset":p,"kind":"fsetp","writes":[]}
+        return {"offset":p,"kind":"unknown","opcode_high16":f"{w>>48:04x}","low_byte":w&255}
+    def interval(start,end,reg):
+        rows=[classify(p,w) for p,w in words.items() if start<p<end]
+        writes=[x for x in rows if reg in x.get("writes",[])]
+        unknown=[x for x in rows if x["kind"]=="unknown"]
+        return {"register":reg,"start_exclusive":start,"end_exclusive":end,
+                "decoded_interfering_writes":writes,"unknown_instructions":unknown,
+                "low_byte_matches_in_unknown":[x for x in unknown if x["low_byte"]==reg],
+                "no_intervening_write_proved":not writes and not unknown,
+                "instruction_count":len(rows)}
+    # Each source component must remain stable from its square through output.
+    spans={1312:((808,856,2),(856,888,2),(888,904,2),(904,936,2),(904,944,2),(904,968,2),
+                 (808,944,15),(856,936,9),(888,968,3)),
+           3568:((1008,1032,4),(1032,1048,4),(1048,1064,4),(1064,1096,4),(1064,1104,4),(1064,1112,4),
+                 (1008,1104,2),(1032,1096,7),(1048,1112,5))}
+    checks=[interval(*v) for v in spans[program]]
+    result={"normalization_intervals":checks,"normalization_local_no_write_proved":all(x["no_intervening_write_proved"] for x in checks),
+            "control_flow_verified":False}
+    if program==3568:
+        emi_spans=((7992,8376,9),(7992,8664,9),(7992,8680,9),(7608,8664,2),(7656,8680,3),
+                   (7920,8376,18),(8376,8792,18),(8664,8776,0),(8680,8784,2))
+        result["emission_intervals"]=[interval(*v) for v in emi_spans]
+        producers=[classify(p,w) for p,w in words.items() if 7400<=p<7992]
+        result["r14_decoded_writers_before_ex2"]=[x for x in producers if 14 in x.get("writes",[])]
+        result["r14_unknown_candidates_before_ex2"]=[x for x in producers if x["kind"]=="unknown" and x["low_byte"]==14]
+        result["r14_window_start"]=7400
+    return result
+
 def compare_control_payloads(payloads):
     a,b=(payloads[p] for p in (1312,3568))
     require(len(a)==len(b)==2176,"control payload size")
@@ -511,14 +557,16 @@ def run(native,evidence,envydis,out):
         print("PARK_UBER_SELECTED_MATERIAL_ARITHMETIC "+json.dumps({"program":program,**arithmetic},separators=(",",":")))
         norm_emi=normalization_and_emission_audit(data,info,t,evidence.parent,program)
         print("PARK_UBER_NORMALIZATION_EMISSION "+json.dumps({"program":program,**norm_emi},separators=(",",":")))
+        interference=local_register_interference(data,info,program)
+        print("PARK_UBER_LOCAL_INTERFERENCE "+json.dumps({"program":program,**interference},separators=(",",":")))
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
              "bytecode_sha256":sha(data),"control_sha256":sha(control),"assembly_sha256":sha(asm.encode("utf-8")),
              "assembly_line_count":len(lines),"mnemonic_counts":dict(sorted(counts.items())),
              "texture_and_control_line_indices":sample,
              "decoder_unknown_line_count":sum(bool(re.search(r"\bunknown\b|<unknown>|\?\?\?",line,re.I)) for line in lines),
-             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"alpha_register_window":alpha_window,"emission_ffma_audit":emission_audit,"material_register_neighborhoods":neighborhoods,"selected_material_arithmetic":arithmetic,"normalization_emission_audit":norm_emi,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
+             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"alpha_register_window":alpha_window,"emission_ffma_audit":emission_audit,"material_register_neighborhoods":neighborhoods,"selected_material_arithmetic":arithmetic,"normalization_emission_audit":norm_emi,"local_register_interference":interference,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
         results.append(row)
-        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit","alpha_register_window","emission_ffma_audit","material_register_neighborhoods","selected_material_arithmetic","normalization_emission_audit")},separators=(",",":")))
+        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit","alpha_register_window","emission_ffma_audit","material_register_neighborhoods","selected_material_arithmetic","normalization_emission_audit","local_register_interference")},separators=(",",":")))
     comparison=compare_control_payloads(payloads)
     print("PARK_UBER_CONTROL_DIFF "+json.dumps(comparison,separators=(",",":")))
     report={"control_payload_comparison":comparison,"schema":"acnh303-park-uber-maxwell-disassembly-v1","envytools_commit":ENVYTOOLS_COMMIT,
