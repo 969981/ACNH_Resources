@@ -1,0 +1,47 @@
+name: ACNH 3.0.3 Park UBER native RenderInfo key audit
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_park_uber_renderinfo.py'
+      - '.github/workflows/acnh303-park-uber-renderinfo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/1/Model/FtrWherearenParasol.Nin_NX_NVN.zs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r Scripts/requirements-media.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-parasol-shader-evidence-v1
+          run-id: 46333456462
+          github-token: ${{ github.token }}
+          path: artifacts/shader
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-park-uber-key-table-v1
+          run-id: 46336073106
+          github-token: ${{ github.token }}
+          path: artifacts/key-table
+      - run: python Scripts/acnh303_park_uber_renderinfo.py --root . --shader artifacts/shader --table artifacts/key-table --out artifacts/renderinfo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-park-uber-renderinfo-v1
+          path: artifacts/renderinfo/
+          if-no-files-found: warn
