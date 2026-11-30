@@ -13,7 +13,7 @@ def q(b,o):return unpack(b,"Q",o)
 def name(b,p):
     n=h(b,p);assert 0<n<256 and p+2+n<len(b) and b[p+2+n]==0
     return b[p+2:p+2+n].decode("utf8")
-FORMATS={0x1a06:(8,1,"BC1","RGBA"),0x1a01:(8,1,"BC1","RGBA"),0x1d01:(8,4,"BC4","L"),0x1e01:(16,5,"BC5","RGB"),0x1e02:(16,5,"BC5S","RGB"),0x2001:(16,7,"BC7","RGBA")}
+FORMATS={0x0b06:(4,0,"RGBA8","RGBA"),0x1a06:(8,1,"BC1","RGBA"),0x1a01:(8,1,"BC1","RGBA"),0x1d01:(8,4,"BC4","L"),0x1e01:(16,5,"BC5","RGB"),0x1e02:(16,5,"BC5S","RGB"),0x2001:(16,7,"BC7","RGBA")}
 def decode_bntx(b):
     assert b[:4]==b"BNTX" and u(b,0x1c)==len(b) and b[0x20:0x24]==b"NX  "
     n=u(b,0x24);tab=q(b,0x28);assert 0<n<=4096 and tab+n*8<=len(b)
@@ -23,12 +23,12 @@ def decode_bntx(b):
         fmt=u(b,a+0x1c);width=u(b,a+0x24);height=u(b,a+0x28);depth=u(b,a+0x2c);array=u(b,a+0x30);log=u(b,a+0x34);mips=h(b,a+0x16);size=u(b,a+0x50);mp=q(b,a+0x70);nm=name(b,q(b,a+0x60))
         assert nm not in seen;seen.add(nm);assert depth==array==1 and b[a+0x12]==0 and 0<=log<=5 and 0<width<=8192 and 0<height<=8192 and 0<mips<=16
         start=q(b,mp);end=q(b,mp+8) if mips>1 else start+size;assert 0<start<end<=start+size<=len(b)
-        bs,k,codec,mode=FORMATS[fmt];bw=(width+3)//4;bh=(height+3)//4;block_height=1<<log;gobs=(bw*bs+63)//64
+        bs,k,codec,mode=FORMATS[fmt];bw,bh=(width,height) if k==0 else ((width+3)//4,(height+3)//4);block_height=1<<log;gobs=(bw*bs+63)//64
         y,x=np.indices((bh,bw),dtype=np.int64);xb=x*bs
         offsets=(y//(8*block_height))*512*block_height*gobs+(xb//64)*512*block_height+((y%(8*block_height))//8)*512+((xb%64)//32)*256+((y%8)//2)*64+((xb%32)//16)*32+(y%2)*16+xb%16
         assert int(offsets.max())+bs<=end-start and len(np.unique(offsets))==bw*bh
         payload=np.frombuffer(b,dtype=np.uint8)[start+offsets[...,None]+np.arange(bs)].tobytes();assert len(payload)==bw*bh*bs
-        im=Image.frombytes(mode,(width,height),payload,"bcn",(k,codec))
+        im=Image.frombytes(mode,(width,height),payload) if k==0 else Image.frombytes(mode,(width,height),payload,"bcn",(k,codec))
         yield dict(name=nm,width=width,height=height,format=hex(fmt),codec=codec,mips=mips,block_height=block_height,offset=start,top_mip_linear_sha256=sha(payload),pixel_sha256=sha(im.tobytes()),mode=mode,channel_selector_hex=b[a+0x58:a+0x5c].hex()),im
 def fmat_refs(b):
     assert b[:4]==b"FRES" and u(b,8)==0x90000 and u(b,0x1c)==len(b)
