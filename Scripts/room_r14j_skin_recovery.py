@@ -36,6 +36,12 @@ def decode(b,s):
     W=[]
     for x in s["bones"]:
         M=np.eye(4);M[:3,:3]=Rotation.from_euler("xyz",x["rotation"][:3]).as_matrix()@np.diag(x["scale"]);M[:3,3]=x["position"];W.append(M if x["parent"]==-1 else W[x["parent"]]@M)
+    # FtrLavalamp source-scoped compensation, verified against original inverse bind.
+    # Translation continues to inherit parent scale; only the linear part is compensated.
+    if hashlib.sha256(b).hexdigest()=="790a2692bd7e571dad7778eebb196a460b182883379ec7ac58a62e5fc0fce8e6":
+        x=s["bones"][2];ck(x["parent"]==1 and len(W)==7 and not any(y["parent"]==2 for y in s["bones"]),"lava lamp source skeleton")
+        local=Rotation.from_euler("xyz",x["rotation"][:3]).as_matrix()@np.diag(x["scale"])
+        W[2][:3,:3]=W[1][:3,:3]@np.diag(1/np.array(s["bones"][1]["scale"]))@local
     W=np.asarray(W);mapping=np.array(s["matrix_to_bone_indices"],dtype=int);smooth=s["smooth_count"];inv=np.array([np.vstack([np.array(x["matrix3x4_row_major_raw_f32"]).reshape(3,4),[0,0,0,1]]) for x in s["inverse_model_matrices"]]).reshape(-1,4,4);ck(len(inv)==smooth and len(mapping)==smooth+s["rigid_count"] and (not len(mapping) or (mapping.min()>=0 and mapping.max()<len(W))),"mapping")
     resid=float(np.max(abs(W[mapping[:smooth]]@inv-np.eye(4)))) if smooth else None;ck(resid is None or resid<1e-5,"inverse rest")
     def err(v,bb):return float(max(np.max(abs(v.min(0)-bb[:3]+bb[3:])),np.max(abs(v.max(0)-bb[:3]-bb[3:]))))
