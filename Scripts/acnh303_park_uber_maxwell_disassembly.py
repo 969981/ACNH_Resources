@@ -436,7 +436,7 @@ def normalization_and_emission_audit(data,info,target,evidence_dir,program):
         materials=json.loads((evidence_dir/"material-links.json").read_text("utf-8"))
         material=next(x for x in materials if x["material"]==target["material"])
         matches={}
-        for offset in (0x8c,0x11c):
+        for offset in (0x8c,0xac,0x11c):
             candidates=[]
             for p in material["parameter_links"]:
                 start=p.get("reference_renderer_offset_candidate")
@@ -514,6 +514,24 @@ def local_register_interference(data,info,program):
             d=decode_selected_float(p,words[p]);require(d and d["mnemonic"]=="fmnmx","expected minmax")
             material_control.extend(x for x in d["operands"] if x["kind"]=="constant_buffer")
         result["emission_minmax_constant_operands"]=material_control
+        # Resolve the input of the range-reduction instruction, not the later
+        # R8 overwrite at 0x1ec8. Keep unknown instructions as explicit blockers.
+        upstream=[classify(p,w) for p,w in words.items() if 7200<=p<7864]
+        result["r8_decoded_writers_before_rro"]=[x for x in upstream if 8 in x.get("writes",[])]
+        result["r8_unknown_lowbyte_candidates"]=[x for x in upstream if x["kind"]=="unknown" and x["low_byte"]==8]
+        result["r8_window_unknown_opcode_counts"]=dict(collections.Counter(x["opcode_high16"] for x in upstream if x["kind"]=="unknown"))
+        r8writers=result["r8_decoded_writers_before_rro"]
+        if r8writers:result["r8_latest_decoded_to_rro_interval"]=interval(r8writers[-1]["offset"],7864,8)
+        # Retain exact branch/predicate evidence for the entire local sequence.
+        result["emission_chain_guards"]=[{"offset":x["offset"],"guard_raw":x.get("instruction",{}).get("guard_raw",x.get("guard_raw"))}
+            for x in result["emission_selected_chain"]]
+        result["emission_span_direct_branch_candidates"]=[{"offset":p,"word_high16":f"{w>>48:04x}"}
+            for p,w in words.items() if 7608<=p<=8792 and w&0xfff0000000000000 in
+            (0xe240000000000000,0xe330000000000000,0xe300000000000000)]
+        result["emission_clamp_candidate"]={"upper_bound_bank":6,"upper_bound_offset":172,
+            "first_selector_raw":7,"second_selector_raw":15,"lower_bound_register":255,
+            "minmax_semantics_hardware_verified":False,"native_runtime_verified":False}
+
     return result
 
 def compare_control_payloads(payloads):
