@@ -204,6 +204,43 @@ def mix2_lifetime(data,info,words,sample):
         "f0_subtract":r["f0_subtract"],"local_checks":r["intervals"],"blend_factor_origin":r["blend_factor_origin"],
         "result_reads":r["result_lifetime"]["reads"]} for r in downstream],
         "factor_same_writer":factor_same,"factor_spans":factor_spans,"g_exponential":exponent},separators=(",",":")))
+    # Recover exact operands of the edge-factor dot candidate and the shared
+    # polynomial coefficient. Do not infer vector meaning from register names.
+    dot_end=words[1240]["instruction"]
+    require(dot_end["mnemonic"]=="ffma" and dot_end["saturate"] and dot_end["negate_b"] and dot_end["destination"]==22,"edge endpoint")
+    acc=backward(2,1240)
+    edge_inputs=[backward(reg,1240) for reg in (32,23,2)]
+    # Extend the earlier bounded slice without assuming specific offsets.
+    def deep_slice(reg,end,depth=0):
+        if reg==255:return {"register":reg,"zero_register":True}
+        prev=[x for p,x in words.items() if p<end and reg in x.get("writes",[])]
+        if not prev:return {"register":reg,"consumer":end,"writer_found":False}
+        x=prev[-1];d=x.get("instruction")
+        row={"register":reg,"writer":x,"interval":interval(x["offset"],end,reg)}
+        if depth<4 and d:
+            row["inputs"]=[deep_slice(v["register"],x["offset"],depth+1) for v in d["operands"] if v["kind"]=="register"]
+        return row
+    edge={"endpoint":dot_end,"inputs":[deep_slice(reg,1240) for reg in (32,23,2)],
+          "interval_to_complement":interval(1240,3312,22)}
+    factor={"multiply":words[3184]["instruction"],"minmax":words[3256]["instruction"],"clamp":words[3384]["instruction"],
+            "input_origin":deep_slice(21,3184),"intervals":[interval(3184,3256,29),interval(3256,3384,51)]}
+    # Three upstream color expressions: verify common multiplier and trace
+    # actual sample-derived values before binding the local material formula.
+    bases=[]
+    for p,dest,source,k in ((3664,5,2,224),(3792,40,4,228),(3248,8,8,232)):
+        d=words[p]["instruction"]
+        require(d["mnemonic"]=="ffma" and d["saturate"] and d["destination"]==dest and d["operands"]==[{"kind":"register","register":9},{"kind":"register","register":source},{"kind":"constant_buffer","bank":6,"byte_offset":k}],"base color identity")
+        bases.append({"instruction":d,"multiplier":deep_slice(9,p),"source":deep_slice(source,p)})
+    report.update(edge_vector_candidate=edge,shared_factor_input=factor,upstream_color_candidates=bases)
+    # Compact log: complete recursive intervals remain in the evidence artifact.
+    def compact(x):
+        if isinstance(x,list):return [compact(v) for v in x]
+        if isinstance(x,dict):
+            return {k:compact(v) for k,v in x.items() if k not in ("writes","unknown","external_direct_branch_entries","controls")}
+        return x
+    print("BABYBED_EDGE_VECTOR "+json.dumps(compact(edge),separators=(",",":")))
+    print("BABYBED_SHARED_FACTOR "+json.dumps(compact(factor),separators=(",",":")))
+    print("BABYBED_UPSTREAM_COLOR "+json.dumps(compact(bases),separators=(",",":")))
     print("BABYBED_MIX2_CONTROL "+json.dumps(controls,separators=(",",":")))
     return report
 
