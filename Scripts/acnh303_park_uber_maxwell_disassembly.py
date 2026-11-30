@@ -199,6 +199,60 @@ def branch_audit(data,info,predicates):
     return {"direct_branches":branches,"basic_block_candidates":blocks,"kill_block_candidates":kills,
             "indirect_and_reconvergence_edges_verified":False,"complete_cfg_verified":False}
 
+def material_uniform_audit(data,info,target,evidence_dir):
+    """Report cbuf loads for a bounded set of independently decoded opcodes.
+
+    BFSHA uniform slot and hardware cbuf bank are kept separate. Candidate
+    offsets follow the reference renderer's DataOffset-1 convention.
+    """
+    blocks=json.loads((evidence_dir/"material-links.json").read_text("utf-8"))
+    material=next(b for b in blocks if b["material"]==target["material"])
+    locations=target["shader"]["uniform_locations"]
+    reflection=target["shader"]["fragment_reflection"]["uniform_buffers"]
+    matching=[x for x in locations if x["name"]==material["material_block"]]
+    require(len(matching)==1,"material block location missing")
+    slot=matching[0]["fragment"]
+    params=[]
+    keywords=("normal","roughness","metal","occlusion","emission","alpha","opacity","specular","ao_")
+    for p in material["parameter_links"]:
+        if p["direct_float_copy_candidate"] and any(k in p["name"] for k in keywords):
+            raw=bytes.fromhex(p["raw_hex"])
+            if len(raw)!=p["source_size"]:continue
+            values=list(struct.unpack("<"+"f"*(len(raw)//4),raw))
+            if not all(v==v and abs(v)!=float("inf") for v in values):continue
+            params.append({"name":p["name"],"offset_candidate":p["reference_renderer_offset_candidate"],"float_values":values})
+    # gm107.c: C34_RZ_O14_20, except FFMA 0x5180 uses the same field
+    # as its third input. All offsets are signed 14-bit words.
+    specs=((0x4c98000000000000,0xfff8000000000000,"mov"),
+           (0x4c68000000000000,0xfff8000000000000,"fmul"),
+           (0x4c58000000000000,0xfff8000000000000,"fadd"),
+           (0x4bb0000000000000,0xfff0000000000000,"fsetp"),
+           (0x4980000000000000,0xff80000000000000,"ffma"),
+           (0x5180000000000000,0xff80000000000000,"ffma"))
+    groups=collections.Counter();sites=[]
+    for off in range(info["instruction_offset"],info["end_exclusive"],8):
+        if (off-info["instruction_offset"])%32==0:continue
+        w=struct.unpack_from("<Q",data,off)[0]
+        opcode=next((n for v,m,n in specs if w&m==v),None)
+        if not opcode:continue
+        bank=(w>>34)&31
+        word=(w>>20)&0x3fff
+        if word&0x2000:word-=0x4000
+        offset=word*4
+        groups[(bank,offset)]+=1
+        candidates=[{"name":p["name"],"component":(offset-p["offset_candidate"])//4}
+                    for p in params if p["offset_candidate"]<=offset<p["offset_candidate"]+4*len(p["float_values"])]
+        if candidates:
+            sites.append({"instruction_offset":off,"mnemonic":opcode,"bank":bank,"byte_offset":offset,
+                          "bank_minus_bfsha_slot":bank-slot,"offset_matched_parameters":candidates})
+    return {"material_block":material["material_block"],"material_block_size":material["material_block_size"],
+            "bfsha_fragment_slot":slot,"fragment_uniform_reflection":reflection,
+            "active_bfsha_uniform_locations":[x for x in locations if x["fragment"]>=0],
+            "parameter_values_and_reference_offsets":params,
+            "decoded_opcode_count":sum(groups.values()),"cbuf_access_groups":[{"bank":b,"byte_offset":o,"count":n} for (b,o),n in sorted(groups.items())],
+            "offset_matched_sites":sites,"hardware_bank_mapping_verified":False,
+            "parameter_arithmetic_verified":False,"coverage":"six opcode forms only; not full constant-buffer access coverage"}
+
 def compare_control_payloads(payloads):
     a,b=(payloads[p] for p in (1312,3568))
     require(len(a)==len(b)==2176,"control payload size")
@@ -263,14 +317,16 @@ def run(native,evidence,envydis,out):
         print("PARK_UBER_PREDICATE_CANDIDATES "+json.dumps({"program":program,**predicates},separators=(",",":")))
         flow=branch_audit(data,info,predicates)
         print("PARK_UBER_DIRECT_BRANCHES "+json.dumps({"program":program,**flow},separators=(",",":")))
+        uniforms=material_uniform_audit(data,info,t,evidence.parent)
+        print("PARK_UBER_UNIFORM_CANDIDATES "+json.dumps({"program":program,**{k:v for k,v in uniforms.items() if k!="cbuf_access_groups"}},separators=(",",":")))
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
              "bytecode_sha256":sha(data),"control_sha256":sha(control),"assembly_sha256":sha(asm.encode("utf-8")),
              "assembly_line_count":len(lines),"mnemonic_counts":dict(sorted(counts.items())),
              "texture_and_control_line_indices":sample,
              "decoder_unknown_line_count":sum(bool(re.search(r"\bunknown\b|<unknown>|\?\?\?",line,re.I)) for line in lines),
-             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
+             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
         results.append(row)
-        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit")},separators=(",",":")))
+        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit")},separators=(",",":")))
     comparison=compare_control_payloads(payloads)
     print("PARK_UBER_CONTROL_DIFF "+json.dumps(comparison,separators=(",",":")))
     report={"control_payload_comparison":comparison,"schema":"acnh303-park-uber-maxwell-disassembly-v1","envytools_commit":ENVYTOOLS_COMMIT,
