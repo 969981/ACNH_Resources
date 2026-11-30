@@ -45,6 +45,25 @@ def main(root,walls,catalog,out):
         if r.get("symbol")==0 and r.get("addend") is not None and r["addend"]+BASE in TARGETS:
             pointers.append({"slot":hex(slot+BASE),"target":hex(r["addend"]+BASE),"relocation_type":r["type"]})
     save(out/"native_windows.json",windows);save(out/"direct_call_candidates.json",dict(hits));save(out/"pointer_candidates.json",pointers)
+    # Four related controller tables, proven by relocation archive replay.
+    bases=[0x049a79d8,0x049a7b00,0x049a7c28,0x049a7d50]
+    def ptr(va):
+        r=rel[va-BASE];b=matched(va,8)
+        assert r["type"]=="RELR" and r["symbol"]==0 and int.from_bytes(b,"little")==r["addend"]
+        return r["addend"]+BASE
+    tables=[]
+    for j,base in enumerate(bases):
+        alias=0x04bbd438+j*8
+        assert ptr(alias)==base-16
+        slots=[ptr(base+i*8) for i in range(35)]
+        tables.append({"got":hex(alias),"vptr_candidate":hex(base),"slots":{hex(i*8):hex(x) for i,x in enumerate(slots)}})
+    assert sum(len({t["slots"][hex(i*8)] for t in tables})==1 for i in range(35))==25
+    assert [t["slots"]["0xf8"] for t in tables]==["0x1538ea8","0x153afb0","0x153ccd8","0x153e274"]
+    save(out/"controller_tables.json",tables)
+    # Byte-checked windows for the missing controller implementations.
+    for va in (0x01538ea8,0x0153afb0,0x0153ccd8,0x0153b170,0x0153df48,0x0153d1d4,0x0153bf40):
+        windows[hex(va)]=window(va,0x100)
+    save(out/"native_windows.json",windows)
     rows=load(walls);cat={r["item_id"]:r for r in load(catalog)}
     assert len(rows)==608 and len(cat)==11178
     assert len({(p["npc"],p["ordinal"]) for p in rows})==608
