@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Read-only original NSO/ELF arrival callback candidates; never calls game code."""
+import argparse, hashlib, json, struct, zlib
+from pathlib import Path
+from collections import defaultdict
+
+BASE=0x100000
+NAMES=("EventFlowQueryIsMyVillage","EventFlowActionNetDemoNextStep",
+       "EventFlowQueryNetIsDemoPlayer","EventFlowActionNetEnterVillage")
+STEPS=("cStartArriveDemo","cArriveVisitor","cLeaveVisitor","cSeeOffVisitor")
+CONTROL=(0x0497C330,0x01111FA0)
+def sha(b): return hashlib.sha256(b).hexdigest()
+def terms():
+    from acnh303_r95_native_eventflags import murmur3
+    h=defaultdict(list)
+    for n in NAMES+STEPS:
+        short=n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery")
+        for s in dict.fromkeys((n,short)):
+            for alg,v in (("murmur3_seed0",murmur3(s)),("crc32",zlib.crc32(s.encode())&0xffffffff)):
+                h[v].append({"name":s,"full_name":n,"algorithm":alg})
+    return h
+
+def selftest():
+    from acnh303_r95_native_eventflags import murmur3
+    expected=(0x21369dc3,0xaad092dc,0x9df67885,0x5257fd40,0x7ea31333,0xcfefb982,0xea07b45b,0xa6173997)
+    assert tuple(map(murmur3,NAMES+STEPS))==expected
+    assert all(terms()[v] for v in expected)
+    print("arrival hash selftest: 8/8")
+
+def run(root,out):
+    import acnh303_r100_nso_decode as dec
+    from acnh303_round11_elf_xref import parse_elf,get_bytes_va,survey,locate_xrefs,adr_target,adrp_target,add_imm,ldr_uimm
+    from acnh303_item_capability_xrefs import branch_target
+    from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
+    from capstone.arm64 import ARM64_OP_REG,ARM64_OP_MEM
+    elf,nso,mapped,_,raw,_,rel=dec.decode(root)
+    es=parse_elf(elf)
+    elfbase=min(s["vaddr"] for s in es)&~0xfff
+    start,code=mapped[0]; end=start+len(code)
+    executable=[s for s in es if s["flags"]&1]
+    if len(code)%4: raise ValueError("unaligned text")
+    for off in range(0,len(code),4096):
+        chunk=code[off:off+4096]
+        if get_bytes_va(elf,executable,elfbase+start+off,len(chunk))!=chunk:
+            raise ValueError("NSO/ELF text mismatch")
+    def matched(a,n):
+        try: b=raw(a,n)
+        except ValueError: return None
+        return b if get_bytes_va(elf,es,elfbase+a,n)==b else None
+    def ptr(a):
+        rr=rel.get(a,{})
+        t=rr.get("addend")
+        if rr.get("type") in ("RELR",1027) and rr.get("symbol")==0 and isinstance(t,int) and matched(a,8) is not None:return t
+        return None
+    cs=Cs(CS_ARCH_ARM64,CS_MODE_ARM);cs.detail=True
+    def va(a):return hex(a+BASE)
+    def ins(a,n):
+        lo=max(start,a);hi=min(end,a+n)
+        return list(cs.disasm(code[lo-start:hi-start],lo)) if hi>lo else []
+    def row(i):return {"va":va(i.address),"rva":hex(i.address),"bytes":bytes(i.bytes).hex(),"instruction":i.mnemonic+" "+i.op_str}
+    def window(a,n):return [row(i) for i in ins(a,n)]
+    def slots(a):
+        result=[]
+        for off in range(-0x10,0x80,8):
+            q=a+off;b=matched(q,8)
+            if b is None:continue
+            t=ptr(q)
+            result.append({"offset":off,"slot_va":va(q),"raw":b.hex(),"relocation":rel.get(q),
+                           "target_va":va(t) if t is not None else None,
+                           "entry_window":window(t,0x100) if t is not None and start<=t<end and t%4==0 else []})
+        return result
+    def idx(i,r):
+        n=i.reg_name(r)
+        return int(n[1:]) if n[:1] in ("x","w") and n[1:].isdigit() else None
+    hashes=terms();factories=[];seen=set()
+    for q,rr in sorted(rel.items()):
+        t=ptr(q)
+        if t is None or not(start<=t<end and t%4==0):continue
+        b=matched(q-8,16)
+        if b is None:continue
+        h=int.from_bytes(b[:4],"little")
+        if h not in hashes:continue
+        factories.append({"record_va":va(q-8),"slot_va":va(q),"target_va":va(t),"hash":hex(h),
+                          "names":hashes[h],"raw":b.hex(),"relocation":rr,"target_rva":t,
+                          "callback_verified":False})
+        seen.add((q-8+BASE,t+BASE))
+    if CONTROL not in seen:raise ValueError("historical NetEnterVillage control missing")
+    constructors=[]
+    for t in sorted({f["target_rva"] for f in factories}):
+        stores=[];edges=[];regs={}
+        # Linear conservative candidates only, bounded at first unconditional transfer.
+        # Retain address candidates only while their register is known in this window.
+        for i in ins(t,0x220):
+            w=int.from_bytes(i.bytes,"little");rd=w&31;new={}
+            a=adr_target(w,i.address);p=adrp_target(w,i.address);ad=add_imm(w);ld=ldr_uimm(w)
+            if a is not None:new[rd]=a
+            elif p is not None:new[rd]=p
+            elif ad and ad["rn"] in regs:new[ad["rd"]]=regs[ad["rn"]]+ad["imm"]
+            elif ld and ld["rn"] in regs and (w&0xffc00000)==0xf9400000:
+                v=ptr(regs[ld["rn"]]+ld["imm"])
+                if v is not None:new[ld["rt"]]=v
+            if i.mnemonic=="mov" and len(i.operands)==2 and all(o.type==ARM64_OP_REG for o in i.operands):
+                d,s=[idx(i,o.reg) for o in i.operands]
+                if d is not None and s in regs:new[d]=regs[s]
+            if i.mnemonic in ("str","stur","stp") and i.operands and i.operands[0].type==ARM64_OP_REG:
+                v=regs.get(idx(i,i.operands[0].reg))
+                if v is not None:
+                    table=slots(v)
+                    if any(x["entry_window"] for x in table):
+                        stores.append({**row(i),"address_point_candidate_va":va(v),"slots":table,
+                                       "role_verified":False})
+            b=branch_target(w,i.address)
+            if b is not None:
+                edges.append({**row(i),"target_va":va(b),"target_window":window(b,0x100)})
+            if i.mnemonic in ("ret","b","br"):break
+            if i.mnemonic in ("bl","blr"):regs={k:v for k,v in regs.items() if 19<=k<=28}
+            else:
+                try:
+                    _,wr=i.regs_access()
+                    for r in wr:regs.pop(idx(i,r),None)
+                except Exception:regs={}
+            # Conditional branch splits invalidate linear reaching definitions.
+            if i.mnemonic.startswith("b.") or i.mnemonic in ("cbz","cbnz","tbz","tbnz"):regs={}
+            regs.update(new)
+        constructors.append({"target_va":va(t),"linear_window":window(t,0x220),"direct_edges":edges,
+                             "vtable_store_candidates":stores})
+    names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
+    literals=survey(elf,es,names,site_cap=64)
+    refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
+    bind=json.loads((root/"UnPack/1/EventFlow/Info/BindInfo.json").read_text("utf-8"))["tree"]["root"]
+    aliases={k:[x for x in bind[k] if x.get("Key") in names or x.get("Value") in names]
+             for k in ("ActionBindData","QueryBindData")}
+    # Identify original step-string and integer-hash occurrences in matching NSO
+    # mapped data; these are not confirmed enum values or state writers.
+    occurrences=[]
+    for h,ns in hashes.items():
+        if not any(n["full_name"] in STEPS for n in ns):continue
+        needle=struct.pack("<I",h);locations=[];total=0
+        for a,data in mapped:
+            pos=0
+            while True:
+                pos=data.find(needle,pos)
+                if pos<0:break
+                if (a+pos)%4==0 and matched(a+pos,4)==needle:
+                    total+=1
+                    if len(locations)<128:locations.append(va(a+pos))
+                pos+=1
+        occurrences.append({"hash":hex(h),"names":ns,"aligned_count":total,"locations":locations,"truncated":total>len(locations)})
+    report={"schema":"acnh303-arrival-native-candidates-v1","elf_sha256":sha(elf),"nso_sha256":sha(nso),
+            "build_id":nso[0x40:0x60].hex(),"elf_base":hex(elfbase),"ghidra_base":hex(BASE),
+            "control_verified":True,"factory_candidates":factories,"constructors":constructors,
+            "name_hashes":{hex(k):v for k,v in hashes.items()},"literal_locations":literals,
+            "string_reference_candidates":dict(refs),"bind_aliases":aliases,"step_hash_candidates":occurrences,
+            "callback_verified":False,"runtime_verified":False,
+            "limits":"Hash collisions and record shape alone do not bind callbacks. Linear windows may cross functions; address stores and vtable slots are candidates. Step hashes are not enum values; string helper is capped and not full CFG dataflow."}
+    out.mkdir(parents=True,exist_ok=True)
+    (out/"evidence.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    summary={"control_verified":True,"build_id":report["build_id"],
+             "factory_counts":{n:sum(any(x["full_name"]==n for x in f["names"]) for f in factories) for n in NAMES},
+             "constructors":len(constructors),"vtable_store_candidates":sum(len(x["vtable_store_candidates"]) for x in constructors),
+             "callback_verified":False,"runtime_verified":False}
+    (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(summary,indent=2))
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--root",type=Path,default=Path("."))
+    p.add_argument("--out",type=Path)
+    p.add_argument("--selftest",action="store_true")
+    a=p.parse_args()
+    if a.selftest:selftest()
+    elif a.out is None:p.error("--out required")
+    else:run(a.root.resolve(),a.out.resolve())
