@@ -242,6 +242,7 @@ jobs:
           path: artifacts/transforms
       - run: python Scripts/room_r16a_batch14_convert.py --paths artifacts/prior/readiness --raw artifacts/raw14 --req artifacts/requirements/inventory/model_requirements.json --out artifacts/converted14
       - run: python Scripts/room_r16a_rug_convert.py --paths artifacts/prior/rug-plan --raw artifacts/rug-original --req artifacts/requirements/inventory/model_requirements.json --out artifacts/rug-converted
+      - run: python Scripts/room_r16a_rug_core.py --plan artifacts/prior/rug-plan/rug_and_case_source_plan.json --raw artifacts/rug-original --converted artifacts/rug-converted --placement artifacts/transforms/FurniturePlacementCore.v1.json --out artifacts/rug-core
       - run: >-
           python Scripts/room_r16a_readiness.py --req artifacts/requirements/inventory
           --paths artifacts/paths --prior artifacts/prior/readiness --converted artifacts/converted14 --rug artifacts/rug-converted
@@ -253,6 +254,7 @@ jobs:
           path: |
             artifacts/converted14/
             artifacts/rug-converted/
+            artifacts/rug-core/
             artifacts/readiness/
           if-no-files-found: error
       - run: git sparse-checkout add --stdin < artifacts/readiness/selected_paths.txt
