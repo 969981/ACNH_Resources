@@ -687,6 +687,47 @@ def run(root,out):
         "arrival_indices":t["arrival_indices"],"code_descriptors":sum(r[x]["code_target"] for r in t["records"] for x in ("first","second")),
         "nonzero_second_words":sum(r[x]["second_word"]!=0 for r in t["records"] for x in ("first","second"))} for t in flow_tables],
         "unique_methods":len(flow_methods),"unique_pairs":len(pair_counts)}))
+    # Focused completion windows for the two cJoinGame variants.
+    # The six flow tables are already decoded above; reuse exact bounds.
+    join_tables=[t for t in flow_tables if t["label"] in ("A","A_alt")]
+    if [t["count"] for t in join_tables]!=[22,17]:raise ValueError("join table count drift")
+    if any(t["records"][-1]["second"]["target_rva"]!="0x1c56068" for t in join_tables):
+        raise ValueError("join terminal predicate drift")
+    focus_specs=[
+        ("owner_publish",0x1cbc4e8,0x240),("owner_init_caller",0x1b87f18,0x440),
+        ("join_init",0x1c45248,0x1ac),("join_update",0x1c453f4,0x1d0),
+        ("join_exit",0x1c455c4,0x1c),("visitor_init",0x1c455e0,0xc),
+        ("visitor_update",0x1c455ec,0x21c),("join_last_poll",0x1c56068,0x800),
+        ("join_save_poll",0x1c54e2c,0x54),("wait_state5_set",0x1c61490,0x28),
+        ("wait_state5_poll",0x1c614b8,0x300),("wait_state5_alt_set",0x1c635a0,0x98),
+        ("wait_state5_alt_poll",0x1c63638,0x15c)]
+    focus_windows=[]
+    for n,a,size in focus_specs:
+        rows=ins(a,size);calls=[]
+        for i in rows:
+            target=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if target is not None:calls.append({**row(i),"target_va":va(target),"inside_window":a<=target<a+size,
+                "entry_window":window(target,0x90) if i.mnemonic=="bl" and not(a<=target<a+size) else []})
+        focus_windows.append({"name":n,"rva":hex(a),"size":size,"window":list(map(row,rows)),"direct_edges":calls})
+    # All referenced join callbacks have bounded original instruction windows;
+    # use a next known entry to avoid crossing obvious callback boundaries.
+    join_methods=sorted({int(r[k]["target_rva"],16) for t in join_tables for r in t["records"]
+                         for k in ("first","second") if r[k]["code_target"]})
+    all_known=sorted(flow_methods|set(join_methods))
+    join_entries=[]
+    for a in join_methods:
+        later=next((b for b in all_known if b>a),a+0x800)
+        stop=min(later,a+0x800)
+        rows=ins(a,stop-a)
+        join_entries.append({"rva":hex(a),"end_exclusive_rva":hex(stop),"next_known_entry":hex(later),
+            "capped":stop<later,"window":list(map(row,rows))})
+    join_report={"schema":"acnh303-join-completion-v1","tables":join_tables,
+        "focus":focus_windows,"methods":join_entries,
+        "runtime_verified":False,
+        "limits":"Bounded windows are not full CFG/function recovery. State names sourced from original registration C; code pointers and windows authenticated against NSO/ELF. No game calls or writes."}
+    (out/"arrival_join_completion.json").write_text(json.dumps(join_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_JOIN_COMPLETION",json.dumps({"tables":len(join_tables),"steps":sum(t["count"] for t in join_tables),
+        "unique_callbacks":len(join_entries),"focus_windows":len(focus_windows)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
