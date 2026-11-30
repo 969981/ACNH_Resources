@@ -636,6 +636,57 @@ def run(root,out):
         "stores":sum(x["kind"]=="store" for x in gate_accesses),
         "local":[{k:v for k,v in x.items() if k!="context"} for x in gate_accesses if "context" in x],
         "calls":len(gate_calls),"relocations":len(gate_relocations)}))
+    # Decode the six bounded flow tables from authenticated initialization evidence.
+    # These are research labels, not recovered game type names.
+    flow_specs=(("A",0x49559c8,22,15),("A_alt",0x4955c88,17,None),
+                ("B",0x4955f48,27,20),("B_alt",0x49562a8,19,None),
+                ("C",0x4956548,23,16),("C_alt",0x4956828,14,None))
+    flow_tables=[]; flow_methods=set()
+    for label,base,count,arrival_index in flow_specs:
+        records=[]
+        for k in range(count):
+            q=base+0x20*k
+            raw_record=matched(q,0x20)
+            if raw_record is None:raise ValueError("unmatched flow record "+label)
+            halves=[]
+            for off in (0,16):
+                p=q+off; target=ptr(p)
+                adjustment=int.from_bytes(raw_record[off+8:off+16],"little",signed=True)
+                is_code=target is not None and start<=target<end and target%4==0
+                if is_code:flow_methods.add(target)
+                halves.append({"slot_rva":hex(p),"raw_word":hex(int.from_bytes(raw_record[off:off+8],"little")),
+                    "target_rva":hex(target) if target is not None else None,
+                    "code_target":is_code,"second_word":adjustment,"relocation":rel.get(p),
+                    "second_relocation":rel.get(p+8)})
+            records.append({"index":k,"rva":hex(q),"raw":raw_record.hex(),
+                            "first":halves[0],"second":halves[1]})
+        if arrival_index is not None:
+            r=records[arrival_index]
+            if r["first"]["target_rva"]!="0x1c59a40" or r["second"]["target_rva"]!="0x1c59a4c":
+                raise ValueError("flow arrival pair drift "+label)
+        flow_tables.append({"label":label,"base_rva":hex(base),"count":count,
+            "end_rva":hex(base+count*0x20),"records":records,
+            "arrival_indices":[r["index"] for r in records if r["first"]["target_rva"]=="0x1c59a40" and r["second"]["target_rva"]=="0x1c59a4c"]})
+    # Record both initialization and indirect dispatcher windows.  Do not
+    # interpret a fixed-size window as a proven function boundary.
+    dispatcher_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in
+        (("A_init_and_dispatch",0x1c45270,0x400),("B_init_and_dispatch",0x1c45c00,0x400),
+         ("C_init_and_dispatch",0x1c46990,0x400),("short_flow_dispatch",0x1c437bc,0x140),
+         ("wait_demo",0xc87de8,0x260))]
+    # Compare matching callback pairs across variants without guessing their roles.
+    from collections import Counter
+    pair_counts=Counter((r["first"]["target_rva"],r["second"]["target_rva"])
+        for t in flow_tables for r in t["records"])
+    method_windows=[{"rva":hex(a),"window":window(a,0x80)} for a in sorted(flow_methods)]
+    flow_report={"schema":"acnh303-flow-records-v1","record_size":32,"tables":flow_tables,
+        "pair_counts":[{"first":a,"second":b,"count":n} for (a,b),n in pair_counts.most_common()],
+        "method_windows":method_windows,"dispatcher_windows":dispatcher_windows,
+        "runtime_verified":False,"limits":"Bounds from reviewed initializer windows; table labels and two 16-byte descriptor roles remain research candidates. No game calls."}
+    (out/"arrival_flow_records.json").write_text(json.dumps(flow_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_FLOW_RECORDS",json.dumps({"tables":[{"label":t["label"],"count":t["count"],
+        "arrival_indices":t["arrival_indices"],"code_descriptors":sum(r[x]["code_target"] for r in t["records"] for x in ("first","second")),
+        "nonzero_second_words":sum(r[x]["second_word"]!=0 for r in t["records"] for x in ("first","second"))} for t in flow_tables],
+        "unique_methods":len(flow_methods),"unique_pairs":len(pair_counts)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
