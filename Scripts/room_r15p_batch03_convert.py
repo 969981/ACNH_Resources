@@ -17,7 +17,7 @@ def main(paths,raw,req,out):
  out.mkdir(parents=True,exist_ok=True)
  png=out/'png';png.mkdir(exist_ok=True);glb=out/'glb';glb.mkdir(exist_ok=True);color=out/'color';color.mkdir(exist_ok=True)
  batch=load(paths/'batch03.json','f1e8b691aa96d7f60b19f23b65fe8ecfbf4d1b22da06b4acca8e2ecff60874c2')
- ev=json.loads((raw/'batch01_evidence.json').read_text())
+ ev=load(raw/'batch01_evidence.json','93ffcf171385f210db2737cbae8c4de92c8e54ca924ca5dfd4bf865493af46b5')
  expected={r['path']:r['git_blob'] for r in batch['selected_paths']}
  assert len(expected)==218 and len(ev)==218 and {r['path']:r['git_blob'] for r in ev}==expected and all(r['status']=='extracted' for r in ev)
  assert len(batch['targets'])==32 and sum(r['instance_count'] for r in batch['targets'])==419
@@ -81,6 +81,8 @@ def main(paths,raw,req,out):
     v.update(status='unresolved',error=repr(exc));variant_errors.append(dict(model=n,free_param=fp,additional_param=ap,error=repr(exc)))
  report=dict(**cnt,textures=len(tex),formats=dict(collections.Counter(t['format'] for t in tex)),fmat=len(fmats),models=len(geom),instances=sum(r['instances'] for r in geom),meshes=sum(len(r['shapes']) for r in geom),triangles=sum(s['triangles'] for r in geom for s in r['shapes']),color_variants=sum(v['status']=='color_preview' for v in variants),color_shapes=sum(v.get('shapes',0) for v in variants),textured_shapes=sum(v.get('textured',0) for v in variants),errors=errors,geometry_errors=geometry_errors,variant_errors=variant_errors,requested_models=32,requested_placements=419,requested_variant_keys=sum(len(requirements[r['model']]['variants']) for r in batch['targets']),runtime_verified=False)
  assert report['models']+len(geometry_errors)==32 and report['color_variants']+len(variant_errors)+sum(v['status']=='missing_geometry' for v in variants)==len(variants)==report['requested_variant_keys'] and len(geom)>0
+ assert (report['bntx_containers'],report['textures'],report['fmat'],report['models'],report['instances'],report['meshes'],report['triangles'],report['requested_variant_keys'],report['color_variants'],report['color_shapes'],report['textured_shapes'])==(201,647,323,32,419,51,46896,134,132,215,200),report
+ assert not errors and not geometry_errors and len(variant_errors)==2 and {x['model'] for x in variant_errors}=={'FtrIcePillar'},report
  for n,o in [('report.json',report),('geometry.json',geom),('texture_catalog.json',tex),('material_refs.json',fmats),('color_variants.json',variants)]:save(out/n,o)
  print(json.dumps(report))
 if __name__=='__main__':
