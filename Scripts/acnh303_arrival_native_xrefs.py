@@ -311,6 +311,66 @@ def run(root,out):
     (out/"arrival_step_dispatch.json").write_text(json.dumps(step_report,indent=2)+chr(10),encoding="utf-8")
     json.loads((out/"arrival_step_dispatch.json").read_text("utf-8"))
     print("ARRIVAL_STEP_DISPATCH",json.dumps([{"step":x["step"],"enum":x["enum"],"target_va":x["target_va"]} for x in case_rows]))
+    # Session +3D0 candidate write survey. An offset match is NOT proof of
+    # object identity; distinguish direct 32-bit stores, overlapping stores
+    # and paired stores. Register immediates are bounded local hints only.
+    def store_candidates(w):
+        # Unsigned-immediate integer STR (including byte/halfword).
+        if w&0x3fc00000==0x39000000:
+            width=1<<((w>>30)&3);off=((w>>10)&0xfff)*width
+            return [(off,width,w&31,(w>>5)&31,"unsigned")]
+        # Integer STP, signed imm7, offset/pre/post modes.
+        if w&0x3e400000==0x28000000 and (w>>30)&3 in (0,2):
+            width=4 if (w>>30)&3==0 else 8
+            d=(w>>15)&0x7f;d=d-128 if d&64 else d
+            mode=(w>>23)&3
+            off=0 if mode==1 else d*width
+            return [(off,width,w&31,(w>>5)&31,"pair"),
+                    (off+width,width,(w>>10)&31,(w>>5)&31,"pair")]
+        return []
+    def imm_hint(site,reg):
+        if reg==31:return {"value":0,"source":"zero_register"}
+        for i in reversed(ins(max(start,site-0x30),min(0x30,site-start))):
+            if i.mnemonic in ("bl","blr","b","br","ret") or i.mnemonic.startswith("b.") or i.mnemonic in ("cbz","cbnz","tbz","tbnz"):break
+            try:_,wr=i.regs_access()
+            except Exception:break
+            if not any(idx(i,r)==reg for r in wr):continue
+            if i.mnemonic in ("mov","movz") and len(i.operands)>=2 and i.operands[1].type==2:
+                return {"value":i.operands[1].imm,"source":"bounded_linear_hint","site_va":va(i.address)}
+            break
+        return None
+    writes=[];controls=set()
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        site=start+4*k
+        for off,width,rt,rn,kind in store_candidates(w):
+            if off>=0x3d4 or off+width<=0x3d0:continue
+            hint=imm_hint(site,rt)
+            # Full scan is preserved; only local 0..4 and network-region
+            # candidates get larger contexts to bound artifact size.
+            local=bool(hint and hint["value"] in (0,1,2,3,4))
+            in_network=0x1b00000<=site<0x1d00000
+            rec={"site_va":va(site),"rva":hex(site),"bytes":struct.pack("<I",w).hex(),
+                 "offset":hex(off),"width":width,"rt":rt,"rn":rn,"kind":kind,
+                 "value_hint":hint,"owner_verified":False}
+            if local or in_network:rec["context"]=window(site-0x28,0x50)
+            writes.append(rec)
+            if site==0xc7040c:controls.add("arrive_clear")
+    if "arrive_clear" not in controls:raise ValueError("known cArriveVisitor clear not captured")
+    # Preserve the separately observed wait consumer and constructor paths.
+    wait_windows=[]
+    for label,a,n in (("NetWaitDemo_consumer",0xc87de8,0x240),
+                      ("NetWaitDemo_kind_parser",0xc879a8,0x440),
+                      ("session_init_candidate",0x1c41828,0x480),
+                      ("session_message_consumer",0x1c651dc,0x920)):
+        wait_windows.append({"name":label,"rva":hex(a),"window":window(a,n)})
+    write_report={"schema":"acnh303-arrival-session-field-writers-v1",
+        "field":"0x3D0","controls":sorted(controls),"candidates":writes,"wait_windows":wait_windows,
+        "limits":"Immediate integer STR and STP overlaps only; misses derived bases, indexed stores, memset, atomics and SIMD. Local value hints are not CFG dataflow or object identity. No runtime writes or network sends.",
+        "runtime_verified":False}
+    (out/"arrival_session_writers.json").write_text(json.dumps(write_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_WRITER_SUMMARY",json.dumps({"candidates":len(writes),
+        "value_4_hints":[x["site_va"] for x in writes if x["value_hint"] and x["value_hint"]["value"]==4],
+        "controls":sorted(controls)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
