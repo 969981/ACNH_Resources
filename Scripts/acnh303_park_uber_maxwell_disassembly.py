@@ -436,7 +436,7 @@ def normalization_and_emission_audit(data,info,target,evidence_dir,program):
         materials=json.loads((evidence_dir/"material-links.json").read_text("utf-8"))
         material=next(x for x in materials if x["material"]==target["material"])
         matches={}
-        for offset in (0x8c,0xac,0x11c):
+        for offset in (0x8c,0xa8,0xac,0x11c):
             candidates=[]
             for p in material["parameter_links"]:
                 start=p.get("reference_renderer_offset_candidate")
@@ -528,11 +528,68 @@ def local_register_interference(data,info,program):
         result["emission_span_direct_branch_candidates"]=[{"offset":p,"word_high16":f"{w>>48:04x}"}
             for p,w in words.items() if 7608<=p<=8792 and w&0xfff0000000000000 in
             (0xe240000000000000,0xe330000000000000,0xe300000000000000)]
+        # Track the common source of the two exponent inputs, and the second
+        # exponent consumer without assuming it shares the first chain's semantics.
+        shared=[classify(p,w) for p,w in words.items() if 6800<=p<7792]
+        result["r30_decoded_writers"]=[x for x in shared if 30 in x.get("writes",[])]
+        result["r30_unknown_lowbyte_candidates"]=[x for x in shared if x["kind"]=="unknown" and x["low_byte"]==30]
+        writers=result["r30_decoded_writers"]
+        if writers:result["r30_latest_to_first_input"]=interval(writers[-1]["offset"],7792,30)
+        result["r30_between_exponent_inputs"]=interval(7792,7880,30)
+        result["second_r8_to_rro"]=interval(7880,7928,8)
+        second=[]
+        for p,w in words.items():
+            if not 7928<p<=8792:continue
+            d=decode_selected_float(p,w)
+            if d and d["mnemonic"]=="mufu" and d["function"]=="ex2" and d["operands"]==[{"kind":"register","register":19}]:
+                second.append(d)
+        result["second_ex2_consumers"]=second
+        result["second_ex2_input_intervals"]=[interval(7928,x["offset"],19) for x in second]
+        result["second_ex2_output_uses"]=[]
+        for x in second:
+            reg=x["destination"]
+            following=[]
+            for p,w in words.items():
+                if not x["offset"]<p<=8792:continue
+                d=decode_selected_float(p,w)
+                if d and {"kind":"register","register":reg} in d["operands"]:following.append(d)
+            result["second_ex2_output_uses"].append({"producer":x,"subsequent_reads_candidate":following})
         result["emission_clamp_candidate"]={"upper_bound_bank":6,"upper_bound_offset":172,
             "first_selector_raw":7,"second_selector_raw":15,"lower_bound_register":255,
             "minmax_semantics_hardware_verified":False,"native_runtime_verified":False}
 
     return result
+
+def emission_material_core(target,uniforms,interference,arithmetic,out):
+    """Versioned evidence record; not a native shader emulator or render override."""
+    matches=uniforms["emission"]["material_offset_candidates"]
+    expected={0x8c:("material_emission_intensity",0,2.0),0xa8:("emission_edge_gradation_sharpness",0,5.0),
+              0xac:("emission_edge_intensity",0,1.0),0x11c:("const_color4",3,1.0)}
+    parameters=[]
+    for offset,(name,component,value) in expected.items():
+        rows=matches[hex(offset)]
+        require(len(rows)==1,"ambiguous emission parameter offset")
+        row=rows[0]
+        require((row["name"],row["component"],row["value"])==(name,component,value),"emission parameter mismatch")
+        parameters.append({"hardware_bank_candidate":6,"byte_offset":offset,**row})
+    checks=interference["r9_final_intervals"]+[interference[k] for k in (
+        "r14_to_ex2_interval","r9_ex2_to_first_minmax_interval","r9_first_to_second_minmax_interval","r8_latest_decoded_to_rro_interval")]+interference["emission_intervals"][3:]
+    require(len(checks)==13 and all(x["no_intervening_write_proved"] for x in checks),"emission local interval regression")
+    require(not interference["emission_span_direct_branch_candidates"],"unexpected direct branch in emission span")
+    record={"schema":"acnh303-emission-material-core-v1","program":3568,"variation":1784,
+        "source_fragment_sha256":target["shader"]["fragment"]["bytecode_sha256"],
+        "parameter_offset_matches":parameters,"verified_local_register_intervals":checks,
+        "selected_arithmetic":arithmetic["emission"]["selected_producers_and_consumers"],
+        "r30_producer_evidence":{k:v for k,v in interference.items() if k.startswith("r30_")},
+        "second_exponent_evidence":{k:v for k,v in interference.items() if k.startswith("second_")},
+        "candidate_expression":"E * const_color4.a * (1 - clamp(EX2(RRO(R30 * sharpness)), 0, edge_intensity)) * intensity",
+        "hardware_bank_mapping_verified":False,"texture_to_arithmetic_reaching_definitions_verified":False,
+        "r30_semantics_verified":False,"minmax_hardware_semantics_verified":False,
+        "native_runtime_verified":False,"production_render_enabled":False}
+    (out/"emission-material-core-v1.json").write_text(json.dumps(record,indent=2)+"\n","utf-8")
+    print("PARK_UBER_EMISSION_CORE "+json.dumps({"schema":record["schema"],"parameters":parameters,
+        "verified_local_intervals":len(checks),"production_render_enabled":False,
+        "second_ex2_consumer_count":len(interference["second_ex2_consumers"])},separators=(",",":")))
 
 def compare_control_payloads(payloads):
     a,b=(payloads[p] for p in (1312,3568))
@@ -612,6 +669,7 @@ def run(native,evidence,envydis,out):
         print("PARK_UBER_NORMALIZATION_EMISSION "+json.dumps({"program":program,**norm_emi},separators=(",",":")))
         interference=local_register_interference(data,info,program)
         print("PARK_UBER_LOCAL_INTERFERENCE "+json.dumps({"program":program,**interference},separators=(",",":")))
+        if program==3568:emission_material_core(t,norm_emi,interference,arithmetic,out)
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
              "bytecode_sha256":sha(data),"control_sha256":sha(control),"assembly_sha256":sha(asm.encode("utf-8")),
              "assembly_line_count":len(lines),"mnemonic_counts":dict(sorted(counts.items())),
