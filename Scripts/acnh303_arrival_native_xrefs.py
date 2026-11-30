@@ -784,6 +784,91 @@ def run(root,out):
         "tail_records":sum(len(t["tail"]) for t in post_tables),
         "completion_root":hex(root_target),"root_aliases":len(root_aliases),
         "flag_access_candidates":len(lock_accesses),"flag_store_candidates":sum(x["kind"]=="store" for x in lock_accesses)}))
+    # Arrival terminal demo submission versus actual completion.
+    # Verify the GOT alias and inspect the request globals and bitmask accesses.
+    from acnh303_r95_native_eventflags import murmur3
+    import re
+    flag_got=0x4ab27f0
+    flag_root=ptr(flag_got)
+    if flag_root!=0x546aa70:raise ValueError("arrival flag owner alias drift")
+    req_root=0x54c10d0
+    anchors={"flag_got":flag_got,"flag_owner":flag_root,"request_object":req_root,
+             "request_pending":req_root+0x9c,"request_name_ptr":req_root+8,
+             "request_gate_ptr":0x54cdb40,"request_player":req_root+0xb8,
+             "demo_registry_sentinel":0x54c1b58,"demo_registry_head":0x54c1b60}
+    focus_specs=[
+      ("join_start",0x1c58b7c,0x220),("join_last_poll",0x1c56068,0x408),
+      ("join_update",0x1c453f4,0x1d0),("request_submit",0x2830ce0,0x1f0),
+      ("request_prepare_alt",0x2830400,0x300),("request_gate_predicate",0x281e3c8,0x180),
+      ("demo_setup_consumer",0x2811440,0x900),("demo_update_candidate",0x280e700,0x1400),
+      ("demo_init",0x2832fe0,0x800),("flag_set_related_1",0x1c5ce5c,0x100),
+      ("flag_set_related_2",0x1c5a798,0x180),("flag_set_related_3",0x1c58a38,0x100),
+      ("flag_set_related_4",0x1c5db30,0x200),("flag_set_1",0x1b7538c,0x80),
+      ("flag_bit1_transition",0x26c3440,0x300),("flag_bit2_clear",0x1089040,0x400)]
+    focus=[]
+    for label,a,size in focus_specs:
+        focus.append({"name":label,"rva":hex(a),"window":window(a,size)})
+    # Scalar immediate accesses to the field and join marker; owner identity
+    # is not assumed from the offset alone.
+    candidates=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        site=start+4*k;op=w&0x3fc00000
+        if op not in (0x39000000,0x39400000):continue
+        width=1<<((w>>30)&3);off=((w>>10)&0xfff)*width
+        fields=[name for name,base,n in (("flag_mask",0x43c,4),("join_marker",0xab1,1))
+                if off<base+n and off+width>base]
+        if not fields:continue
+        rec={"site_va":va(site),"rva":hex(site),"fields":fields,"kind":"load" if op==0x39400000 else "store",
+             "width":width,"offset":hex(off),"base_register":(w>>5)&31,"value_register":w&31,"owner_verified":False}
+        if 0x1c40000<=site<0x1c80000 or any(a<=site<a+n for _,a,n in focus_specs):
+            rec["context"]=window(site-0x20,0x50)
+        candidates.append(rec)
+    # Find actual address formations for the global roots, with conservative
+    # linear register tracking. Preserve GOT and direct root references.
+    watch=set(anchors.values())
+    aliases={q:rr.get("addend") for q,rr in rel.items() if rr.get("addend") in watch and ptr(q)==rr.get("addend")}
+    watch|=set(aliases);pages={a&~4095 for a in watch}
+    xrefs=[];seen=set()
+    def record_xref(site,a,kind):
+        if a not in watch or (site,a,kind) in seen:return
+        seen.add((site,a,kind))
+        xrefs.append({"site_va":va(site),"address_va":va(a),"kind":kind,
+                      "alias_target_va":va(aliases[a]) if a in aliases else None,
+                      "context":window(site-0x20,0x60)})
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        site=start+4*k;a=adr_target(w,site);page=adrp_target(w,site)
+        if a is not None:record_xref(site,a,"ADR")
+        if page not in pages:continue
+        regs={w&31:page}
+        for i in ins(site+4,0x50):
+            fw=int.from_bytes(i.bytes,"little");ad=add_imm(fw);ld=ldr_uimm(fw);new={}
+            if ad and ad["rn"] in regs:
+                a=regs[ad["rn"]]+ad["imm"];new[ad["rd"]]=a;record_xref(i.address,a,"ADD")
+            if ld and ld["rn"] in regs:
+                a=regs[ld["rn"]]+ld["imm"];record_xref(i.address,a,"LDR")
+                if fw&0xffc00000==0xf9400000 and a in aliases:new[ld["rt"]]=aliases[a]
+            if i.mnemonic in ("b","bl","blr","br","ret","cbz","cbnz","tbz","tbnz") or i.mnemonic.startswith("b."):break
+            try:
+                for rr in i.regs_access()[1]:regs.pop(idx(i,rr),None)
+            except Exception:break
+            regs.update(new)
+            if not regs:break
+    # Recover candidate original strings for the two registry hashes seen
+    # in the decompiled submit helpers; require matching bytes, not filenames.
+    target_hashes={0x6622bd46,(-0x24a26848)&0xffffffff}
+    hash_matches=[];checked=0
+    for a,data in mapped[1:]:
+        for m in re.finditer(rb"[A-Za-z][A-Za-z0-9_./:]{5,127}\x00",data):
+            s=m.group()[:-1].decode("ascii");h=murmur3(s);checked+=1
+            if h in target_hashes and matched(a+m.start(),len(m.group()))==m.group():
+                hash_matches.append({"hash":hex(h),"va":va(a+m.start()),"text":s})
+    demo_report={"schema":"acnh303-arrival-demo-lifecycle-v1","anchors":{k:hex(v) for k,v in anchors.items()},
+                 "flag_got_relocation":rel.get(flag_got),"focus":focus,"scalar_candidates":candidates,
+                 "global_xrefs":xrefs,"registry_hash_candidates":hash_matches,"strings_checked":checked,
+                 "runtime_verified":False,"limits":"Scalar offset candidates are not object-proven; local xrefs miss derived addresses and cross-CFG paths. String hash matches require registration verification. No game calls, writes or network actions."}
+    (out/"arrival_demo_lifecycle.json").write_text(json.dumps(demo_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_DEMO_LIFECYCLE",json.dumps({"flag_root":hex(flag_root),"scalar_candidates":len(candidates),
+        "global_xrefs":len(xrefs),"hash_matches":hash_matches,"strings_checked":checked}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
