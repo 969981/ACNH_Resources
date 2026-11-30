@@ -102,8 +102,9 @@ def main(root,walls,catalog,out):
     owner_window=window(0x0146cc00,0x3e84)
     owner_writes=[]
     import re
+    pattern=re.compile(r"^((?:stp|str|stur|stnp)(?:b|h)?) +(.+), \[x([0-9]+), #(-?0x[0-9a-f]+|-?[0-9]+)\]")
     for ins in owner_window["rows"]:
-        m=re.search(r"^((?:stp|str|stur|stnp)(?:b|h)?)[ ]+(.+), \\[x([0-9]+), #(-?0x[0-9a-f]+|-?[0-9]+)\\]",ins["instruction"])
+        m=pattern.search(ins["instruction"])
         if not m:continue
         off=int(m.group(4),0)
         regs=m.group(2).split(", ")
