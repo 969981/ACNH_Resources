@@ -72,8 +72,35 @@ def main(root):
                  "rgb_mae_in_shared_opaque_pixels":float(delta[common].mean()) if common.any() else None}
             variants.append(row)
             print("PARASOL_BODY_VARIANT "+json.dumps(row,separators=(",",":")))
+    candidate_modes=("op_ge","op_lt","op_ge_flip_v","op_lt_flip_v")
+    candidates={};candidate_rows=[]
+    for d in m.get("alpha_candidates",[]):
+        k=(d["body"],d["view"],d["mode"]);assert k not in candidates and k[2] in candidate_modes
+        body,view,mode=k
+        assert (d["inverse"],d["flip_v"])==(mode.startswith("op_lt"),mode.endswith("flip_v"))
+        r=rows[(body,4,view)];assert d["camera_location"]==r["camera_location"] and d["ortho_scale"]==r["ortho_scale"]
+        p=root/d["file"];assert hashlib.sha256(p.read_bytes()).hexdigest()==d["file_sha256"]
+        arr=np.asarray(Image.open(p).convert("RGBA"));assert arr.shape==(512,512,4)
+        candidates[k]=arr
+        mask=arr[:,:,3]>127;opaque=diagnostic_images[(body,view,"alpha_only")][:,:,3]>127
+        base=images[(body,4,view)][:,:,3]>127
+        row={"body":body,"view":view,"mode":mode,"opaque_pixels":int(mask.sum()),
+             "opaque_reference_pixels":int(opaque.sum()),"reference_overlap_fraction":float((mask&opaque).sum()/opaque.sum()),
+             "baseline_mask_iou":float((mask&base).sum()/(mask|base).sum()),
+             "rgba_sha256":hashlib.sha256(arr.tobytes()).hexdigest()}
+        candidate_rows.append(row)
+        print("PARASOL_ALPHA_CANDIDATE "+json.dumps(row,separators=(",",":")))
+    assert set(candidates)=={(b,v,m) for b in (0,1) for v in ("front","rear") for m in candidate_modes}
+    contact=Image.new("RGB",(6*256,4*280),(235,235,235));labels=ImageDraw.Draw(contact)
+    for i,(body,view) in enumerate((b,v) for b in (0,1) for v in ("front","rear")):
+        for j,mode in enumerate(("baseline","opaque")+candidate_modes):
+            arr=images[(body,4,view)] if mode=="baseline" else diagnostic_images[(body,view,"alpha_only")] if mode=="opaque" else candidates[(body,view,mode)]
+            im=Image.fromarray(arr).resize((256,256),Image.Resampling.LANCZOS)
+            contact.paste(im,(j*256,i*280+24),im)
+            labels.text((j*256+4,i*280+4),f"Body{body} {view} {mode}",fill=(30,30,30))
+    contact.save(root/"alpha-candidate-contact-sheet.png")
     sheet.save(root/"comparison-contact-sheet.png")
-    (root/"pixel-audit.json").write_text(json.dumps({"schema":"acnh303-parasol-render-pixel-diff-v2",
-       "comparisons":comparisons,"opacity_diagnostics":diagnostics,"body_variant_comparisons":variants,"visual_review_coverage_passed":all(x["sufficient_opaque_coverage_for_visual_review"] for x in comparisons),"native_game_reference_available":False},indent=2)+"\n")
+    (root/"pixel-audit.json").write_text(json.dumps({"schema":"acnh303-parasol-render-pixel-diff-v3",
+       "comparisons":comparisons,"opacity_diagnostics":diagnostics,"body_variant_comparisons":variants,"alpha_candidate_comparisons":candidate_rows,"alpha_candidate_native_verified":False,"visual_review_coverage_passed":all(x["sufficient_opaque_coverage_for_visual_review"] for x in comparisons),"native_game_reference_available":False},indent=2)+"\n")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--root",type=Path,required=True);main(p.parse_args().root)

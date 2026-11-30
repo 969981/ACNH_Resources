@@ -49,7 +49,7 @@ def run(v3,v4,out):
             path=folder/row["file"];require(sha(path)==row["sha256"],"input digest")
             sources.append((version,row["body"],path,row["sha256"]))
     require({(v,b) for v,b,_,_ in sources}=={(3,0),(3,1),(4,0),(4,1)},"source coverage")
-    expected_bounds=None;records=[];diagnostics=[]
+    expected_bounds=None;records=[];diagnostics=[];alpha_candidates=[]
     for version,body,path,digest in sources:
         scene=setup();bpy.ops.import_scene.gltf(filepath=str(path))
         bpy.context.view_layer.update()
@@ -108,9 +108,64 @@ def run(v3,v4,out):
                     diagnostics.append({"body":body,"view":name,"mode":mode,"file":file.name,"file_sha256":sha(file),
                                         "alpha_bypassed":bypass,"backface_culling_disabled":uncull,
                                         "camera_location":list(cam.location),"ortho_scale":cam.data.ortho_scale})
-    (out/"render-manifest.json").write_text(json.dumps({"schema":"acnh303-parasol-v3-v4-render-v2",
+            # Probe only the body alpha graph; keep base color and PBR inputs intact.
+            material,alpha,default,links,culling=next(x for x in saved if x[0].name=="mReBody")
+            tree=material.node_tree
+            def upstream(socket,seen):
+                found=[]
+                for link in socket.links:
+                    node=link.from_node
+                    if node.type=="TEX_IMAGE" and link.from_socket.name=="Alpha":
+                        found.append(node)
+                    elif node.name not in seen:
+                        seen.add(node.name)
+                        for inp in node.inputs:found.extend(upstream(inp,seen))
+                return found
+            # Restore imported alpha graph before tracing (last factorial mode bypassed it).
+            for m,socket,value,original_links,old_culling in saved:
+                for link in list(socket.links):m.node_tree.links.remove(link)
+                socket.default_value=value
+                for source in original_links:m.node_tree.links.new(source,socket)
+                m.use_backface_culling=old_culling
+            candidates={n.name:n for n in upstream(alpha,set())}
+            require(len(candidates)==1,"expected exactly one upstream alpha image: "+str(list(candidates)))
+            source=next(iter(candidates.values()))
+            print("PARASOL_ALPHA_GRAPH "+json.dumps({"body":body,"image":source.image.name,
+                "image_size":list(source.image.size),"alpha_source_nodes":[l.from_node.type for l in alpha.links],
+                "vector_sources":[l.from_node.type for l in source.inputs["Vector"].links]}),flush=True)
+            # Separate image node so flipping opacity UV cannot change albedo.
+            probe=tree.nodes.new("ShaderNodeTexImage");probe.image=source.image
+            probe.extension=source.extension;probe.interpolation=source.interpolation
+            vec=source.inputs["Vector"]
+            if vec.is_linked:uv=vec.links[0].from_socket
+            else:uv=tree.nodes.new("ShaderNodeTexCoord").outputs["UV"]
+            sep=tree.nodes.new("ShaderNodeSeparateXYZ");tree.links.new(uv,sep.inputs[0])
+            flip=tree.nodes.new("ShaderNodeMath");flip.operation="SUBTRACT";flip.inputs[0].default_value=1
+            tree.links.new(sep.outputs["Y"],flip.inputs[1])
+            combine=tree.nodes.new("ShaderNodeCombineXYZ")
+            tree.links.new(sep.outputs["X"],combine.inputs["X"]);tree.links.new(flip.outputs[0],combine.inputs["Y"])
+            tree.links.new(sep.outputs["Z"],combine.inputs["Z"])
+            test=tree.nodes.new("ShaderNodeMath")
+            tree.links.new(probe.outputs["Alpha"],test.inputs[0]);test.inputs[1].default_value=0.5
+            for link in list(alpha.links):tree.links.remove(link)
+            tree.links.new(test.outputs[0],alpha)
+            for mode,inverse,flip_v in (("op_ge",False,False),("op_lt",True,False),
+                                        ("op_ge_flip_v",False,True),("op_lt_flip_v",True,True)):
+                test.operation="LESS_THAN" if inverse else "GREATER_THAN"
+                # In 8-bit source no texel is exactly 0.5; filtered equality is not modeled here.
+                for link in list(probe.inputs["Vector"].links):tree.links.remove(link)
+                tree.links.new(combine.outputs[0] if flip_v else uv,probe.inputs["Vector"])
+                for name,direction in (("front",(2,-3,1.4)),("rear",(-2,3,1.8))):
+                    cam.location=center+Vector(direction).normalized()*radius*4;point(cam,center)
+                    file=out/f"body{body}_v4_{name}_{mode}.png"
+                    scene.render.filepath=str(file.resolve());bpy.ops.render.render(write_still=True)
+                    require(file.is_file(),"alpha candidate missing")
+                    alpha_candidates.append({"body":body,"view":name,"mode":mode,"file":file.name,
+                        "file_sha256":sha(file),"inverse":inverse,"flip_v":flip_v,
+                        "camera_location":list(cam.location),"ortho_scale":cam.data.ortho_scale})
+    (out/"render-manifest.json").write_text(json.dumps({"schema":"acnh303-parasol-v3-v4-render-v3",
       "blender":bpy.app.version_string,"engine":"CYCLES CPU","samples":24,"resolution":[512,512],
-      "native_game_render_verified":False,"records":records,"opaque_diagnostics":diagnostics},indent=2)+"\n")
+      "native_game_render_verified":False,"records":records,"opaque_diagnostics":diagnostics,"alpha_candidates":alpha_candidates},indent=2)+"\n")
 if __name__=="__main__":
     import argparse
     p=argparse.ArgumentParser()
