@@ -5,6 +5,7 @@ on:
     paths:
       - 'Scripts/acnh303_parasol_snorm_audit.py'
       - '.github/workflows/acnh303-parasol-snorm-audit.yml'
+      - 'Scripts/acnh303_parasol_normal_precision_preview.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,9 +44,22 @@ jobs:
           test "$(wc -l < /tmp/wimgt.path)" -eq 1
           chmod +x "$(cat /tmp/wimgt.path)"
       - run: python Scripts/acnh303_parasol_snorm_audit.py --root . --wimgt "$(cat /tmp/wimgt.path)" --out artifacts/parasol-snorm
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-parasol-v41-color-alpha-candidate
+          run-id: 46348789986
+          github-token: ${{ github.token }}
+          path: artifacts/input
+      - name: Generate direct float-normal GLB previews
+        run: |
+          model=$(find artifacts/input -name FtrWherearenParasol_body0_material_v41_color_alpha_candidate.glb)
+          test -f "$model"
+          python Scripts/acnh303_parasol_normal_precision_preview.py --candidate "$(dirname "$model")" --precision artifacts/parasol-snorm --out artifacts/float-normal
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: acnh303-parasol-snorm-transfer-audit-v1
-          path: artifacts/parasol-snorm/
+          path: |
+            artifacts/parasol-snorm/
+            artifacts/float-normal/
           if-no-files-found: warn
