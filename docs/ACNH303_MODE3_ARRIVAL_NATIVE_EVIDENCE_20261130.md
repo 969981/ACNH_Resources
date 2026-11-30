@@ -1,0 +1,80 @@
+---
+title: ACNH 3.0.3 Mode3 requests, backend selection and arrival EventFlow evidence
+date: 2026-11-30
+status: static-partial
+runtime_verified: false
+callback_verified: false
+---
+# Mode3 与远方岛屿原生状态研究（2026-11-30）
+
+本轮直接读取 3.0.3_Unpack 的 Ghidra C 导出、解包 EventFlow JSON 与原生 Arrival XREF CI 日志。不是本轮重新反汇编 ELF；不提升历史 E2 证据为 R2，不调用游戏函数，不修改生产指针表。限定自有设备及岛主同意的正常游戏测试。
+
+## 地址约定、证据与修正
+
+Ghidra VA = Main RVA + 0x100000。SaveDataMgr 根 Main RVA 0x5474040；FieldSystem 根 Main RVA 0x509D040 是另一对象，尚未证实二者后端同址或同步关系。参考 [跨岛派送指针与Native交付链](Native-Pointer-Research-3.0.3/10-跨岛派送指针与Native交付链.md) 与 [FieldSystem 所有权](Native-Pointer-Research-3.0.3/35-FieldSystem与原生物品网格数据所有权.md)。
+
+| Main RVA | Ghidra VA | C blob SHA | 本轮直接观察 |
+|---|---|---|---|
+| 0x2603140 | 02703140 | 2fe798fd46facf00a99389d682b9fe2a37c94572 | TLS 上下文、Prepare Thread/SceneLoad 字符串、mgr+0x508==0 检查；不是创建分派入口 |
+| 0x2603290 | 02703290 | fba016f580961bb530621342bc29b4e52275a147 | 多位请求控制的分配、构造、登记与失败清理 |
+| 0x2603058 | 02703058 | a35e5528ef23fe262444f79625d42b0014e2cfbd | 顺序检查三个状态字节的 bit1+bit2 |
+| 0x26052B0 | 027052b0 | 985462ec6a6aabbe22e8550507fdb1afaf117dab | 注销、析构、清空三槽，五字节低两位清除 |
+| 0x262B5FC | 0272b5fc | b90db4c5548afee3b57e48d99a896004b25fdfdf | 返回 slot+0x38 |
+| 0x262B60C | 0272b60c | 895cbd00092eead9bffc77fcf8baec8abdc54002 | 分别释放 +0x10/+0x18 以及各视图 |
+
+Ghidra C 目录：../derived/3.0.3/ghidra12.2/c/；分片为 VA 的倒数第三、第四个十六进制字符。02703290 存在 type propagation warning，02703058 存在 unreachable block warning；以下是 D1 静态候选，原指令/CFG 仍需交叉确认。
+
+## 五位请求掩码（D1）
+
+| mgr+0x508 掩码 | mgr 状态 byte | 关联分配/槽 |
+|---|---|---|
+| 0x01 | +0x50C | FUN_026FD710 |
+| 0x02 | +0x50D | FUN_026FE430 |
+| 0x04 | +0x50E | storage+0x190 |
+| 0x08 | +0x50F | storage+0x198 |
+| 0x10 | +0x510 | storage+0x1A0 (历史研究 Mode3) |
+
+02703290 先调用 027052B0 清理，依次检查请求位；登记成功设置对应状态 byte |= 2；返回前按请求位设置 byte |= 1，即使失败路径也会经过该尾部。027052B0 对五个状态 byte &= 0xFC，因此它仅清低两位，并非整个 byte 清零。bit2 写入者及业务含义尚未确认。历史 0x2604FC0 原始 STRB 只能与 C 的 OR 2 交叉支持，不可独立推出 ready。
+
+02703058 选择逻辑：
+```cpp
+if ((flag50E & 6) == 6) return {0, true};
+if ((flag50F & 6) == 6) return {1, true};
+if ((flag510 & 6) == 6) return {2, true};
+return {0, false};
+```
+返回 2 是该 selector 的索引，不等于历史 Mode3 名称。不能由该 selector 推出当前生效的 FieldSystem 场景；调用者/对象绑定待证。五个请求位也不是五个已命名互斥业务枚举。
+
+## Mode3 所有权与 FieldBase
+
+历史链 mgr -> storage(+0x10) -> slot(+0x1A0) -> primary(+0x10)，FieldBase 候选 primary+0x1E728。02703290 C 显示该分支请求 bit4，slot 大小 0x40，两个 0x14C618 分配，分别保存 +0x10/+0x18；发布 slot 后设置 flag510 bit1；0272B60C 分别释放两个 auxiliary 和视图。0272B5FC 返回 +0x38，历史 +0x30 virtual 返回 +0x20。不能将 primary 当 active scene；不缓存跨 epoch 指针。Native 字段与旧 Heap 区域别名仍需实机。
+
+## EventFlow 直接证据
+
+| 解包 JSON（UnPack/1/EventFlow） | blob SHA | 节点 |
+|---|---|---|
+| Demo_MainFieldLandingNet.json | 790f90b8c3c3d270853e9b43012c1481790b5081 | 7 IsMyVillage: 0→8,1→35；22 IsMyVillage: 0→21,1→24；33 cStartArriveDemo→37；38 cArriveVisitor→null |
+| Demo_IdrAirPortArriveVisitor.json | 2d6c80fd4c92bff469aca0f7b342eff3fcd0173d | 20 cArriveVisitor→null |
+| System_Network.json | c08bdd7f095a80432eff42572de4b4e5ab78ee05 | 7 NetIsDemoPlayer:1→4；6 cSaveSuccess→2；20 cSaveFailed→2；21 cSaveDone→null |
+| SNPC_dod_30_Airport_DepartVisitor.json | b775e1c86a960b8931de703606f0517a9c4b7d65 | 0 NetEnterVillage→null |
+
+NextStep 是跨流程 action，不是专用抵达标志。图 terminal edge 不证明运行时控制权恢复。
+
+[CI 46434197439](https://github.com/969981/ACNH_Resources/actions/runs/46434197439) / job 141901672894 实际日志：success，control_verified=true，Build ID ff1d1c05670db6021c85b624a710b96300000000000000000000000000000000；IsMyVillage、NetDemoNextStep、NetIsDemoPlayer、NetEnterVillage 各1个 factory candidate，共4 constructors，vtable_store_candidates=0，callback_verified=false，runtime_verified=false。候选来自哈希记录+重定位，不是最终 callback。现有脚本 Scripts/acnh303_arrival_native_xrefs.py 线性窗口会在条件分支清空寄存器、调用清 caller-saved；零命中不证明不存在 vtable。
+
+## 下一阶段证据门槛（10 项）
+
+| ID | 目标 | 状态/验收 |
+|---|---|---|
+| M3-01 | Mode 真实业务语义 | 五位结构 D1；追请求位写入者、跨场景对照；禁止把位编号当官方枚举 |
+| M3-02 | 0x2603140 | D1 修正；0x2603290 原始 CFG/分配与失败分支重新验收 |
+| M3-03 | +0x510 | bit0/1 D1、bit2 待写入 XREF，确认清除及读者 |
+| M3-04 | Current Field Resolver | 0x2603058 selector D1；追其调用者到 FieldSystem owner，确认活动场景 |
+| M3-05 | IsMyVillage | 1 factory candidate；构造器、地址点、虚执行函数、返回值闭环 |
+| M3-06 | NetDemoNextStep | 1 factory candidate；追 Step 参数解码、状态写入与消费者 |
+| M3-07 | Island identity | 比较独立 home/target/current 身份摘要及 session/scene；不记录原始 NID/Dodo |
+| M3-08 | Primary/Secondary | 双分配释放 D1/E2 历史；区分读写/快照职责、活动绑定 |
+| M3-09 | 生命周期 | 自有设备/获同意岛屿，正常开门、搜索、飞行、抵达、断线、返航；至少三次重启 |
+| M3-10 | FieldBase | 同 epoch 前后 owner double-read、四域校验、只读对照旧 Heap；禁止未知即有效 |
+
+建议状态机将 network established、save backend ready、current field resolved、target identity matched、local controls ready 独立记录。任一缺失/歧义/epoch 变化返回 Unknown，不允许自动派送继续。当前无实机捕获，未闭合真实回调或岛屿身份，也没有重新验证本轮 opcode；不改变生产状态机。
