@@ -581,10 +581,10 @@ def run(root,out):
     for q in (0x4955ba8,0x49561c8,0x4956748):
         if ptr(q)!=0x1c59a40 or ptr(q+0x10)!=0x1c59a4c:
             raise ValueError("state4 callback pair drift")
-        raw=matched(q,0x20)
-        if raw is None:raise ValueError("state4 callback descriptor missing")
-        pairs.append({"slot_rva":hex(q),"raw":raw.hex(),"set_target":hex(ptr(q)),
-                      "poll_target":hex(ptr(q+0x10)),"trailing_words_zero":raw[8:16]==bytes(8) and raw[24:32]==bytes(8)})
+        pair_bytes=matched(q,0x20)
+        if pair_bytes is None:raise ValueError("state4 callback descriptor missing")
+        pairs.append({"slot_rva":hex(q),"raw":pair_bytes.hex(),"set_target":hex(ptr(q)),
+                      "poll_target":hex(ptr(q+0x10)),"trailing_words_zero":pair_bytes[8:16]==bytes(8) and pair_bytes[24:32]==bytes(8)})
     report_wait={"schema":"acnh303-wait-kind-dispatch-v1","table_rva":"0x4069c84",
                  "base_rva":"0xc87e58","raw":wait_jump.hex(),"cases":wait_cases,
                  "state4_descriptor_pairs":pairs,"runtime_verified":False}
@@ -592,6 +592,50 @@ def run(root,out):
     print("ARRIVAL_WAIT_KIND_DISPATCH",json.dumps({"raw":wait_jump.hex(),
          "cases":[{"kind":c["kind"],"index":c["index"],"target_rva":c["target_rva"]} for c in wait_cases],
          "pairs":len(pairs),"runtime_verified":False}))
+    # Mode3 manager completion gate: direct scalar accesses, callback roots
+    # and embedded task object registration. No inferred receiver ownership.
+    gate_targets={0x25ee9a8:"request_notify",0x25ee9c4:"task_enqueue",
+                  0x25eea60:"completion_callback",0x2603290:"backend_construct",
+                  0x2602f58:"request_prepare",0x3dbb160:"notify_helper"}
+    gate_accesses=[]; gate_calls=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        pc=start+4*k
+        if w&0x7c000000==0x14000000:
+            imm=w&0x3ffffff
+            if imm&0x2000000:imm-=0x4000000
+            target=pc+imm*4
+            if target in gate_targets:
+                gate_calls.append({"site_rva":hex(pc),"target_rva":hex(target),
+                    "name":gate_targets[target],"context":window(pc-0x18,0x34)})
+        op=w&0x3fc00000
+        if op not in (0x39000000,0x39400000):continue
+        width=1<<((w>>30)&3);disp=((w>>10)&0xfff)*width
+        if not disp<=0x511<disp+width:continue
+        item={"rva":hex(pc),"kind":"store" if op==0x39000000 else "load",
+              "width":width,"disp":hex(disp),"opcode":struct.pack("<I",w).hex(),
+              "base_reg":(w>>5)&31,"rt":w&31,"owner_verified":False}
+        if 0x25e0000<=pc<0x2630000:
+            item["context"]=window(pc-0x30,0x50)
+        gate_accesses.append(item)
+    gate_relocations=[]
+    for q,rr in rel.items():
+        t=rr.get("addend")
+        if t in gate_targets and ptr(q)==t:
+            gate_relocations.append({"slot_rva":hex(q),"target_rva":hex(t),
+                "name":gate_targets[t],"nearby_slots":slots(q)})
+    if matched(0x25eea60,8)!=bytes.fromhex("08445439e8010034"):
+        raise ValueError("completion gate opcode drift")
+    gate_report={"schema":"acnh303-mode3-completion-gate-v1","accesses":gate_accesses,
+                 "direct_calls":gate_calls,"relocations":gate_relocations,
+                 "focus":[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in
+                     (("manager_callbacks",0x25ee9a8,0x140),("request_prepare",0x2602f58,0x100))],
+                 "runtime_verified":False,
+                 "limits":"Scalar immediate accesses overlapping +511 are candidates; misses derived bases, pair, SIMD, atomic and indirect accesses. No object identity inferred."}
+    (out/"mode3_completion_gate.json").write_text(json.dumps(gate_report,indent=2)+chr(10),encoding="utf-8")
+    print("MODE3_COMPLETION_GATE",json.dumps({"accesses":len(gate_accesses),
+        "stores":sum(x["kind"]=="store" for x in gate_accesses),
+        "local":[{k:v for k,v in x.items() if k!="context"} for x in gate_accesses if "context" in x],
+        "calls":len(gate_calls),"relocations":len(gate_relocations)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
