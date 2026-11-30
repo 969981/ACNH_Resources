@@ -36,7 +36,7 @@ def decode(b,s):
     W=[]
     for x in s["bones"]:
         M=np.eye(4);M[:3,:3]=Rotation.from_euler("xyz",x["rotation"][:3]).as_matrix()@np.diag(x["scale"]);M[:3,3]=x["position"];W.append(M if x["parent"]==-1 else W[x["parent"]]@M)
-    W=np.asarray(W);mapping=np.array(s["matrix_to_bone_indices"]);smooth=s["smooth_count"];inv=np.array([np.vstack([np.array(x["matrix3x4_row_major_raw_f32"]).reshape(3,4),[0,0,0,1]]) for x in s["inverse_model_matrices"]]).reshape(-1,4,4);ck(len(inv)==smooth and len(mapping)==smooth+s["rigid_count"] and mapping.max()<len(W),"mapping")
+    W=np.asarray(W);mapping=np.array(s["matrix_to_bone_indices"],dtype=int);smooth=s["smooth_count"];inv=np.array([np.vstack([np.array(x["matrix3x4_row_major_raw_f32"]).reshape(3,4),[0,0,0,1]]) for x in s["inverse_model_matrices"]]).reshape(-1,4,4);ck(len(inv)==smooth and len(mapping)==smooth+s["rigid_count"] and (not len(mapping) or (mapping.min()>=0 and mapping.max()<len(W))),"mapping")
     resid=float(np.max(abs(W[mapping[:smooth]]@inv-np.eye(4)))) if smooth else None;ck(resid is None or resid<1e-5,"inverse rest")
     def err(v,bb):return float(max(np.max(abs(v.min(0)-bb[:3]+bb[3:])),np.max(abs(v.max(0)-bb[:3]-bb[3:]))))
     rows=[];sc=trimesh.Scene()
