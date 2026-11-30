@@ -97,3 +97,33 @@ IsMyVillage 尾部 VA 010418FC BL RVA 02569430，01041900 MOV W8,#1，01041904 B
 NetDemoNextStep VA 00D6FCA0 完整窗口确认字符串解析：cSaveSuccess=0、cSaveFailed=1、cSaveDone=2、cStartArriveDemo=3、cArriveVisitor=4、cLeaveVisitor=5、cSeeOffVisitor=6。索引是内部 parser/dispatch index，不是网络 session 状态值。原生 BR 位于 RVA 00C70220，byte table RVA 04069C1C，基准 RVA 00C70224，目标=base+4*table[index]。目前旧 artifact 未含 table 原始字节，不能按代码布局猜测 case 到 handler 的对应关系。已观察若干 handler 访问 session+380、+3D0、+3E8；需先解析真实跳转表并追踪消费者才能命名。Action+F0、+B0 写入 1 的路径属于 action 本地字段，不能独立推导抵达成功。
 
 M3-011/012/015/017 增量：[扫描器 commit f0e9244](https://github.com/969981/ACNH_Resources/commit/f0e9244ecf1b76d400a947f6a7692a3fcb3cb98a) 添加 matched 原始七字节跳转表、直接 B/BL 调用者（selector/thread gate/constructor/cleanup/identity helper），以及全 text scalar unsigned-immediate STR 与 mgr+508..510 重叠候选。字段偏移相同不等于 owner 同一；尚未覆盖计算地址、pair/vector/atomic stores、间接调用及跨过程 provenance。新扫描器已提交，原版执行结果尚待回读。保持 production_eligible=false；不修改 SysBot 正式逻辑。
+
+### M3-011/012/015/017 专项原版执行结果
+
+[Run 46436134267](https://github.com/969981/ACNH_Resources/actions/runs/46436134267) completed/success；job 141908496174；[artifact 15386254653](https://github.com/969981/ACNH_Resources/actions/runs/46436134267/artifacts/15386254653) 实际下载 143027 bytes，复算 SHA256 62f71b0f17c053fc5ef9127ef3fc5b52a4fd50f0e24a1353ee982bbd2c9024f6 与 GitHub digest 一致。mode3_step_dispatch.json 原始 table bytes 00 24 4e 55 6f 7c 97，完整 7/7 case 映射：
+
+|Step|index|Main RVA|
+|---|---:|---|
+|cSaveSuccess|0|0xC70224|
+|cSaveFailed|1|0xC702B4|
+|cSaveDone|2|0xC7035C|
+|cStartArriveDemo|3|0xC70378|
+|cArriveVisitor|4|0xC703E0|
+|cLeaveVisitor|5|0xC70414|
+|cSeeOffVisitor|6|0xC70480|
+
+cStartArriveDemo 检查 session+380==0xF，之后经玩家索引检查走请求辅助函数 RVA 0x1CB1DF0。cArriveVisitor 在 session 存在且 +3D0==4 时清零 +3D0（VA D7040C）；不等时只读，不清零；共同尾部 action+F0=1/+B0=1，不等于抵达成功。cSaveDone 与其共用比较/清除逻辑但比较值为 2。cLeaveVisitor/cSeeOffVisitor 走不同参数构造并共享调用 RVA 0x2817D90 路径。以上不命名未知 session 字段。
+
+全 text 直接 B/BL 候选 223：selector 32、thread gate 2、constructor 3、cleanup 2、identity helper 184；重叠 scalar STR 候选 1834，局部窗口 62。偏移命中不是 manager 归属证明。
+
+| Main RVA | Ghidra VA | 字节/行为 |
+|---|---|---|
+|0x25EEA88|0x26EEA88|08401439 STRB W8,[X0,#0x510]；前序 TBZ request bit4、LDRB、ORR #4；后续 request=0、+511=0 |
+|0x25FD314|0x26FD314|68421439 STRB W8,[X19,#0x510]；同类 ORR #4 后清 request；所在 C 路径先设置 request=2，bit4 运行可达性未证 |
+|0x2603010|0x2703010|68421439 STRB W8,[X19,#0x510]；AND #0xfffffffb 清 bit2 |
+|0x2603034|0x2703034|STR W8,[X19,#0x508]，新请求 one-hot |
+|0x2604FC0|0x2704FC0|ORR #2 后 STRB，构造登记分支 |
+|0x2605244|0x2705244|ORR #1 后 STRB，请求回写 |
+|0x2605544|0x2705544|AND #0xfc 后 STRB，清 bit0/1 |
+
+C 交叉核对：[02702f58.c](../derived/3.0.3/ghidra12.2/c/2f/02702f58.c) blob e30234e7f6bfbb0d5686c51925fbf936dec32b7b：在允许的线程/状态且 request=0 时清五个 byte 的 bit2，request=1<<(param_2<=2?param_2+2:4)，因此 selector input 0→04、1→08、2或更大→10（按原始 CMP/CSEL unsigned 条件；未确定参数业务类型）。[026f9460.c](../derived/3.0.3/ghidra12.2/c/94/026f9460.c) blob 06fb4adcc279e695ed955a60b8f562a57f78ac32 尾部也按 request 位 OR 4 后清请求；该路径显式请求 2，不能证明 Mode3 实机走此支。26EEA88 尚待恢复函数边界和调用上下文。Bit2 可暂称请求完成回写候选，不是地图 ready，尤其构造返回值/失败路径仍需确认。M3-012 原始置位和清除点已定位，M3-011 非穷尽，M3-015 32 直接调用点待对象绑定。仍 runtime_verified=false、production_eligible=false。
