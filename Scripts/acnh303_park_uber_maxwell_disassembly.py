@@ -529,6 +529,9 @@ def local_register_interference(data,info,program):
                         "guard_raw":(w>>16)&15}
         if w&0xfff0000000000000==0x5b60000000000000 or w&0xfef0000000000000==0x3660000000000000:
             return {"offset":p,"kind":"isetp","writes":[]}
+        if w&0xfff0000000000000 in (0xe330000000000000,0xe300000000000000):
+            return {"offset":p,"kind":"kil" if w>>52==0xe33 else "exit","writes":[],
+                    "guard_raw":(w>>16)&15,"control_flow":True}
         if w&0xfff8000000000000==0xf0f8000000000000:
             return {"offset":p,"kind":"sync","writes":[],"control_flow":True}
         if w&0xfff0000000000020==0xe240000000000000:
@@ -617,6 +620,31 @@ def local_register_interference(data,info,program):
                     "barriers_before_overwrite":barriers[:24],"barrier_count":len(barriers),
                     "channel_semantics_verified":False})
     result["mix_sample_lifetimes"]=mix
+    # Recover producers of the other operands in the first three R-channel
+    # multiply-adds; distinguish the observed register arithmetic from its
+    # physical material interpretation.
+    offsets={1312:(3472,3544,3592),3568:(4696,4720,4872)}[program]
+    mix_r=mix_regs[0][1]
+    pairs=[]
+    for p in offsets:
+        d=decode_selected_float(p,words[p])
+        require(d and d["mnemonic"]=="ffma" and d["operands"][0]=={"kind":"register","register":mix_r}
+                and d["operands"][2]=={"kind":"constant_buffer","bank":6,"byte_offset":124},"Mix R FFMA signature")
+        reg=d["operands"][1]["register"]
+        pairs.append({"instruction":d,"other_input_trace":trace(reg,p),"sample_interval":interval(200,p,mix_r)})
+    result["mix_r_ffma_pairs"]=pairs
+    # Match the scalar complementary terms and retain the upstream source of
+    # the A/B consumer without assigning texture channel meaning by convention.
+    result["mix_g_complement_candidates"]=[x for x in mix[1]["direct_arithmetic_reads"]
+        if x["instruction"]["mnemonic"]=="fadd_imm20" and x["instruction"]["negate_a"]
+        and x["instruction"]["operands"][1]["value"]==1.0]
+    result["mix_extra_channel_consumer_trace"]=[]
+    for read in mix[2]["direct_arithmetic_reads"]:
+        d=read["instruction"]
+        result["mix_extra_channel_consumer_trace"].append({"instruction":d,
+            "other_inputs":[trace(v["register"],d["offset"]) for v in d["operands"]
+                if v["kind"]=="register" and v["register"]!=mix_regs[2][1]]})
+
     if program==3568:
         result["r22_source_trace"]=trace(22,3560)
         dot_offsets=(1136,1192,1224)
@@ -858,9 +886,28 @@ def run(native,evidence,envydis,out):
         interference=local_register_interference(data,info,program)
         print("PARK_UBER_LOCAL_INTERFERENCE "+json.dumps({"program":program,**interference},separators=(",",":")))
         mix=next(x for x in bindings["material_rows"] if x["material_texture"].endswith("_Mix"))
+        # Search every directly copied float parameter, not just names containing
+        # roughness or metalness. An offset match is not a hardware bank proof.
+        material=next(x for x in json.loads((evidence.parent/"material-links.json").read_text("utf-8")) if x["material"]==t["material"])
+        mix_params={}
+        for offset in (120,124,128,132,312):
+            matches=[]
+            for param in material["parameter_links"]:
+                start=param.get("reference_renderer_offset_candidate")
+                if not isinstance(start,int) or not param.get("direct_float_copy_candidate"):continue
+                raw=bytes.fromhex(param["raw_hex"])
+                if len(raw)!=param["source_size"] or len(raw)%4 or not start<=offset<start+len(raw) or (offset-start)%4:continue
+                value=struct.unpack_from("<f",raw,offset-start)[0]
+                if value==value and abs(value)!=float("inf"):
+                    matches.append({"name":param["name"],"component":(offset-start)//4,"value":value,"start":start})
+            mix_params[hex(offset)]=matches
+        print("PARK_UBER_MIX_PARAMETERS "+json.dumps({"program":program,"offset_matches":mix_params,
+            "hardware_bank_mapping_verified":False},separators=(",",":")))
         mix_evidence={"schema":"acnh303-mix-material-core-v1","program":program,"variation":variation,
             "source_fragment_sha256":t["shader"]["fragment"]["bytecode_sha256"],"texture_sampling_evidence":mix,
-            "sample_lifetimes":interference["mix_sample_lifetimes"],
+            "sample_lifetimes":interference["mix_sample_lifetimes"],"parameter_offset_matches":mix_params,
+            "r_channel_ffma":interference["mix_r_ffma_pairs"],"g_channel_complement_candidates":interference["mix_g_complement_candidates"],
+            "extra_channel_consumer_trace":interference["mix_extra_channel_consumer_trace"],"hardware_bank_mapping_verified":False,
             "channel_semantics_verified":False,"native_runtime_verified":False,"production_render_enabled":False}
         (out/f"mix-material-core-v1-program-{program}.json").write_text(json.dumps(mix_evidence,indent=2)+"\n","utf-8")
         print("PARK_UBER_MIX_CORE "+json.dumps({"program":program,"sample_offset":mix["offset"],
