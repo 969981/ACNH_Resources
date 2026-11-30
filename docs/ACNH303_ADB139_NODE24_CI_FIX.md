@@ -1,0 +1,2 @@
+# ADB-139 SDK first CI correction
+CI 46327749536 failed in Node v24.22.3 strip-only TypeScript parser at constructor(readonly baseUrl:string). Health returned 200; no TypeScript/C# contract pass was produced. Replace parameter property with explicit declaration/assignment, constrain generic C# response type to class. The V1.1.4 audit and upload can now execute even if SDK tests fail, provided V1.1.3 generation succeeded; failures are still failures. Performance numbers remain pending CI.

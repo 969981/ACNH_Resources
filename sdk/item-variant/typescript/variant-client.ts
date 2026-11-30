@@ -9,7 +9,8 @@ export type Combination = {body_index:number;fabric_index?:number;pattern_id?:nu
 export type Page = Flags & {item_id:number;mode:Mode;total:number;limit:number;offset:number;items:Combination[]};
 export type Category = {category_id:number;category_name:string;label:string|null;display_text:string|null;display_status:string|null};
 export class VariantClient {
- constructor(readonly baseUrl:string){}
+ readonly baseUrl: string;
+ constructor(baseUrl:string){this.baseUrl=baseUrl;}
  private async get<T>(path:string):Promise<T>{
   const r=await fetch(this.baseUrl.replace(/\/$/,"")+"/v1/variants/"+path);
   if(!r.ok)throw new Error("Variant API "+r.status);

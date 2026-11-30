@@ -13,7 +13,7 @@ public sealed record Page(int item_id,string mode,int total,int limit,int offset
 public sealed record Category(int category_id,string category_name,string? label,string? display_text,string? display_status);
 public sealed record Categories(string locale,Category[] items);
 public sealed class VariantClient(HttpClient http, string baseUrl) {
-  private async Task<T> Get<T>(string path,CancellationToken ct) =>
+  private async Task<T> Get<T>(string path,CancellationToken ct) where T : class =>
     await http.GetFromJsonAsync<T>(baseUrl.TrimEnd('/')+"/v1/variants/"+path,ct) ?? throw new JsonException("Empty response");
   public Task<Item> ItemAsync(int id,string locale="CNzh",CancellationToken ct=default)=>Get<Item>($"items/{id}?locale={Uri.EscapeDataString(locale)}",ct);
   public Task<Batch> BatchAsync(IEnumerable<int> ids,string locale="CNzh",CancellationToken ct=default)=>Get<Batch>($"items?ids={Uri.EscapeDataString(string.Join(",",ids))}&locale={Uri.EscapeDataString(locale)}",ct);
