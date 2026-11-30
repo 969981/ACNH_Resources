@@ -40,7 +40,6 @@ def run(root,plan,out):
    b=l.pop('data');v={**l,'sha256':sha(b),'bytes':len(b),'magic':b[:8].hex()};row['leaves'].append(v)
    if l['format']!='bfres':continue
    try:
-    v['model_count']=u16(b,0xe0)
     v['first_model_skeleton']=read_model_leaf(b,l['source_member'])
    except Exception as e:
     v['skeleton_error']=type(e).__name__+': '+str(e);errors.append([r['name'],v['skeleton_error']])
