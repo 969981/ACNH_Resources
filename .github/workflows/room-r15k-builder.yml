@@ -5,6 +5,7 @@ on:
     paths:
       - 'Scripts/room_r15j_builder.py'
       - 'Scripts/room_r15k_render.py'
+      - 'Scripts/room_r15k_inventory.py'
       - '.github/workflows/room-r15k-builder.yml'
   workflow_dispatch:
 permissions:
@@ -60,6 +61,13 @@ jobs:
             'd37583c54a9348b07085df50a832189befebdff298b245118f43f80658bb480f  r15g-assets/pilot_rooms.json' \
             '9c1a700e981451173c5c882f04ae51eebf68234058b0f2e7cd35125e8394a2b2  r15d-inputs/FurniturePlacementCore.v1.json' \
             '47c0cd4abb98f27134b2a80512671292a363596f20c97fed76b9ba81be04ad6d  r15d-transform/pilot_transforms.json' | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14v-parent-wall
+          run-id: 46349679589
+          github-token: ${{ github.token }}
+          path: artifacts/r15d-inputs
+      - run: python Scripts/room_r15k_inventory.py --inputs artifacts/r15d-inputs --out artifacts/inventory
       - run: python Scripts/room_r15j_builder.py --base artifacts --out artifacts/rooms
       - run: python Scripts/room_r15k_render.py --inputs artifacts/rooms --out artifacts/renders --size 960
       - uses: actions/upload-artifact@v4
@@ -68,4 +76,5 @@ jobs:
           path: |
             artifacts/rooms/
             artifacts/renders/
+            artifacts/inventory/
           if-no-files-found: error
