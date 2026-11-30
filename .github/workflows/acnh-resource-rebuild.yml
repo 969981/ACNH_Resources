@@ -83,6 +83,11 @@ jobs:
           assert m["counts"].get("kind_zh_missing",0)==0
           assert sum(m["counts"]["stack_"+str(n)] for n in (0,3,5,10,30,50,99,-1))==11178
           with (p/"items.csv").open(encoding="utf-8-sig") as f: assert sum(1 for _ in csv.DictReader(f))==11178
+          with (p/"items.zh-CN.csv").open(encoding="utf-8-sig") as f:
+              reader=csv.reader(f)
+              headers=next(reader)
+              assert len(headers)==186 and all("｜" in h for h in headers),len(headers)
+              assert sum(1 for _ in reader)==11178
           with sqlite3.connect(p/"item_metadata.sqlite3") as db:
               assert db.execute("SELECT count(*) FROM item_name").fetchone()[0]==156492
               assert db.execute("SELECT count(*) FROM item_metadata WHERE stack_raw_s16=-1 AND stack_candidate IS NULL").fetchone()[0]==118

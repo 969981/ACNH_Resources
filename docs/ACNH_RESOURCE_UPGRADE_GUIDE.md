@@ -204,3 +204,5 @@ V1.6 CI #46455478070：图片执行器、PowerShell 语法成功，数据库实�
 V1.7 SQLite/14 地区 JSON、图片执行器、PowerShell 语法专项 3/3 已通过。新增 [metadata/item-field-dictionary.json](../metadata/item-field-dictionary.json) 与 CSV 字段字典，含 255 个字段（7 个原版表），ItemParam 107 字段完整保留、未实名字段标记 unknown_keep_raw；18 个 ItemKind 原版行为字段 CRC32 固定并独立复算。分类中文是便于维护的人工翻译，非官方名称。分类关联优先使用原版基础标签 CRC32，不使用名称前缀推断。
 
 Windows 一键入口新增 item-metadata 阶段。输出 items.csv（完整原始字段+14 地区名称+属性）、items.json（原始行/字段 Hex、语言来源）、item_metadata.sqlite3、item_kinds.csv/json、field_dictionary.csv/json、manifest.json。价格保留原始 Price s32/u32，不冒充买入或卖出价格；尺寸为名义尺寸；堆叠负数哨兵不当容量。原版分类行为标记不代表实时拾取许可。CI 生成全量产物并上传 artifact，尚未通过此轮验收，不直接推入历史资源目录。
+
+补充：全量道具宽表 186 列提供 item_columns_zh.csv/json、SQLite export_column_dictionary 及 items.zh-CN.csv（稳定英文键｜中文说明双语列头，UTF-8 BOM 便于 Excel），保留原有机器可读 items.csv。

@@ -150,6 +150,19 @@ def build(old,root,catalog,out,version):
         if db.execute("SELECT count(*) FROM item_metadata").fetchone()[0]!=len(ids):raise ValueError("item count")
     finally:db.close()
     csvout(out/"items.csv",rows)
+    column_labels=config["item_export_columns_zh"]
+    if set(rows[0])!=set(column_labels):
+        raise ValueError("missing or extra Chinese column definitions")
+    colrows=[{"column":c,"description_zh":column_labels[c]} for c in rows[0]]
+    csvout(out/"item_columns_zh.csv",colrows)
+    dump(out/"item_columns_zh.json",colrows)
+    with (out/"items.zh-CN.csv").open("x",encoding="utf-8-sig",newline="") as f:
+        w=csv.writer(f)
+        w.writerow([c+"｜"+column_labels[c] for c in rows[0]])
+        w.writerows([r[c] for c in rows[0]] for r in rows)
+    with sqlite3.connect(out/"item_metadata.sqlite3") as db:
+        db.execute("CREATE TABLE export_column_dictionary(column_name TEXT PRIMARY KEY,description_zh TEXT NOT NULL)")
+        db.executemany("INSERT INTO export_column_dictionary VALUES(?,?)",((r["column"],r["description_zh"]) for r in colrows))
     summary={"schema":"acnh-item-metadata-zh-v1","version":version,"items":len(rows),"kinds":len(kr_out),"fields":len(field_rows),"itemparam_fields":len(meta["columns"]),"locales":locales,"name_slots":len(names),"counts":dict(stats),"publication_ready":False,"notes_zh":"分类规则不是运行时权限；价格原始值不是买卖价格；尺寸为名义尺寸，未知字段保留哈希和字节；分类中文为人工译名非官方文本。","artifacts":{p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()}}
     dump(out/"manifest.json",summary)
     return summary
