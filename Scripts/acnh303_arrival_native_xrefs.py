@@ -124,6 +124,58 @@ def run(root,out):
             regs.update(new)
         constructors.append({"target_va":va(t),"linear_window":window(t,0x220),"direct_edges":edges,
                              "vtable_store_candidates":stores})
+    # Post-CI focus: follow the observed allocation merge targets, not the
+    # first unconditional branch in the constructor. Verify exact store opcodes
+    # and source formations against authenticated text before reading the table.
+    specs=[
+      ("IsMyVillage",0x0114A400,0x0114A4B4,0x04973408,None,0xb0,
+       [(0x0114A4A0,"08"),(0x0114A4A4,"08"),(0x0114A4B0,"08")]),
+      ("NetDemoNextStep",0x0112B604,0x0112B6F0,None,0x04BB8500,0xf8,[]),
+      ("NetIsDemoPlayer",0x01164D58,0x01164E0C,0x049753D8,None,0xb0,[]),
+      ("NetEnterVillage",0x01111FA0,0x01112070,0x049521A0,None,0xd8,[])]
+    out.mkdir(parents=True,exist_ok=True)
+    focused=[]
+    for label,ctor,store,direct,got,size,_ in specs:
+        rva=store-BASE
+        store_raw=matched(rva,4)
+        expected=bytes.fromhex("090000f9" if got else "080000f9")
+        if store_raw!=expected:raise ValueError("constructor store drift "+label)
+        if got:
+            t=ptr(got-BASE)
+            if t is None:raise ValueError("missing relocated vptr GOT "+label)
+            ap=t+0x10
+        else:
+            # Recover the last ADRP+ADD+ADD to x8 from the actual constructor.
+            a=None
+            for i in ins(rva-0x24,0x24):
+                w=int.from_bytes(i.bytes,"little")
+                p=adrp_target(w,i.address);ad=add_imm(w)
+                if p is not None and w&31==8:a=p
+                elif ad and ad["rd"]==8 and ad["rn"]==8 and a is not None:a+=ad["imm"]
+            ap=a
+            if ap is None or ap+BASE!=direct:raise ValueError("address point drift "+label)
+        record={"name":label,"constructor_va":hex(ctor),"size":size,"store_va":hex(store),
+                "store_context":window(rva-0x28,0x30),"address_point_va":va(ap),
+                "got_slot_va":hex(got) if got else None,"got_relocation":rel.get(got-BASE) if got else None,
+                "slots":slots(ap),"method_roles_verified":False}
+        if label=="NetDemoNextStep":
+            # Verify original parameter string bytes and descriptor vptr aliases.
+            record["parameter_literals"]=[]
+            for a in (0x3fc499f,0x3f7ebb1):
+                b=bytearray()
+                for k in range(128):
+                    x=matched(a+k,1)
+                    if x is None or x==b"\\x00":break
+                    b.extend(x)
+                record["parameter_literals"].append({"rva":hex(a),"va":va(a),"raw":b.hex(),
+                    "text":b.decode("utf-8",errors="replace")})
+            record["descriptor_got"]=[{"slot_va":va(q),"relocation":rel.get(q),
+                    "target_va":va(ptr(q)) if ptr(q) is not None else None}
+                    for q in (0x4ab6560,0x4ab2020)]
+        focused.append(record)
+    (out/"focused_vtables.json").write_text(json.dumps(focused,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    print("ARRIVAL_FOCUSED_VTABLES",json.dumps([{"name":x["name"],"address_point_va":x["address_point_va"],
+        "slots":[[s["offset"],s["target_va"]] for s in x["slots"] if s["entry_window"]]} for x in focused]))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
