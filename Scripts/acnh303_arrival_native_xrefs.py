@@ -1235,6 +1235,66 @@ def run(root,out):
     (out/"arrival_query_dispatch.json").write_text(json.dumps(dispatch_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_QUERY_DISPATCH",json.dumps({"tables":[{"name":t["name"],"count":len(t["entries"]),"raw":t["raw"]} for t in exact_dispatch],
         "actor_manager_root_rva":dispatch_report["actor_manager_root_rva"]}))
+    # Field/SaveBackend co-consumers: prove local references without assigning
+    # the loaded island identity to a save backend just from co-occurrence.
+    field_root_rva=0x509d040
+    save_root_rva=0x5474040
+    if ptr(0x4ab27a8)!=field_root_rva or ptr(0x4ab46b0)!=save_root_rva:
+        raise ValueError("field/save root alias drift")
+    field_backend_specs=(
+        ("field_save_sync",0x1267790,0x4d0),("field_save_aux",0x1267c60,0x180),
+        ("field_save_selector",0x1227524,0x310),("field_data_consumer",0x12668a0,0x900),
+        ("field_grid_check",0x1218220,0x130),("field_grid_height",0x1217db0,0x130),
+        ("player_ai_helper",0x24581e0,0x200))
+    field_backend_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in field_backend_specs]
+    # Linear intra-block provenance from ADR/ADRP of direct roots or GOT slots.
+    # Conservative: stop at control-flow edges/calls; never promote offset-only hits.
+    root_addrs={field_root_rva:"field",save_root_rva:"save"}
+    root_aliases={q:root_addrs[rr["addend"]] for q,rr in rel.items()
+                  if rr.get("addend") in root_addrs and ptr(q)==rr["addend"]}
+    pages={a&~4095 for a in set(root_addrs)|set(root_aliases)}
+    rooted={}
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        pc=start+k*4;a=adr_target(w,pc);page=adrp_target(w,pc)
+        if page not in pages and a not in root_addrs and a not in root_aliases:continue
+        regs={w&31:("addr",a if a is not None else page)}
+        for i in ins(pc+4,0xa0):
+            fw=int.from_bytes(i.bytes,"little");ad=add_imm(fw);ld=ldr_uimm(fw);new={}
+            if ad and ad["rn"] in regs:
+                kind,v=regs[ad["rn"]]
+                if kind=="addr":new[ad["rd"]]=("addr",v+ad["imm"])
+            if ld and ld["rn"] in regs and fw&0xffc00000==0xf9400000:
+                kind,v=regs[ld["rn"]];off=ld["imm"]
+                if kind=="addr":
+                    addr=v+off
+                    if addr in root_aliases:new[ld["rt"]]=("addr",ptr(addr))
+                    elif addr in root_addrs:new[ld["rt"]]=("owner",root_addrs[addr])
+                elif kind=="owner" and v=="field" and off==0x1f8:
+                    new[ld["rt"]]=("field","current_candidate")
+                    rooted[(i.address,"load") ]={"rva":hex(i.address),"origin_rva":hex(pc),"kind":"load","context":window(i.address-0x18,0x40)}
+            if fw&0xffc00000==0xf9000000 and ((fw>>10)&0xfff)*8==0x1f8:
+                rn=(fw>>5)&31;rt=fw&31
+                if regs.get(rn)==("owner","field"):
+                    rooted[(i.address,"store")]={"rva":hex(i.address),"origin_rva":hex(pc),"kind":"store","zero_register":rt==31,
+                        "context":window(i.address-0x20,0x58)}
+            if i.mnemonic=="mov" and len(i.operands)==2 and all(o.type==ARM64_OP_REG for o in i.operands):
+                d,s=[idx(i,o.reg) for o in i.operands]
+                if d is not None and s in regs:new[d]=regs[s]
+            if i.mnemonic in ("b","bl","blr","br","ret","cbz","cbnz","tbz","tbnz") or i.mnemonic.startswith("b."):break
+            try:
+                for rr in i.regs_access()[1]:regs.pop(idx(i,rr),None)
+            except Exception:break
+            regs.update(new)
+            if not regs:break
+    field_backend_report={"schema":"acnh303-field-backend-association-v1",
+        "field_root_rva":hex(field_root_rva),"save_root_rva":hex(save_root_rva),
+        "focus":field_backend_windows,"rooted_current_slot_accesses":list(rooted.values()),
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Linear provenance stops at branch/call and misses receiver arguments, indexed and pair stores, and guarded CFG paths; no exhaustive writer claim. Co-consumption is not island identity ownership."}
+    (out/"arrival_field_backend_association.json").write_text(json.dumps(field_backend_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_FIELD_BACKEND_ASSOCIATION",json.dumps({"windows":len(field_backend_windows),
+        "rooted_loads":sum(x["kind"]=="load" for x in rooted.values()),
+        "rooted_stores":sum(x["kind"]=="store" for x in rooted.values())}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
