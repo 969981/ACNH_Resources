@@ -1,0 +1,45 @@
+name: ACNH 3.0.3 Parasol V5 AO policy HD comparison
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_parasol_v5_hd_blender.py'
+      - 'Scripts/acnh303_parasol_v5_hd_audit.py'
+      - '.github/workflows/acnh303-parasol-v5-hd.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow numpy
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-furniture-material-v5-policy-preview
+          run-id: 46359439456
+          github-token: ${{ github.token }}
+          path: artifacts/input
+      - name: Render HD preview
+        run: |
+          model=$(find artifacts/input -name FtrWherearenParasol_body0_legacy_orm_v5.glb)
+          test -f "$model"
+          blender -b -t 4 --python-exit-code 1 --python Scripts/acnh303_parasol_v5_hd_blender.py -- --candidate "$(dirname "$model")" --out artifacts/hd
+      - run: python Scripts/acnh303_parasol_v5_hd_audit.py --root artifacts/hd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-parasol-v5-hd-ao-comparison
+          path: artifacts/hd/
+          if-no-files-found: warn
