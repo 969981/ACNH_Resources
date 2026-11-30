@@ -63,8 +63,9 @@ def main(root,placement,out):
             n,b=found[0];r["source"][group]={"path":n,"sha256":sha(b),"size":len(b)}
             try:r["raw"][group]=parse(b)
             except Exception as e:errors.append([npc,group,type(e).__name__,str(e),b[:64].hex()]);continue
-        rr=r["raw"].get("NpcRoom")
-        if not isinstance(rr,dict) or not isinstance(rr.get(F),list):rooms.append(r);continue
+        rr=r["raw"].get("NpcRoom",{}).get("13eeef03")
+        if not isinstance(rr,dict) or not isinstance(rr.get(F),list):
+            errors.append([npc,"NpcRoom","missing_native_root_or_furniture_list"]);rooms.append(r);continue
         for i,a in enumerate(rr[F]):
             try:
                 packed=int(a[I][P])&0xffffffffffffffff;ident=packed&65535
