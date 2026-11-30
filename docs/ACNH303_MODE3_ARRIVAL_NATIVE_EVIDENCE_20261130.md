@@ -78,3 +78,22 @@ NextStep 是跨流程 action，不是专用抵达标志。图 terminal edge 不�
 | M3-10 | FieldBase | 同 epoch 前后 owner double-read、四域校验、只读对照旧 Heap；禁止未知即有效 |
 
 建议状态机将 network established、save backend ready、current field resolved、target identity matched、local controls ready 独立记录。任一缺失/歧义/epoch 变化返回 Unknown，不允许自动派送继续。当前无实机捕获，未闭合真实回调或岛屿身份，也没有重新验证本轮 opcode；不改变生产状态机。
+
+## 第二阶段：Arrival method artifact 回读与身份比较（2026-11-30）
+
+[Run 46435289552](https://github.com/969981/ACNH_Resources/actions/runs/46435289552) completed/success，job 141905530165 实际日志 hash selftest 8/8、focused vtable address points 4/4；[artifact 15385508771](https://github.com/969981/ACNH_Resources/actions/runs/46435289552/artifacts/15385508771) 实际下载 66786 bytes，SHA256 8225911d32d7e46909442a210485f557dc8768ab449d0807e4860bfa67ee4789 与 GitHub digest 相同。arrival_methods.json 三窗口分别 77、551、60 条 ARM64 指令。仍 callback_verified=false/runtime_verified=false，不提升至实机证据。
+
+|名称|address point VA|实质方法候选槽|VA|RVA|
+|---|---|---|---|---|
+|IsMyVillage|04973408|+30|010417E8|00F417E8|
+|NetDemoNextStep|04951EC8|+48|00D6FCA0|00C6FCA0|
+|NetIsDemoPlayer|049753D8|+30|01070090|00F70090|
+|NetEnterVillage|049521A0|+40|00D72184|00C72184|
+
+IsMyVillage 尾部 VA 010418FC BL RVA 02569430，01041900 MOV W8,#1，01041904 BIC W0,W8,W0，01041910 RET；无效索引 fallback 01041914 MOV W0,#1。即返回 1 & ~helper_result，而非直接返回身份比较值。EventFlow case 映射仍需确认。
+
+[辅助函数 C](../derived/3.0.3/ghidra12.2/c/94/02669430.c) blob efdd525f13ec88c87f014766ba4dcd36565875f0，已与 artifact 的 0x100 原始指令窗口前缀核对。helper 以玩家索引调用 VA 025830C0 获取记录 owner；读取 SaveDataMgr 根 RVA 05474040，mgr+453 bit0 选择 storage 首槽或 storage+130，再调用 vtable+38。比较双方记录首 u32；根据记录第二字段低 16 位是否为零，可能进一步比较 +4/+12 的两个 u64 和 +20 u32。存在 owner 缺失返回 false、玩家记录首 u32 为零返回 true 的分支，以及成对虚调用保护记录访问。不能把 helper 真值直接解释为已抵达、或把 storage+130 与 Mode3 storage+1A0 等同。尚未恢复 active FieldSystem owner，也未识别身份字段的原版类型名。不要记录原始身份值。
+
+NetDemoNextStep VA 00D6FCA0 完整窗口确认字符串解析：cSaveSuccess=0、cSaveFailed=1、cSaveDone=2、cStartArriveDemo=3、cArriveVisitor=4、cLeaveVisitor=5、cSeeOffVisitor=6。索引是内部 parser/dispatch index，不是网络 session 状态值。原生 BR 位于 RVA 00C70220，byte table RVA 04069C1C，基准 RVA 00C70224，目标=base+4*table[index]。目前旧 artifact 未含 table 原始字节，不能按代码布局猜测 case 到 handler 的对应关系。已观察若干 handler 访问 session+380、+3D0、+3E8；需先解析真实跳转表并追踪消费者才能命名。Action+F0、+B0 写入 1 的路径属于 action 本地字段，不能独立推导抵达成功。
+
+M3-011/012/015/017 增量：[扫描器 commit f0e9244](https://github.com/969981/ACNH_Resources/commit/f0e9244ecf1b76d400a947f6a7692a3fcb3cb98a) 添加 matched 原始七字节跳转表、直接 B/BL 调用者（selector/thread gate/constructor/cleanup/identity helper），以及全 text scalar unsigned-immediate STR 与 mgr+508..510 重叠候选。字段偏移相同不等于 owner 同一；尚未覆盖计算地址、pair/vector/atomic stores、间接调用及跨过程 provenance。新扫描器已提交，原版执行结果尚待回读。保持 production_eligible=false；不修改 SysBot 正式逻辑。
