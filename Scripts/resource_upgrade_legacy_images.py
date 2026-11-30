@@ -44,12 +44,13 @@ def gather(repo, reports):
     result=defaultdict(list)
     for path in reports:
         raw=path.read_bytes()
+        report_sha = digest(raw)
         for r in candidates(json.loads(raw)):
             if not r["source"].startswith(PREFIX):
                 raise ValueError("unexpected baseline source prefix")
             r["source"]=r["source"][len(PREFIX):]
             r["evidence"]=path.relative_to(repo).as_posix()
-            r["evidence_sha256"]=digest(raw)
+            r["evidence_sha256"]=report_sha
             result[r["source"]].append(r)
     return result
 
@@ -87,7 +88,8 @@ def verify(repo, rec, rows, output):
     png,meta,r=valid[0]
     if sha256(path)!=source_hash:
         raise ValueError("source changed during verification")
-    copy_checked(png,output/target,meta)
+    if output is not None:
+        copy_checked(png,output/target,meta)
     return {"source":rel,"status":"historical_png_reused","output":target,
             "source_sha256":source_hash,"bntx_sha256":bntx_hash,"png":meta,
             "native_name":name[:-4],"historical_evidence":r,
@@ -98,13 +100,17 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--repo",type=Path,required=True)
     p.add_argument("--romfs",type=Path,required=True)
-    p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--out",type=Path)
+    p.add_argument("--audit-only",action="store_true",help="Verify sources and PNGs without copying pixels")
     p.add_argument("--report",type=Path,required=True)
     p.add_argument("--evidence",type=Path,action="append")
     p.add_argument("--source",action="append")
     a=p.parse_args()
-    repo,root,out,report=(x.resolve() for x in (a.repo,a.romfs,a.out,a.report))
-    if any(x.is_relative_to(repo) or x.is_relative_to(root) for x in (out,report)) or report.exists():
+    if (a.out is None) == (not a.audit_only):
+        p.error("provide --out or --audit-only, not both")
+    repo,root,report=(x.resolve() for x in (a.repo,a.romfs,a.report))
+    out=a.out.resolve() if a.out else None
+    if any(x.is_relative_to(repo) or x.is_relative_to(root) for x in (out,report) if x is not None) or report.exists():
         p.error("output and new report must be outside original repository and RomFS")
     paths=a.evidence or sorted((repo/"assets/evidence/rom-items").glob("batch-*.json"))+sorted((repo/"assets/evidence/rom-villager").glob("batch-*.json"))+sorted((repo/"assets/evidence/rom-completeness/native-layout-batches").glob("*.json"))
     paths=[(repo/x).resolve() for x in paths]
@@ -123,7 +129,7 @@ def main():
             results.append({"source":rec[1],"status":"failed","error":str(e)[:500]})
     counts=dict(Counter(r["status"] for r in results))
     write_json(report,{"schema":1,"counts":counts,"partial":bool(a.source),
-                       "results":results,"historical_only":True,"current_decoder_equivalence_verified":False})
+                       "results":results,"audit_only":a.audit_only,"historical_only":True,"current_decoder_equivalence_verified":False})
     print(json.dumps(counts,sort_keys=True))
     return 1 if counts.get("failed",0) else 0
 

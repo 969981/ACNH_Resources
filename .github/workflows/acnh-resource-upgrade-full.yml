@@ -1,0 +1,68 @@
+name: ACNH upgrade unified audit and full historical inventory
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/resource_upgrade_pipeline.py'
+      - 'Scripts/test_resource_upgrade_pipeline.py'
+      - 'Scripts/resource_upgrade_legacy_images.py'
+      - '.github/workflows/acnh-resource-upgrade-full.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  queue-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: Scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s Scripts -p test_resource_upgrade_pipeline.py -v
+  historical-full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /assets/evidence/rom-items/batch-*.json
+            /assets/evidence/rom-villager/batch-*.json
+            /assets/evidence/rom-completeness/native-layout-batches/*.json
+            /assets/images/
+            /e10617820db06889e1638499478da0de_NCA/1/Model/Layout_FtrIcon_*.Nin_NX_NVN.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Model/Layout_ClosetIcon_*.Nin_NX_NVN.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Model/Layout_GardeningIcon_*.Nin_NX_NVN.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Model/Layout_NpcIcon_*.Nin_NX_NVN.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Model/Layout_NpcBromide_*.Nin_NX_NVN.zs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r Scripts/requirements-media.txt
+      - name: Revalidate every historical source without copying images
+        run: |
+          set +e
+          python Scripts/resource_upgrade_legacy_images.py --repo . --romfs e10617820db06889e1638499478da0de_NCA/1 --audit-only --report "$RUNNER_TEMP/historical-full.json"
+          status=$?
+          set -e
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads((Path(os.environ["RUNNER_TEMP"])/"historical-full.json").read_text())
+          assert len(r["results"])==32626, len(r["results"])
+          assert len({x["source"] for x in r["results"]})==32626
+          assert not r["partial"] and r["audit_only"]
+          print(r["counts"])
+          PY
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-full-source-audit
+          path: ${{ runner.temp }}/historical-full.json

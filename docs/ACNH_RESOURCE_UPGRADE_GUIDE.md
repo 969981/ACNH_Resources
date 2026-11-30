@@ -165,3 +165,16 @@ python Scripts/resource_upgrade_legacy_images.py --repo /path/to/ACNH_Resources 
 ```
 
 读取 rom-items batch、rom-villager batch 和 native-layout-batches 三类历史证据；原始源 SHA、实际 BNTX 单纹理及 BRTI 名、历史 PNG SHA/尺寸/CRC/完整像素逐项验收。已有 BNTX hash 的证据必须匹配；旧 item batch 未保存 BNTX hash，因此本轮重新抽取并记录。复用输出与当前 decoder fingerprint cache 分开，不将历史 PNG 冒充新版解码结果；源变化或缺失证据/PNG 明确标记 needs_decode，冲突及损坏标记 failed。支持 --evidence 和 --source 选择。历史输出不可覆盖原仓库或 RomFS；同一目录不适合并行写。专项 CI 先验证两个真实原版资源；未执行历史全量迁移，后续补齐其它历史证据 schema 与全量审计、统一 pipeline。
+
+## 10. V1.5 统一升级审计与全量历史图片审核
+
+历史工具增加 --audit-only，不复制 PNG 即可核验全量原版源和历史证据。报告明确 needs_decode 和 failed；完整 CI 目标五家族 32626 个不同原版源（32145+481，海报和照片道具属于 FtrIcon）。这不是实际成功复用数量，待 CI 验证。
+
+```sh
+python Scripts/resource_upgrade_legacy_images.py --repo REPO --romfs NEW --audit-only --report /tmp/history.json
+python Scripts/resource_upgrade_pipeline.py --old-romfs OLD --new-romfs NEW --old-version 3.0.3 --new-version NEW --historical-report /tmp/history.json --out /tmp/upgrade-NEW
+```
+
+输出 old/new-inventory、resource-diff、bcsv-schema-diff、item-record-diff（结构兼容时）、message-diff、image-queue 和 upgrade-manifest。历史报告可省略，此时所有新版本图片进入当前解码器/缓存队列；提供历史报告必须覆盖全部新版本图片且已复用项源 SHA 与新清单一致。历史失败单独 manual_review；不自动把错误图片当作可复用。队列包含新增/变化/未变源及删除列表；删除仅记录，不操作旧资源。统一入口当前仅审计和计划，不执行实际图片转换、SQLite 重建或发布；publication_ready 始终 false。用新目录运行，失败阶段写入 manifest，避免部分输出冒充完整。当前假设 RomFS 在运行期间不被修改。
+
+CI: [acnh-resource-upgrade-full.yml](../.github/workflows/acnh-resource-upgrade-full.yml)。合成队列测试和真实全量历史审计独立运行；报告作为 artifact，不改动原始素材。全量扫描的网络、磁盘和运行时间由 CI 实际结果确认。
