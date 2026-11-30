@@ -476,6 +476,90 @@ def run(root,out):
     (out/"arrival_state4_lifecycle.json").write_text(json.dumps(report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_STATE4_LIFECYCLE",json.dumps({"direct_callers":len(callers),"relocations":len(references),
         "table_address_candidates":len(table_refs),"progress_candidates":len(progress)}))
+    # Expand from individual slots to the surrounding original callback tables.
+    # A 16-byte record can be a member-function pointer with an adjustment word;
+    # do not assign ABI or exact boundaries from shape alone.
+    group_centers={"A":0x4a55ba8-BASE,"B":0x4a561c8-BASE,"C":0x4a56748-BASE}
+    def callback_record(q):
+        b=matched(q,16)
+        if b is None:return None
+        t=ptr(q)
+        return {"slot_va":va(q),"raw":b.hex(),"target_va":va(t) if t is not None else None,
+                "second_u64":hex(int.from_bytes(b[8:],"little")),
+                "second_relocation":rel.get(q+8),"code_target":t is not None and start<=t<end and t%4==0}
+    tables=[];ranges=[]
+    for label,center in group_centers.items():
+        lo=center;hi=center+16
+        # Limit the shape scan so adjacent arrays cannot silently absorb all data.
+        for direction in (-1,1):
+            for k in range(1,129):
+                q=center+direction*16*k;v=callback_record(q)
+                if v is None or not v["code_target"] or v["second_u64"]!="0x0" or v["second_relocation"]:break
+                if direction<0:lo=q
+                else:hi=q+16
+        ranges.append((label,lo,hi))
+        records=[callback_record(q) for q in range(lo,hi,16)]
+        tables.append({"name":label,"center_va":va(center),"shape_begin_va":va(lo),"shape_end_exclusive_va":va(hi),
+                       "shape_records":records,"boundary_before":callback_record(lo-16),
+                       "boundary_after":callback_record(hi),"scan_capped":lo==center-128*16 or hi==center+129*16})
+    # Include headers and every record address, not just the two setter slots.
+    lo=min(a for _,a,b in ranges)-0x100;hi=max(b for _,a,b in ranges)+0x100
+    def in_span(a):return isinstance(a,int) and lo<=a<hi
+    data_refs=[]
+    for q,rr in rel.items():
+        t=rr.get("addend")
+        if in_span(t) and ptr(q)==t:data_refs.append({"slot_va":va(q),"target_va":va(t),"relocation":rr})
+    alias_slots={int(x["slot_va"],16)-BASE for x in data_refs}
+    pages=set(range(lo&~4095,(hi+4095)&~4095,4096))|{x&~4095 for x in alias_slots}
+    code_refs=[];seen=set()
+    def note(site,a,kind):
+        if not(in_span(a) or a in alias_slots):return
+        key=(site,a,kind)
+        if key in seen:return
+        seen.add(key)
+        code_refs.append({"site_va":va(site),"address_va":va(a),"kind":kind,
+                          "relocated_target_va":va(ptr(a)) if a in alias_slots and ptr(a) is not None else None,
+                          "context":window(site-0x30,0xa0)})
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        site=start+k*4
+        a=adr_target(w,site);page=adrp_target(w,site)
+        if a is not None:note(site,a,"ADR")
+        if page not in pages:continue
+        # Conservative local reaching definitions through MOV/ADD/LDR.
+        regs={w&31:page}
+        for i in ins(site+4,0x80):
+            fw=int.from_bytes(i.bytes,"little");ad=add_imm(fw);ld=ldr_uimm(fw);new={}
+            if ad and ad["rn"] in regs:
+                a=regs[ad["rn"]]+ad["imm"];new[ad["rd"]]=a;note(i.address,a,"ADD")
+            if ld and ld["rn"] in regs:
+                a=regs[ld["rn"]]+ld["imm"];note(i.address,a,"LDR")
+                if fw&0xffc00000==0xf9400000 and a in alias_slots and ptr(a) is not None:new[ld["rt"]]=ptr(a)
+            if i.mnemonic=="mov" and len(i.operands)==2 and all(o.type==ARM64_OP_REG for o in i.operands):
+                d,s=[idx(i,o.reg) for o in i.operands]
+                if s in regs and d is not None:new[d]=regs[s]
+            if i.mnemonic in ("b","bl","blr","br","ret","cbz","cbnz","tbz","tbnz") or i.mnemonic.startswith("b."):break
+            try:
+                for rr in i.regs_access()[1]:regs.pop(idx(i,rr),None)
+            except Exception:break
+            regs.update(new)
+            if not regs:break
+    # Export unique neighboring method entries once. Windows may include adjacent functions.
+    targets=sorted({int(x["target_va"],16)-BASE for t in tables for x in t["shape_records"] if x and x["code_target"]})
+    method_entries=[{"va":va(t),"window":window(t,0x100)} for t in targets]
+    # Inspect candidate session initialization and root publication code for
+    # the table pointers or dynamic receiver. The wider windows are bounded.
+    owner_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in
+        (("session_init_candidate",0x1c41828,0x1000),("session_consumer",0x1c651dc,0xa00),
+         ("shared_pre_arrival_A",0x1c55bd0,0x210),("shared_pre_arrival_BC",0x1c55de0,0x180),
+         ("shared_after_arrival",0x1c557d0,0x1e4))]
+    table_report={"schema":"acnh303-arrival-table-shape-v1","tables":tables,
+                  "scan_range_va":[va(lo),va(hi)],"data_references":data_refs,
+                  "code_address_candidates":code_refs,"method_entries":method_entries,
+                  "owner_windows":owner_windows,"runtime_verified":False,
+                  "limits":"Contiguous same-shaped records are not proven array boundaries; adjacent arrays may merge. Local ADRP tracking omits control-flow and derived addresses; candidates are not runtime dispatch. No game code invocation."}
+    (out/"arrival_callback_tables.json").write_text(json.dumps(table_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CALLBACK_TABLES",json.dumps({"shapes":[[t["name"],t["shape_begin_va"],t["shape_end_exclusive_va"],len(t["shape_records"])] for t in tables],
+          "data_references":len(data_refs),"code_address_candidates":len(code_refs),"unique_methods":len(targets)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
