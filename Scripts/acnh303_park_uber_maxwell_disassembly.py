@@ -151,6 +151,54 @@ def predicate_candidates(data,info,bindings):
             k["comparison_reads_candidate_op_register"]=bool(c and (c["source_register"] in regs or c.get("source2_register") in regs))
     return {"fsetp_sites":comparisons,"kil_sites":kills,"cfg_verified":False,"predicate_reaching_definition_verified":False,"op_alpha_formula_verified":False}
 
+def branch_audit(data,info,predicates):
+    """Direct BRA edges and KIL entry guards; no inference of indirect control flow."""
+    words=[(p,struct.unpack_from("<Q",data,p)[0]) for p in range(info["instruction_offset"],info["end_exclusive"],8)
+           if (p-info["instruction_offset"])%32!=0]
+    addresses={p for p,w in words}
+    start=info["instruction_offset"]
+    compares={x["offset"]:x for x in predicates["fsetp_sites"]}
+    conditions=("false","lt","eq","le","gt","ne","ge","num","nan","ltu","equ","leu","gtu","neu","geu","true")
+    for p,w in words:
+        if p in compares:
+            compares[p]["comparison"]=conditions[(w>>48)&15]
+            compares[p]["boolean_operation"]=("and","or","xor","reserved")[(w>>45)&3]
+    branches=[]
+    for p,w in words:
+        if w&0xfff0000000000020!=0xe240000000000000:continue
+        rel=(w>>20)&0xffffff
+        if rel&0x800000:rel-=0x1000000
+        target=p+8+rel
+        resolved=target+8 if target in range(start,info["end_exclusive"],32) else target
+        require(resolved in addresses,"direct branch target outside instruction range")
+        guard=(w>>16)&15
+        candidates=[x for x in compares.values() if x["offset"]<p and (guard&7) in x["predicate_destinations"] and guard&7!=7]
+        branches.append({"offset":p,"target_raw":target,"target_instruction":resolved,
+                         "guard_raw":guard,"condition_code_raw":w&31,
+                         "nearest_fsetp_candidate":candidates[-1] if candidates else None})
+    leaders={words[0][0]}
+    leaders.update(x["target_instruction"] for x in branches)
+    for i,(p,w) in enumerate(words[:-1]):
+        if w&0xfff0000000000000 in (0xe240000000000000,0xe330000000000000,0xe300000000000000):
+            leaders.add(words[i+1][0])
+    leaders=sorted(leaders)
+    blocks=[]
+    for i,b in enumerate(leaders):
+        end=leaders[i+1] if i+1<len(leaders) else info["end_exclusive"]
+        seq=[p for p,w in words if b<=p<end]
+        if seq:blocks.append({"start":b,"last":seq[-1],"end_exclusive":end})
+    kills=[]
+    for k in predicates["kil_sites"]:
+        block=next(b for b in blocks if b["start"]<=k["offset"]<b["end_exclusive"])
+        previous=[b for b in blocks if b["end_exclusive"]==block["start"]]
+        incoming=[x for x in branches if x["target_instruction"]==block["start"]]
+        fallthrough=[x for x in branches if previous and x["offset"]==previous[0]["last"]]
+        kills.append({"kill_offset":k["offset"],"block":block,"direct_branch_entries":incoming,
+                      "previous_block_branch":fallthrough,
+                      "fallthrough_guard_is_inverse_only_if_branch_cc_true":True})
+    return {"direct_branches":branches,"basic_block_candidates":blocks,"kill_block_candidates":kills,
+            "indirect_and_reconvergence_edges_verified":False,"complete_cfg_verified":False}
+
 def compare_control_payloads(payloads):
     a,b=(payloads[p] for p in (1312,3568))
     require(len(a)==len(b)==2176,"control payload size")
@@ -213,14 +261,16 @@ def run(native,evidence,envydis,out):
         require(len(predicates["kil_sites"])==counts["kil"],"KIL decoder count mismatch")
         print("PARK_UBER_HANDLE_LINKS "+json.dumps({"program":program,**bindings},separators=(",",":")))
         print("PARK_UBER_PREDICATE_CANDIDATES "+json.dumps({"program":program,**predicates},separators=(",",":")))
+        flow=branch_audit(data,info,predicates)
+        print("PARK_UBER_DIRECT_BRANCHES "+json.dumps({"program":program,**flow},separators=(",",":")))
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
              "bytecode_sha256":sha(data),"control_sha256":sha(control),"assembly_sha256":sha(asm.encode("utf-8")),
              "assembly_line_count":len(lines),"mnemonic_counts":dict(sorted(counts.items())),
              "texture_and_control_line_indices":sample,
              "decoder_unknown_line_count":sum(bool(re.search(r"\bunknown\b|<unknown>|\?\?\?",line,re.I)) for line in lines),
-             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
+             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
         results.append(row)
-        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates")},separators=(",",":")))
+        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit")},separators=(",",":")))
     comparison=compare_control_payloads(payloads)
     print("PARK_UBER_CONTROL_DIFF "+json.dumps(comparison,separators=(",",":")))
     report={"control_payload_comparison":comparison,"schema":"acnh303-park-uber-maxwell-disassembly-v1","envytools_commit":ENVYTOOLS_COMMIT,
