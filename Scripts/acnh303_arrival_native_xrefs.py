@@ -413,6 +413,69 @@ def run(root,out):
         "relocations":len(wait_tables),"by_target":{n:{"direct":sum(x["name"]==n for x in wait_refs),
         "relocations":sum(x["name"]==n for x in wait_tables)} for n in wait_targets.values()},
         "setter_opcode_verified":True}))
+    # Focus on actual state-4 setter/predicate recovered in prior CI.
+    # No function invocations; inspect original code and relocation records only.
+    specs={"set3":0x1c599e0,"set4":0x1c59a40,"not4":0x1c59a4c,
+           "not3":0x1c59a1c,"set5_a":0x1c614ac,"set5_b":0x1c61a38,
+           "set5_c":0x1c635bc}
+    # Assert decoded semantics rather than trusting a guessed instruction word.
+    check=ins(specs["set4"],12)
+    if len(check)!=3 or check[0].mnemonic!="mov" or check[0].op_str!="w8, #4" or check[1].op_str!="w8, [x0, #0x3d0]" or check[2].mnemonic!="ret":
+        raise ValueError("state4 setter control drift")
+    target_names=defaultdict(list)
+    for label,a in specs.items():target_names[a].append(label)
+    callers=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        site=start+4*k;t=branch_target(w,site)
+        if t in target_names:
+            callers.append({"site_va":va(site),"target_va":va(t),"names":target_names[t],
+                            "context":window(site-0x30,0x70)})
+    references=[]
+    for q,rr in rel.items():
+        t=rr.get("addend")
+        if t in target_names and ptr(q)==t:
+            references.append({"slot_va":va(q),"target_va":va(t),"names":target_names[t],
+                               "relocation":rr,"nearby_slots":slots(q)})
+    # Recover nearby pointer-table references without treating proximity as proof.
+    watched={int(x["slot_va"],16)-BASE for x in references}
+    watched|={q for q,rr in rel.items() if rr.get("addend") in watched and ptr(q)==rr.get("addend")}
+    table_refs=[]
+    watched_pages={q&~4095 for q in watched}
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        site=start+4*k;page=adrp_target(w,site)
+        a=adr_target(w,site)
+        if a in watched:table_refs.append({"site_va":va(site),"address_va":va(a),"context":window(site-0x18,0x48)})
+        if page not in watched_pages:continue
+        for i in ins(site+4,0x18):
+            fw=int.from_bytes(i.bytes,"little");ad=add_imm(fw);ld=ldr_uimm(fw)
+            if ad and ad["rn"]==w&31:a=page+ad["imm"]
+            elif ld and ld["rn"]==w&31:a=page+ld["imm"]
+            else:a=None
+            if a in watched:table_refs.append({"site_va":va(site),"address_va":va(a),"context":window(site-0x18,0x48)})
+            if i.mnemonic in ("b","bl","blr","ret","br"):break
+    # Record neighboring field writes, preserving packed 64-bit values as hints.
+    progress=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        site=start+4*k
+        if not 0x1c40000<=site<0x1c80000:continue
+        for off,width,rt,rn,kind in store_candidates(w):
+            if off>=0x3dc or off+width<=0x3d0:continue
+            hint=imm_hint(site,rt)
+            fields={}
+            if hint and width>=4:
+                for f in (0x3d0,0x3d4,0x3d8):
+                    if off<=f and f+4<=off+width:fields[hex(f)]=(hint["value"]>>(8*(f-off)))&0xffffffff
+            progress.append({"site_va":va(site),"offset":hex(off),"width":width,
+                             "hint":hint,"covered_u32_hints":fields,
+                             "context":window(site-0x20,0x48)})
+    report={"schema":"acnh303-arrival-state4-lifecycle-v1","setter_control_verified":True,
+            "cluster":window(0x1c59980,0x140),"direct_callers":callers,
+            "relative_pointer_references":references,"table_address_candidates":table_refs,
+            "progress_store_candidates":progress,"runtime_verified":False,
+            "limits":"Direct branches and relocation entries do not prove runtime registration or receiver identity. Local MOV hints may omit MOVK/other paths; packed hints are not proven values. Offset matches may be other objects. No network commands or live writes."}
+    (out/"arrival_state4_lifecycle.json").write_text(json.dumps(report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_STATE4_LIFECYCLE",json.dumps({"direct_callers":len(callers),"relocations":len(references),
+        "table_address_candidates":len(table_refs),"progress_candidates":len(progress)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
