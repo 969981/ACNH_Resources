@@ -337,7 +337,20 @@ def decode_selected_float(p,w):
     cb={"kind":"constant_buffer","bank":(w>>34)&31,"byte_offset":word*4}
     a,b,c=reg((w>>8)&255),reg((w>>20)&255),reg((w>>39)&255)
     row={"offset":p,"destination":w&255,"guard_raw":(w>>16)&15,"saturate":bool(w&(1<<50))}
-    if w&0xff00000000000000==0x1e00000000000000:
+    if w&0xfff0000000000000==0x0100000000000000:
+        bits=(w>>20)&0xffffffff
+        value=struct.unpack("<f",struct.pack("<I",bits))[0]
+        row.update(mnemonic="mov32i",operands=[{"kind":"immediate32","bits":f"{bits:08x}",
+                   "float_value_candidate":value if value==value and abs(value)!=float("inf") else None}],
+                   component_mask_raw=(w>>12)&15,saturate=False)
+    elif w&0xfe80000000000000==0x3280000000000000:
+        bits=(((w>>20)&0x7ffff)|(((w>>56)&1)<<19))<<12
+        value=struct.unpack("<f",struct.pack("<I",bits))[0]
+        row.update(mnemonic="ffma_imm20",operands=[a,{"kind":"float_immediate","bits":f"{bits:08x}",
+                   "value":value if value==value and abs(value)!=float("inf") else None},c],
+                   negate_b=bool(w&(1<<48)),negate_c=bool(w&(1<<49)),
+                   flush_mode_raw=(w>>53)&3,rounding_raw=(w>>51)&3)
+    elif w&0xff00000000000000==0x1e00000000000000:
         bits=(w>>20)&0xffffffff
         value=struct.unpack("<f",struct.pack("<I",bits))[0]
         row.update(mnemonic="fmul32i",operands=[a,{"kind":"float_immediate","bits":f"{bits:08x}",
@@ -535,6 +548,14 @@ def local_register_interference(data,info,program):
         result["r30_unknown_lowbyte_candidates"]=[x for x in shared if x["kind"]=="unknown" and x["low_byte"]==30]
         writers=result["r30_decoded_writers"]
         if writers:result["r30_latest_to_first_input"]=interval(writers[-1]["offset"],7792,30)
+        # Look before the in-place LG2, retaining unknown low-byte hits as
+        # candidates rather than silently treating them as register writes.
+        prelog=[classify(p,w) for p,w in words.items() if p<7288]
+        prewriters=[x for x in prelog if 30 in x.get("writes",[])]
+        result["r30_prelog_decoded_writers"]=prewriters[-12:]
+        result["r30_prelog_unknown_lowbyte_candidates"]=[x for x in prelog if x["kind"]=="unknown" and x["low_byte"]==30][-12:]
+        if prewriters:result["r30_prelog_latest_interval"]=interval(prewriters[-1]["offset"],7288,30)
+        result["r30_log_to_input_resolved"]=all(result[k]["no_intervening_write_proved"] for k in ("r30_latest_to_first_input",))
         result["r30_between_exponent_inputs"]=interval(7792,7880,30)
         result["second_r8_to_rro"]=interval(7880,7928,8)
         second=[]
@@ -553,7 +574,8 @@ def local_register_interference(data,info,program):
                 if not x["offset"]<p<=8792:continue
                 d=decode_selected_float(p,w)
                 if d and {"kind":"register","register":reg} in d["operands"]:following.append(d)
-            result["second_ex2_output_uses"].append({"producer":x,"subsequent_reads_candidate":following})
+            result["second_ex2_output_uses"].append({"producer":x,"subsequent_reads_candidate":following,
+                "read_intervals":[interval(x["offset"],d["offset"],reg) for d in following]})
         result["emission_clamp_candidate"]={"upper_bound_bank":6,"upper_bound_offset":172,
             "first_selector_raw":7,"second_selector_raw":15,"lower_bound_register":255,
             "minmax_semantics_hardware_verified":False,"native_runtime_verified":False}
@@ -590,6 +612,22 @@ def emission_material_core(target,uniforms,interference,arithmetic,out):
     print("PARK_UBER_EMISSION_CORE "+json.dumps({"schema":record["schema"],"parameters":parameters,
         "verified_local_intervals":len(checks),"production_render_enabled":False,
         "second_ex2_consumer_count":len(interference["second_ex2_consumers"])},separators=(",",":")))
+
+def normal_material_core(target,bindings,normalization,interference,out,program):
+    """Persist checked local normalization evidence separately from preview policy."""
+    n=normalization["normalization"]
+    checks=interference["normalization_intervals"]
+    require(n["local_arithmetic_pattern_verified"] and len(checks)==9 and all(x["no_intervening_write_proved"] for x in checks),"normalization regression")
+    tex=next(x for x in bindings["material_rows"] if x["material_texture"].endswith("_Nrm"))
+    record={"schema":"acnh303-normal-material-core-v1","program":program,
+            "variation":target["variation_index"],"source_fragment_sha256":target["shader"]["fragment"]["bytecode_sha256"],
+            "texture_sampling_evidence":tex,"local_normalization":n,"verified_local_register_intervals":checks,
+            "texture_to_vector_reaching_definitions_verified":False,"tangent_basis_verified":False,
+            "normal_channel_remap_verified":False,"native_runtime_verified":False,"production_render_enabled":False}
+    (out/f"normal-material-core-v1-program-{program}.json").write_text(json.dumps(record,indent=2)+"\n","utf-8")
+    print("PARK_UBER_NORMAL_CORE "+json.dumps({"program":program,"sample_offset":tex["offset"],
+        "verified_local_intervals":len(checks),"selected_instructions":len(n["selected_instructions"]),
+        "production_render_enabled":False},separators=(",",":")))
 
 def compare_control_payloads(payloads):
     a,b=(payloads[p] for p in (1312,3568))
@@ -669,6 +707,7 @@ def run(native,evidence,envydis,out):
         print("PARK_UBER_NORMALIZATION_EMISSION "+json.dumps({"program":program,**norm_emi},separators=(",",":")))
         interference=local_register_interference(data,info,program)
         print("PARK_UBER_LOCAL_INTERFERENCE "+json.dumps({"program":program,**interference},separators=(",",":")))
+        normal_material_core(t,bindings,norm_emi,interference,out,program)
         if program==3568:emission_material_core(t,norm_emi,interference,arithmetic,out)
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
              "bytecode_sha256":sha(data),"control_sha256":sha(control),"assembly_sha256":sha(asm.encode("utf-8")),
