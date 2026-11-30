@@ -229,3 +229,11 @@ JoinGame 后六步原始方法窗口分析：
 6. 1C56068 为终止谓词，普通/备用分别调用281A000/281C3B0。实际读 [02930ce0.c](../derived/3.0.3/ghidra12.2/c/0c/02930ce0.c) blob d81edfdf9a96af84253c558714148fb5076ec7ab：检查全局门禁及请求对象字符串状态，更新请求对象+9C、+B8及+BC..CC，返回是否接纳。故末步成功不等于演出实际结束；原版末步会清全局对象+43C bit3，具体 root 与生命周期待证。
 
 新增扫描 [f00ee58](https://github.com/969981/ACNH_Resources/commit/f00ee58bbe47ba6e508677180b0e82c7521a9a3c)：对三个主表共18条后续记录、receiver publication、完成谓词GOT 04AB27F0 相对重定位、+43C scalar access候选及九个专项窗口建立独立 arrival_post_completion.json，含已知清除指令正向对照。偏移重合不是对象证明，扫描非穷尽；新CI结果待回读。保持 runtime_verified=false、production_eligible=false。
+
+## 第八阶段：MainField/CloudIsland 名称与共享过渡位
+
+[Run 46445413252](https://github.com/969981/ACNH_Resources/actions/runs/46445413252) completed/success；artifact 15389933556 实际下载1815383 bytes，本地复算 SHA256 f9c5d46cf38b5e3aaef4773e64fb1efb7a0fa99f948e8fbcfe8d6ec3ad67ecf5，与GitHub digest一致，16份JSON。arrival_demo_lifecycle.json 扫描39477个ASCII字符串，命中12处，0x6622BD46=MainField（7处）、0xDB5D97B8=CloudIsland（5处）。两名称与末步helper hash一致；名称匹配不独立证明完整注册关系或AA0枚举。GOT RVA 04AB27F0 经重定位指向 RVA 0546AA70，后者为动态owner指针槽。即 flags = U32(PTR(M+0546AA70)+43C)（只读研究表达式，NULL/对象变化必须视为未知）。原版 JoinGame step0 1C58D84 对该字段 OR 8，末步成功 1C5644C AND FFFFFFF7，均先读取同一个根并检查NULL。不能将bit3命名为全局输入锁。
+
+对实际 artifact 的1053条global_xrefs本地再筛选（其中200条为该根或GOT的地址形成/读取），要求连续 root load/ADD→dereference→CBZ（跳过store）→LDR W→ORR/AND同值寄存器→STR W 到同一receiver+43C，去重后67条：OR 0x10=24、OR 8=17、AND FFFFFFF7=7、OR 4=4、AND FFFFFFFB=7、OR 2=2、AND FFFFFFFD=6。此模式特意排除中间插入其他指令的路径（如1B753E4），不是全部writer。bit3置位17个、清除7个；清除RVA 1C56050/1C5644C/1C564A8/1C56634/1C566D0/1C63BD8/1C94990。全部是本地已认证指令窗口的保守模式匹配，不证明每条的完整函数/业务归属。偏移扫3161条候选（包含AB1及43C），不可当成owner已验证。
+
+六表终止回调原始地址再次对账：A/A_alt (cJoinGame) 1C56064/1C56068；B/B_alt、C/C_alt (Host/VisitorAccept) 1C56470/1C56474。后者1C564A8也清同一根bit3，因此bit3清除不能区分本机加入与接待访客。新增 [8e96cab](https://github.com/969981/ACNH_Resources/commit/8e96cab5ccd11d1147d726478694786193fa8d6f) 将保守连续模式集成 CI，两个JoinGame写入点为正向门禁，输出 arrival_rooted_transition_mask.json；真实CI结果尚待回读。仍未确认owner官方类型、实际活动场景身份及本地操作锁。保持 runtime_verified=false、production_eligible=false。
