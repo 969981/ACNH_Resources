@@ -1152,6 +1152,64 @@ def run(root,out):
     print("ARRIVAL_FIELD_QUERY_METHODS",json.dumps({"methods":len(query_methods),
         "enums":[{"name":t["name"],"count":t["count"],"resolved":sum(x["literal"] is not None for x in t["entries"])} for t in query_enums],
         "bridge_jump_raw":bridge_raw.hex()}))
+    # Authenticate exact query vptr writes and their execution slots.
+    query_specs=(("SystemCheckNowStage",0x105249c,0x1052560,0x48705c0,0xefcfe0,0x500),
+        ("StructureIsExistBridgeSlopeCurrentField",0x1077b70,0x1077c30,0x4870578,0xefcbe4,0x84),
+        ("PlayerCheckAI",0x1057a9c,0x1057b60,0x486cd70,0xea1450,0x160))
+    verified_queries=[]
+    for name,ctor,store,ap,method,size in query_specs:
+        if matched(store,4)!=bytes.fromhex("080000f9"):raise ValueError("query vptr store drift "+name)
+        formed=None
+        for i in ins(store-12,12):
+            w=int.from_bytes(i.bytes,"little");page=adrp_target(w,i.address);ad=add_imm(w)
+            if page is not None and w&31==8:formed=page
+            elif ad and ad["rd"]==8 and ad["rn"]==8 and formed is not None:formed+=ad["imm"]
+        if formed!=ap or ptr(ap+0x30)!=method:raise ValueError("query method drift "+name)
+        verified_queries.append({"name":name,"ctor_rva":hex(ctor),"store_rva":hex(store),
+          "vptr_rva":hex(ap),"method_rva":hex(method),"window":window(method,size)})
+    # Stage and AI descriptor enum tables: actual relocation-backed entries only.
+    def read_ascii(a):
+        b=bytearray()
+        for k in range(128):
+            x=matched(a+k,1)
+            if x is None:return None
+            if x==bytes(1):return b.decode("ascii",errors="replace")
+            b.extend(x)
+        return None
+    descriptor_tables=[]
+    for name,base,count in (("stage",0x48705f8+0x2d0,40),("player_ai",0x486cda8+0x138,11)):
+        entries=[]
+        for i in range(count):
+            a=base+i*8;t=ptr(a)
+            entries.append({"index":i,"slot_rva":hex(a),"target_rva":hex(t) if t is not None else None,
+                            "name":read_ascii(t) if t is not None else None})
+        descriptor_tables.append({"name":name,"entries":entries})
+    # CurrentField helper paths and FieldSystem singleton lifecycle.
+    field_specs=(("field_allocate",0x12628b8,0xdc),("field_init",0x1262994,0x700),
+        ("bridge_helper",0x2a61020,0x220),("slope_helper",0x2a61630,0x100),
+        ("field_geometry_consumer",0x1218f40,0x300),("field_consumer",0x1267c60,0x180))
+    field_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in field_specs]
+    # Collect scalar loads/stores to CurrentField slot and candidate publication
+    # sites.  Offset matches alone are not receiver proof.
+    field_root=0x509d040
+    field_aliases={q:rr.get("addend") for q,rr in rel.items() if rr.get("addend")==field_root and ptr(q)==field_root}
+    field_access=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+k*4
+        if w&0xffc00000 not in (0xf9400000,0xf9000000):continue
+        if ((w>>10)&0xfff)*8!=0x1f8:continue
+        field_access.append({"site_rva":hex(a),"kind":"load" if w&0xffc00000==0xf9400000 else "store",
+            "base":(w>>5)&31,"reg":w&31,"context":window(a-0x18,0x28) if 0x1200000<=a<0x1300000 else []})
+    result={"schema":"acnh303-current-field-methods-v1","queries":verified_queries,
+       "descriptor_tables":descriptor_tables,"field_root_rva":hex(field_root),
+       "field_root_aliases":[{"slot_rva":hex(q),"relocation":rel[q]} for q in sorted(field_aliases)],
+       "field_windows":field_windows,"slot_access_candidates":field_access,"runtime_verified":False,
+       "limits":"Bounded method windows; slot accesses are not receiver-proven. Stage and field presence do not establish unique island ownership. No calls or memory writes."}
+    (out/"arrival_current_field_methods.json").write_text(json.dumps(result,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CURRENT_FIELD_METHODS",json.dumps({"queries":len(verified_queries),
+         "stage_names":[x["name"] for x in descriptor_tables[0]["entries"]],
+         "ai_names":[x["name"] for x in descriptor_tables[1]["entries"]],
+         "field_aliases":len(field_aliases),"field_access_candidates":len(field_access)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
