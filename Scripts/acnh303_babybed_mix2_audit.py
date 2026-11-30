@@ -44,14 +44,63 @@ def layout(data):
 
 def classify(p,w):
     d=decode_selected_float(p,w)
-    if d:return {"kind":"decoded","writes":[d["destination"]],"instruction":d}
+    if d:return {"offset":p,"kind":"decoded_float","instruction":d,"writes":[d["destination"]] if d["destination"]!=255 else []}
+    if (w&0xff0000400000ff00==0xe00000000000ff00 or
+        w&0xff00004000000000==0xe000004000000000):
+        return {"offset":p,"kind":"ipa","writes":[w&255] if w&255!=255 else [],
+                "guard_raw":(w>>16)&15,"indexed":bool(w&(1<<38)),
+                "attribute_raw_fields":{"bits20_27":(w>>20)&255,"bits28_37":(w>>28)&1023,
+                                        "bits39_46":(w>>39)&255}}
+    # TEXS has two encoded destinations; conservatively account for both
+    # possible adjacent register pairs, without asserting channel ordering.
     if w&0xf600000000000000==0xd000000000000000:
-        return {"kind":"texs","writes":sorted({r for b in (w&255,(w>>28)&255) if b!=255 for r in (b,b+1) if r<255})}
-    if w&0xff0000400000ff00==0xe00000000000ff00 or w&0xff00004000000000==0xe000004000000000:
-        return {"kind":"ipa","writes":[w&255],"attribute_raw":{"bits20_27":(w>>20)&255,"bits28_37":(w>>28)&1023},"guard_raw":(w>>16)&15}
-    if w&0xfff0000000000000 in (0xe240000000000000,0xe290000000000000,0xe300000000000000,0xe330000000000000):
-        return {"kind":"control","writes":[]}
-    return {"kind":"unknown","writes":[],"opcode_high16":hex(w>>48)}
+        bases=(w&255,(w>>28)&255)
+        return {"offset":p,"kind":"texs","writes":sorted({r for b in bases if b!=255 for r in (b,b+1) if r<255}),
+                "destination_bases":list(bases),"guard_raw":(w>>16)&15,"conservative_pair_width":True}
+    if w&0xfff0000000000020==0xe290000000000000:
+        return {"offset":p,"kind":"ssy","writes":[],"control_flow":True}
+    # Conversion and integer multiply-add forms; restrict the classification
+    # to the observed opcodes and retain their unverified arithmetic semantics.
+    for value,mask,name in ((0x4cb8000000000000,0xfff8000000000000,"i2f"),
+                            (0x5cb0000000000000,0xfff8000000000000,"f2i"),
+                            (0x4e00000000000000,0xfe00000000000000,"xmad_cbuf"),
+                            (0x5b00000000000000,0xffc0000000000000,"xmad_reg")):
+        if w&mask==value:
+            return {"offset":p,"kind":name,"writes":[w&255] if w&255!=255 else [],"guard_raw":(w>>16)&15}
+    # Pinned gm107.c: classify destination width even when full arithmetic
+    # semantics are not yet needed. A b64 constant load writes two registers.
+    if w&0xfff8000000000000==0xef90000000000000:
+        size=(w>>48)&7;dst=w&255
+        if size<=5:
+            return {"offset":p,"kind":"constant_load","width_raw":size,
+                    "writes":[v for v in range(dst,dst+(2 if size==5 else 1)) if v<255]}
+    scalar_specs=((0x3820000000000000,0xfef8000000000000,"imnmx_imm"),
+                  (0x5c20000000000000,0xfff8000000000000,"imnmx"),
+                  (0x3848000000000000,0xfef8000000000000,"shl_imm"),
+                  (0x3828000000000000,0xfef8000000000000,"shr_imm"),
+                  (0x5c98000000000000,0xfff8000000000000,"mov_reg"),
+                  (0x1c00000000000000,0xfe80000000000000,"iadd32i"),
+                  (0x5800000000000000,0xff00000000000000,"fset"))
+    for value,mask,name in scalar_specs:
+        if w&mask==value:
+            return {"offset":p,"kind":name,"writes":[w&255] if w&255!=255 else [],
+                    "guard_raw":(w>>16)&15}
+    if w&0xfff0000000000000==0x5b60000000000000 or w&0xfef0000000000000==0x3660000000000000:
+        return {"offset":p,"kind":"isetp","writes":[]}
+    if w&0xfff0000000000000 in (0xe330000000000000,0xe300000000000000):
+        return {"offset":p,"kind":"kil" if w>>52==0xe33 else "exit","writes":[],
+                "guard_raw":(w>>16)&15,"control_flow":True}
+    if w&0xfff8000000000000==0xf0f8000000000000:
+        return {"offset":p,"kind":"sync","writes":[],"control_flow":True}
+    if w&0xfff0000000000020==0xe240000000000000:
+        return {"offset":p,"kind":"bra","writes":[],"control_flow":True}
+    if w&0xfff8000000000000==0xf0f0000000000000:
+        return {"offset":p,"kind":"depbar","writes":[]}
+    if (w&0xfff0000000000000 in (0x5bb0000000000000,0x4bb0000000000000) or
+        w&0xfef0000000000000==0x36b0000000000000):
+        return {"offset":p,"kind":"fsetp","writes":[]}
+    return {"offset":p,"kind":"unknown","opcode_high16":f"{w>>48:04x}","low_byte":w&255}
+
 def run(native,evidence,out):
     out.mkdir(parents=True,exist_ok=False)
     m=json.loads(evidence.read_text());require(m["schema"]=="acnh303-babybed-fragment-targets-v1","schema")
@@ -78,7 +127,7 @@ def run(native,evidence,out):
                 prior=[(p,x) for p,x in words.items() if p<offset and reg in x["writes"]]
                 last=prior[-1] if prior else None
                 coords.append({"register":reg,"latest_classified_writer":last,
-                    "intervening_unknown_or_control":[p for p,x in words.items() if last and last[0]<p<offset and x["kind"] in ("unknown","control")]})
+                    "intervening_unknown_or_control":[p for p,x in words.items() if last and last[0]<p<offset and (x["kind"]=="unknown" or x.get("control_flow",False))]})
             consumers=[]
             for c in s["candidate_component_registers"]:
                 reg=c["register"];barriers=[];reads=[];overwrite=None
@@ -90,9 +139,11 @@ def run(native,evidence,out):
                         reads.append({"instruction":d,"local_no_unknown_or_control":not barriers,"barriers":barriers.copy()})
                     if reg in x["writes"]:
                         overwrite={"offset":p,**x};break
-                    if x["kind"] in ("unknown","control"):barriers.append(p)
+                    if x["kind"]=="unknown" or x.get("control_flow",False):barriers.append(p)
                 consumers.append({"component":c["component"],"register":reg,"reads":reads,"first_classified_overwrite":overwrite})
             traces.append({"sample":s,"coordinate_candidates":coords,"consumer_candidates":consumers})
+        unknown=[{"offset":p,**x} for p,x in words.items() if x["kind"]=="unknown"]
+        print("BABYBED_OPCODE_COVERAGE "+json.dumps({"program":t["program_index"],"instructions":len(words),"unknown":unknown},separators=(",",":")))
         row={"program":t["program_index"],"variation":t["variation_index"],"materials":t["materials"],"fragment_sha256":sha(data),"layout":info,
              "texture_sites":bindings,"mix2_traces":traces,"native_runtime_verified":False}
         results.append(row)
