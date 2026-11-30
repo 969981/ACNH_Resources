@@ -261,3 +261,18 @@ JoinGame 后六步原始方法窗口分析：
 BridgeSlope query EFCBE4..EFCC68：读取query+D0的u32，>3直接返回1；BR在EFCC0C，表RVA406A470，基址EFCC10，4个u8 offset。代码调用RVA2A61020、2A61630且X0=0，返回按低位形成case0/1；具体索引映射需原始表字节。此为原版建筑存在性查询，不等于当前场景身份。
 
 新增 [ef1f1a1](https://github.com/969981/ACNH_Resources/commit/ef1f1a15a2e1a4653e750f79f3a9cb553a3b0af6)：校验3个主虚表执行槽，提取有界方法和直接分支；解码40+11个名称指针/NUL字符串及四项bridge跳表，增加2个helper窗口；产物 arrival_field_query_methods.json。并行新增actor专项和selector修复保留。新CI待回读；不修改生产机器人，runtime_verified=false、production_eligible=false。
+
+## 第十一阶段：51项原版参数恢复与 PlayerCheckAI 语义纠正
+
+[Run 46455528424](https://github.com/969981/ACNH_Resources/actions/runs/46455528424) success，artifact 15396886128 2555144 bytes，实际下载及独立复算 SHA256 4566f2ab143176aafd8979ed34c52d351783277f70d809ecc6d04c3cda99dac7 一致，21 JSON；FieldSystem root引用候选2026、selector上下文32/32、PlayerActor 14窗口、行为名称直接注册调用候选329。后者不是329种独立行为，也不是输入权限的证明。
+[Run 46455657678](https://github.com/969981/ACNH_Resources/actions/runs/46455657678) success，artifact 15396617223 2605100 bytes，实际下载复算 SHA256 e88c7b7d52c8075e0245635e875478a043388ae583530d00577fb18fbdff9b49 一致，22 JSON，arrival_field_query_methods.json 读取3方法、40/40 Stage、11/11 AI，bridge原始4字节 00 0B 04 08。
+
+Stage参数表索引0..39：cTalkingNpcHouse,cTalkingPlayerHouse,cTalkingPlayerEntranceRoom,cOtherPlayerHouse,cField,cAnyNpcHouse,cIdrTanukichi,cVisitPHouse,cVisitNPCHouse,cMuseumFish,cMuseumInsect,cMuseumFossil,cTailor,cMametubu,cMysteryTourIsland,cIdrOffice,cTitle,cPhotoStudioIsland,cCheckStageSymbol00,cCheckStageSymbol01,cMuseumArt,cPhotoStudio,cWherearenOffice,cWherearenNpcGarden,cIdrDream,cWherearenNpcRoom0,cWherearenNpcRoom1,cWherearenOffice1,cWherearenMainIsland,cWherearenEditFacility,cWherearenFacilityEntrance,cMuseumCafe,cKappeiIsland,cCloudIsland,cCloudIslandIndoor,cCloudIslandAll,cHotelRoom,cEditHotelRoom,cHotelEntrance,cCloudIslandTalkingPlayerHouse。原始 EFD100 BR，40项u16表RVA406A474、基址EFD104。末尾 EFE3A8 返回1、EFE3B0返回0；还存在EFE3D4..EFE408跳回主体的分支，不能以首个RET作为完整函数边界。参数索引不是实际场景编号。
+
+PlayerCheckAI 参数0..10：cGetDemo_PickupFullItem,cGetDemo_ScoopFullItem,cGetDemo_InsectFullItem,cGetDemo_FishFullItem,cGetDemo_DiveFishFullItem,cGetDemo_DiveFishCreatureFullItem,cGetDemo_DiveFishPlantsFullItem,cGetDemo_DiveFishPearlFullItem,cPickupFlower_FullItem,cPickupVegetable_FullItem,cPickupFtr_FullItem。全部是FullItem相关行为而非通用ControlReady。EA1564调用24581E0，然后按11项u8表406A2F4、基址EA158C跳转；普通相等分支 CSET NE，另有特殊范围检查，精确参数映射待新CI。NULL上下文返回0、索引>7返回1，不能视0为通用成功。
+
+实际读取 [025581e0.c](../derived/3.0.3/ghidra12.2/c/81/025581e0.c) blob 0e266a3b402dc196537ef284728b65301063f372；与原始窗口首部一致。先检查玩家索引/OnlineMachine有效参与记录，再从玩家句柄表VA054F5738所指对象+DE8+4*index读取u32句柄，GOT VA04BB27C0 对应的Actor管理器，按句柄高位选择记录并验证Actor+248 bit1未置位、+230完整句柄相等、线程/状态门禁和类型虚谓词；成功读取Actor+1D98（0x3B3*8）的u32，否则返回0xC。Actor+150低32位等于1是其中一项门禁，不可独立当作可操作。GOT目标及全helper原始窗口待新CI；没有确认本机玩家索引Getter，不能把0固定为本机。
+
+BridgeSlope 四项分派：case0→EFCC10（A）、case1→EFCC3C（B）、case2→EFCC20（A且B）、case3→EFCC30（A或B），满足条件时返回0，否则1。A/B分别读取 [02b61020.c](../derived/3.0.3/ghidra12.2/c/10/02b61020.c) blob f82c6fef196ddcf13ded4ea4cc9b2a24c0542c70 和 [02b61630.c](../derived/3.0.3/ghidra12.2/c/16/02b61630.c) blob 3093e2b00e92f3f4bd1b77439ea2afac974e8b84；原始指令对账，两者参数0均读取FieldSystem+1F8槽，经场景+148附属接口、+8取得结构目录，枚举时调用1260490，并分别安装不同回调描述符 RVA49A4B50/49A4BC8。实际读取 [01360490.c](../derived/3.0.3/ghidra12.2/c/04/01360490.c) blob 64c8a5edaf72a6f451247a585e847726a08bb235，取得结构记录、解析资源映射及坐标/类型；不证明唯一岛屿身份。两个helper可在场景为空时选静态备用接口，外部观察不可将无结构解释为未抵达。具体A/B桥/坡对应仍需回调体证实。
+
+新增 [d8d3410](https://github.com/969981/ACNH_Resources/commit/d8d341061008120242a79c463aaaf3a11c025a30)：认证40项Stage u16跳表和11项AI u8跳表，扩展Actor lookup及结构记录辅助窗口、GOT重定位，输出 arrival_query_dispatch.json。仅静态证据、不调用或写入游戏、不记录玩家身份值。CI待回读，runtime_verified=false、production_eligible=false。
