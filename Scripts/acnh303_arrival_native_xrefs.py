@@ -1377,6 +1377,74 @@ def run(root,out):
     print("ARRIVAL_FIELD_BACKEND_ASSOCIATION",json.dumps({"windows":len(field_backend_windows),
         "rooted_loads":sum(x["kind"]=="load" for x in rooted.values()),
         "rooted_stores":sum(x["kind"]=="store" for x in rooted.values())}))
+    # V2: follow bounded conditional branches and symbolic owner+offset
+    # address formation. A path is a candidate, not proven feasible.
+    root=0x509d040;got=0x4ab27a8;seeds={0x1218224}
+    for rec in scene_refs:
+        for item in rec["context"]:
+            pc=int(item["rva"],16);w=int.from_bytes(bytes.fromhex(item["bytes"]),"little")
+            if adrp_target(w,pc) in {root&~4095,got&~4095} or adr_target(w,pc) in {root,got}:seeds.add(pc)
+    from functools import lru_cache
+    @lru_cache(maxsize=65536)
+    def one_ins(pc):
+        a=ins(pc,4);return a[0] if a else None
+    found={};truncated=0
+    for seed in sorted(seeds):
+        stack=[(seed,{},0)];seen=set();budget=0
+        while stack and budget<256:
+            pc,regs,depth=stack.pop()
+            if not(start<=pc<end and abs(pc-seed)<=0x300 and depth<96):continue
+            sig=(pc,tuple(sorted(regs.items())))
+            if sig in seen:continue
+            seen.add(sig);budget+=1;i=one_ins(pc)
+            if i is None:continue
+            w=int.from_bytes(i.bytes,"little");rd=w&31;new={}
+            a=adr_target(w,pc);page=adrp_target(w,pc);ad=add_imm(w)
+            if a is not None:new[rd]=("address",a)
+            elif page is not None:new[rd]=("address",page)
+            elif ad and ad["rn"] in regs:
+                kind,v=regs[ad["rn"]];new[ad["rd"]]=(kind,v+ad["imm"])
+            op=w&0xffc00000
+            if op in (0xf9400000,0xf9000000):
+                rn=(w>>5)&31;off=((w>>10)&0xfff)*8
+                if rn in regs:
+                    kind,v=regs[rn];loc=v+off
+                    if op==0xf9400000 and kind=="address":
+                        if loc==got:new[rd]=("address",root)
+                        elif loc==root:new[rd]=("owner",0)
+                    if kind=="owner" and loc==0x1f8:
+                        access="load" if op==0xf9400000 else "store"
+                        key=(pc,access)
+                        found.setdefault(key,{"rva":hex(pc),"kind":access,"seed_rva":hex(seed),
+                            "base_offset":hex(v),"instruction_offset":hex(off),
+                            "zero_store":access=="store" and rd==31,"context":window(pc-0x20,0x50)})
+            if i.mnemonic=="mov" and len(i.operands)==2 and all(o.type==ARM64_OP_REG for o in i.operands):
+                d,s=[idx(i,o.reg) for o in i.operands]
+                if d is not None and s in regs:new[d]=regs[s]
+            if i.mnemonic in ("ret","br","blr","bl"):continue
+            after=dict(regs)
+            try:
+                for rr in i.regs_access()[1]:after.pop(idx(i,rr),None)
+            except Exception:continue
+            after.update(new)
+            after.pop(31,None)
+            cond=i.mnemonic.startswith("b.") or i.mnemonic in ("cbz","cbnz","tbz","tbnz")
+            if cond or i.mnemonic=="b":
+                try:target=int(i.op_str.rsplit("#",1)[-1],0)
+                except ValueError:continue
+                stack.append((target,after,depth+1))
+                if cond:stack.append((pc+4,after,depth+1))
+            elif after or pc==seed:stack.append((pc+4,after,depth+1))
+        if stack:truncated+=1
+    if (0x1218260,"load") not in found:raise ValueError("known CurrentField ADD+LDR positive control absent")
+    cfg_report={"schema":"acnh303-field-slot-bounded-path-v2","positive_control_rva":"0x1218260",
+        "positive_control_pass":True,"seeds":len(seeds),"budget_truncated_seeds":truncated,
+        "candidate_accesses":list(found.values()),"runtime_verified":False,"production_eligible":False,
+        "limits":"Bounded local path exploration without condition evaluation or cross-call propagation. Direct scalar accesses only; possible infeasible paths and missing writers. No game calls or writes."}
+    (out/"arrival_field_slot_paths.json").write_text(json.dumps(cfg_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_FIELD_SLOT_PATHS",json.dumps({"positive_control":True,"seeds":len(seeds),
+        "loads":sum(x["kind"]=="load" for x in found.values()),"stores":sum(x["kind"]=="store" for x in found.values()),
+        "budget_truncated":truncated}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
