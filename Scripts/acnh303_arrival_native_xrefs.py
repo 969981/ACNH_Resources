@@ -1061,7 +1061,7 @@ def run(root,out):
                  ("player_record_resolver",0x24830c0,0x400),("ownership_compare",0x2569430,0x160))
     scene_focus=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in scene_specs]
     scene_selectors=[{"site_rva":x["rva"],"context":window(int(x["rva"],16)-0x40,0xc0)}
-                       for x in callers if x["target"]=="backend_selector"]
+                       for x in mode_report["direct_callers"] if x["target"]=="backend_selector"]
     if len(scene_selectors)!=32:raise ValueError("backend selector caller count drift")
     scene_report={"schema":"acnh303-current-field-candidates-v1",
         "field_root_rva":hex(scene_root),"field_got_rva":hex(scene_got),
