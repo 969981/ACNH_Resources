@@ -1,0 +1,49 @@
+name: ACNH 3.0.3 Furniture Material V5 policy preview
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_furniture_material_v5_preview.py'
+      - '.github/workflows/acnh303-furniture-material-v5-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r Scripts/requirements-media.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-parasol-v41-color-alpha-candidate
+          run-id: 46348789986
+          github-token: ${{ github.token }}
+          path: artifacts/input
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-park-uber-key-table-v1
+          run-id: 46359130715
+          github-token: ${{ github.token }}
+          path: artifacts/evidence
+      - name: Generate evidence-bound V5 preview candidates
+        shell: bash
+        run: |
+          model=$(find artifacts/input -name FtrWherearenParasol_body0_material_v41_color_alpha_candidate.glb)
+          index=$(find artifacts/evidence -name furniture-material-core-v5-evidence-index.json)
+          test -f "$model"
+          test -f "$index"
+          python Scripts/acnh303_furniture_material_v5_preview.py --candidate "$(dirname "$model")" --evidence "$(dirname "$index")" --out artifacts/v5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-furniture-material-v5-policy-preview
+          path: artifacts/v5/
+          if-no-files-found: warn
