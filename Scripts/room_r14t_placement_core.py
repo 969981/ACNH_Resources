@@ -29,7 +29,7 @@ def independent_cells(w,d,rot,kind,sz):
     elif kind==6:return {(1,1),(1,2),(2,1),(2,2)} if sz==2 else set()
     else:return set()
     for _ in range(rot):
-        cells={(d-1-z,x) for x,z in cells};w,d=d,w
+        cells={(z,w-1-x) for x,z in cells};w,d=d,w
     return cells
 def main(root,enumdir,out):
     out.mkdir(parents=True,exist_ok=True)
