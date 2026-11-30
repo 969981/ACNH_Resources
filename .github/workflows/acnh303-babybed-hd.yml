@@ -1,0 +1,45 @@
+name: ACNH 3.0.3 Babybed fabric UV HD comparison
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_babybed_hd_blender.py'
+      - 'Scripts/acnh303_babybed_hd_audit.py'
+      - '.github/workflows/acnh303-babybed-hd.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow numpy
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-babybed-albedo-normal-preview-v1
+          run-id: 46407520662
+          github-token: ${{ github.token }}
+          path: artifacts/input
+      - name: Render HD preview
+        run: |
+          model=$(find artifacts/input -name FtrBabybed_b0_f0_fabric_uv0.glb)
+          test -f "$model"
+          blender -b -t 4 --python-exit-code 1 --python Scripts/acnh303_babybed_hd_blender.py -- --candidate "$(dirname "$model")" --out artifacts/hd
+      - run: python Scripts/acnh303_babybed_hd_audit.py --root artifacts/hd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-babybed-hd-uv-comparison-v1
+          path: artifacts/hd/
+          if-no-files-found: warn
