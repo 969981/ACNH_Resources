@@ -49,6 +49,11 @@ def decode(b,s):
             idx=ar["_i0"][:,0];ck(idx.min()>=smooth and idx.max()<len(mapping),"rigid index");delta=rawerr;out=np.einsum("nij,nj->ni",W[mapping[idx]],vh)[:,:3];basis="rigid_local_vertex_bounds"
         else:
             ck(bone<len(W),"shape bone");delta=rawerr;out=(vh@W[bone].T)[:,:3];basis="shape_bone_local_vertex_bounds"
+        # Some native AABBs include all declared bone slots, including zero weights.
+        # The skinning result itself still uses the original weights.
+        if skin>1 and delta>=.002 and idx.max()<smooth:
+            declared=np.einsum("nkij,nj->nki",inv[idx],vh)[:,:,:3]
+            delta=err(declared.reshape(-1,3),bb);basis="inverse_bind_declared_slot_union"
         ck(delta<.002 and np.isfinite(out).all(),"native bbox mismatch");n=name(u(p+8));sc.add_geometry(trimesh.Trimesh(vertices=out,faces=f,process=False),geom_name=n,node_name=n)
         rows.append({"shape":n,"triangles":len(f),"vertices":len(v),"skin_weight_count":skin,"raw_bbox_error":rawerr,"native_bbox_max_abs_error":delta,"bbox_validation_basis":basis,"rest_position_error":resterr,"native_height_verified":False})
     return sc,rows,resid
