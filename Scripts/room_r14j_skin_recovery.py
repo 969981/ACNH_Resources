@@ -36,8 +36,8 @@ def decode(b,s):
     W=[]
     for x in s["bones"]:
         M=np.eye(4);M[:3,:3]=Rotation.from_euler("xyz",x["rotation"][:3]).as_matrix()@np.diag(x["scale"]);M[:3,3]=x["position"];W.append(M if x["parent"]==-1 else W[x["parent"]]@M)
-    W=np.asarray(W);mapping=np.array(s["matrix_to_bone_indices"]);smooth=s["smooth_count"];inv=np.array([np.vstack([np.array(x["matrix3x4_row_major_raw_f32"]).reshape(3,4),[0,0,0,1]]) for x in s["inverse_model_matrices"]]);ck(len(inv)==smooth and len(mapping)==smooth+s["rigid_count"] and mapping.max()<len(W),"mapping")
-    resid=float(np.max(abs(W[mapping[:smooth]]@inv-np.eye(4))));ck(resid<1e-5,"inverse rest")
+    W=np.asarray(W);mapping=np.array(s["matrix_to_bone_indices"]);smooth=s["smooth_count"];inv=np.array([np.vstack([np.array(x["matrix3x4_row_major_raw_f32"]).reshape(3,4),[0,0,0,1]]) for x in s["inverse_model_matrices"]]).reshape(-1,4,4);ck(len(inv)==smooth and len(mapping)==smooth+s["rigid_count"] and mapping.max()<len(W),"mapping")
+    resid=float(np.max(abs(W[mapping[:smooth]]@inv-np.eye(4)))) if smooth else None;ck(resid is None or resid<1e-5,"inverse rest")
     def err(v,bb):return float(max(np.max(abs(v.min(0)-bb[:3]+bb[3:])),np.max(abs(v.max(0)-bb[:3]-bb[3:]))))
     rows=[];sc=trimesh.Scene()
     for i in range(h(m+0x6a)):
@@ -52,11 +52,15 @@ def decode(b,s):
         ck(delta<.002 and np.isfinite(out).all(),"native bbox mismatch");n=name(u(p+8));sc.add_geometry(trimesh.Trimesh(vertices=out,faces=f,process=False),geom_name=n,node_name=n)
         rows.append({"shape":n,"triangles":len(f),"vertices":len(v),"skin_weight_count":skin,"raw_bbox_error":rawerr,"native_bbox_max_abs_error":delta,"bbox_validation_basis":basis,"rest_position_error":resterr,"native_height_verified":False})
     return sc,rows,resid
+RIGID_NAMES=["FtrBeddesk","FtrBlockChest","FtrIronwoodChest","FtrIronwoodTableM","FtrOfficeCabinet","FtrOrientalChest","FtrRefrigeratorMini","FtrRobotarm","FtrSafebox","FtrServingcart","FtrVintageChest","FtrWoodenChest"]
 def main():
-    out=Path("room-r14j-output");out.mkdir(exist_ok=True);inv=inventory();rows=[]
-    for n in NAMES:
+    import argparse
+    p=argparse.ArgumentParser();p.add_argument("--rigid",action="store_true");a=p.parse_args()
+    names=RIGID_NAMES if a.rigid else NAMES
+    out=Path("room-r14k-output" if a.rigid else "room-r14j-output");out.mkdir(exist_ok=True);inv=inventory();rows=[]
+    for n in names:
         path=inv[n]["base"];raw=Path(path).read_bytes();blob=hashlib.sha1(("blob %d\0"%len(raw)).encode()+raw).hexdigest();ck(blob==subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip(),"Git blob")
         b,= [x["data"] for x in find_leaf(raw,path) if x["format"]=="bfres"];s=read_model_leaf(b,path);sc,rs,resid=decode(b,s);glb=out/(n+".glb");glb.write_bytes(sc.export(file_type="glb"));re=trimesh.load(glb,force="scene",process=False);ck(sum(len(x.faces) for x in re.geometry.values())==sum(x["triangles"] for x in rs) and np.max(abs(sc.bounds-re.bounds))<1e-5,"reload")
         rows.append({"model":n,"source_sha256":sha(raw),"source_git_blob":blob,"fres_sha256":sha(b),"glb_sha256":sha(glb.read_bytes()),"inverse_rest_max_error":resid,"shapes":rs,"runtime_verified":False,"native_height":None})
-    (out/"skin_report.json").write_text(json.dumps(rows,indent=2));summary={"models":len(rows),"shapes":sum(len(x["shapes"]) for x in rows),"triangles":sum(s["triangles"] for x in rows for s in x["shapes"]),"max_bbox_error":max(s["native_bbox_max_abs_error"] for x in rows for s in x["shapes"]),"native_height_verified":0};print("R14J",json.dumps(summary));ck(summary["models"]==4 and summary["shapes"]==18 and summary["triangles"]==4078,"known replay")
+    (out/"skin_report.json").write_text(json.dumps(rows,indent=2));summary={"models":len(rows),"shapes":sum(len(x["shapes"]) for x in rows),"triangles":sum(s["triangles"] for x in rows for s in x["shapes"]),"max_bbox_error":max(s["native_bbox_max_abs_error"] for x in rows for s in x["shapes"]),"native_height_verified":0};print("R14J",json.dumps(summary));ck(summary["models"]==len(names),"model count");ck(a.rigid or (summary["shapes"]==18 and summary["triangles"]==4078),"known replay")
 if __name__=="__main__":main()
