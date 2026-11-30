@@ -34,6 +34,27 @@ File.WriteAllText(Path.Combine(args[2],"option-dictionary.json"),JsonSerializer.
 Console.WriteLine($"PARK_UBER_DICTIONARY static={model.StaticOptions.Count} dynamic={model.DynamicOptions.Count} programs={model.Programs.Count} variations={model.BnshFile.Variations.Count} key_words={stride} missing_choice_value_arrays={dictionary.Count(d=>!d.raw_value_array_present)}");
 using var doc=JsonDocument.Parse(File.ReadAllText(args[1]));
 var reports=new List<object>();
+string? Hash(byte[]? value)=>value is null?null:Convert.ToHexString(SHA256.HashData(value)).ToLowerInvariant();
+object? Code(BnshFile.ShaderCode? code)=>code is null?null:new {bytecode_bytes=code.ByteCode?.Length,bytecode_sha256=Hash(code.ByteCode),control_bytes=code.ControlCode?.Length,control_sha256=Hash(code.ControlCode)};
+object? Reflection(BnshFile.ShaderReflectionData? r)=>r is null?null:new {
+    inputs=Enumerable.Range(0,r.Inputs.Count).Select(i=>new {name=r.Inputs.GetKey(i),slot=r.Inputs[i]?.Value}).ToArray(),
+    outputs=Enumerable.Range(0,r.Outputs.Count).Select(i=>new {name=r.Outputs.GetKey(i),slot=r.Outputs[i]?.Value}).ToArray(),
+    samplers=Enumerable.Range(0,r.Samplers.Count).Select(i=>new {name=r.Samplers.GetKey(i),slot=r.Samplers[i]?.Value}).ToArray(),
+    uniform_buffers=Enumerable.Range(0,r.UniformBuffers.Count).Select(i=>new {name=r.UniformBuffers.GetKey(i),slot=r.UniformBuffers[i]?.Value}).ToArray()
+};
+var programDetails=new Dictionary<int,object>();
+object InspectProgram(int p){
+    var prog=model.Programs[p];
+    if(prog.VariationIndex<0||prog.VariationIndex>=model.BnshFile.Variations.Count)throw new InvalidDataException("variation out of range");
+    var native=model.BnshFile.Variations[prog.VariationIndex].BinaryProgram;
+    return new {
+        program_index=p,variation_index=prog.VariationIndex,used_attribute_flags=prog.UsedAttributeFlags,
+        sampler_locations=prog.SamplerIndices.Select((loc,i)=>new {index=i,name=i<model.Samplers.Count?model.Samplers.GetKey(i):null,vertex=loc.VertexLocation,fragment=loc.FragmentLocation}).ToArray(),
+        uniform_locations=prog.UniformBlockIndices.Select((loc,i)=>new {index=i,name=i<model.UniformBlocks.Count?model.UniformBlocks.GetKey(i):null,vertex=loc.VertexLocation,fragment=loc.FragmentLocation}).ToArray(),
+        vertex=Code(native.VertexShader),fragment=Code(native.FragmentShader),
+        vertex_reflection=Reflection(native.VertexShaderReflection),fragment_reflection=Reflection(native.FragmentShaderReflection)
+    };
+}
 foreach(var mat in doc.RootElement.GetProperty("materials").EnumerateArray()){
     var name=mat.GetProperty("name").GetString()!;
     var opts=mat.GetProperty("sections").GetProperty("shader_assign").GetProperty("options").EnumerateArray()
@@ -58,6 +79,18 @@ foreach(var mat in doc.RootElement.GetProperty("materials").EnumerateArray()){
     var ctx=descriptors.Where(d=>context.ContainsKey(d.option.Name)&&!opts.ContainsKey(d.option.Name)).ToArray();
     var contextInvalid=ctx.Where(d=>d.option.Choices.GetIndex(context[d.option.Name])<0).Select(d=>d.option.Name).ToArray();
     var contextMatches=contextInvalid.Length>0?Array.Empty<int>():providedMatches.Where(p=>ctx.All(d=>d.option.GetChoiceIndex(model.KeyTable[p*stride+d.index])==d.option.Choices.GetIndex(context[d.option.Name]))).ToArray();
+    // Audit exact mismatches by option, not bit distance. Never promote nearest programs.
+    var staticConstraints=known.Where(d=>!d.dynamic && d.option.Choices.GetIndex(opts[d.option.Name])>=0)
+        .Select(d=>(d.index,d.option,choice:d.option.Choices.GetIndex(opts[d.option.Name]))).ToArray();
+    var distances=Enumerable.Range(0,model.Programs.Count).Select(p=>(p,distance:staticConstraints.Count(c=>c.option.GetChoiceIndex(model.KeyTable[p*stride+c.index])!=c.choice))).ToArray();
+    int minDistance=distances.Min(x=>x.distance);
+    var nearest=distances.Where(x=>x.distance==minDistance).Select(x=>x.p).ToArray();
+    var mismatchGroups=nearest.Select(p=>new {program_index=p, differences=staticConstraints.Select(c=>{
+        int actual=c.option.GetChoiceIndex(model.KeyTable[p*stride+c.index]);
+        return new {name=c.option.Name,expected=opts[c.option.Name],actual_index=actual,actual=actual>=0&&actual<c.option.Choices.Count?c.option.Choices.GetKey(actual):null,mismatch=actual!=c.choice};
+    }).Where(x=>x.mismatch).ToArray()}).ToArray();
+    foreach(int p in contextMatches)if(!programDetails.ContainsKey(p))programDetails[p]=InspectProgram(p);
+    Console.WriteLine("PARK_UBER_DISTANCE "+JsonSerializer.Serialize(new {material=name,min_distance=minDistance,nearest_count=nearest.Length,nearest_sample=mismatchGroups.Take(4)}));
     var matches=contextMatches.Select(p=>{
         var prog=model.Programs[p];
         return new {program_index=p,variation_index=prog.VariationIndex,variation_in_bounds=prog.VariationIndex>=0&&prog.VariationIndex<model.BnshFile.Variations.Count,
@@ -69,8 +102,14 @@ foreach(var mat in doc.RootElement.GetProperty("materials").EnumerateArray()){
     }).ToArray();
     reports.Add(new {material=name,provided_count=opts.Count,recognized_count=known.Length,unknown_options=unknown,invalid_choices=invalid,missing_options=missing,
         static_match_count=staticMatches.Count,provided_match_count=providedMatches.Count,provided_program_indices=providedMatches,
-        reference_context=context,context_invalid=contextInvalid,context_match_count=matches.Length,context_candidates=matches});
+        reference_context=context,context_invalid=contextInvalid,context_match_count=matches.Length,context_candidates=matches,minimum_static_option_distance=minDistance,nearest_programs_diagnostic=mismatchGroups});
     Console.WriteLine("PARK_UBER_MATCH "+JsonSerializer.Serialize(new {material=name,recognized=known.Length,unknown=unknown.Length,invalid=invalid.Length,missing=missing.Length,static_matches=staticMatches.Count,provided_matches=providedMatches.Count,context_matches=matches.Length,program_sample=matches.Take(8).Select(x=>new {x.program_index,x.variation_index,x.variation_in_bounds})}));
 }
+File.WriteAllText(Path.Combine(args[2],"program-bindings.json"),JsonSerializer.Serialize(programDetails.Values,json));
+File.WriteAllText(Path.Combine(args[2],"uniform-blocks.json"),JsonSerializer.Serialize(Enumerable.Range(0,model.UniformBlocks.Count).Select(i=>{
+    var block=model.UniformBlocks[i];return new {name=model.UniformBlocks.GetKey(i),index=block.Index,size=block.Size,type=block.Type.ToString(),
+        uniforms=Enumerable.Range(0,block.Uniforms.Count).Select(j=>new {name=block.Uniforms.GetKey(j),index=block.Uniforms[j].Index,data_offset=block.Uniforms[j].DataOffset,block_index=block.Uniforms[j].BlockIndex}).ToArray()};
+}),json));
+Console.WriteLine("PARK_UBER_BINDINGS "+JsonSerializer.Serialize(new {program_count=programDetails.Count,uniform_blocks=model.UniformBlocks.Count,samplers=model.Samplers.Count,attributes=model.Attributes.Count}));
 File.WriteAllText(Path.Combine(args[2],"manifest.json"),JsonSerializer.Serialize(new {schema="acnh303-park-uber-key-table-v1",library_commit="2e4bcd1a8ad902b42f2136c2bc26609fa4a3be68",archive_sha256=digest,archive_name=archive.Name,models,static_options=model.StaticOptions.Count,dynamic_options=model.DynamicOptions.Count,programs=model.Programs.Count,variations=model.BnshFile.Variations.Count,static_key_words=model.StaticKeyLength,dynamic_key_words=model.DynamicKeyLength,missing_choice_value_arrays=dictionary.Count(d=>!d.raw_value_array_present),materials=reports,native_runtime_verified=false,channel_semantics_verified=false},json));
 Console.WriteLine($"PARK_UBER_DICTIONARY static={model.StaticOptions.Count} dynamic={model.DynamicOptions.Count} programs={model.Programs.Count} variations={model.BnshFile.Variations.Count} key_words={stride}");
