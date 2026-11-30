@@ -13,7 +13,7 @@ def q(b,o):return unpack(b,"Q",o)
 def name(b,p):
     n=h(b,p);assert 0<n<256 and p+2+n<len(b) and b[p+2+n]==0
     return b[p+2:p+2+n].decode("utf8")
-FORMATS={0x0b06:(4,0,"RGBA8","RGBA"),0x1a06:(8,1,"BC1","RGBA"),0x1a01:(8,1,"BC1","RGBA"),0x1d01:(8,4,"BC4","L"),0x1e01:(16,5,"BC5","RGB"),0x1e02:(16,5,"BC5S","RGB"),0x2001:(16,7,"BC7","RGBA")}
+FORMATS={0x0201:(1,0,"R8","L"),0x0b06:(4,0,"RGBA8","RGBA"),0x1a06:(8,1,"BC1","RGBA"),0x1a01:(8,1,"BC1","RGBA"),0x1d01:(8,4,"BC4","L"),0x1e01:(16,5,"BC5","RGB"),0x1e02:(16,5,"BC5S","RGB"),0x2001:(16,7,"BC7","RGBA")}
 def decode_bntx(b):
     assert b[:4]==b"BNTX" and u(b,0x1c)==len(b) and b[0x20:0x24]==b"NX  "
     n=u(b,0x24);tab=q(b,0x28);assert 0<n<=4096 and tab+n*8<=len(b)
