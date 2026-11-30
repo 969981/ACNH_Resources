@@ -114,3 +114,14 @@ python Scripts/resource_upgrade_inventory.py diff --old /tmp/old.json --new /tmp
 验收建议：按家族统计 source/decoded/failed、PNG SHA/CRC、重复及孤儿资源；检查每个新 item ID 的 locale 记录和候选/缺失状态、每个 NPC 的图像家族、主外键及源文件 hash；无声跳过、假占位、未经确认的同名替代都应失败或进入明确的待核查清单。
 
 本手册整合既有证据和工具，不声称此次重新转换所有原版素材，也不声称未来版本的固定路径脚本已完成参数化。
+
+## 6. BCSV 结构差异专项（V1.1）
+
+```sh
+python Scripts/resource_upgrade_bcsv.py --old-romfs /path/to/old/romfs --new-romfs /path/to/new/romfs --out /tmp/bcsv-schema-diff.json
+python -m unittest discover -s Scripts -p test_resource_upgrade.py -v
+```
+
+按相对表路径、CRC32 字段哈希、顺序、偏移、推断宽度、记录长度和数量比较，输出新增/删除表、新增/删除字段、字段变化及内容变化。行数变化而字段结构不变归入 content_changed。schema_changed 必须人工核对下游字段映射。BCSV 不编码业务类型，width_hint 不能当作类型证明；重复哈希、非法偏移、截断等直接失败，不输出假成功。此工具只检查结构，不证明字段语义或逐条记录的业务变化。
+
+专项 CI：[acnh-resource-upgrade.yml](../.github/workflows/acnh-resource-upgrade.yml)，Windows/Linux × Python 3.11/3.13 合成回归，另有三个 3.0.3 原版 BCSV 与既有解析器对照。未来版本必须以实际新 RomFS 运行并审核报告，不能把合成测试当作新版本真实验收。

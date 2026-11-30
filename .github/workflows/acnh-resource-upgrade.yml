@@ -1,0 +1,69 @@
+name: ACNH resource upgrade regression
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/resource_upgrade_*.py'
+      - 'Scripts/test_resource_upgrade.py'
+      - 'Scripts/acnh_formats.py'
+      - '.github/workflows/acnh-resource-upgrade.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.13']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/resource_upgrade_inventory.py
+            /Scripts/resource_upgrade_bcsv.py
+            /Scripts/test_resource_upgrade.py
+            /Scripts/acnh_formats.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s Scripts -p test_resource_upgrade.py -v
+  original-bcsv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/resource_upgrade_bcsv.py
+            /Scripts/acnh_formats.py
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemKind.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/NmlNpcParam.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inspect original headers and compare against current parser
+        run: |
+          PYTHONPATH=Scripts python - <<'PY'
+          from pathlib import Path
+          from resource_upgrade_bcsv import inspect, compare
+          from acnh_formats import parse_bcsv
+          root = Path("e10617820db06889e1638499478da0de_NCA/1/Bcsv")
+          for name, rows in [("ItemParam", 11178), ("ItemKind", 189), ("NmlNpcParam", 417)]:
+              path = root / (name + ".bcsv")
+              s = inspect(path)
+              meta, _ = parse_bcsv(path.read_bytes())
+              assert s["row_count"] == rows == meta["row_count"]
+              assert s["row_size"] == meta["row_size"]
+              assert s["column_count"] == meta["column_count"]
+              assert [(f["hash"], f["offset"], f["width_hint"]) for f in s["fields"]] == [(f["crc32"], f["offset"], f["width_hint"]) for f in meta["columns"]]
+              assert compare(s, s)["status"] == "unchanged"
+              if name == "ItemParam":
+                  assert s["column_count"] == 107 and s["row_size"] == 548
+              print(name, s["row_count"], s["column_count"], s["sha256"])
+          PY
