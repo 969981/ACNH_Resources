@@ -1,0 +1,35 @@
+name: ACNH 3.0.3 Parasol native BRTI surface format audit
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_parasol_texture_format_audit.py'
+      - '.github/workflows/acnh303-parasol-texture-format-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/1/Model/FtrWherearenParasol.Nin_NX_NVN.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Model/FtrWherearenParasolReBody0.Nin_NX_NVN.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Model/FtrWherearenParasolReBody1.Nin_NX_NVN.zs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install zstandard==0.23.0
+      - run: python Scripts/acnh303_parasol_texture_format_audit.py --root . --out artifacts/parasol-format
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-parasol-brti-format-audit-v1
+          path: artifacts/parasol-format/
+          if-no-files-found: error
