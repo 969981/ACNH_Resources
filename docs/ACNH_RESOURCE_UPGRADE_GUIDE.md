@@ -138,3 +138,18 @@ python Scripts/resource_upgrade_msbt.py --old-romfs OLD --new-romfs NEW --out me
 - BCSV 使用已验证的 unsigned little-endian 主键 CRC32；ItemParam 为 54706054。字段结构变化时拒绝自动记录比较；重复键或缺键直接报错。行排序单独报告；首四字节为行 bookkeeping 不计入 payload 差异。新增/删除 ID 和变化字段的原始 hex 独立保存。其他表必须先证明主键与宽度，不能套用 ItemParam 主键。
 - MSBT 以 archive/member/label 为身份，同一 TXT2 index 的多个 alias 保留；比较原始 TXT2 字节区间 SHA 而非有损 Unicode 转换，保留控制码差异检测。Index 移动、无标签记录、其它 section 和新增/删除 member 分开。原始区间可能包括终止符或 padding，raw_span_changed 不等价于实际显示文本变化；报告不直接输出游戏文本。未变化包以 SHA 跳过。支持 Message 下所有 *.sarc.zs，不含 App.msbp。
 - 新增 10 项合成测试，以及 11178 个原版道具主键、14 个 String 包/1862 MSBT 的真实自比较 CI；实际跨版本验收仍需新版本 RomFS。
+
+## 8. V1.3 原版图片跨版本增量转换与缓存
+
+V1.2 #46445399252 六个 job 全部通过。新增独立入口，不修改原有历史专项的 NCA 路径或输出。先从已有 3.0.3 RomFS 建立缓存，再用新版本 RomFS 和相同工具运行：
+
+```sh
+python Scripts/resource_upgrade_images.py --romfs OLD --wimgt /path/to/wimgt --cache cache --out png/3.0.3 --report images-303.json
+python Scripts/resource_upgrade_images.py --romfs NEW --wimgt /path/to/wimgt --cache cache --out png/NEW --report images-new.json
+```
+
+五个 Layout 家族按原版相对路径发现，FtrIcon 包含海报和照片道具；分家族输出，杜绝同名跨家族覆盖。严格仅接受单 BNTX、单 BRTI 且名称精确匹配。多纹理、错误名称或无 BNTX 失败，需单独研究；不生成占位图。支持 --source 精确选择和 --limit 试运行，报告标记 partial；全量扫描不代表所有 UI 动态合成。输出目录按版本隔离，不自动删除旧资源。缓存命中必须重新核验 PNG SHA、CRC、完整像素。缓存命名空间绑定 wimgt 二进制 SHA、相关脚本 SHA、Python/平台/依赖版本；外部动态库变化需另行控制。缓存应由可信本地流程维护，非对抗性签名证明。
+
+缓存层 1：原始 .zs SHA→来源索引，未变化则跳过解压与转换。缓存层 2：BNTX SHA→PNG，外层压缩容器变更但 BNTX 完全一致则跳过纹理解码。PNG 相同不表示所有原始源语义相同。旧 R73 已有 PNG 还未导入此缓存，首次建立可能需要全量解码；不要将历史 PNG 直接当作新缓存。现阶段只支持单进程使用同一缓存；后续再做并行、锁和旧证据迁移。
+
+专项 CI [acnh-resource-upgrade-images.yml](../.github/workflows/acnh-resource-upgrade-images.yml)：Windows/Linux 7 项合成回归、真实 3 个原版源冷启动/换目录缓存命中。新版本尚未实际验证。
