@@ -1023,6 +1023,54 @@ def run(root,out):
                  "limits":"Factory hash records and linear vptr candidates do not establish query callback semantics. Stage type is not unique island identity; no game calls or memory writes."}
     (out/"arrival_current_field_queries.json").write_text(json.dumps(field_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_CURRENT_FIELD_QUERIES",json.dumps({"factories":[[f["name"],f["constructor_va"],len(f["vtable_store_candidates"])] for f in field_factories]}))
+    # Distinguish requested-scene directory from SaveDataMgr selection.
+    scene_got=0x4ab27a8
+    scene_root=ptr(scene_got)
+    if scene_root!=0x509d040:raise ValueError("FieldSystem GOT alias drift")
+    scene_aliases={q for q,rr in rel.items() if rr.get("addend")==scene_root and ptr(q)==scene_root}
+    scene_watch=scene_aliases|{scene_root}
+    scene_pages={q&~4095 for q in scene_watch}
+    scene_refs=[];scene_seen=set()
+    def note_scene(site,addr,kind):
+        if addr not in scene_watch or (site,addr,kind) in scene_seen:return
+        scene_seen.add((site,addr,kind))
+        scene_refs.append({"rva":hex(site),"address_rva":hex(addr),"kind":kind,
+            "alias":addr in scene_aliases,"context":window(site-0x18,0x60)})
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        pc=start+k*4
+        a=adr_target(w,pc);p=adrp_target(w,pc)
+        if a is not None:note_scene(pc,a,"ADR")
+        if p not in scene_pages:continue
+        regs={w&31:p}
+        for i in ins(pc+4,0x40):
+            fw=int.from_bytes(i.bytes,"little");ad=add_imm(fw);ld=ldr_uimm(fw);new={}
+            if ad and ad["rn"] in regs:
+                a=regs[ad["rn"]]+ad["imm"];new[ad["rd"]]=a;note_scene(i.address,a,"ADD")
+            if ld and ld["rn"] in regs:
+                a=regs[ld["rn"]]+ld["imm"];note_scene(i.address,a,"LDR")
+                if fw&0xffc00000==0xf9400000 and a in scene_aliases:new[ld["rt"]]=scene_root
+            if i.mnemonic in ("b","bl","blr","br","ret","cbz","cbnz","tbz","tbnz") or i.mnemonic.startswith("b."):break
+            try:
+                for rr in i.regs_access()[1]:regs.pop(idx(i,rr),None)
+            except Exception:break
+            regs.update(new)
+            if not regs:break
+    scene_specs=(("field_create",0x12628b8,0xdc),("field_destroy",0x1262770,0xe4),
+                 ("field_construct",0x1262994,0x4cc),("requested_scene_resolver",0x1950970,0x174),
+                 ("grid_consumer",0x11e5290,0x288),("save_backend_selector",0x2603058,0xe8),
+                 ("player_record_resolver",0x24830c0,0x400),("ownership_compare",0x2569430,0x160))
+    scene_focus=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in scene_specs]
+    scene_selectors=[{"site_rva":x["rva"],"context":window(int(x["rva"],16)-0x40,0xc0)}
+                       for x in callers if x["target"]=="backend_selector"]
+    if len(scene_selectors)!=32:raise ValueError("backend selector caller count drift")
+    scene_report={"schema":"acnh303-current-field-candidates-v1",
+        "field_root_rva":hex(scene_root),"field_got_rva":hex(scene_got),
+        "field_aliases":[hex(q) for q in sorted(scene_aliases)],"field_refs":scene_refs,
+        "focus":scene_focus,"selector_contexts":scene_selectors,
+        "runtime_verified":False,"limits":"Requested scene directory selection is not proof of active scene, identity, or control state. Local root tracking is not full CFG. No game calls or writes."}
+    (out/"arrival_current_field_candidates.json").write_text(json.dumps(scene_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CURRENT_FIELD",json.dumps({"root":hex(scene_root),"aliases":len(scene_aliases),
+        "refs":len(scene_refs),"selector_contexts":len(scene_selectors),"focus":len(scene_focus)}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
