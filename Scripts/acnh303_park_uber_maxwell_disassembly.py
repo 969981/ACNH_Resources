@@ -633,11 +633,38 @@ def local_register_interference(data,info,program):
         reg=d["operands"][1]["register"]
         pairs.append({"instruction":d,"other_input_trace":trace(reg,p),"sample_interval":interval(200,p,mix_r)})
     result["mix_r_ffma_pairs"]=pairs
+    for pair in pairs:
+        d=pair["instruction"]; tr=pair["other_input_trace"]
+        prev=tr["writer"]["instruction"]
+        require(prev["mnemonic"]=="fadd" and prev["operands"][1]==d["operands"][2]
+                and prev["negate_b"] and not prev["negate_a"] and not prev["absolute_a"]
+                and not prev["absolute_b"] and not prev["saturate"]
+                and not d["negate_b"] and not d["negate_c"] and not d["saturate"]
+                and prev["guard_raw"]==d["guard_raw"]==7,"Mix R lerp arithmetic")
+        pair["local_lerp_arithmetic_verified"]=tr["interval"]["no_intervening_write_proved"] and not tr["interval"]["control_flow_instructions"]
+        require(pair["local_lerp_arithmetic_verified"],"Mix R lerp producer lifetime")
+    result["mix_r_lerp_candidate"]={"expression":"F0 + Mix.R * (C - F0)",
+        "local_pairs_verified":sum(x["local_lerp_arithmetic_verified"] for x in pairs),
+        "sample_to_consumer_control_flow_verified":False,"metalness_semantics_candidate":True}
+
     # Match the scalar complementary terms and retain the upstream source of
     # the A/B consumer without assigning texture channel meaning by convention.
     result["mix_g_complement_candidates"]=[x for x in mix[1]["direct_arithmetic_reads"]
         if x["instruction"]["mnemonic"]=="fadd_imm20" and x["instruction"]["negate_a"]
         and x["instruction"]["operands"][1]["value"]==1.0]
+    # Discover consumers of the complement outputs up to first classified overwrite.
+    result["mix_g_complement_output_uses"]=[]
+    for row in result["mix_g_complement_candidates"]:
+        d=row["instruction"]; reg=d["destination"]; uses=[]; overwrite=None
+        for p,w in words.items():
+            if p<=d["offset"]:continue
+            entry=classify(p,w); ins=entry.get("instruction")
+            if ins and reg in regs_only(ins):
+                uses.append({"instruction":ins,"interval":interval(d["offset"],p,reg)})
+            if reg in entry.get("writes",[]):
+                overwrite=entry;break
+        result["mix_g_complement_output_uses"].append({"producer":d,"uses":uses[:16],
+            "total_reads":len(uses),"first_classified_overwrite":overwrite})
     result["mix_extra_channel_consumer_trace"]=[]
     for read in mix[2]["direct_arithmetic_reads"]:
         d=read["instruction"]
@@ -906,7 +933,8 @@ def run(native,evidence,envydis,out):
         mix_evidence={"schema":"acnh303-mix-material-core-v1","program":program,"variation":variation,
             "source_fragment_sha256":t["shader"]["fragment"]["bytecode_sha256"],"texture_sampling_evidence":mix,
             "sample_lifetimes":interference["mix_sample_lifetimes"],"parameter_offset_matches":mix_params,
-            "r_channel_ffma":interference["mix_r_ffma_pairs"],"g_channel_complement_candidates":interference["mix_g_complement_candidates"],
+            "r_channel_ffma":interference["mix_r_ffma_pairs"],"r_channel_lerp_candidate":interference["mix_r_lerp_candidate"],
+            "g_channel_complement_output_uses":interference["mix_g_complement_output_uses"],"g_channel_complement_candidates":interference["mix_g_complement_candidates"],
             "extra_channel_consumer_trace":interference["mix_extra_channel_consumer_trace"],"hardware_bank_mapping_verified":False,
             "channel_semantics_verified":False,"native_runtime_verified":False,"production_render_enabled":False}
         (out/f"mix-material-core-v1-program-{program}.json").write_text(json.dumps(mix_evidence,indent=2)+"\n","utf-8")
@@ -927,6 +955,23 @@ def run(native,evidence,envydis,out):
              "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"alpha_register_window":alpha_window,"emission_ffma_audit":emission_audit,"material_register_neighborhoods":neighborhoods,"selected_material_arithmetic":arithmetic,"normalization_emission_audit":norm_emi,"local_register_interference":interference,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
         results.append(row)
         print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit","alpha_register_window","emission_ffma_audit","material_register_neighborhoods","selected_material_arithmetic","normalization_emission_audit","local_register_interference")},separators=(",",":")))
+    # Integrate evidence by shader identity, never by guessed universal channels.
+    files=sorted(out.glob("*-material-core-v1*.json"))
+    require(len(files)==5,"expected five material evidence records")
+    cores=[]
+    for path in files:
+        record=json.loads(path.read_text("utf-8"))
+        program=record["program"]; target=targets[program]
+        require(record["source_fragment_sha256"]==target["shader"]["fragment"]["bytecode_sha256"],"core source hash mismatch")
+        require(record["variation"]==target["variation_index"],"core variation mismatch")
+        require(record["production_render_enabled"] is False and record["native_runtime_verified"] is False,"unverified production policy")
+        cores.append({"file":path.name,"sha256":sha(path.read_bytes()),"schema":record["schema"],"program":program,
+                      "variation":record["variation"],"material":target["material"],"source_fragment_sha256":record["source_fragment_sha256"]})
+    index={"schema":"acnh303-furniture-material-core-v5-evidence-index","cores":cores,
+           "coverage":{"materials":len(targets),"normal_cores":2,"mix_cores":2,"emission_cores":1},
+           "production_render_enabled":False,"native_runtime_verified":False,"universal_channel_mapping_verified":False}
+    (out/"furniture-material-core-v5-evidence-index.json").write_text(json.dumps(index,indent=2)+"\n","utf-8")
+    print("PARK_UBER_FURNITURE_MATERIAL_CORE "+json.dumps({"coverage":index["coverage"],"production_render_enabled":False},separators=(",",":")))
     comparison=compare_control_payloads(payloads)
     print("PARK_UBER_CONTROL_DIFF "+json.dumps(comparison,separators=(",",":")))
     report={"control_payload_comparison":comparison,"schema":"acnh303-park-uber-maxwell-disassembly-v1","envytools_commit":ENVYTOOLS_COMMIT,
