@@ -1,0 +1,2 @@
+# ADB-141C parasol texture pixel evidence
+Native source CI 46329124326 passed, 12 BRTI entries. Reuse existing repository checksum-checked wimgt converter and full PNG raster validation. Output indexed material textures only, preserve source hashes and dimension candidate sets. Equal-size textures are ambiguous; never assert BRTI index/name binding from converter order. No composite inventory icon generated. Independent read-only CI, no asset auto-commit. RC1 CI 46329875363 reached package build; release remains gated by completed package tests.
