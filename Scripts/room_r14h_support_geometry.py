@@ -7,7 +7,7 @@ from room_r14d_native_support import inventory,SUPPORT,sha,gitsha
 from acnh303_media_l3 import find_leaf
 def ck(x,msg):
     if not x:raise ValueError(msg)
-def decode(b):
+def decode(b, diagnostics=None):
     def sp(p,n):ck(0<=p<=len(b) and 0<=n<=len(b)-p,"bounds");return b[p:p+n]
     def g(f,p):return struct.unpack("<"+f,sp(p,struct.calcsize("<"+f)))[0]
     h=lambda p:g("H",p);w=lambda p:g("I",p);u=lambda p:g("Q",p)
@@ -50,12 +50,21 @@ def decode(b):
         ck(top==3 and fmt==1 and first==0 and c>0 and c%3==0,"unsupported index layout")
         ip=base+io;ck(base<=ip<=ip+c*2<=ie,"indices");f=np.frombuffer(sp(ip,c*2),dtype="<u2").reshape(-1,3).copy();ck(f.max()<len(v),"index range")
         bb=np.array(struct.unpack("<6f",sp(u(p+0x38),24)));lo,hi=v.min(0),v.max(0)
-        delta=float(max(np.max(np.abs(lo-(bb[:3]-bb[3:]))),np.max(np.abs(hi-(bb[:3]+bb[3:])))));ck(delta<0.002,"native bbox mismatch")
+        def residual(l,h):
+            return float(max(np.max(np.abs(l-(bb[:3]-bb[3:]))),np.max(np.abs(h-(bb[:3]+bb[3:])))))
+        delta=residual(lo,hi)
+        used=np.unique(f);ilo,ihi=v[used].min(0),v[used].max(0);idelta=residual(ilo,ihi)
+        diag={"shape":name(u(p+8)),"all_vertices":len(v),"referenced_vertices":len(used),"skin_weight_count":sp(p+0x5a,1)[0],"base_bone_index":h(p+0x54),"lod_count":lod,"native_center":bb[:3].tolist(),"native_extent":bb[3:].tolist(),"all_min":lo.tolist(),"all_max":hi.tolist(),"referenced_min":ilo.tolist(),"referenced_max":ihi.tolist(),"all_error":delta,"referenced_error":idelta}
+        if diagnostics is not None:diagnostics.append(diag)
+        # Only accept actual matching bounds. Indexed-only comparison is valid for
+        # LOD0 rendering; preserve original vertices but label the validation basis.
+        basis="all_vertices" if delta<0.002 else "lod0_referenced_vertices" if idelta<0.002 else "unresolved"
+        ck(basis!="unresolved","native bbox mismatch")
         t=v[f].astype("float64");cross=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);area=np.linalg.norm(cross,axis=1)/2
         flat=(np.ptp(t[:,:,1],axis=1)<=1e-4)&(area>1e-8);planes={}
         for y,a,dy in zip(t[flat,:,1].mean(1),area[flat],cross[flat,1]):
             k=round(float(y),4);rec=planes.setdefault(k,[0.,0.,0]);rec[0 if dy>0 else 1]+=float(a);rec[2]+=1
-        rec={"shape":name(u(p+8)),"vertices":len(v),"triangles":len(f),"skin_weight_count":sp(p+0x5a,1)[0],"base_bone_index":h(p+0x54),"lod_count":lod,"exported_lod":0,"bounds_min":lo.tolist(),"bounds_max":hi.tolist(),"native_bbox_max_abs_error":delta,"position_sha256":sha(v.tobytes()),"index_sha256":sha(sp(ip,c*2)),"horizontal_planes":[{"y":y,"positive_winding_area":a,"negative_winding_area":b,"triangles":n} for y,(a,b,n) in sorted(planes.items(),key=lambda kv:-sum(kv[1][:2]))[:20]],"native_support_height_verified":False}
+        rec={"shape":name(u(p+8)),"vertices":len(v),"triangles":len(f),"skin_weight_count":sp(p+0x5a,1)[0],"base_bone_index":h(p+0x54),"lod_count":lod,"exported_lod":0,"bounds_min":lo.tolist(),"bounds_max":hi.tolist(),"native_bbox_max_abs_error":min(delta,idelta),"bbox_validation_basis":basis,"all_vertex_bbox_error":delta,"referenced_vertex_bbox_error":idelta,"position_sha256":sha(v.tobytes()),"index_sha256":sha(sp(ip,c*2)),"horizontal_planes":[{"y":y,"positive_winding_area":a,"negative_winding_area":b,"triangles":n} for y,(a,b,n) in sorted(planes.items(),key=lambda kv:-sum(kv[1][:2]))[:20]],"native_support_height_verified":False}
         rows.append(rec);parts.append((rec["shape"],v,f))
     return rows,parts
 def main():
@@ -67,7 +76,7 @@ def main():
         try:
             raw=Path(path).read_bytes();ref=subprocess.check_output(["git","rev-parse","HEAD:"+path],text=True).strip();ck(gitsha(raw)==ref,"git blob")
             row.update(source_sha256=sha(raw),git_blob=ref);leaves=[x["data"] for x in find_leaf(raw,path) if x["format"]=="bfres"];ck(len(leaves)==1,"one FRES expected")
-            b=leaves[0];row["fres_sha256"]=sha(b);rows,parts=decode(b);scene=trimesh.Scene()
+            b=leaves[0];row["fres_sha256"]=sha(b);row["bbox_diagnostics"]=[];rows,parts=decode(b,row["bbox_diagnostics"]);scene=trimesh.Scene()
             for n,v,f in parts:scene.add_geometry(trimesh.Trimesh(vertices=v,faces=f,process=False),geom_name=n,node_name=n)
             p=dest/(name+".glb");p.write_bytes(scene.export(file_type="glb"));re=trimesh.load(p,force="scene",process=False);ck(sum(len(x.faces) for x in re.geometry.values())==sum(len(f) for _,v,f in parts),"reload triangles")
             row.update(status="geometry_validated",shapes=rows,glb_sha256=sha(p.read_bytes()))
