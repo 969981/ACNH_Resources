@@ -582,8 +582,54 @@ def local_register_interference(data,info,program):
             if d and {"kind":"register","register":reg} in d["operands"]:
                 rows.append({"instruction":d,"sample_interval":interval(sample_offset,p,reg)})
         result["normal_sample_first_reads"].append({"register":reg,"reads":rows[:12]})
+    # Verify the positive-Z reconstruction using opcode-specific operands.
+    spec={1312:((656,712,752,760),(2,3),13,13),3568:((824,856,888,912),(4,5),7,11)}
+    offsets,xy,acc,z=spec[program]
+    d=[decode_selected_float(p,words[p]) for p in offsets]
+    def regs_only(x):return [v["register"] for v in x["operands"] if v["kind"]=="register"]
+    require([x["mnemonic"] for x in d]==["fmul","ffma","fadd_imm20","mufu"],"normal reconstruction opcodes")
+    require([x["destination"] for x in d]==[acc,acc,z,z],"normal reconstruction destinations")
+    require([regs_only(x) for x in d]==[[xy[1],xy[1]],[xy[0],xy[0],acc],[acc],[z]],"normal reconstruction operands")
+    require(d[2]["negate_a"] and not d[2]["negate_b"] and d[2]["saturate"] and d[2]["operands"][1]["value"]==1.0 and d[3]["function"]=="sqrt","normal reconstruction modifiers")
+    require(all(x["guard_raw"]==7 for x in d),"normal reconstruction guards")
+    zchecks=[interval(sample_offset,offsets[0],xy[1]),interval(sample_offset,offsets[1],xy[0]),
+             interval(offsets[0],offsets[1],acc),interval(offsets[1],offsets[2],acc),interval(offsets[2],offsets[3],z)]
+    result["normal_z_reconstruction"]={"instructions":d,"intervals":zchecks,
+        "local_verified":all(x["no_intervening_write_proved"] and not x["control_flow_instructions"] for x in zchecks),
+        "sample_format_and_channel_semantics_verified":False}
+    # Mix sampling destination candidates. Stop the direct sample lifetime at
+    # the first classified overwrite; unknown instruction or control flow
+    # blocks promotion even if the low byte appears unrelated.
+    mix_regs={1312:(("r",4),("g",5),("b",6)),3568:(("r",0),("g",1),("a",36))}[program]
+    mix=[]
+    for component,reg in mix_regs:
+        consumers=[];first_write=None;barriers=[]
+        for p,w in words.items():
+            if p<=200:continue
+            entry=classify(p,w);instr=entry.get("instruction")
+            if instr and reg in regs_only(instr):
+                consumers.append({"instruction":instr,"sample_interval":interval(200,p,reg)})
+            if entry["kind"]=="unknown" or entry.get("control_flow"):barriers.append({"offset":p,"kind":entry["kind"]})
+            if reg in entry.get("writes",[]):
+                first_write=entry;break
+        mix.append({"component":component,"register":reg,"direct_arithmetic_reads":consumers[:16],
+                    "direct_arithmetic_read_count":len(consumers),"first_classified_overwrite":first_write,
+                    "barriers_before_overwrite":barriers[:24],"barrier_count":len(barriers),
+                    "channel_semantics_verified":False})
+    result["mix_sample_lifetimes"]=mix
     if program==3568:
         result["r22_source_trace"]=trace(22,3560)
+        dot_offsets=(1136,1192,1224)
+        dot=[decode_selected_float(p,words[p]) for p in dot_offsets]
+        require([x["mnemonic"] for x in dot]==["fmul","ffma","ffma"],"dot opcodes")
+        require([x["destination"] for x in dot]==[2,2,22] and [regs_only(x) for x in dot]==[[31,24],[43,25,2],[37,23,2]],"dot operands")
+        require(all(x["negate_b"] and x["guard_raw"]==7 for x in dot) and dot[-1]["saturate"] and not dot[1]["negate_c"] and not dot[2]["negate_c"],"dot modifiers")
+        dot_checks=[interval(a,b,r) for a,b,r in ((1096,1136,31),(784,1136,24),(1104,1192,43),
+                    (792,1192,25),(1112,1224,37),(808,1224,23),(1136,1192,2),(1192,1224,2))]
+        result["r22_negative_dot"]={"instructions":dot,"intervals":dot_checks,
+             "local_verified":all(x["no_intervening_write_proved"] and not x["control_flow_instructions"] for x in dot_checks),
+             "normal_vector_registers":[31,43,37],"other_vector_registers":[24,25,23],
+             "other_vector_semantics_verified":False,"global_control_flow_verified":False}
         emi_spans=((7992,8376,9),(7992,8664,9),(7992,8680,9),(7608,8664,2),(7656,8680,3),
                    (7920,8376,18),(8376,8792,18),(8664,8776,0),(8680,8784,2))
         result["emission_intervals"]=[interval(*v) for v in emi_spans]
@@ -704,7 +750,7 @@ def emission_material_core(target,uniforms,interference,arithmetic,out):
         "parameter_offset_matches":parameters,"verified_local_register_intervals":checks,
         "selected_arithmetic":arithmetic["emission"]["selected_producers_and_consumers"],
         "r30_producer_evidence":{k:v for k,v in interference.items() if k.startswith("r30_")},
-        "r22_source_trace":interference["r22_source_trace"],
+        "r22_source_trace":interference["r22_source_trace"],"negative_dot_evidence":interference["r22_negative_dot"],
         "second_exponent_evidence":{k:v for k,v in interference.items() if k.startswith("second_")},
         "candidate_expression":"E * const_color4.a * (1 - clamp(EX2(RRO(R30 * sharpness)), 0, edge_intensity)) * intensity",
         "hardware_bank_mapping_verified":False,"texture_to_arithmetic_reaching_definitions_verified":False,
@@ -725,6 +771,7 @@ def normal_material_core(target,bindings,normalization,interference,out,program)
             "variation":target["variation_index"],"source_fragment_sha256":target["shader"]["fragment"]["bytecode_sha256"],
             "texture_sampling_evidence":tex,"local_normalization":n,"verified_local_register_intervals":checks,
             "source_vector_traces":interference["normal_source_traces"],"sample_first_reads":interference["normal_sample_first_reads"],
+            "z_reconstruction":interference["normal_z_reconstruction"],
             "texture_to_vector_reaching_definitions_verified":False,"tangent_basis_verified":False,
             "normal_channel_remap_verified":False,"native_runtime_verified":False,"production_render_enabled":False}
     (out/f"normal-material-core-v1-program-{program}.json").write_text(json.dumps(record,indent=2)+"\n","utf-8")
@@ -813,10 +860,16 @@ def run(native,evidence,envydis,out):
         mix=next(x for x in bindings["material_rows"] if x["material_texture"].endswith("_Mix"))
         mix_evidence={"schema":"acnh303-mix-material-core-v1","program":program,"variation":variation,
             "source_fragment_sha256":t["shader"]["fragment"]["bytecode_sha256"],"texture_sampling_evidence":mix,
+            "sample_lifetimes":interference["mix_sample_lifetimes"],
             "channel_semantics_verified":False,"native_runtime_verified":False,"production_render_enabled":False}
         (out/f"mix-material-core-v1-program-{program}.json").write_text(json.dumps(mix_evidence,indent=2)+"\n","utf-8")
         print("PARK_UBER_MIX_CORE "+json.dumps({"program":program,"sample_offset":mix["offset"],
             "candidate_components":mix["candidate_component_registers"],"production_render_enabled":False},separators=(",",":")))
+        print("PARK_UBER_Z_RECONSTRUCTION "+json.dumps({"program":program,"verified":interference["normal_z_reconstruction"]["local_verified"],
+            "intervals":len(interference["normal_z_reconstruction"]["intervals"])},separators=(",",":")))
+        if program==3568:print("PARK_UBER_NEGATIVE_DOT "+json.dumps({"verified":interference["r22_negative_dot"]["local_verified"],
+            "intervals":len(interference["r22_negative_dot"]["intervals"])},separators=(",",":")))
+        print("PARK_UBER_MIX_LIFETIMES "+json.dumps({"program":program,"channels":interference["mix_sample_lifetimes"]},separators=(",",":")))
         normal_material_core(t,bindings,norm_emi,interference,out,program)
         if program==3568:emission_material_core(t,norm_emi,interference,arithmetic,out)
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
