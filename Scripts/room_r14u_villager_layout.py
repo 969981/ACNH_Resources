@@ -63,7 +63,10 @@ def main(root,placement,out):
             n,b=found[0];r["source"][group]={"path":n,"sha256":sha(b),"size":len(b)}
             try:r["raw"][group]=parse(b)
             except Exception as e:errors.append([npc,group,type(e).__name__,str(e),b[:64].hex()]);continue
-        rr=r["raw"].get("NpcRoom",{}).get("13eeef03")
+        rootnode=r["raw"].get("NpcRoom",{})
+        rr=next((v for k,v in rootnode.items() if int(k,16)==zlib.crc32(npc.encode())),None) if isinstance(rootnode,dict) else None
+        for group,node in r["raw"].items():
+            if not isinstance(node,dict) or len(node)!=1 or int(next(iter(node)),16)!=zlib.crc32(npc.encode()):errors.append([npc,group,"root_crc_mismatch"])
         if not isinstance(rr,dict) or not isinstance(rr.get(F),list):
             errors.append([npc,"NpcRoom","missing_native_root_or_furniture_list"]);rooms.append(r);continue
         for i,a in enumerate(rr[F]):
