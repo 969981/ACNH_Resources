@@ -218,6 +218,44 @@ def run(root,out):
     # Validate JSON serialization itself; no literal backslash-n suffix permitted.
     json.loads((out/"focused_vtables.json").read_text("utf-8"))
     json.loads((out/"arrival_methods.json").read_text("utf-8"))
+    # Decode the actual seven-entry unsigned byte jump table (not guessed by
+    # order of the case blocks). BR base = RVA 0xC70224, scale = 4.
+    jump=matched(0x4069c1c,7)
+    if jump is None:raise ValueError("unmatched Step jump table")
+    step_names=("cSaveSuccess","cSaveFailed","cSaveDone","cStartArriveDemo",
+                "cArriveVisitor","cLeaveVisitor","cSeeOffVisitor")
+    case_rows=[]
+    for n,step in enumerate(step_names):
+        target=0xc70224+4*jump[n]
+        if not 0xc70224<=target<0xc7053c:raise ValueError("invalid Step case target")
+        case_rows.append({"step":step,"enum":n,"table_byte":jump[n],"target_rva":hex(target),
+                          "target_va":va(target),"window":window(target,0x90)})
+    # Known helper roots from reviewed C and the preceding authenticated BL.
+    helpers=[]
+    for label,a,n in (("ownership_compare",0x02569430,0x160),
+                      ("player_record_resolver",0x024830c0,0x400),
+                      ("network_queue",0x01cb1df0,0x200),
+                      ("demo_parameter_consumer",0x02817d90,0x240)):
+        rows=ins(a,n)
+        edges=[]
+        for i in rows:
+            t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if t is not None:edges.append({**row(i),"target_va":va(t)})
+        helpers.append({"name":label,"rva":hex(a),"va":va(a),"window":list(map(row,rows)),
+                        "direct_branches":edges})
+    # Confirm original relocation aliases when present. A missing relocation
+    # does not imply a runtime pointer has been resolved.
+    anchors=(0x4ab32e0,0x4ab5038,0x4bd19d8,0x53f5738,0x538e168,0x527d558,
+             0x54021a0,0x5474040,0x526e660,0x54c1b58,0x54c1098)
+    roots=[{"rva":hex(a),"va":va(a),"relocation":rel.get(a),
+            "aliases":[va(q) for q,rr in rel.items() if rr.get("addend")==a and ptr(q)==a]}
+            for a in anchors]
+    step_report={"schema":"acnh303-arrival-step-jump-table-v1","table_rva":"0x4069c1c",
+                 "base_rva":"0xc70224","raw":jump.hex(),"cases":case_rows,
+                 "helpers":helpers,"roots":roots,"runtime_verified":False}
+    (out/"arrival_step_dispatch.json").write_text(json.dumps(step_report,indent=2)+chr(10),encoding="utf-8")
+    json.loads((out/"arrival_step_dispatch.json").read_text("utf-8"))
+    print("ARRIVAL_STEP_DISPATCH",json.dumps([{"step":x["step"],"enum":x["enum"],"target_va":x["target_va"]} for x in case_rows]))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
