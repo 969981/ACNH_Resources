@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {VariantClient} from "./variant-client.ts";
+const api=new VariantClient(process.argv[2]);
+const baby=await api.item(79,"JPja");
+assert.equal(baby.parent.remake_id,1216);
+assert.equal(baby.selectors.length,15);
+assert.equal(baby.selectors.find(x=>x.selector==="fabric"&&x.selector_index===0)?.display_text,"無地ホワイト");
+const page=await api.combinations(79,"ordinary",5,0);
+assert.equal(page.total,56);assert.equal(page.items.length,5);assert.equal(page.sku_enabled,false);assert.ok(page.items[0].resources.length>0);
+assert.equal((await api.combinations(79,"ordinary",5,55)).items.length,1);
+const photo=await api.item(370);
+assert.equal(photo.selectors.length,8);
+assert.equal((await api.combinations(370,"photo",200)).total,16);
+assert.equal((await api.categories()).items.length,11);
+await assert.rejects(()=>api.combinations(79,"ordinary",201));
+await assert.rejects(()=>api.item(65535));
+console.log("ADB_VARIANT_TS_API PASS");

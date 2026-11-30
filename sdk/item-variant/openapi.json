@@ -1,0 +1,577 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ACNH ItemVariantCore Candidate Query",
+    "version": "1.0.0",
+    "description": "Read-only static candidate API. No SKU authorization or runtime proof."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8765"
+    }
+  ],
+  "paths": {
+    "/v1/variants/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "Candidate result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "404": {
+            "description": "Unknown route or parent"
+          }
+        }
+      }
+    },
+    "/v1/variants/items/{item_id}": {
+      "get": {
+        "operationId": "getItem",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CNzh",
+                "TWzh",
+                "JPja",
+                "USen",
+                "EUen",
+                "KRko",
+                "EUde",
+                "EUfr",
+                "EUes",
+                "EUit",
+                "EUnl",
+                "EUru",
+                "USes",
+                "USfr"
+              ],
+              "default": "CNzh"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Candidate result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "404": {
+            "description": "Unknown route or parent"
+          }
+        }
+      }
+    },
+    "/v1/variants/items/{item_id}/combinations": {
+      "get": {
+        "operationId": "listCombinations",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ordinary",
+                "common",
+                "photo"
+              ],
+              "default": "ordinary"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Candidate result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "404": {
+            "description": "Unknown route or parent"
+          }
+        }
+      }
+    },
+    "/v1/variants/common-categories": {
+      "get": {
+        "operationId": "listCategories",
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CNzh",
+                "TWzh",
+                "JPja",
+                "USen",
+                "EUen",
+                "KRko",
+                "EUde",
+                "EUfr",
+                "EUes",
+                "EUit",
+                "EUnl",
+                "EUru",
+                "USes",
+                "USfr"
+              ],
+              "default": "CNzh"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Candidate result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Categories"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameter"
+          },
+          "404": {
+            "description": "Unknown route or parent"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "const": "acnh-variant-query-v1"
+          },
+          "runtime_verified": {
+            "const": false
+          },
+          "sku_enabled": {
+            "const": false
+          }
+        },
+        "required": [
+          "schema",
+          "runtime_verified",
+          "sku_enabled"
+        ]
+      },
+      "Resource": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "git_blob_sha1": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "path",
+          "git_blob_sha1"
+        ]
+      },
+      "Selector": {
+        "type": "object",
+        "properties": {
+          "selector": {
+            "enum": [
+              "body",
+              "fabric"
+            ]
+          },
+          "selector_index": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "display_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "display_status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "selector",
+          "selector_index",
+          "label",
+          "display_text",
+          "display_status"
+        ]
+      },
+      "Parent": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "integer"
+          },
+          "internal_name": {
+            "type": "string"
+          },
+          "model_name": {
+            "type": "string"
+          },
+          "kind_label": {
+            "type": "string"
+          },
+          "remake_id": {
+            "type": "integer"
+          },
+          "body_count": {
+            "type": "integer"
+          },
+          "fabric_count": {
+            "type": "integer"
+          },
+          "ability_index": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_id",
+          "internal_name",
+          "model_name",
+          "kind_label",
+          "remake_id",
+          "body_count",
+          "fabric_count",
+          "ability_index"
+        ]
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "parent": {
+            "$ref": "#/components/schemas/Parent"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "CNzh",
+              "TWzh",
+              "JPja",
+              "USen",
+              "EUen",
+              "KRko",
+              "EUde",
+              "EUfr",
+              "EUes",
+              "EUit",
+              "EUnl",
+              "EUru",
+              "USes",
+              "USfr"
+            ],
+            "default": "CNzh"
+          },
+          "selectors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Selector"
+            }
+          },
+          "custom_design": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "normal_index_limit_exclusive": {
+                    "type": "integer"
+                  },
+                  "conditional_index_limit_exclusive": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "normal_index_limit_exclusive",
+                  "conditional_index_limit_exclusive"
+                ]
+              }
+            ]
+          },
+          "runtime_verified": {
+            "const": false
+          },
+          "sku_enabled": {
+            "const": false
+          }
+        },
+        "required": [
+          "parent",
+          "locale",
+          "selectors",
+          "custom_design",
+          "runtime_verified",
+          "sku_enabled"
+        ]
+      },
+      "Combination": {
+        "type": "object",
+        "properties": {
+          "body_index": {
+            "type": "integer"
+          },
+          "fabric_index": {
+            "type": "integer"
+          },
+          "pattern_id": {
+            "type": "integer"
+          },
+          "wall_state": {
+            "type": "integer"
+          },
+          "variant_key": {
+            "type": "string"
+          },
+          "parameter_word_candidate": {
+            "type": "integer"
+          },
+          "layout_count": {
+            "type": "integer"
+          },
+          "png_count": {
+            "type": "integer"
+          },
+          "category_id": {
+            "type": "integer"
+          },
+          "resource_name": {
+            "type": "string"
+          },
+          "model_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pattern_color_a": {
+            "type": "string"
+          },
+          "pattern_color_b": {
+            "type": "string"
+          },
+          "frame_model_name": {
+            "type": "string"
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            }
+          }
+        },
+        "required": [
+          "body_index",
+          "resources"
+        ]
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "ordinary",
+              "common",
+              "photo"
+            ]
+          },
+          "total": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Combination"
+            }
+          },
+          "runtime_verified": {
+            "const": false
+          },
+          "sku_enabled": {
+            "const": false
+          }
+        },
+        "required": [
+          "item_id",
+          "mode",
+          "total",
+          "limit",
+          "offset",
+          "items",
+          "runtime_verified",
+          "sku_enabled"
+        ]
+      },
+      "Categories": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "CNzh",
+              "TWzh",
+              "JPja",
+              "USen",
+              "EUen",
+              "KRko",
+              "EUde",
+              "EUfr",
+              "EUes",
+              "EUit",
+              "EUnl",
+              "EUru",
+              "USes",
+              "USfr"
+            ],
+            "default": "CNzh"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category_id": {
+                  "type": "integer"
+                },
+                "category_name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "display_text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "display_status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "category_id",
+                "category_name",
+                "label",
+                "display_text",
+                "display_status"
+              ]
+            }
+          }
+        },
+        "required": [
+          "locale",
+          "items"
+        ]
+      }
+    }
+  }
+}

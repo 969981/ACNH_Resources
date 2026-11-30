@@ -20,6 +20,7 @@ on:
       - 'Scripts/acnh303_item_record_codec.py'
       - 'Scripts/acnh303_item_capability_core.py'
       - 'sdk/item-codec/**'
+      - 'sdk/item-variant/**'
       - '.github/workflows/acnh303-codec-parity.yml'
   workflow_dispatch:
 permissions:
@@ -46,6 +47,7 @@ jobs:
             /e10617820db06889e1638499478da0de_NCA/0/main
             /e10617820db06889e1638499478da0de_NCA/0/main.elf
             /sdk/item-codec/
+            /sdk/item-variant/
             /UnPack/1/Bcsv/*.json
             /UnPack/1/Bcsv/ItemColor.csv
             /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemColor.bcsv
@@ -91,6 +93,15 @@ jobs:
       - run: python Scripts/acnh303_variant_v111_candidate.py --root . --src artifacts/variant-v11-candidate --out artifacts/variant-v111-candidate
       - run: python Scripts/acnh303_variant_v112_candidate.py --root . --src artifacts/variant-v111-candidate --native artifacts/native --out artifacts/variant-v112-candidate
       - run: python Scripts/acnh303_variant_v113_candidate.py --root . --src artifacts/variant-v112-candidate --out artifacts/variant-v113-candidate
+      - name: Verify read-only variant API and SDKs
+        shell: bash
+        run: |
+          python sdk/item-variant/python/server.py --src artifacts/variant-v113-candidate --port 8765 > /tmp/variant-api.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/variant-api.log' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8765/v1/variants/health && break; sleep 1; done
+          node sdk/item-variant/typescript/test.ts http://127.0.0.1:8765
+          dotnet run --project sdk/item-variant/csharp/VariantClient.csproj -c Release -- http://127.0.0.1:8765
       - run: python Scripts/acnh303_variant_v114_candidate.py --root . --src artifacts/variant-v113-candidate --out artifacts/variant-v114-candidate
       - uses: actions/upload-artifact@v4
         with:
