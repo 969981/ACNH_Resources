@@ -1445,6 +1445,76 @@ def run(root,out):
     print("ARRIVAL_FIELD_SLOT_PATHS",json.dumps({"positive_control":True,"seeds":len(seeds),
         "loads":sum(x["kind"]=="load" for x in found.values()),"stores":sum(x["kind"]=="store" for x in found.values()),
         "budget_truncated":truncated}))
+    # Decode the actual state registration arguments and local callback
+    # descriptor stores in the authenticated straight-line registry.
+    behavior_records=[]
+    behavior_regs={}
+    behavior_constants={}
+    behavior_callbacks={}
+    behavior_name=None
+    behavior_segment=[]
+    for i in ins(0x2287054,0x808c):
+        w=int.from_bytes(i.bytes,"little")
+        if branch_target(w,i.address)==0x3dbaf40:
+            state=behavior_constants.get(1)
+            if state is None or behavior_name is None:
+                raise ValueError("unresolved behavior registration "+hex(i.address))
+            literal=read_ascii(behavior_name)
+            if not literal or not all(32<=ord(ch)<127 for ch in literal):
+                raise ValueError("invalid behavior literal "+hex(i.address))
+            behavior_records.append({"index":state,"name":literal,"name_rva":hex(behavior_name),
+                "registration_rva":hex(i.address),"callback_store_candidates":dict(behavior_callbacks),
+                "window":behavior_segment+[row(i)]})
+            # AAPCS64 callee-saved register constants survive direct calls.
+            behavior_regs={k:v for k,v in behavior_regs.items() if 19<=k<=28}
+            behavior_constants={k:v for k,v in behavior_constants.items() if 19<=k<=28}
+            behavior_callbacks={};behavior_name=None;behavior_segment=[]
+            continue
+        behavior_segment.append(row(i))
+        if i.mnemonic in ("ret","br"):break
+        if i.mnemonic in ("b","bl","blr","cbz","cbnz","tbz","tbnz") or i.mnemonic.startswith("b."):
+            behavior_regs={};behavior_constants={};behavior_callbacks={};behavior_name=None
+            continue
+        rd=w&31;new_addr={};new_const={}
+        a=adr_target(w,i.address);p=adrp_target(w,i.address);ad=add_imm(w)
+        if a is not None:new_addr[rd]=a
+        elif p is not None:new_addr[rd]=p
+        elif ad and ad["rn"] in behavior_regs:new_addr[ad["rd"]]=behavior_regs[ad["rn"]]+ad["imm"]
+        if i.mnemonic=="mov" and len(i.operands)==2 and i.operands[0].type==ARM64_OP_REG:
+            dest=idx(i,i.operands[0].reg)
+            if dest is not None:
+                if i.operands[1].type==2:new_const[dest]=i.operands[1].imm
+                elif i.operands[1].type==ARM64_OP_REG:
+                    source=idx(i,i.operands[1].reg)
+                    if i.reg_name(i.operands[1].reg) in ("wzr","xzr"):new_const[dest]=0
+                    elif source in behavior_constants:new_const[dest]=behavior_constants[source]
+                    if source in behavior_regs:new_addr[dest]=behavior_regs[source]
+        if i.mnemonic=="stp" and len(i.operands)==3 and i.operands[0].type==ARM64_OP_REG and i.operands[1].type==ARM64_OP_REG:
+            first=idx(i,i.operands[0].reg);second=idx(i,i.operands[1].reg)
+            if i.op_str.startswith("x22, ") and i.op_str.endswith(", [sp]") and second in behavior_regs:
+                behavior_name=behavior_regs[second]
+            for off in (0x10,0x20,0x30):
+                if i.op_str.endswith(f", xzr, [x8, #{hex(off)}]") and first in behavior_regs:
+                    target=behavior_regs[first]
+                    if start<=target<end and target%4==0:
+                        behavior_callbacks[hex(off)]={"target_rva":hex(target),"store_rva":hex(i.address)}
+        try:
+            for rr in i.regs_access()[1]:
+                dest=idx(i,rr)
+                behavior_regs.pop(dest,None);behavior_constants.pop(dest,None)
+        except Exception:
+            behavior_regs={};behavior_constants={}
+        behavior_regs.update(new_addr);behavior_constants.update(new_const)
+    if sorted(r["index"] for r in behavior_records)!=list(range(329)):
+        raise ValueError("behavior state registration coverage drift")
+    behavior_report={"schema":"acnh303-player-behavior-registry-v1","records":behavior_records,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"State registration arguments and nearby descriptor stores are static evidence; exact receiver/callback role and input permission are not inferred."}
+    (out/"arrival_player_behavior_registry.json").write_text(json.dumps(behavior_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_PLAYER_BEHAVIOR_REGISTRY",json.dumps({"records":len(behavior_records),
+        "unique_names":len({r["name"] for r in behavior_records}),
+        "three_callback_candidates":sum(len(r["callback_store_candidates"])==3 for r in behavior_records),
+        "selected":[{"index":r["index"],"name":r["name"],"callback_store_candidates":r["callback_store_candidates"]} for r in behavior_records if r["name"] in ("Wait","Move","DemoWait","State::Wait","State::Move","State::DemoWait")]}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
