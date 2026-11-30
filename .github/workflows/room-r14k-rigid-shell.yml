@@ -1,0 +1,84 @@
+name: Room R14K rigid rest and shell inputs
+on:
+  pull_request:
+    branches: [3.0.3_Unpack]
+    paths:
+      - '.github/workflows/room-r14k-rigid-shell.yml'
+      - 'Scripts/room_r14j_skin_recovery.py'
+permissions:
+  contents: read
+jobs:
+  rigid-and-shell:
+    if: github.head_ref == 'room-r14d-native-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install zstandard numpy scipy trimesh
+      - name: Select exact rigid models and room shell family resources
+        run: |
+          PYTHONPATH=Scripts python - <<'PY' > /tmp/r14k-paths
+          from room_r14j_skin_recovery import RIGID_NAMES,inventory
+          from pathlib import Path
+          import subprocess,json,re
+          inv=inventory()
+          for n in RIGID_NAMES: print('/'+inv[n]['base'])
+          rows=[]
+          for l in subprocess.check_output(['git','ls-tree','-r','HEAD'],text=True).splitlines():
+              h,p=l.split('\t',1)
+              if '/1/Model/' not in p or not p.endswith('.zs'):continue
+              n=Path(p).name.split('.')[0]
+              if re.match(r'^RoomMdl(?:Outside(?:4|6|8|10)$|Entrance|Window|Corner|Ceiling|Celing)',n):
+                  rows.append({'name':n,'path':p,'git_blob':h.split()[2]})
+                  print('/'+p)
+          out=Path('room-r14k-shell');out.mkdir()
+          (out/'inventory.json').write_text(json.dumps(rows,indent=2))
+          assert any(x['name']=='RoomMdlOutside6' for x in rows)
+          assert any(x['name']=='RoomMdlEntranceNml4m' for x in rows)
+          PY
+          git sparse-checkout add --stdin < /tmp/r14k-paths
+      - name: Replay twelve rigid rest geometries
+        run: python Scripts/room_r14j_skin_recovery.py --rigid
+      - name: Extract authentic room module source bytes
+        if: always()
+        run: |
+          PYTHONPATH=Scripts python - <<'PY'
+          from acnh303_media_l3 import find_leaf
+          import json,hashlib,struct
+          from pathlib import Path
+          out=Path('room-r14k-shell');dest=out/'raw';dest.mkdir(exist_ok=True);rows=[]
+          for r in json.loads((out/'inventory.json').read_text()):
+              raw=Path(r['path']).read_bytes()
+              assert hashlib.sha1(('blob %d\0'%len(raw)).encode()+raw).hexdigest()==r['git_blob']
+              row={**r,'source_sha256':hashlib.sha256(raw).hexdigest(),'members':[]}
+              for i,l in enumerate(find_leaf(raw,r['path'])):
+                  b=l['data']
+                  if l['format']!='bfres':continue
+                  p=dest/(r['name']+'-'+str(i)+'.bfres');p.write_bytes(b)
+                  row['members'].append({'file':p.name,'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b),'model_count':struct.unpack_from('<H',b,0xdc)[0]})
+              rows.append(row)
+          (out/'evidence.json').write_text(json.dumps(rows,indent=2))
+          print('R14K_SHELL',json.dumps({'sources':len(rows),'bfres':sum(len(r['members']) for r in rows),'names':[r['name'] for r in rows]}))
+          PY
+      - name: Hash outputs
+        if: always()
+        run: |
+          for d in room-r14k-output room-r14k-shell; do
+            if test -d "$d"; then (cd "$d"; find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt); fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-r14k-rigid-shell
+          path: |
+            room-r14k-output/
+            room-r14k-shell/
+          if-no-files-found: error
