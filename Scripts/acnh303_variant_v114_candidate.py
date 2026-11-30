@@ -71,9 +71,9 @@ def run(root,src,out):
             order,strings=extract_txt2(blob);entry=strings[idx]
             assert entry.decode("utf-16-"+("le" if order=="little" else "be"),"replace").rstrip("\x00")==raw
             tags,plain=inspect_tags(entry,order)
-            assert tags and all((t["group"],t["type"])==(50,0) for t in tags)
+            assert any((t["group"],t["type"])==(50,0) for t in tags),(loc,member,label,tags)
             rows.append((loc,member,label,idx,entry.hex(),hashlib.sha256(entry).hexdigest(),order,json.dumps(tags,separators=(",",":")),plain,archive_sha,hashlib.sha256(blob).hexdigest()))
-            for t in tags:payloads[(loc,t["payload_hex"])]+=1
+            for t in tags:payloads[(loc,t["group"],t["type"],t["payload_hex"])]+=1
             if len(examples)<20:examples.append({"locale":loc,"member":member,"label":label,"payloads":[t["payload_hex"] for t in tags],"without_tags_diagnostic":plain})
         db.executemany("INSERT INTO locale_unknown_control_evidence VALUES (?,?,?,?,?,?,?,?,?,?,?)",rows)
         db.execute("""INSERT INTO photo_shared_name_group SELECT p.remake_id,n.body_index,n.member,n.label,count(DISTINCT n.item_id)
@@ -92,14 +92,14 @@ def run(root,src,out):
         assert db.execute("SELECT count(*) FROM photo_catalog_candidate WHERE sku_enabled!=0").fetchone()[0]==0
         assert db.execute("SELECT count(*) FROM locale_unknown_control_evidence").fetchone()[0]==128
         assert db.execute("SELECT count(*) FROM locale_display_candidate WHERE status='unknown_tag' AND display_text IS NULL").fetchone()[0]==128
-        stats={"unknown_text_rows":len(rows),"unknown_tag_payload_shapes":len({p for _,p in payloads}),
+        stats={"unknown_text_rows":len(rows),"unknown_tag_payload_shapes":len({(g,t,p) for _,g,t,p in payloads}),
             "photo_shared_name_groups":len(groups),"photo_shared_name_parent_counts":dict(collections.Counter(r[4] for r in groups)),
             "photo_remake_ids":len({r[0] for r in groups}),"photo_render_candidates":7664,"common_category_locale_candidates":154}
         samples=db.execute("SELECT category_id,label,display_text FROM common_category_name_candidate WHERE locale='CNzh' ORDER BY category_id").fetchall()
         assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
     report={"schema":"acnh-item-variant-core-v1.1.4-candidate","source_sqlite_sha256":m["sqlite_sha256"],"sqlite_sha256":sha(dbpath),"counts":stats,
-        "payload_histogram":[{"locale":l,"payload_hex":p,"count":n} for (l,p),n in sorted(payloads.items())],
+        "payload_histogram":[{"locale":l,"group":g,"type":t,"payload_hex":p,"count":n} for (l,g,t,p),n in sorted(payloads.items())],
         "unknown_examples":examples,"photo_group_samples":groups[:20],"common_category_cn_samples":samples,"sku_enabled":0,"runtime_verified":False,
         "limits":["group50 tag semantics unresolved; diagnostic without tags never promoted to display_text","photo grouping by exact label and remake ID is static evidence","common category numeric suffix association is a candidate"]}
     (out/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n","utf-8")

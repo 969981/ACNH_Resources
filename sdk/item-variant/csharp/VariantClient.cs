@@ -7,7 +7,7 @@ public sealed record Selector(string selector,int selector_index,string label,st
 public sealed record Design(int normal_index_limit_exclusive,int conditional_index_limit_exclusive);
 public sealed record Item(Parent parent,string locale,Selector[] selectors,Design? custom_design,bool runtime_verified,bool sku_enabled);
 public sealed record Resource(string role,string path,string git_blob_sha1);
-public sealed record Combination(int body_index,int? fabric_index,int? pattern_id,int? wall_state,string? variant_key,int? parameter_word_candidate,Resource[] resources);
+public sealed record Combination(int body_index,int? fabric_index,int? pattern_id,int? wall_state,string? variant_key,int? parameter_word_candidate,int? layout_count,int? png_count,string? frame_model_name,int? category_id,string? resource_name,string? model_path,string? pattern_color_a,string? pattern_color_b,Resource[] resources);
 public sealed record Page(int item_id,string mode,int total,int limit,int offset,Combination[] items,bool runtime_verified,bool sku_enabled);
 public sealed record Category(int category_id,string category_name,string? label,string? display_text,string? display_status);
 public sealed record Categories(string locale,Category[] items);

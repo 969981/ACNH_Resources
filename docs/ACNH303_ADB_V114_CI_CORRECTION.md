@@ -1,0 +1,2 @@
+# V1.1.4 CI correction
+CI 46327179289 failed because a full TXT2 tag sequence was asserted to contain ONLY group50/type0. Earlier display parser stops at first unknown tag, so this assertion was unsupported. Retain all tag kinds and require at least one group50/type0; record group/type with each payload histogram entry. Do not resolve any unknown display text. Also expose all mode-specific combination response fields in C# SDK. Retry pending.
