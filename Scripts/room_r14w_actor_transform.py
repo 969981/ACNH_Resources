@@ -47,6 +47,7 @@ def main(root,walls,catalog,out):
     save(out/"native_windows.json",windows);save(out/"direct_call_candidates.json",dict(hits));save(out/"pointer_candidates.json",pointers)
     rows=load(walls);cat={r["item_id"]:r for r in load(catalog)}
     assert len(rows)==608 and len(cat)==11178
+    assert len({(p["npc"],p["ordinal"]) for p in rows})==608
     results=[];counts=collections.Counter()
     for p in rows:
         c=cat[p["item_id"]];w,h=c["half_cells"]
@@ -54,7 +55,7 @@ def main(root,walls,catalog,out):
         # returns unrotated ItemSize dimensions; actor field correspondence
         # and active scene bounds remain unverified.
         eligible=(not p["is_room_marker"] and c["ordinary_instance_profile"]["kind_can_ftr"] and not (p["system_param"]&0x3c) and c["kind_enum"] not in (164,166) and 0<=c["place_enum"]<=9 and min(w,h)>0)
-        q={"item_id":p["item_id"],"ordinal":p["ordinal"],"layer":p["layer"],"anchor":[p["unit_x"],p["unit_z"]],"static_size_half_cells":[w,h],"conditional_actor_center":None,"native_xyz":None,"runtime_verified":False}
+        q={"npc":p["npc"],"item_id":p["item_id"],"ordinal":p["ordinal"],"layer":p["layer"],"anchor":[p["unit_x"],p["unit_z"]],"static_size_half_cells":[w,h],"conditional_actor_center":None,"native_xyz":None,"runtime_verified":False}
         if eligible:
             q["conditional_actor_center"]=[5*(p["unit_x"]+w/2),0,5*(p["unit_z"]+h/2)]
             counts["candidate"]+=1
