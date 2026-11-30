@@ -286,3 +286,27 @@ Wait 228FA18→226AF00、Move 2290770→2318A58、DemoWait 2291854 均以 Actor+
 实际逐项回读329个注册调用上下文，328处通过mov w1 immediate/wzr解析编号；唯一间接常量0x228ED10 mov w1,w20，原始0x2287278 mov w20,#0x140，寄存器跨调用按AAPCS64保留；这组编号覆盖0..328。每组调用前在栈上形成名称描述符，原始指令中常见三组STP reg,xzr写入局部描述符+10/+20/+30，仍需独立证明回调角色与接收者。新增 [de5131f](https://github.com/969981/ACNH_Resources/commit/de5131f599921c812849d7c9e6283e45a7accd0e)，局部寄存器追踪、名称原始字节验证、编号覆盖断言及三个callback store候选，输出arrival_player_behavior_registry.json；新CI 46459309552待验收，未提前声明名称或回调覆盖数量。
 
 从实际stage跳表窗口再核对参数4 cField→EFD264、14 cMysteryTourIsland→EFD8B4、32 cKappeiIsland→EFDBBC，分别加载位编号3/0x11/0x1F后汇合EFDC6C；33 cCloudIsland→EFDBD8，构造hash DB5D97B8后转EFDD8C。这证明Query参数索引不等于实际场景类别标志。目标岛身份仍须独立验证。当前研究为静态、只读，不修改正式机器人，runtime_verified=false, production_eligible=false。
+
+## 第十三阶段：329项注册表完整验收及行为回调归属纠正
+
+[Run 46459309552](https://github.com/969981/ACNH_Resources/actions/runs/46459309552) failure，但已上传可审计部分产物15398140995；实际下载3076758 bytes，复算SHA256 4fea0a683cc922504f4d6d3dd6e0479b5609af6ba305a9a95fd8c38ec6b6a115 一致。真实日志记录329项、329不同名称、328个三回调候选，随后发生TypeError unsupported operand type(s) for /: 'int' and 'str'。并行修复后的 [Run 46459882881](https://github.com/969981/ACNH_Resources/actions/runs/46459882881) success，artifact 15397404632 实际下载3138497 bytes、本地复算SHA256 8ae0a773d506cb0f3ee2de2d682fc00ea47d9a7c93a0d3a3b645e08a224392e5 一致，30 JSON；再解析arrival_player_behavior_registry.json，329个唯一编号/名称、328组三回调记录。state0 State::cHide 在2287054..2287094明确只注册名称和编号，未出现其他状态的三个显式STP描述符写入；不据此断言运行时无回调。selected数组此前空是名称过滤未包含State::c前缀，不是原版无这些状态。
+
+|ID|原版名称|+20回调RVA|
+|---:|---|---|
+|2|State::cWaitNoController|228F3A8|
+|5|State::cWait|228F894|
+|6|State::cWaitAfterWarp|228FA18|
+|12|State::cMove|22905BC|
+|13|State::cTurn|2290770|
+|14|State::cRemoteMove|2290928|
+|21|State::cDemoWait|2291684|
+|22|State::cDemoMove|2291854|
+|23|State::cDemoTurn|22919CC|
+|25|State::cMenuWait|2291D80|
+|66|State::cSubHostSceneChangeWait|2296368|
+|67|State::cSubHostWaitMainHostDoorOutEnd|229651C|
+|238|State::cLanding|22A9DFC|
+
+纠正第十二阶段临时名称：原先标作Wait/Move/DemoWait的三个更新入口实际是cWaitAfterWarp/cTurn/cDemoMove；其共同门禁只能视为行为更新条件，不能认作输入许可。完整329名称中没有Airport、Airplane、Flight、Fly、Arrive、Depart、Visitor子串；cLanding的名称不能单独证明机场降落，cNetWait/cNetSwing/cNetGetDemo/cNetRelease也不能仅凭Net子串解释为网络流程。需以具体回调和EventFlow执行链为准。
+
+实际CI日志还记录6个handle根、4条边、16窗口；CurrentField局部路径扫描1193个seed、890个load候选、0 store、1个seed预算截断，正向对照通过。零store不证明无发布者。新增 [a7bcfd7](https://github.com/969981/ACNH_Resources/commit/a7bcfd77d6b99503050264a5537fc1b4a66ce923)：根据注册表修正三个旧窗口标签、selected名称筛选，新增14项关键状态和39个显式回调描述符的有界指令窗口、注册helper窗口及名称/编号/+20槽位断言，输出arrival_behavior_role_audit.json。CI尚待回读。仅静态分析，未修改生产机器人、未进行实机观察，runtime_verified=false、production_eligible=false。
