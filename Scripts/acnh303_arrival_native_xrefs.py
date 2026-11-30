@@ -215,6 +215,61 @@ def run(root,out):
                               "instructions":[row(i) for i in rows],"direct_branches":branches,
                               "literal_candidates":formed,"runtime_verified":False})
     (out/"arrival_methods.json").write_text(json.dumps(method_report,ensure_ascii=False,indent=2)+chr(10),encoding="utf-8")
+    # Recover the original seven-entry byte jump table at the observed BR.
+    # The table stores word offsets from RVA 0xC70224, not state values.
+    dispatch_rva=0xC70224
+    jump_raw=matched(0x4069C1C,7)
+    if jump_raw is None or len(jump_raw)!=7:
+        raise ValueError("arrival step jump table not matched")
+    step_names=("cSaveSuccess","cSaveFailed","cSaveDone","cStartArriveDemo",
+                "cArriveVisitor","cLeaveVisitor","cSeeOffVisitor")
+    step_dispatch=[]
+    for k,delta in enumerate(jump_raw):
+        target=dispatch_rva+4*delta
+        if not dispatch_rva<=target<0xC7053C:
+            raise ValueError("arrival step jump target outside method")
+        step_dispatch.append({"step":step_names[k],"index":k,"raw_byte":delta,
+                              "target_rva":hex(target),"target_va":va(target),
+                              "entry_window":window(target,0x40)})
+    # Enumerate direct branches and immediate stores across authenticated text.
+    # A displacement alone does NOT establish SaveDataMgr ownership. Report
+    # candidates, including wide stores overlapping the flag/request bytes.
+    targets={0x2603058:"backend_selector",0x2603140:"thread_gate",
+             0x2603290:"backend_construct",0x26052B0:"backend_cleanup",
+             0x2569430:"village_compare_helper"}
+    callers=[]; stores=[]
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        pc=start+off*4
+        if (w&0x7c000000)==0x14000000:
+            imm=w&0x03ffffff
+            if imm&0x02000000: imm-=0x04000000
+            dst=pc+4*imm
+            if dst in targets:
+                callers.append({"rva":hex(pc),"va":va(pc),"opcode":struct.pack("<I",w).hex(),
+                                "kind":"bl" if w&0x80000000 else "b",
+                                "target_rva":hex(dst),"target":targets[dst],
+                                "context":window(pc-0x10,0x24)})
+        # STRB/STRH/STR W/STR X unsigned-immediate encodings.
+        if (w&0x3fc00000)==0x39000000:
+            width=1<<((w>>30)&3)
+            disp=((w>>10)&0xfff)*width
+            if disp<0x511 and disp+width>0x508:
+                item={"rva":hex(pc),"va":va(pc),"opcode":struct.pack("<I",w).hex(),
+                      "disp":hex(disp),"width":width,"base_reg":(w>>5)&31,
+                      "source_reg":w&31,"owner_verified":False}
+                if 0x25E0000<=pc<0x2630000:
+                    item["context"]=window(pc-0x18,0x30)
+                stores.append(item)
+    mode_report={"schema":"acnh303-mode3-static-candidates-v1",
+                 "elf_sha256":sha(elf),"nso_sha256":sha(nso),
+                 "jump_table_rva":"0x4069c1c","jump_table_raw":jump_raw.hex(),
+                 "step_dispatch":step_dispatch,"direct_callers":callers,
+                 "immediate_store_candidates":stores,"runtime_verified":False,
+                 "limits":"Immediate scalar STR candidates only; indirect branches, computed addresses, pair/vector/atomic stores and object provenance not resolved. Step indices are parser indices, not session state values."}
+    (out/"mode3_step_dispatch.json").write_text(json.dumps(mode_report,indent=2)+chr(10),encoding="utf-8")
+    json.loads((out/"mode3_step_dispatch.json").read_text("utf-8"))
+    print("MODE3_STEP_DISPATCH",json.dumps([{"step":s["step"],"target_rva":s["target_rva"]} for s in step_dispatch]))
+    print("MODE3_STATIC_CANDIDATES",json.dumps({"direct_callers":len(callers),"immediate_stores":len(stores),"runtime_verified":False}))
     # Validate JSON serialization itself; no literal backslash-n suffix permitted.
     json.loads((out/"focused_vtables.json").read_text("utf-8"))
     json.loads((out/"arrival_methods.json").read_text("utf-8"))
