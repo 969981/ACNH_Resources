@@ -253,6 +253,20 @@ def material_uniform_audit(data,info,target,evidence_dir):
             "offset_matched_sites":sites,"hardware_bank_mapping_verified":False,
             "parameter_arithmetic_verified":False,"coverage":"six opcode forms only; not full constant-buffer access coverage"}
 
+def alpha_register_window(data,info):
+    """Bounded raw field inventory; fields are not assumed to be operands."""
+    result=[]
+    for p in range(0xB8,0x371,8):
+        if (p-info["instruction_offset"])%32==0:continue
+        word=struct.unpack_from("<Q",data,p)[0]
+        fields={str(bit):(word>>bit)&255 for bit in (0,8,20,39)}
+        hits={k:v for k,v in fields.items() if v in (7,10)}
+        if hits:
+            result.append({"offset":p,"opcode_high16":f"{word>>48:04x}",
+                           "guard_raw":(word>>16)&15,"register_field_candidates":fields,"hits":hits})
+    return {"start":0xB8,"end_inclusive":0x370,"rows":result,
+            "operand_roles_verified":False,"complete_reaching_definition_verified":False}
+
 def compare_control_payloads(payloads):
     a,b=(payloads[p] for p in (1312,3568))
     require(len(a)==len(b)==2176,"control payload size")
@@ -319,14 +333,16 @@ def run(native,evidence,envydis,out):
         print("PARK_UBER_DIRECT_BRANCHES "+json.dumps({"program":program,**flow},separators=(",",":")))
         uniforms=material_uniform_audit(data,info,t,evidence.parent)
         print("PARK_UBER_UNIFORM_CANDIDATES "+json.dumps({"program":program,**{k:v for k,v in uniforms.items() if k!="cbuf_access_groups"}},separators=(",",":")))
+        alpha_window=alpha_register_window(data,info) if program==1312 else None
+        if alpha_window:print("PARK_UBER_ALPHA_REGISTER_WINDOW "+json.dumps(alpha_window,separators=(",",":")))
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
              "bytecode_sha256":sha(data),"control_sha256":sha(control),"assembly_sha256":sha(asm.encode("utf-8")),
              "assembly_line_count":len(lines),"mnemonic_counts":dict(sorted(counts.items())),
              "texture_and_control_line_indices":sample,
              "decoder_unknown_line_count":sum(bool(re.search(r"\bunknown\b|<unknown>|\?\?\?",line,re.I)) for line in lines),
-             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
+             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"alpha_register_window":alpha_window,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
         results.append(row)
-        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit")},separators=(",",":")))
+        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit","alpha_register_window")},separators=(",",":")))
     comparison=compare_control_payloads(payloads)
     print("PARK_UBER_CONTROL_DIFF "+json.dumps(comparison,separators=(",",":")))
     report={"control_payload_comparison":comparison,"schema":"acnh303-park-uber-maxwell-disassembly-v1","envytools_commit":ENVYTOOLS_COMMIT,

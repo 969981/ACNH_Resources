@@ -49,7 +49,7 @@ def run(v3,v4,out):
             path=folder/row["file"];require(sha(path)==row["sha256"],"input digest")
             sources.append((version,row["body"],path,row["sha256"]))
     require({(v,b) for v,b,_,_ in sources}=={(3,0),(3,1),(4,0),(4,1)},"source coverage")
-    expected_bounds=None;records=[];diagnostics=[];alpha_candidates=[]
+    expected_bounds=None;records=[];diagnostics=[];alpha_candidates=[];alpha_graphs=[];import_probes=[]
     for version,body,path,digest in sources:
         scene=setup();bpy.ops.import_scene.gltf(filepath=str(path))
         bpy.context.view_layer.update()
@@ -133,6 +133,31 @@ def run(v3,v4,out):
             print("PARASOL_ALPHA_GRAPH "+json.dumps({"body":body,"image":source.image.name,
                 "image_size":list(source.image.size),"alpha_source_nodes":[l.from_node.type for l in alpha.links],
                 "vector_sources":[l.from_node.type for l in source.inputs["Vector"].links]}),flush=True)
+            def describe(socket,seen):
+                result=[]
+                for link in socket.links:
+                    node=link.from_node
+                    if node.name in seen:continue
+                    seen.add(node.name)
+                    inputs=[]
+                    for inp in node.inputs:
+                        value=getattr(inp,"default_value",None)
+                        if value is not None and not isinstance(value,(str,int,float,bool)):
+                            try:value=list(value)
+                            except TypeError:value=str(value)
+                        inputs.append({"name":inp.name,"default":value,"linked":inp.is_linked,
+                            "sources":[{"node":l.from_node.name,"socket":l.from_socket.name} for l in inp.links]})
+                    row={"name":node.name,"type":node.type,"output":link.from_socket.name,
+                         "operation":getattr(node,"operation",None),"clamp":getattr(node,"use_clamp",None),"inputs":inputs}
+                    if node.type=="TEX_IMAGE":
+                        row.update(image=node.image.name,alpha_mode=node.image.alpha_mode,
+                                   colorspace=node.image.colorspace_settings.name,interpolation=node.interpolation,extension=node.extension)
+                    result.append(row)
+                    for inp in node.inputs:result.extend(describe(inp,seen))
+                return result
+            graph={"body":body,"nodes":describe(alpha,set())}
+            alpha_graphs.append(graph)
+            print("PARASOL_ALPHA_GRAPH_DETAIL "+json.dumps(graph,separators=(",",":")),flush=True)
             # Separate image node so flipping opacity UV cannot change albedo.
             probe=tree.nodes.new("ShaderNodeTexImage");probe.image=source.image
             probe.extension=source.extension;probe.interpolation=source.interpolation
@@ -163,9 +188,25 @@ def run(v3,v4,out):
                     alpha_candidates.append({"body":body,"view":name,"mode":mode,"file":file.name,
                         "file_sha256":sha(file),"inverse":inverse,"flip_v":flip_v,
                         "camera_location":list(cam.location),"ortho_scale":cam.data.ortho_scale})
-    (out/"render-manifest.json").write_text(json.dumps({"schema":"acnh303-parasol-v3-v4-render-v3",
+            # Distinguish original image sampling from the imported math graph.
+            # Reuse the very same texture output, without cloning or changing UV.
+            exact_lt=tree.nodes.new("ShaderNodeMath");exact_lt.operation="LESS_THAN"
+            tree.links.new(source.outputs["Alpha"],exact_lt.inputs[0]);exact_lt.inputs[1].default_value=0.5
+            exact_ge=tree.nodes.new("ShaderNodeMath");exact_ge.operation="SUBTRACT"
+            exact_ge.inputs[0].default_value=1.0;tree.links.new(exact_lt.outputs[0],exact_ge.inputs[1])
+            for mode,output in (("original_image_ge",exact_ge.outputs[0]),("original_image_raw",source.outputs["Alpha"])):
+                for link in list(alpha.links):tree.links.remove(link)
+                tree.links.new(output,alpha)
+                for name,direction in (("front",(2,-3,1.4)),("rear",(-2,3,1.8))):
+                    cam.location=center+Vector(direction).normalized()*radius*4;point(cam,center)
+                    file=out/f"body{body}_v4_{name}_{mode}.png"
+                    scene.render.filepath=str(file.resolve());bpy.ops.render.render(write_still=True)
+                    require(file.is_file(),"import alpha probe missing")
+                    import_probes.append({"body":body,"view":name,"mode":mode,"file":file.name,"file_sha256":sha(file),
+                         "camera_location":list(cam.location),"ortho_scale":cam.data.ortho_scale})
+    (out/"render-manifest.json").write_text(json.dumps({"schema":"acnh303-parasol-v3-v4-render-v4",
       "blender":bpy.app.version_string,"engine":"CYCLES CPU","samples":24,"resolution":[512,512],
-      "native_game_render_verified":False,"records":records,"opaque_diagnostics":diagnostics,"alpha_candidates":alpha_candidates},indent=2)+"\n")
+      "native_game_render_verified":False,"records":records,"opaque_diagnostics":diagnostics,"alpha_candidates":alpha_candidates,"alpha_graphs":alpha_graphs,"import_probes":import_probes},indent=2)+"\n")
 if __name__=="__main__":
     import argparse
     p=argparse.ArgumentParser()

@@ -99,8 +99,25 @@ def main(root):
             contact.paste(im,(j*256,i*280+24),im)
             labels.text((j*256+4,i*280+4),f"Body{body} {view} {mode}",fill=(30,30,30))
     contact.save(root/"alpha-candidate-contact-sheet.png")
+    import_rows=[];probe_keys=set()
+    for d in m["import_probes"]:
+        body,view,mode=d["body"],d["view"],d["mode"];k=(body,view,mode)
+        assert k not in probe_keys and mode in ("original_image_ge","original_image_raw");probe_keys.add(k)
+        r=rows[(body,4,view)];assert d["camera_location"]==r["camera_location"] and d["ortho_scale"]==r["ortho_scale"]
+        p=root/d["file"];assert hashlib.sha256(p.read_bytes()).hexdigest()==d["file_sha256"]
+        arr=np.asarray(Image.open(p).convert("RGBA"));assert arr.shape==(512,512,4)
+        mask=arr[:,:,3]>127;reference=candidates[(body,view,"op_ge")];ref=reference[:,:,3]>127
+        baseline=images[(body,4,view)]
+        row={"body":body,"view":view,"mode":mode,"opaque_pixels":int(mask.sum()),
+             "manual_ge_mask_iou":float((mask&ref).sum()/max(1,(mask|ref).sum())),
+             "baseline_rgba_equal":bool(np.array_equal(arr,baseline)),
+             "manual_ge_rgba_equal":bool(np.array_equal(arr,reference)),
+             "rgba_sha256":hashlib.sha256(arr.tobytes()).hexdigest()}
+        import_rows.append(row);print("PARASOL_IMPORT_ALPHA_PROBE "+json.dumps(row,separators=(",",":")))
+    assert probe_keys=={(b,v,m) for b in (0,1) for v in ("front","rear") for m in ("original_image_ge","original_image_raw")}
+    assert sorted(x["body"] for x in m["alpha_graphs"])==[0,1]
     sheet.save(root/"comparison-contact-sheet.png")
-    (root/"pixel-audit.json").write_text(json.dumps({"schema":"acnh303-parasol-render-pixel-diff-v3",
-       "comparisons":comparisons,"opacity_diagnostics":diagnostics,"body_variant_comparisons":variants,"alpha_candidate_comparisons":candidate_rows,"alpha_candidate_native_verified":False,"visual_review_coverage_passed":all(x["sufficient_opaque_coverage_for_visual_review"] for x in comparisons),"native_game_reference_available":False},indent=2)+"\n")
+    (root/"pixel-audit.json").write_text(json.dumps({"schema":"acnh303-parasol-render-pixel-diff-v4",
+       "comparisons":comparisons,"opacity_diagnostics":diagnostics,"body_variant_comparisons":variants,"alpha_candidate_comparisons":candidate_rows,"alpha_candidate_native_verified":False,"import_alpha_probes":import_rows,"alpha_graphs":m["alpha_graphs"],"visual_review_coverage_passed":all(x["sufficient_opaque_coverage_for_visual_review"] for x in comparisons),"native_game_reference_available":False},indent=2)+"\n")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--root",type=Path,required=True);main(p.parse_args().root)
