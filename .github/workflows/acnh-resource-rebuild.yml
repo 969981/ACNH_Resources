@@ -4,6 +4,8 @@ on:
     branches: [3.0.3_Unpack]
     paths:
       - 'Scripts/resource_upgrade_catalog.py'
+      - 'Scripts/resource_upgrade_item_metadata.py'
+      - 'metadata/item-field-dictionary.json'
       - 'Scripts/resource_upgrade_execute_images.py'
       - 'Scripts/Update-ACNHResources.ps1'
       - '.github/workflows/acnh-resource-rebuild.yml'
@@ -21,6 +23,9 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Scripts/
+            /metadata/item-field-dictionary.json
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemSize.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemMenuIcon.bcsv
             /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
             /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemKind.bcsv
             /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemClothGroup.bcsv
@@ -63,6 +68,33 @@ jobs:
               assert not db.execute("PRAGMA foreign_key_check").fetchall()
           print(m["counts"])
           PY
+      - name: Export Chinese annotated metadata CSV JSON SQLite
+        run: |
+          root=e10617820db06889e1638499478da0de_NCA/1
+          python Scripts/resource_upgrade_item_metadata.py --old-romfs "$root" --new-romfs "$root" --catalog artifacts/catalog/catalog.sqlite3 --version 3.0.3 --out artifacts/item-metadata
+          python - <<'PY'
+          import json,sqlite3,csv
+          from pathlib import Path
+          p=Path("artifacts/item-metadata")
+          m=json.loads((p/"manifest.json").read_text())
+          assert (m["items"],m["kinds"],m["itemparam_fields"],m["name_slots"])==(11178,189,107,156492)
+          assert m["counts"]["kind_exact_label_and_crc32"]==6076
+          assert m["counts"]["kind_native_label_crc32"]==5102
+          assert m["counts"].get("kind_zh_missing",0)==0
+          assert sum(m["counts"]["stack_"+str(n)] for n in (0,3,5,10,30,50,99,-1))==11178
+          with (p/"items.csv").open(encoding="utf-8-sig") as f: assert sum(1 for _ in csv.DictReader(f))==11178
+          with sqlite3.connect(p/"item_metadata.sqlite3") as db:
+              assert db.execute("SELECT count(*) FROM item_name").fetchone()[0]==156492
+              assert db.execute("SELECT count(*) FROM item_metadata WHERE stack_raw_s16=-1 AND stack_candidate IS NULL").fetchone()[0]==118
+              assert db.execute("SELECT count(*) FROM field_dictionary WHERE source_table='ItemKind' AND evidence='verified_static_flag'").fetchone()[0]==18
+              assert db.execute("SELECT count(*) FROM item_metadata WHERE length(raw_row)=548").fetchone()[0]==11178
+          print(m["counts"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: item-metadata-zh
+          path: artifacts/item-metadata/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

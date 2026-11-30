@@ -198,3 +198,9 @@ Windows 入口（先安装 Scripts/requirements-media.txt 依赖，并准备已�
 V1.6 CI #46455478070：图片执行器、PowerShell 语法成功，数据库实际失败于 duplicate NPC ResName。真实原版 SpNpcParam 74 行但仅 72 不同 ResName，NpcSpTkk/NpcSpRcm 各重复两条。新版 catalog-v2 用 (npc_type,source_index) 作为 NPC 及语言关联键，ResName 非唯一索引；普通 NPC key 仍要求唯一。JSON NPC shard 增加类型/源行号，原版行完整保留。新增 kind 表保留分类 ID、原始堆叠 u16/s16、候选容量、18 个原版规则标记；负数哨兵不推断容量。仍不是运行时拾取证明。CI 加入 74/72、两组重复值、5838 普通村民精确语言链接和外键专项验收。
 
 新增 resource_upgrade_pending_images.py 只执行完整历史报告中 needs_decode 的源；已复用项重新校验源 SHA，拒绝缺失/重复源或历史 failed。真实剩余 419 个源为历史基线，CI 重建审核并对实际剩余集合调用固定稳定解码器。多纹理、名称不一致仍显式失败并保留报告及成功图片 artifact；不自动提交图片，不将未成功记录当作已转换。此次尚未取得实际转换结果。
+
+## 13. 中文字段说明与完整道具元数据
+
+V1.7 SQLite/14 地区 JSON、图片执行器、PowerShell 语法专项 3/3 已通过。新增 [metadata/item-field-dictionary.json](../metadata/item-field-dictionary.json) 与 CSV 字段字典，含 255 个字段（7 个原版表），ItemParam 107 字段完整保留、未实名字段标记 unknown_keep_raw；18 个 ItemKind 原版行为字段 CRC32 固定并独立复算。分类中文是便于维护的人工翻译，非官方名称。分类关联优先使用原版基础标签 CRC32，不使用名称前缀推断。
+
+Windows 一键入口新增 item-metadata 阶段。输出 items.csv（完整原始字段+14 地区名称+属性）、items.json（原始行/字段 Hex、语言来源）、item_metadata.sqlite3、item_kinds.csv/json、field_dictionary.csv/json、manifest.json。价格保留原始 Price s32/u32，不冒充买入或卖出价格；尺寸为名义尺寸；堆叠负数哨兵不当容量。原版分类行为标记不代表实时拾取许可。CI 生成全量产物并上传 artifact，尚未通过此轮验收，不直接推入历史资源目录。
