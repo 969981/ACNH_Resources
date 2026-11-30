@@ -241,6 +241,29 @@ def mix2_lifetime(data,info,words,sample):
     print("BABYBED_EDGE_VECTOR "+json.dumps(compact(edge),separators=(",",":")))
     print("BABYBED_SHARED_FACTOR "+json.dumps(compact(factor),separators=(",",":")))
     print("BABYBED_UPSTREAM_COLOR "+json.dumps(compact(bases),separators=(",",":")))
+    # Trace the six observed R20 consumers separately. Linear lifetime is
+    # evidence, not proof that a predicated instruction executes on every path.
+    uses=[]
+    for pos,dst,other,base in ((6512,50,11,50),(6552,49,27,49),(6680,51,21,51),
+                               (9520,11,6,None),(9528,10,10,None),(9544,9,9,None)):
+        d=words[pos]["instruction"]
+        expected=[{"kind":"register","register":20},{"kind":"register","register":other}]
+        if base is not None:expected.append({"kind":"register","register":base})
+        require(d["destination"]==dst and d["operands"]==expected and
+                d["mnemonic"]==("ffma" if base is not None else "fmul") and
+                d["saturate"]==(base is not None),"edge consumer identity")
+        row={"instruction":d,"edge_interval":interval(4104,pos,20),
+             "other_origin":deep_slice(other,pos),"result_lifetime":forward(pos,dst)}
+        if base is not None:row["accumulator_origin"]=deep_slice(base,pos)
+        uses.append(row)
+    report["edge_downstream_consumers"]=uses
+    print("BABYBED_EDGE_DOWNSTREAM "+json.dumps([{
+        "instruction":v["instruction"],"edge_interval":v["edge_interval"],
+        "other_writer":v["other_origin"].get("writer"),
+        "accumulator_writer":v.get("accumulator_origin",{}).get("writer"),
+        "result_reads":[{"instruction":z["instruction"],"local_candidate":z["interval"]["straight_line_candidate"]} for z in v["result_lifetime"]["reads"]],
+        "next_overwrite":v["result_lifetime"]["first_classified_overwrite"]
+        } for v in uses],separators=(",",":")))
     print("BABYBED_MIX2_CONTROL "+json.dumps(controls,separators=(",",":")))
     return report
 
