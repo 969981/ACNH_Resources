@@ -9,7 +9,7 @@ from probe_acnh_babybed_textures import NCA,nested_files,valid_bntx_slices,parse
 # BNTX research documents type byte and numerical encoding independently:
 # https://github.com/Tyulis/3DSkit/blob/master/doc/BNTX.md
 # https://nintendo-formats.com/libs/nw/bntx.html
-TYPE={0x1a:"BC1",0x1b:"BC2",0x1c:"BC3",0x1d:"BC4",0x1e:"BC5"}
+TYPE={0x1a:"BC1",0x1b:"BC2",0x1c:"BC3",0x1d:"BC4",0x1e:"BC5",0x20:"BC7"}
 NUMERIC={1:"UNORM",2:"SNORM",6:"SRGB"}
 def sha(b):return hashlib.sha256(b).hexdigest()
 def require(ok,msg):
