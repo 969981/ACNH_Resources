@@ -178,3 +178,17 @@ python Scripts/resource_upgrade_pipeline.py --old-romfs OLD --new-romfs NEW --ol
 输出 old/new-inventory、resource-diff、bcsv-schema-diff、item-record-diff（结构兼容时）、message-diff、image-queue 和 upgrade-manifest。历史报告可省略，此时所有新版本图片进入当前解码器/缓存队列；提供历史报告必须覆盖全部新版本图片且已复用项源 SHA 与新清单一致。历史失败单独 manual_review；不自动把错误图片当作可复用。队列包含新增/变化/未变源及删除列表；删除仅记录，不操作旧资源。统一入口当前仅审计和计划，不执行实际图片转换、SQLite 重建或发布；publication_ready 始终 false。用新目录运行，失败阶段写入 manifest，避免部分输出冒充完整。当前假设 RomFS 在运行期间不被修改。
 
 CI: [acnh-resource-upgrade-full.yml](../.github/workflows/acnh-resource-upgrade-full.yml)。合成队列测试和真实全量历史审计独立运行；报告作为 artifact，不改动原始素材。全量扫描的网络、磁盘和运行时间由 CI 实际结果确认。
+
+## 11. V1.6 资源执行、SQLite 与 14 地区 JSON
+
+V1.5 全量历史审核 CI #46453855548 真实结果：32626 个源，32207 historical_png_reused，419 needs_decode，0 failed。新增 resource_upgrade_execute_images.py 校验完整队列和源 SHA，重新核验历史证据或调用当前 BNTX 两级缓存；失败/人工审核不标记完成，原版不被修改。
+
+resource_upgrade_catalog.py 从新 RomFS 直接重建 SQLite，旧 RomFS 七张必要 BCSV 的结构必须一致；输入基线应是已验证版本。保存全部七表原始行 bytes、字段哈希/偏移及解析值，解析 14 String 包，直接 ID suffix 和村民 label 关联，衣服 group 仅候选，未关联保持 null。输出 3 个 core JSON 和 28 个 locale JSON、SQLite、哈希 manifest。新 schema 不是 R82/R84/Web14 的完全兼容替代；未移植全部旧业务字段、运行时证据、特殊 NPC 名称映射或图片绑定，MSBT 文本解码仍沿用历史解析器。不能据此直接替换现有网站。版本兼容/发布仍需独立验收。
+
+Windows 入口（先安装 Scripts/requirements-media.txt 依赖，并准备已核验 wimgt）：
+
+```powershell
+.\\Scripts\\Update-ACNHResources.ps1 -OldRomFS D:/RomFS_303 -NewRomFS D:/RomFS_NEW -OldVersion 3.0.3 -NewVersion NEW -Output D:/ACNH_Upgrade_NEW -Cache D:/ACNH_Cache -Wimgt D:/tools/wimgt.exe
+````
+
+入口依次执行历史审核、统一审计、SQLite/JSON、图片队列；输出必须新目录，任一阶段失败停止。未自动发布或回滚。CI 独立验证真实 3.0.3 数据库/28 shards、两张真实历史图片队列与 stale 拒绝、PowerShell 语法；尚非全量 Windows E2E 验收。

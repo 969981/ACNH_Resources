@@ -1,0 +1,113 @@
+name: ACNH resource rebuild and export
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/resource_upgrade_catalog.py'
+      - 'Scripts/resource_upgrade_execute_images.py'
+      - 'Scripts/Update-ACNHResources.ps1'
+      - '.github/workflows/acnh-resource-rebuild.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemKind.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemClothGroup.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemRemake.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/RecipeCraftParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/NmlNpcParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/SpNpcParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Message/String_*.sarc.zs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r Scripts/requirements-media.txt
+      - name: Rebuild original database and validate 14 locale shards
+        run: |
+          root=e10617820db06889e1638499478da0de_NCA/1
+          python Scripts/resource_upgrade_catalog.py --old-romfs "$root" --new-romfs "$root" --version 3.0.3 --out artifacts/catalog
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          p=Path("artifacts/catalog")
+          m=json.loads((p/"catalog-manifest.json").read_text())
+          assert m["counts"]["ItemParam"]==11178
+          assert m["counts"]["RecipeCraftParam"]==924
+          assert m["counts"]["NmlNpcParam"]==417
+          assert m["counts"]["SpNpcParam"]==74
+          assert m["counts"]["msbt_files"]==1862
+          assert len(m["locales"])==14
+          for locale in m["locales"]:
+              assert len(json.loads((p/("items."+locale+".json")).read_text()))==11178
+              assert len(json.loads((p/("villagers."+locale+".json")).read_text()))==491
+          with sqlite3.connect(p/"catalog.sqlite3") as db:
+              assert db.execute("SELECT count(*) FROM item_locale").fetchone()[0]==156492
+              assert db.execute("SELECT count(*) FROM npc_locale").fetchone()[0]==6874
+          print(m["counts"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-catalog-and-json
+          path: artifacts/catalog/
+  image-executor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /assets/evidence/rom-villager/batch-0000-0250.json
+            /assets/evidence/rom-completeness/native-layout-batches/FtrIcon-00000-00001.json
+            /assets/images/villager/photos/NpcNmlAnt00.png
+            /assets/images/completion-original-layout/FtrIcon/CookingRecipe.png
+            /e10617820db06889e1638499478da0de_NCA/1/Model/Layout_NpcBromide_NpcNmlAnt00.Nin_NX_NVN.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Model/Layout_FtrIcon_CookingRecipe.Nin_NX_NVN.zs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r Scripts/requirements-media.txt
+      - name: Execute historical queue with genuine original sources
+        run: |
+          PYTHONPATH=Scripts python - <<'PY'
+          import os
+          from pathlib import Path
+          from resource_upgrade_images import source_list
+          from resource_upgrade_inventory import sha256
+          from resource_upgrade_execute_images import execute
+          root=Path("e10617820db06889e1638499478da0de_NCA/1")
+          temp=Path(os.environ["RUNNER_TEMP"])
+          rows=[{"source":r[1],"sha256":sha256(r[0]),"action":"reuse_verified_historical"} for r in source_list(root)]
+          report=execute(root,Path("."),{"schema":1,"sources":rows},temp/"executed",temp/"cache")
+          assert report["complete"] and report["counts"]=={"historical_png_reused":2},report
+          rows[0]["sha256"]="stale"
+          try: execute(root,Path("."),{"schema":1,"sources":rows},temp/"stale",temp/"cache")
+          except ValueError: pass
+          else: raise AssertionError("stale queue accepted")
+          PY
+  powershell-syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: Scripts
+      - shell: pwsh
+        run: |
+          $tokens=$null
+          $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path Scripts/Update-ACNHResources.ps1).Path,[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List; exit 1 }
