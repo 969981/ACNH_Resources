@@ -133,6 +133,50 @@ foreach(var mat in doc.RootElement.GetProperty("materials").EnumerateArray()){
         reference_context=context,context_invalid=contextInvalid,context_match_count=matches.Length,context_candidates=matches,minimum_static_option_distance=minDistance,nearest_programs_diagnostic=mismatchGroups,mismatch_groups=patterns});
     Console.WriteLine("PARK_UBER_MATCH "+JsonSerializer.Serialize(new {material=name,recognized=known.Length,unknown=unknown.Length,invalid=invalid.Length,missing=missing.Length,static_matches=staticMatches.Count,provided_matches=providedMatches.Count,context_matches=matches.Length,program_sample=matches.Take(8).Select(x=>new {x.program_index,x.variation_index,x.variation_in_bounds})}));
 }
+
+ // Exact reference-context targets, established by FSHP + RenderInfo (run 46337522354).
+ // Raw NVN payloads remain on the runner, outside the uploaded artifact.
+ var targets=new[]{(material:"mReBody",program:1312,variation:480),(material:"mLight",program:3568,variation:1784)};
+ var nativeDir=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[2]))!,"park-uber-native-local");
+ Directory.CreateDirectory(nativeDir);
+ var targeted=new List<object>();
+ foreach(var t in targets){
+     var prog=model.Programs[t.program];
+     if(prog.VariationIndex!=t.variation || prog.UsedAttributeFlags!=295)throw new InvalidDataException("target identity mismatch");
+     var native=model.BnshFile.Variations[t.variation].BinaryProgram;
+     var fragment=native.FragmentShader;
+     if(fragment is null || fragment.ByteCode is null || fragment.ByteCode.Length==0 || native.FragmentShaderReflection is null)throw new InvalidDataException("missing fragment code/reflection");
+     var stem=$"program-{t.program}-variation-{t.variation}";
+     File.WriteAllBytes(Path.Combine(nativeDir,stem+".fragment.nvn"),fragment.ByteCode);
+     if(fragment.ControlCode is not null)File.WriteAllBytes(Path.Combine(nativeDir,stem+".fragment.control"),fragment.ControlCode);
+     var mat=doc.RootElement.GetProperty("materials").EnumerateArray().Single(x=>x.GetProperty("name").GetString()==t.material);
+     var sections=mat.GetProperty("sections");
+     var opts=sections.GetProperty("shader_assign").GetProperty("options").EnumerateArray().ToDictionary(x=>x.GetProperty("key").GetString()!,x=>x.GetProperty("value").GetString()!);
+     bool Relevant(string n)=>new[]{"normal","roughness","metal","occlusion","emission","alpha","opacity","texcoord","specular","ao_"}.Any(s=>n.Contains(s,StringComparison.Ordinal));
+     var selected=descriptors.Where(d=>Relevant(d.option.Name)).Select(d=>{
+         int idx=d.option.GetChoiceIndex(model.KeyTable[t.program*stride+d.index]);
+         if(idx<0||idx>=d.option.Choices.Count)throw new InvalidDataException("target key index");
+         return new {name=d.option.Name,material_value=opts.TryGetValue(d.option.Name,out var value)?value:null,choice_index=idx,program_choice=d.option.Choices.GetKey(idx)};
+     }).ToArray();
+     var samplerPairs=mat.GetProperty("sampler_texture_order_candidates").EnumerateArray().ToDictionary(x=>x.GetProperty("sampler").GetString()!,x=>x.GetProperty("texture").GetString()!);
+     var linked=sections.GetProperty("shader_assign").GetProperty("sampler_assignments").EnumerateArray().Select(a=>{
+         var n=a.GetProperty("key").GetString()!;
+         var resource=a.GetProperty("value").GetString()!;
+         int idx=model.Samplers.GetIndex(n);
+         if(idx<0 || idx>=prog.SamplerIndices.Count || !samplerPairs.ContainsKey(resource))throw new InvalidDataException("missing sampler binding");
+         var loc=prog.SamplerIndices[idx];
+         return new {shader_sampler=n,resource_sampler=resource,texture=samplerPairs[resource],archive_sampler_index=idx,vertex=loc.VertexLocation,fragment=loc.FragmentLocation};
+     }).ToArray();
+     if(linked.Length!=4)throw new InvalidDataException("unexpected material sampler count");
+     var row=new {material=t.material,program_index=t.program,variation_index=t.variation,
+         shader=InspectProgram(t.program),material_sampler_links=linked,selected_options=selected,
+         material_parameters=sections.GetProperty("shader_params").EnumerateArray().Where(x=>Relevant(x.GetProperty("name").GetString()!)).ToArray(),
+         raw_payload_exported_to_runner=true,native_runtime_verified=false,channel_semantics_verified=false};
+     targeted.Add(row);
+     Console.WriteLine("PARK_UBER_TARGET_FRAGMENT "+JsonSerializer.Serialize(new {material=t.material,program_index=t.program,variation_index=t.variation,fragment=Code(fragment),samplers=linked,selected_options=selected.Where(x=>x.name.StartsWith("material_select_")||x.name.StartsWith("material_emission")||x.name=="material_alpha"||x.name=="material_alpha_channel")}));
+ }
+ File.WriteAllText(Path.Combine(args[2],"target-fragment-evidence.json"),JsonSerializer.Serialize(new {schema="acnh303-park-uber-target-fragment-v1",archive_sha256=digest,shape_evidence_run=46337522354L,targets=targeted,raw_payloads_uploaded=false,native_runtime_verified=false,channel_semantics_verified=false},json));
+
 File.WriteAllText(Path.Combine(args[2],"material-links.json"),JsonSerializer.Serialize(materialLinks,json));
 // Portable raw KeyTable and program-to-variation mapping; no GPU bytecode is redistributed.
 var keyBytes=new byte[model.KeyTable.Length*4];
