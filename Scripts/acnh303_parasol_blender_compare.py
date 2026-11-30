@@ -49,7 +49,7 @@ def run(v3,v4,out):
             path=folder/row["file"];require(sha(path)==row["sha256"],"input digest")
             sources.append((version,row["body"],path,row["sha256"]))
     require({(v,b) for v,b,_,_ in sources}=={(3,0),(3,1),(4,0),(4,1)},"source coverage")
-    expected_bounds=None;records=[]
+    expected_bounds=None;records=[];diagnostics=[]
     for version,body,path,digest in sources:
         scene=setup();bpy.ops.import_scene.gltf(filepath=str(path))
         bpy.context.view_layer.update()
@@ -84,9 +84,24 @@ def run(v3,v4,out):
                             "camera_location":list(cam.location),"ortho_scale":cam.data.ortho_scale,
                             "material_import":mats})
             print("PARASOL_RENDER "+json.dumps(records[-1],separators=(",",":")),flush=True)
+        if version==4:
+            # Diagnostic only: bypass both alpha mask and backface culling.
+            # This does not modify the source GLB or native material claims.
+            for material in {m for o in meshes for m in o.data.materials if m}:
+                p=next(n for n in material.node_tree.nodes if n.type=="BSDF_PRINCIPLED")
+                for link in list(p.inputs["Alpha"].links):material.node_tree.links.remove(link)
+                p.inputs["Alpha"].default_value=1.0
+                material.use_backface_culling=False
+            cam.location=center+Vector((2,-3,1.4)).normalized()*radius*4
+            point(cam,center)
+            file=out/f"body{body}_v4_front_opaque_diagnostic.png"
+            scene.render.filepath=str(file.resolve());bpy.ops.render.render(write_still=True)
+            require(file.is_file(),"opaque diagnostic missing")
+            diagnostics.append({"body":body,"file":file.name,"file_sha256":sha(file),
+                                "alpha_bypassed":True,"backface_culling_disabled":True})
     (out/"render-manifest.json").write_text(json.dumps({"schema":"acnh303-parasol-v3-v4-render-v1",
       "blender":bpy.app.version_string,"engine":"CYCLES CPU","samples":24,"resolution":[512,512],
-      "native_game_render_verified":False,"records":records},indent=2)+"\n")
+      "native_game_render_verified":False,"records":records,"opaque_diagnostics":diagnostics},indent=2)+"\n")
 if __name__=="__main__":
     import argparse
     p=argparse.ArgumentParser()
