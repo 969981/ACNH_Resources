@@ -284,6 +284,29 @@ def alpha_register_window(data,info):
             "instructions_between_fadd_and_fsetp":between,
             "operand_roles_verified_for_fadd":True,"complete_reaching_definition_verified":False}
 
+def emission_ffma_audit(data,info):
+    """Decode bounded cbuf FFMA forms using pinned gm107.c; no inferred RGB mapping."""
+    rows=[]
+    for p in (0x2248,0x2250,0x2258):
+        require((p-info["instruction_offset"])%32!=0,"emission offset is scheduling word")
+        w=struct.unpack_from("<Q",data,p)[0]
+        form=w&0xff80000000000000
+        require(form in (0x4980000000000000,0x5180000000000000),"expected cbuf FFMA")
+        bank=(w>>34)&31;word=(w>>20)&0x3fff
+        if word&0x2000:word-=0x4000
+        require((bank,word*4)==(6,140),"unexpected emission parameter candidate")
+        register=(w>>39)&255
+        constant={"kind":"constant_buffer","bank":bank,"byte_offset":word*4}
+        reg={"kind":"register","register":register}
+        rows.append({"offset":p,"mnemonic":"ffma","destination":w&255,"source_a":(w>>8)&255,
+                     "source_b":constant if form==0x4980000000000000 else reg,
+                     "source_c":reg if form==0x4980000000000000 else constant,
+                     "negate_b":bool(w&(1<<48)),"negate_c":bool(w&(1<<49)),
+                     "saturate":bool(w&(1<<50)),"guard_raw":(w>>16)&15})
+    return {"rows":rows,"offset_matched_parameter":"material_emission_intensity",
+            "source_parameter_value":2.0,"hardware_bank_mapping_verified":False,
+            "emission_channel_reaching_definitions_verified":False}
+
 def compare_control_payloads(payloads):
     a,b=(payloads[p] for p in (1312,3568))
     require(len(a)==len(b)==2176,"control payload size")
@@ -352,14 +375,16 @@ def run(native,evidence,envydis,out):
         print("PARK_UBER_UNIFORM_CANDIDATES "+json.dumps({"program":program,**{k:v for k,v in uniforms.items() if k!="cbuf_access_groups"}},separators=(",",":")))
         alpha_window=alpha_register_window(data,info) if program==1312 else None
         if alpha_window:print("PARK_UBER_ALPHA_REGISTER_WINDOW "+json.dumps(alpha_window,separators=(",",":")))
+        emission_audit=emission_ffma_audit(data,info) if program==3568 else None
+        if emission_audit:print("PARK_UBER_EMISSION_FFMA "+json.dumps(emission_audit,separators=(",",":")))
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
              "bytecode_sha256":sha(data),"control_sha256":sha(control),"assembly_sha256":sha(asm.encode("utf-8")),
              "assembly_line_count":len(lines),"mnemonic_counts":dict(sorted(counts.items())),
              "texture_and_control_line_indices":sample,
              "decoder_unknown_line_count":sum(bool(re.search(r"\bunknown\b|<unknown>|\?\?\?",line,re.I)) for line in lines),
-             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"alpha_register_window":alpha_window,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
+             "sampler_links":t["material_sampler_links"],"texture_sites":sites,"reference_handle_bindings":bindings,"predicate_candidates":predicates,"direct_branch_audit":flow,"material_uniform_audit":uniforms,"alpha_register_window":alpha_window,"emission_ffma_audit":emission_audit,"texture_handle_to_slot_verified":False,"register_dataflow_verified":False,"channel_semantics_verified":False}
         results.append(row)
-        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit","alpha_register_window")},separators=(",",":")))
+        print("PARK_UBER_MAXWELL "+json.dumps({k:v for k,v in row.items() if k not in ("texture_and_control_line_indices","texture_sites","reference_handle_bindings","predicate_candidates","direct_branch_audit","material_uniform_audit","alpha_register_window","emission_ffma_audit")},separators=(",",":")))
     comparison=compare_control_payloads(payloads)
     print("PARK_UBER_CONTROL_DIFF "+json.dumps(comparison,separators=(",",":")))
     report={"control_payload_comparison":comparison,"schema":"acnh303-park-uber-maxwell-disassembly-v1","envytools_commit":ENVYTOOLS_COMMIT,
