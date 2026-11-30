@@ -30,12 +30,9 @@ jobs:
           path: artifacts/inputs
       - run: python Scripts/room_r15g_pilot_rest_geometry.py --inputs artifacts/inputs --out artifacts/r15g
       - name: Inventory clock model path candidates (no alias assumed)
-        run: git ls-tree -r --name-only HEAD | grep -Ei '/1/Model/[^/]*(office.*clock|clock.*office|clock|watch)[^/]*\.Nin_NX_NVN\.zs
-        with:
-          name: room-r15g-rest-geometry
-          path: artifacts/r15g/
-          if-no-files-found: error
- > artifacts/r15g/clock_path_candidates.txt || true
+        run: |
+          mkdir -p artifacts/r15g
+          git ls-tree -r --name-only HEAD | grep -Ei '/1/Model/[^/]*(clock|watch)[^/]*[.]Nin_NX_NVN[.]zs$' > artifacts/r15g/clock_path_candidates.txt || true
       - uses: actions/upload-artifact@v4
         with:
           name: room-r15g-rest-geometry
