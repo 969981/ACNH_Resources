@@ -38,5 +38,6 @@ Invoke-Python @((Join-Path $PSScriptRoot "resource_upgrade_legacy_images.py"),"-
 Invoke-Python @((Join-Path $PSScriptRoot "resource_upgrade_pipeline.py"),"--old-romfs",$old,"--new-romfs",$new,"--old-version",$OldVersion,"--new-version",$NewVersion,"--historical-report",$history,"--out",$audit)
 Invoke-Python @((Join-Path $PSScriptRoot "resource_upgrade_catalog.py"),"--old-romfs",$old,"--new-romfs",$new,"--version",$NewVersion,"--out",(Join-Path $out "catalog"))
 Invoke-Python @((Join-Path $PSScriptRoot "resource_upgrade_item_metadata.py"),"--old-romfs",$old,"--new-romfs",$new,"--version",$NewVersion,"--catalog",(Join-Path $out "catalog/catalog.sqlite3"),"--out",(Join-Path $out "item-metadata"))
+Invoke-Python @((Join-Path $PSScriptRoot "resource_upgrade_villager_metadata.py"),"--old-romfs",$old,"--new-romfs",$new,"--version",$NewVersion,"--catalog",(Join-Path $out "catalog/catalog.sqlite3"),"--history",$history,"--out",(Join-Path $out "villager-metadata"))
 Invoke-Python @((Join-Path $PSScriptRoot "resource_upgrade_execute_images.py"),"--romfs",$new,"--repo",$repo,"--audit",$audit,"--out",(Join-Path $out "images"),"--cache",$cacheDir,"--wimgt",$decoder)
 Write-Host "All selected stages completed. Review manifests before publishing."

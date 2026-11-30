@@ -206,3 +206,7 @@ V1.7 SQLite/14 地区 JSON、图片执行器、PowerShell 语法专项 3/3 已�
 Windows 一键入口新增 item-metadata 阶段。输出 items.csv（完整原始字段+14 地区名称+属性）、items.json（原始行/字段 Hex、语言来源）、item_metadata.sqlite3、item_kinds.csv/json、field_dictionary.csv/json、manifest.json。价格保留原始 Price s32/u32，不冒充买入或卖出价格；尺寸为名义尺寸；堆叠负数哨兵不当容量。原版分类行为标记不代表实时拾取许可。CI 生成全量产物并上传 artifact，尚未通过此轮验收，不直接推入历史资源目录。
 
 补充：全量道具宽表 186 列提供 item_columns_zh.csv/json、SQLite export_column_dictionary 及 items.zh-CN.csv（稳定英文键｜中文说明双语列头，UTF-8 BOM 便于 Excel），保留原有机器可读 items.csv。
+
+## 14. VillagerMetadataCore 中文村民元数据库
+
+新增 resource_upgrade_villager_metadata.py 和 metadata/villager-field-dictionary.{json,csv}。从六张原版表保留 192 个原始字段及全部行 bytes；普通 417、特殊 74（重复 ResName 不去重），14 地区语言来源 MSBT label/member/archive SHA。复用 R91 原版 Looks/Race CRC 关联与 R92 爱好候选、联动分组；中文译名并非官方本地化；未知特殊 NPC 名称、招募资格不编造。图片通过历史 audit 报告及实际源 SHA 精确连接，保留未连接素材。输出 villagers.csv/zh-CN.csv/json、npcs_all、14 locale shards、field_dictionary、columns_zh、npc_image_sources、villager_metadata.sqlite3 与 manifest；接入 Windows 入口。CI 目标 5838 普通村民原版名称，35 种族、8 Looks、6 hobby、1934 原图来源，待实际验收。
