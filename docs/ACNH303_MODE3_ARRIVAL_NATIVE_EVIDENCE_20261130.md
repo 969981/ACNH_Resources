@@ -127,3 +127,22 @@ cStartArriveDemo 检查 session+380==0xF，之后经玩家索引检查走请求�
 |0x2605544|0x2705544|AND #0xfc 后 STRB，清 bit0/1 |
 
 C 交叉核对：[02702f58.c](../derived/3.0.3/ghidra12.2/c/2f/02702f58.c) blob e30234e7f6bfbb0d5686c51925fbf936dec32b7b：在允许的线程/状态且 request=0 时清五个 byte 的 bit2，request=1<<(param_2<=2?param_2+2:4)，因此 selector input 0→04、1→08、2或更大→10（按原始 CMP/CSEL unsigned 条件；未确定参数业务类型）。[026f9460.c](../derived/3.0.3/ghidra12.2/c/94/026f9460.c) blob 06fb4adcc279e695ed955a60b8f562a57f78ac32 尾部也按 request 位 OR 4 后清请求；该路径显式请求 2，不能证明 Mode3 实机走此支。26EEA88 尚待恢复函数边界和调用上下文。Bit2 可暂称请求完成回写候选，不是地图 ready，尤其构造返回值/失败路径仍需确认。M3-012 原始置位和清除点已定位，M3-011 非穷尽，M3-015 32 直接调用点待对象绑定。仍 runtime_verified=false、production_eligible=false。
+
+## 第三阶段：Session +3D0 生产者与等待回调
+
+[Run 46436793855](https://github.com/969981/ACNH_Resources/actions/runs/46436793855) success, head 129b710ff0788c250f1793e0b3ad8394897de546。[Artifact 15387775255](https://github.com/969981/ACNH_Resources/actions/runs/46436793855/artifacts/15387775255) 实际下载 373363 bytes，复算 SHA256 d234b18ce7190fb12a54943d95ba296febbf968cd71b3331a1315e8b4d2aa96d 与 GitHub digest 一致。arrival_session_writers.json 1295 个 STR/STP 重叠候选，局部立即数4仅1个候选（不是穷尽所有赋值路径）。
+
+|Main RVA|原生行为|
+|---|---|
+|1C599E0|MOV W8,#3；STR W8,[X0,#3D0]；随后检查+3E4|
+|1C59A1C|读取+3D0，返回与3不等|
+|1C59A40|88008052 08d003b9 c0035fd6：MOV W8,#4；STR W8,[X0,#3D0]；RET|
+|1C59A4C|读取+3D0，返回与4不等|
+|C7040C|已证 cArriveVisitor/cSaveDone 匹配后清零|
+|1C419B0|候选构造器 STR XZR,[X19,#3D0]，同时清相邻+3D4|
+|1C6590C|消息处理窗口：session+380属于0x13/0x15且+3D0==3时清零|
+|1C659E8|消息处理窗口：MOV W9,#2；STR W9,[X8,#3D0]；先前比较1但两条分支均到达写2，不能定义为仅1→2|
+
+NetWaitDemo 候选方法 RVA C87DE8：从 online owner RVA 527D558→+10 取 session，读取+380、+3D0、+3D4、+3D8，以及 machine+472/+476 等；C87F20 检查+3D0与1不等，C8801C比较2，C88000置 action+B0=1。尚未核对 Kind 字符串/跳表，不能把每条分支命名为具体演出。构造器清零及其他流程清零说明单一+3D0==0没有抵达特异性。set4/poll4 的 X0 owner 仍需调用/重定位绑定；不能从唯一立即数候选推导唯一生产者。
+
+新增扫描器 [06aa482](https://github.com/969981/ACNH_Resources/commit/06aa4824c310ba5d151417fddde405c97f818ace)：认证 set4 的全部12字节；收集 set3/poll3/set4/poll4、消息处理、NetWaitDemo、manager completion 候选的直接 B/BL 和相对重定位引用；保存完整局部窗口及邻接表，输出 arrival_wait_bindings.json。邻接表不自动等于虚表，尚无 runtime owner 证据。新 CI 结果需回读，不修改生产状态机。
