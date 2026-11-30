@@ -1412,11 +1412,11 @@ def run(root,out):
         "rooted_stores":sum(x["kind"]=="store" for x in rooted.values())}))
     # V2: follow bounded conditional branches and symbolic owner+offset
     # address formation. A path is a candidate, not proven feasible.
-    root=0x509d040;got=0x4ab27a8;seeds={0x1218224}
+    field_path_root=0x509d040;got=0x4ab27a8;seeds={0x1218224}
     for rec in scene_refs:
         for item in rec["context"]:
             pc=int(item["rva"],16);w=int.from_bytes(bytes.fromhex(item["bytes"]),"little")
-            if adrp_target(w,pc) in {root&~4095,got&~4095} or adr_target(w,pc) in {root,got}:seeds.add(pc)
+            if adrp_target(w,pc) in {field_path_root&~4095,got&~4095} or adr_target(w,pc) in {field_path_root,got}:seeds.add(pc)
     from functools import lru_cache
     @lru_cache(maxsize=65536)
     def one_ins(pc):
@@ -1443,8 +1443,8 @@ def run(root,out):
                 if rn in regs:
                     kind,v=regs[rn];loc=v+off
                     if op==0xf9400000 and kind=="address":
-                        if loc==got:new[rd]=("address",root)
-                        elif loc==root:new[rd]=("owner",0)
+                        if loc==got:new[rd]=("address",field_path_root)
+                        elif loc==field_path_root:new[rd]=("owner",0)
                     if kind=="owner" and loc==0x1f8:
                         access="load" if op==0xf9400000 else "store"
                         key=(pc,access)
