@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Security.Cryptography;
 using ShaderLibrary;
 
-if (args.Length != 3) throw new ArgumentException("bfsha material-manifest output-directory");
+if (args.Length != 3 && args.Length != 4) throw new ArgumentException("bfsha material-manifest output-directory");
 var bytes=File.ReadAllBytes(args[0]);
 var digest=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 if(digest!="912fea96a6671db31f2cee83d72e8754af1851247c5f3742f21b715b174b1049") throw new InvalidDataException("unexpected native BFSHA SHA256");
@@ -142,6 +142,26 @@ var reuse=programDetails.Keys.OrderBy(x=>x).Select(p=>new {
     same_fragment_bytecode_as_parasol=parasolPrograms.Any(q=>Hash(model.BnshFile.Variations[model.Programs[q].VariationIndex].BinaryProgram.FragmentShader?.ByteCode)==Hash(model.BnshFile.Variations[model.Programs[p].VariationIndex].BinaryProgram.FragmentShader?.ByteCode))
 }).ToArray();
 File.WriteAllText(Path.Combine(args[2],"parasol-reuse.json"),JsonSerializer.Serialize(reuse,json));
+if(args.Length==4){
+    using var shapeDoc=JsonDocument.Parse(File.ReadAllText(args[3]));
+    if(shapeDoc.RootElement.GetProperty("schema").GetString()!="acnh303-babybed-geometry-program-v1")throw new InvalidDataException("shape schema");
+    var shapes=shapeDoc.RootElement.GetProperty("shape_programs").EnumerateArray().ToArray();
+    var targets=shapes.Select(x=>x.GetProperty("reference_program").GetProperty("program_index").GetInt32()).Distinct().OrderBy(x=>x).ToArray();
+    if(!targets.SequenceEqual(new[]{2976,5712})||shapes.Length!=3)throw new InvalidDataException("shape targets");
+    var local=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[2]))!,"babybed-native-local");Directory.CreateDirectory(local);
+    var evidence=new List<object>();
+    foreach(int p in targets){
+        if(!programDetails.ContainsKey(p))throw new InvalidDataException("target not in context matches");
+        var prog=model.Programs[p];var native=model.BnshFile.Variations[prog.VariationIndex].BinaryProgram;
+        var f=native.FragmentShader;
+        if(f?.ByteCode is null||f.ByteCode.Length==0)throw new InvalidDataException("fragment missing");
+        string file=$"program-{p}.fragment.nvn";File.WriteAllBytes(Path.Combine(local,file),f.ByteCode);
+        var mats=shapes.Where(x=>x.GetProperty("reference_program").GetProperty("program_index").GetInt32()==p).Select(x=>x.GetProperty("material").GetString()).Distinct().ToArray();
+        evidence.Add(new {program_index=p,variation_index=prog.VariationIndex,materials=mats,file,shader=InspectProgram(p)});
+    }
+    File.WriteAllText(Path.Combine(args[2],"babybed-fragment-targets.json"),JsonSerializer.Serialize(new {schema="acnh303-babybed-fragment-targets-v1",targets=evidence,native_runtime_verified=false},json));
+}
+
 Console.WriteLine("BABYBED_SHADER_REUSE "+JsonSerializer.Serialize(reuse));
 File.WriteAllText(Path.Combine(args[2],"material-links.json"),JsonSerializer.Serialize(materialLinks,json));
 // Portable raw KeyTable and program-to-variation mapping; no GPU bytecode is redistributed.
