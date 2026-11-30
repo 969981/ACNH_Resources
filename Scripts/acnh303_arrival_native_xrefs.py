@@ -1105,6 +1105,53 @@ def run(root,out):
     (out/"arrival_player_control.json").write_text(json.dumps(actor_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_PLAYER_CONTROL",json.dumps({"control_verified":True,"registry_direct_name_call_candidates":len(actor_reg_calls),
         "demo_owner_alias_expected_match":demo_alias==0x4ca4ab8,"windows":len(actor_specs)}))
+    # Authenticated query address points and their bounded execution windows.
+    query_specs=(("SystemCheckNowStage",0x48705c0,0xefcfe0,0x142c),
+                 ("PlayerCheckAI",0x486cd70,0xea1450,0x1d0),
+                 ("StructureIsExistBridgeSlopeCurrentField",0x4870578,0xefcbe4,0x84))
+    query_methods=[]
+    for label,table,entry,size in query_specs:
+        if ptr(table+0x30)!=entry:raise ValueError("query slot drift "+label)
+        method_rows=ins(entry,size)
+        edges=[]
+        for i in method_rows:
+            dest=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if dest is not None and i.mnemonic in ("b","bl"):
+                edges.append({**row(i),"target_rva":hex(dest),"target_window":window(dest,0x80) if i.mnemonic=="bl" else []})
+        query_methods.append({"name":label,"address_point_rva":hex(table),"method_rva":hex(entry),
+                              "window":list(map(row,method_rows)),"direct_edges":edges})
+    query_enums=[]
+    for label,base,count in (("stage",0x48708c8,40),("player_ai",0x486cee0,11)):
+        entries=[]
+        for k in range(count):
+            slot=base+8*k
+            b=matched(slot,8)
+            target=ptr(slot)
+            literal=None
+            if target is not None:
+                buf=bytearray()
+                for j in range(128):
+                    ch=matched(target+j,1)
+                    if ch is None:break
+                    if ch==bytes(1):
+                        if all(32<=x<127 for x in buf):literal=buf.decode("ascii")
+                        break
+                    buf.extend(ch)
+            entries.append({"index":k,"slot_rva":hex(slot),"raw":b.hex() if b else None,
+                "target_rva":hex(target) if target is not None else None,"literal":literal})
+        query_enums.append({"name":label,"base_rva":hex(base),"count":count,"entries":entries})
+    bridge_raw=matched(0x406a470,4)
+    if bridge_raw is None:raise ValueError("bridge query table missing")
+    bridge_cases=[{"index":k,"target_rva":hex(0xefcc10+4*b),"window":window(0xefcc10+4*b,0x20)}
+                  for k,b in enumerate(bridge_raw)]
+    query_report={"schema":"acnh303-field-query-methods-v1","methods":query_methods,
+        "enum_tables":query_enums,"bridge_jump_raw":bridge_raw.hex(),"bridge_cases":bridge_cases,
+        "bridge_helpers":[{"rva":hex(a),"window":window(a,0x600)} for a in (0x2a61020,0x2a61630)],
+        "runtime_verified":False,"limits":"Bounded windows may include neighboring functions. String parameter index is not necessarily runtime state. No game calls or writes."}
+    (out/"arrival_field_query_methods.json").write_text(json.dumps(query_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_FIELD_QUERY_METHODS",json.dumps({"methods":len(query_methods),
+        "enums":[{"name":t["name"],"count":t["count"],"resolved":sum(x["literal"] is not None for x in t["entries"])} for t in query_enums],
+        "bridge_jump_raw":bridge_raw.hex()}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
