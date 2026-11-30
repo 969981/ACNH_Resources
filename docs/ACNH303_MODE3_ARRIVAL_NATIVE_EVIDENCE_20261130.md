@@ -245,3 +245,19 @@ JoinGame 后六步原始方法窗口分析：
 复核 [01a50970.c](../derived/3.0.3/ghidra12.2/c/09/01a50970.c) blob 9b3cdd3ed25e9f3bfc8c4bb3bdb130e950026ec9 与 [01362994.c](../derived/3.0.3/ghidra12.2/c/29/01362994.c) blob eef85261829fd7269e427e9274a35fdd567f9605。FieldSystem独立于SaveDataMgr：GOT RVA04AB27A8→root RVA0509D040，分配大小4BD0，构造原版名FieldSystem，主地址点VA049933C0。参照第35/36章历史原始CI，01A50A30..01A50AAC VA读取请求对象+8的场景编号 s；s==0使用 FieldSystem+1F8 的指针；其他 s<=0x38 使用 FieldSystem+30+8*s，否则fallback到+30；网格层选择 scene+C8+0x10*layer（layer>7回退0），该记录+8指向ItemLayer对象。原始函数随后调用012E5290执行物品处理，绝非纯getter；只记录目录结构，不调用、改写游戏或网络。该场景编号来源于调用请求，不是全局当前场景，不能用非空目录项证明玩家当前在该场景，MainField类别也不是岛屿唯一身份。
 
 [02703058.c](../derived/3.0.3/ghidra12.2/c/30/02703058.c) blob a35e5528ef23fe262444f79625d42b0014e2cfbd 是SaveDataMgr selector，先检查50E、50F、510的&6，返回0/1/2及valid。它和FieldSystem目录索引是不同语义，当前仍无跨对象绑定证据。32个已知直接selector调用中若干C文件未导出(404)，不猜函数名。新增扫描 [dc82ada](https://github.com/969981/ACNH_Resources/commit/dc82ada8495f8f7e2cff7dfd824af1ba59597b10)：认证FieldSystem GOT、短窗口root引用、32个selector扩展窗口、8个关键函数窗口，输出 arrival_current_field_candidates.json。保留并行新增的3个EventFlow query候选扫描，首次写入409冲突后重新读取当前文件并追加，未覆盖并行成果。新专项CI待回读。仍无active scene、SelfActor控制门禁或实机验证；runtime_verified=false、production_eligible=false。
+
+## 第十阶段：三个 Query 执行槽与参数表
+
+[Run 46454833438](https://github.com/969981/ACNH_Resources/actions/runs/46454833438) success，artifact 15395697423 实际下载1975871 bytes，容器复算 SHA256 dc7beae52ed84ea12e08c3a358ba726d5cc030ceb928b95a3ef7642fa047933c，与GitHub digest一致；19个JSON文件，已解析 arrival_current_field_queries.json 和 mode3_step_dispatch.json。后者确有32个backend_selector调用。Run 46454916673 和46455067276 failure，实际日志 backend selector caller count drift；原因是后续扫描复用 callers 变量，误取其他扫描的结果。并行修改已将数据源改为 mode_report["direct_callers"]；本轮读回确认该修复存在，未覆盖。
+
+|Query|factory VA|最终对象地址点 VA|执行槽|方法 RVA|
+|---|---|---|---|---|
+|SystemCheckNowStage|115249C|49705C0|+30|EFCFE0|
+|PlayerCheckAI|1157A9C|496CD70|+30|EA1450|
+|StructureIsExistBridgeSlopeCurrentField|1177B70|4970578|+30|EFCBE4|
+
+三个对象各有基类及参数描述符 vptr 写入；最终主 vptr STR [X0] 的位置分别 RVA1052560/1057B60/1077C30。方法C导出路径尝试404，使用已下载的原始指令窗口而非虚构C。SystemCheckNowStage 在 EFD040 比较索引0x27，EFD04C..50 从48705F8+2D0+8*index 取名称指针，EFD054..60 调用参数descriptor vfunc +18，再与 query+D8 字符串逐字节比对；匹配写入局部索引。40个名称条目的参数表RVA48708C8。PlayerCheckAI 首先检查query+8 context非空、context+2A8玩家索引<=7；EA14C0..D0 迭代0..10，486CDA8+138+8*index取名称，EA14D4..E0同样读参数descriptor；11个条目的参数表RVA486CEE0。参数索引不等于实时AI状态。两个窗口仅展示前段，不能宣称实际状态比较或SelfActor getter已恢复。
+
+BridgeSlope query EFCBE4..EFCC68：读取query+D0的u32，>3直接返回1；BR在EFCC0C，表RVA406A470，基址EFCC10，4个u8 offset。代码调用RVA2A61020、2A61630且X0=0，返回按低位形成case0/1；具体索引映射需原始表字节。此为原版建筑存在性查询，不等于当前场景身份。
+
+新增 [ef1f1a1](https://github.com/969981/ACNH_Resources/commit/ef1f1a15a2e1a4653e750f79f3a9cb553a3b0af6)：校验3个主虚表执行槽，提取有界方法和直接分支；解码40+11个名称指针/NUL字符串及四项bridge跳表，增加2个helper窗口；产物 arrival_field_query_methods.json。并行新增actor专项和selector修复保留。新CI待回读；不修改生产机器人，runtime_verified=false、production_eligible=false。
