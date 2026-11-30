@@ -4,6 +4,7 @@ on:
     branches: [3.0.3_Unpack]
     paths:
       - 'Scripts/acnh303_park_uber_extract.py'
+      - 'Scripts/acnh303_park_uber_maxwell_disassembly.py'
       - 'sdk/park-uber-audit/**'
       - '.github/workflows/acnh303-park-uber-key-table.yml'
   workflow_dispatch:
@@ -45,6 +46,32 @@ jobs:
           path: artifacts/shader
       - run: python Scripts/acnh303_park_uber_extract.py --root . --out artifacts/park-uber-source
       - run: dotnet run --project sdk/park-uber-audit/ParkUberAudit.csproj -c Release -p:ShaderLibraryPath="$GITHUB_WORKSPACE/upstream-shader-library" -- artifacts/park-uber-source/Park_UBER.bfsha artifacts/shader/manifest.json artifacts/park-uber-audit
+      - uses: actions/checkout@v4
+        with:
+          repository: envytools/envytools
+          ref: f102b82381f3f11cee113d16374c87091db039d9
+          path: upstream-envytools
+          persist-credentials: false
+      - name: Build pinned Maxwell disassembler
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flex bison
+          # Configure only the upstream disassembler and its dependencies.
+          cat > upstream-envytools/CMakeLists.txt <<'EOF'
+          cmake_minimum_required(VERSION 3.5)
+          project(ENVYTOOLS_FRAGMENT_AUDIT C)
+          set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=gnu11")
+          include_directories(include)
+          add_subdirectory(util)
+          add_subdirectory(easm)
+          add_subdirectory(envydis)
+          EOF
+          cmake -S upstream-envytools -B envy-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake --build envy-build --target envydis -j 2
+      - name: Disassemble exact fragment programs
+        run: |
+          python Scripts/acnh303_park_uber_maxwell_disassembly.py --native artifacts/park-uber-native-local --evidence artifacts/park-uber-audit/target-fragment-evidence.json --envydis envy-build/envydis/envydis --out artifacts/maxwell-evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -52,4 +79,5 @@ jobs:
           path: |
             artifacts/park-uber-source/source.json
             artifacts/park-uber-audit/
+            artifacts/maxwell-evidence/
           if-no-files-found: warn
