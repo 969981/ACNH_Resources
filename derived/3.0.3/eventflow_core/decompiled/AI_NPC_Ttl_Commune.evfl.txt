@@ -1,0 +1,24 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=false, SettingType=17)
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        if MainNpc.NpcCommuneShopOpen() != 0:
+            MainNpc.NpcDisableServiceMotion()
+            MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=true, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_ttl_02_Commune')
+        elif EventFlowSystemActor.CommuneShopEvent(ShopEvent='cTtlShop') == 0:
+            run Demo_Common_Commune::TtlOpen_TtlPos()
+            MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+            MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='spn', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Ttl_Shop_ttl', TalkEventFlowName='SNPC_spn_12_Commune_ShopOpen')
+        else:
+            if MainNpc.NpcLabel(NpcLabel='ttlA') == 0:
+                MainNpc.NpcAISetPosByRail(IsSetAngle=true, PointIdx=0, RailID=3, SetAngle=0.0)
+                MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=true, SpecificToolKindString='cPutAway')
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_ttl_02_Commune')
+            else:
+                MainNpc.NpcAISetPosByRail(IsSetAngle=true, PointIdx=1, RailID=3, SetAngle=0.0)
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_ttl_02_Commune')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_ttl_02_Commune')
+

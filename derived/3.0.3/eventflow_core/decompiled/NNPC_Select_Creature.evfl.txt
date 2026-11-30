@@ -1,0 +1,101 @@
+flow DiveFish():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:412')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumBuilt') == 0:
+        if MainNpc.OwlIsDonation(DonationCheckItemType='cDeliveryItem') == 0:
+            run Donated_DiveFish()
+        else:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlShowFossilMyself') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundDiveFish') == 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:414')
+                MainNpc.NpcDelivery(Command=10, Option='Default')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                run Donated_DiveFish()
+    else:
+        run Donated_DiveFish()
+
+flow Donated_DiveFish():
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:413')
+    MainNpc.NpcAddFriendship(AddValue=2)
+    MainNpc.NpcSetShowFlag()
+
+flow Donated_Fish():
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:407')
+entrypoint Event17:
+    MainNpc.NpcAddFriendship(AddValue=2)
+    MainNpc.NpcSetShowFlag()
+
+flow Donated_Insect():
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:409')
+    MainNpc.NpcAddFriendship(AddValue=2)
+    MainNpc.NpcSetShowFlag()
+
+flow Fish():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:406')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumBuilt') != 0:
+        run Donated_Fish()
+    elif MainNpc.OwlIsDonation(DonationCheckItemType='cDeliveryItem') == 0:
+        run Donated_Fish()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:411')
+        MainNpc.NpcDelivery(Command=10, Option='Default')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Flower():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:404')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:405')
+    run Event17()
+
+flow Food():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:402')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:403')
+    run Sub_Event18()
+
+flow GeneralFood():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:417')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:418')
+    run Sub_Event18()
+
+flow Insect():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:408')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumBuilt') != 0:
+        run Donated_Insect()
+    elif MainNpc.OwlIsDonation(DonationCheckItemType='cDeliveryItem') == 0:
+        run Donated_Insect()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:410')
+        MainNpc.NpcDelivery(Command=10, Option='Default')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Plant():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:002')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:401')
+    run Sub_Event18()
+
+local flow Sub_Event18():
+    MainNpc.NpcAddFriendship(AddValue=1)
+
+flow VegetableOtherThanPumpkin():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:419')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:420')
+    run Sub_Event18()
+
+flow pumpkin():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:415')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:416')
+    run Sub_Event18()
+

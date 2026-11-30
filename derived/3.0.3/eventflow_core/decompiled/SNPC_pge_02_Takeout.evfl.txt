@@ -1,0 +1,131 @@
+flow Pge_Anime_TakeOut():
+    EventFlowSystemActor.MessageSuspend()
+    MainNpc.TurnBody(TurnAngle=270.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    MainNpc.PgeCafeReaction(IsTakeOut=true, PgeReactionType='cTakeOut')
+    MainNpc.PgeCafeReaction(IsTakeOut=true, PgeReactionType='cPourCoffee')
+    MainNpc.PgeCafeReaction(IsTakeOut=true, PgeReactionType='cPutOnLid')
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    MainNpc.PgeCafeReaction(IsTakeOut=true, PgeReactionType='cPutOnTable')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.PlayerMuseumCafe(ActionType=0, IsSharePlay=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+
+flow Pge_Buy_TakeOut():
+    run Event41()
+
+flow Root():
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    run SNPC_pge::Pge_Dream()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=300)
+    if EventFlowSystemActor.IsCafeWaitSitAll() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:030')
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        run SNPC_pge::Pge_First()
+        run SNPC_pge::Pge_FirstCafe()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeTalkTodayFlag') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeTalkTodayFlag')
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=9, FlagCheckType=3) != 0:
+                switch EventFlowSystemActor.FlagSystemIntValue9(AccessKey='cPlayer:PgeRegularCount', ChoiceNumber=9):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:001')
+                    case 1, 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:002')
+                    case 3, 4:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:003')
+                    case 5, 6:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:004')
+                    case 7, 8:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:005')
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=11, FlagCheckType=3) != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:006')
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=13, FlagCheckType=3) != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:007')
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=15, FlagCheckType=3) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:009')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:008')
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=3, FlagCheckType=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:013')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=14541) == 0:
+entrypoint Event41:
+                    EventFlowSystemActor.UIMoneyAppear()
+                    if EventFlowSystemActor.IsMyVillage() == 0:
+                        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                            case 0:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:014')
+                            case 1:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:015')
+                            case 2:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:016')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:026')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=14541) != 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:022')
+                            run SNPC_pge::Pge_DeleteUI()
+                        elif EventFlowSystemActor.HasBellCount(Money=300) == 0:
+                            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=14541, RemakePatternIndex=0)
+                            EventFlowSystemActor.BellCountDown(Money=300, Reverse=true)
+                            if EventFlowSystemActor.IsMyVillage() == 0:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:023')
+                            else:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:027')
+                            run SNPC_pge::Pge_DeleteUI()
+                            run Pge_Anime_TakeOut()
+                            EventFlowSystemActor.SetMemoryValuePlayer(AccessKey='cBlancoValuePlayer:PV_Cafe_TakeoutCoffee', AddValue=1)
+                            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=14541, SetNum=1)
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:024')
+                            if EventFlowSystemActor.IsMyVillage() == 0:
+                                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeCoffeeTodayFlag')
+                                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CoffeTakeout') != 0:
+                                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:CoffeTakeout')
+                                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DrinkCoffeeToday') == 1:
+                                    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:DrinkCoffee', AddNum=1)
+                                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DrinkCoffeeToday')
+                            else:
+                                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:PgeVisitorCoffeeFlag')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:021')
+                            run SNPC_pge::Pge_DeleteUI()
+                    else:
+                        run Sub_grp_Event14()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:022')
+            else:
+                run Sub_grp_Event14()
+        else:
+            switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:PgeRegularCount', ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:010')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:011')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:012')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:PgeVisitorTalkFlag') == 0:
+        run Pge_Buy_TakeOut()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:PgeVisitorTalkFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:025')
+
+flow Root_Init():
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeBaseWait')
+    run SNPC_pge::SetupSharePlayCamera()
+
+local flow Sub_grp_Event14():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=7, FlagCheckType=3) == 0):
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=11, FlagCheckType=3) != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:018')
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=15, FlagCheckType=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:020')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:019')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_02_Takeout:017')
+    run SNPC_pge::Pge_DeleteUI()
+

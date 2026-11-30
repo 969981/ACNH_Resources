@@ -1,0 +1,44 @@
+flow Book():
+    if EventFlowSystemActor.IsInspectingWherearen() != 0:
+        run ShareHouseMate_Chk()
+    MainNpc.WherearenSetTagFacilityNpcName(ID=1, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolTeacher')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:103')
+
+flow Demand_Chk():
+    if MainNpc.IsWherearenFacilityInteraction() == 0:
+        MainNpc.WherearenSetTagFacilityNpcName(ID=1, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolTeacher')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:202')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow FacilityName_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cSchool') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cSchool', GetFrom='cSelectFacility', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:104')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if EventFlowSystemActor.IsInspectingWherearen() != 0:
+        run ShareHouseMate_Chk()
+    MainNpc.WherearenSetTagFacilityNpcName(ID=1, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolTeacher')
+    run FacilityName_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:101')
+
+flow ShareHouseMate_Chk():
+    if EventFlowSystemActor.WherearenOrderStatus() == 1:
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Sleep():
+    if EventFlowSystemActor.IsInspectingWherearen() != 0:
+        run ShareHouseMate_Chk()
+    MainNpc.WherearenSetTagFacilityNpcName(ID=1, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolTeacher')
+    run Demand_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:102')
+
+flow StandSleep():
+    run NNPC_RestaurantCustomer::`StandSleep_2.1`()
+
+flow Walk():
+    run Root()
+

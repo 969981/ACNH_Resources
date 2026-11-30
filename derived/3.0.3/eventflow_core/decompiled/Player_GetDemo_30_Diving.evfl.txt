@@ -1,0 +1,29 @@
+flow Get_DiveFish():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cChachSeafood', Value=0)
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_DiveFish:004')
+    else:
+        if Player.PlayerGetDemoCollectStatus(PlayerGetDemoCollectStatus='cFirstGet') == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_DiveFish:001')
+        Player.PlayerOpenDiveFishGetMessage()
+        if Player.PlayerGetDemoCollectStatus(PlayerGetDemoCollectStatus='cCompleteThisTime') == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_DiveFish:002')
+            Player.PlayerPlayCompleteAnimation()
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_DiveFish:003')
+    if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_DiveFishFullItem') != 0:
+        run Player_GetDemo_Recipe_DIY::ChumDIY_Chk()
+    elif Player.PlayerHasExchaneableItem(CheckKindBury=false, CheckKindFishAndDiveFish=true, CheckKindInsect=false, CheckKindPut=false) != 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:008')
+    elif Player.PlayerGetDemoCheckItem(CheckItem='cDiveFish_Creature') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:004')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event17()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:006')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event17()
+
+local flow Sub_Event17():
+    Player.PlayerPlayPutawayWaitAnimation()
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cDiveFishGetFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByHarvest')
+

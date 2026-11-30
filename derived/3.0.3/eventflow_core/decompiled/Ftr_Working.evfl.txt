@@ -1,0 +1,441 @@
+flow Cancel():
+    EventFlowSystemActor.SoundDuckingOff(Id=18)
+
+flow ChkCraftCampKit():
+    if (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5166, UnlockType='') == 0) and (EventFlowSystemActor.PlayerIsMadeCraftRecipe(CheckMode='cAND', MadeItemID0=5166, MadeItemID1=65534, MadeItemID2=65534, MadeItemID3=65534, MadeItemID4=65534, MadeItemID5=65534, MadeItemID6=65534, MadeItemID7=65534) == 0):
+        EventFlowSystemActor.PlayerResetCraftRecipe(UnlockType='CampSite')
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrOffice') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IslandDevQuestCampMadeRcotent')
+
+flow ChkCraftWoodBridge():
+    if (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=7211, UnlockType='') == 0) and (EventFlowSystemActor.PlayerIsMadeCraftRecipe(CheckMode='cAND', MadeItemID0=7211, MadeItemID1=65534, MadeItemID2=65534, MadeItemID3=65534, MadeItemID4=65534, MadeItemID5=65534, MadeItemID6=65534, MadeItemID7=65534) == 0):
+        EventFlowSystemActor.PlayerResetCraftRecipe(UnlockType='WoodBridge')
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQBridgeMadeinRcoTent')
+
+flow ChkNoticeStorageRemakeKit():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeUsingStorageForRemake') == 1:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:10103')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeUsingStorageForRemake')
+
+flow Chk_RemakeWithRcoWorkBench():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RemakeWithRcoTentBeforeWS')
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrOffice') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RemakeWithRcoOfficeBeforeWS')
+
+flow DIY():
+    EventFlowSystemActor.UIWorkingHandling(DisplayType='cCraft')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoDoneDIYmyself')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoDoneDIYmeselfNow')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+        run Workbench_Cmn_DIYdemo()
+        run ChkCraftWoodBridge()
+        run ChkCraftCampKit()
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=21)
+            Player.PlayerWorkbenchPutaway(IsRemake=false)
+            Player.PlayerDemoTurnToStarter()
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=22)
+            Player.PlayerWorkbenchThinking()
+            run DIY()
+        else:
+            run Workbench_Cmn_DIYfinish()
+    else:
+        EventFlowSystemActor.SoundDuckingOff(Id=18)
+
+flow DIY_DisableCancel():
+    Player.PlayerDemoTurn(Direction4='cNorth')
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    EventFlowSystemActor.UIWorkingHandling(DisplayType='cCraftTutorial')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        run Workbench_Cmn_DIYdemo()
+        fork:
+            branch:
+                DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:922')
+            branch:
+                run Workbench_Cmn_DIYfinish()
+        DynamicCast_rco.SmartPhone(ActionType=0)
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:922_01')
+        run Demo_Common_PhoneCall::SendingDataWithP_DynamicJoin()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuRecipe')
+        EventFlowSystemActor.UIMenuDeviceAppear(Application='cRecipe', EventType='cInstall')
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:923')
+        run Demo_Common_PhoneCall::PuttingMobileAwayWithP_DynamicJoin()
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:923_01')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:923_02')
+        else:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:923_03')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='DIYtutorial2')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') != 0:
+            run UnlockAddRecipeFor2P()
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoDIYtrialOngoing')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:FlightBalloonEnable')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MessageBottleAvailable')
+        EventFlowSystemActor.SoundDuckingOff(Id=18)
+    else:
+        run DIY_DisableCancel()
+
+flow MissingRco():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_WorkingTable:053')
+    run Sub_Event201()
+
+flow RcoDIYtrialOngoing():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2500, NeedNum=5) != 0:
+        DynamicCast_rco.RcoStandUpChair()
+        DynamicCast_rco.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        DynamicCast_rco.NpcWaitTurn(IsWaitSkip=false)
+        MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:911')
+        EventFlowSystemActor.SoundDuckingOff(Id=18)
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        DynamicCast_rco.RcoStandUpChair()
+        DynamicCast_rco.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        DynamicCast_rco.NpcWaitTurn(IsWaitSkip=false)
+        MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoDIYtrialGetMaterial') != 0:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:921')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='DIYtutorial1')
+        run DIY_DisableCancel()
+    else:
+        DynamicCast_rco.RcoStandUpChair()
+        DynamicCast_rco.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        DynamicCast_rco.NpcWaitTurn(IsWaitSkip=false)
+        MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:912')
+        EventFlowSystemActor.SoundDuckingOff(Id=18)
+
+flow RcoRemakeTrialOngoing(ItemPrice: int = 0):
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=3436, NeedNum=1) != 0:
+        run RcoWorkingTableRemakeWorkshop()
+    elif (EventFlowSystemActor.CheckHotelTutorialReserved(TutorialTypeString='cHotelIntroduction') != 0) and (EventFlowSystemActor.NetHasVisitor() != 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+        DynamicCast_rco.RcoStandUpChair()
+        DynamicCast_rco.NpcWaitTalkPrepare()
+        DynamicCast_rco.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        DynamicCast_rco.NpcWaitTurn(IsWaitSkip=false)
+        Player.PlayerChangeStateDemoTalk()
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=3436, TagID=0)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoRemakeTrialGetFurniture') != 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoRemakeTrialGetFurniture')
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:301')
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:302')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                run Sub_grp_Event158(ItemPrice=ItemPrice)
+            else:
+                DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:303')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RemakeWs_TalkWhenItemFull')
+                EventFlowSystemActor.SoundDuckingOff(Id=18)
+        elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RemakeWs_TalkWhenItemFull') == 0:
+                DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:305_02')
+            else:
+                DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:305_01')
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:302')
+            run Sub_grp_Event158(ItemPrice=ItemPrice)
+        else:
+            run RcoWorkingTableRemakeWorkshop()
+    else:
+        run RcoWorkingTableRemakeWorkshop()
+
+flow RcoWorkingTableNormal():
+    Player.PlayerWorkbenchThinking()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_WorkingTable:011_01')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run DIY()
+            case 1:
+                run Remake()
+            case 2:
+                run Cancel()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_WorkingTable:011')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run DIY()
+        else:
+            run Cancel()
+
+flow RcoWorkingTableRemakeWorkshop():
+    Player.PlayerWorkbenchThinking()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_WorkingTable:011_02')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run DIY()
+        case 1:
+            if EventFlowSystemActor.CheckHotelTutorialReserved(TutorialTypeString='cHotelIntroduction') == 0:
+                run MissingRco()
+            elif EventFlowSystemActor.NetHasVisitor() == 0:
+                run VisitorOnMyIsland()
+            else:
+                EventFlowSystemActor.SoundDuckingOff(Id=18)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoAccessWorkingTable')
+                run SNPC_rco_01_Tent_1_Entries::RcoAskRemakeTrial()
+        case 2:
+            run Cancel()
+
+flow RecipeUIDisable():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_WorkingTable:002')
+    run Sub_Event201()
+
+flow Remake():
+    if EventFlowSystemActor.CanUseStorageMaterial() == 0:
+        run ChkNoticeStorageRemakeKit()
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cWorkBenchRemake', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelectRemake')
+    if EventFlowSystemActor.UIResultMenuDecide() != 0:
+        EventFlowSystemActor.SoundDuckingOff(Id=18)
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=14820, MultiItem=true) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_WorkingTable:024')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event299()
+        else:
+            run Remake()
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=13439, MultiItem=true) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_WorkingTable:023')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event299()
+        else:
+            run Remake()
+    else:
+        EventFlowSystemActor.UIWorkingHandling(DisplayType='cRemakeSelect')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            run Sub_Event299()
+        else:
+            run Remake()
+
+flow RemakeWS_SharePlay():
+    run Event159()
+
+flow Root():
+    EventFlowSystemActor.SoundDuckingOn(Id=18)
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+            run WorkingTable_Borrow()
+        else:
+            run RecipeUIDisable()
+    elif (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrOffice') != 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+            run RecipeUIDisable()
+        elif (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cOtherPlayerHouse') != 0):
+            run WorkingTable_Normal()
+        else:
+            run WorkingTable_Borrow()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+            run RcoWorkingTableNormal()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoRemakeTrialOngoing') == 0:
+            run RcoRemakeTrialOngoing()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoEnableRemakeTrial') == 0:
+            run RcoWorkingTableRemakeWorkshop()
+        else:
+            run RcoWorkingTableNormal()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalked1stAfterPrologue') != 0:
+        run RecipeUIDisable()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoHeardDetailDIYtrial') == 0:
+        if EventFlowSystemActor.CheckHotelTutorialReserved(TutorialTypeString='cHotelIntroduction') == 0:
+            run MissingRco()
+        elif EventFlowSystemActor.NetHasVisitor() == 0:
+            run VisitorOnMyIsland()
+        else:
+            run RcoDIYtrialOngoing()
+    elif (EventFlowSystemActor.CheckHotelTutorialReserved(TutorialTypeString='cHotelIntroduction') != 0) and (EventFlowSystemActor.NetHasVisitor() != 0):
+        if MainNpc.NpcIsSitting() not in (0, 1, 2, 3, 5):
+            MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:901')
+        if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+            MainNpc.RcoStandUpChair()
+            MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+        EventFlowSystemActor.SoundDuckingOff(Id=18)
+        run SNPC_rco_01_Tent_1_Entries::RcoTentAskDIYtrial()
+    else:
+        run RecipeUIDisable()
+
+flow Root_Tutorial():
+    run Root()
+
+flow Root_Tutorial_Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+
+local flow Sub_Event176(ItemPrice: int):
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2513, SetNum=50)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    Player.PlayerDemoTurn(Direction4='cNorth')
+    Player.PlayerWaitTurn()
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemName', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=3436, Mode='cItemSelectRemakeTutorial')
+    EventFlowSystemActor.UIWorkingHandling(DisplayType='cRemakeSelectTutorial')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    run Workbench_Cmn_DIYdemo()
+    fork:
+        branch:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:401')
+        branch:
+            run Workbench_Cmn_DIYfinish()
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:402')
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:403')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoRemakeTrialOngoing')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoEnableRemakeTrial')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnableDiyRemake')
+    EventFlowSystemActor.SoundDuckingOff(Id=18)
+
+local flow Sub_Event201():
+    EventFlowSystemActor.SoundDuckingOff(Id=18)
+
+local flow Sub_Event299():
+    run Chk_RemakeWithRcoWorkBench()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    run Workbench_Cmn_DIYdemo()
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=21)
+        Player.PlayerWorkbenchPutaway(IsRemake=true)
+        Player.PlayerDemoTurnToStarter()
+        EventFlowSystemActor.WaitFrame(WaitFrame=10)
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=22)
+        Player.PlayerWorkbenchThinking()
+        run Remake()
+    else:
+        run Workbench_Cmn_DIYfinish()
+
+local flow Sub_grp_Event158(ItemPrice: int):
+    if EventFlowSystemActor.OfficeLevel() not in (0, 1):
+entrypoint Event159:
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:304_01')
+        run Sub_Event176(ItemPrice=ItemPrice)
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        run RemakeWS_SharePlay()
+    else:
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:304')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:RcoRemakeWSInThisScene') != 0:
+            DynamicCast_rco.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=0, PointA=0, PointB=1, RailID=2)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:RcoRemakeWSInThisScene')
+        DynamicCast_rco.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2513, RemakePatternIndex=0)
+        DynamicCast_rco.NpcDelivery(Command=1, Option='Default')
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:304_02')
+        run Sub_Event176(ItemPrice=ItemPrice)
+
+flow UnlockAddRecipeFor2P():
+    if EventFlowSystemActor.ShopLevel() in (1, 2):
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3068, UnlockType='None')
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumConstructionToday') == 0) or (EventFlowSystemActor.MuseumLevel() not in (3, 0)):
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4703, UnlockType='None')
+        if EventFlowSystemActor.OfficeLevel() == 2:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=2615, UnlockType='None')
+
+flow VisitorOnMyIsland():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_WorkingTable:051')
+    run Sub_Event201()
+
+flow Workbench_Cmn_DIYdemo():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=19)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        EventFlowSystemActor.SaveSetFromUIResult(SaveType='cWorkCraft')
+        Player.PlayerWorkbenchMaking(IsRemake=false)
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=20)
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            Player.PlayerWorkbenchGetDemo(IsRemake=false, IsSkipFanfareSE=false, IsSkipGetDemoCameraPop=false)
+            if EventFlowSystemActor.IsDIYMultiCreation(DIYType='cCraft') == 0:
+                EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cDIYCreatedNum')
+                if EventFlowSystemActor.IsCreateItemFence() == 0:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_WorkingTable:031_03')
+                else:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_WorkingTable:031_02')
+            else:
+                Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_WorkingTable:031')
+        else:
+            fork:
+                branch:
+                    Player.PlayerWorkbenchGetDemo(IsRemake=false, IsSkipFanfareSE=true, IsSkipGetDemoCameraPop=true)
+                    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_WorkingTable:031_01')
+                branch:
+                    DynamicCast_rco.NpcReaction(ReactionType='cAccomplish')
+    else:
+        EventFlowSystemActor.SaveSetFromUIResult(SaveType='cWorkRemake')
+        Player.PlayerWorkbenchMaking(IsRemake=true)
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=20)
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            Player.PlayerWorkbenchGetDemo(IsRemake=true, IsSkipFanfareSE=false, IsSkipGetDemoCameraPop=false)
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_WorkingTable:032')
+        else:
+            fork:
+                branch:
+                    Player.PlayerWorkbenchGetDemo(IsRemake=true, IsSkipFanfareSE=true, IsSkipGetDemoCameraPop=true)
+                    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_WorkingTable:032_01')
+                branch:
+                    DynamicCast_rco.NpcReaction(ReactionType='cAccomplish')
+
+flow Workbench_Cmn_DIYfinish():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=21)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            Player.PlayerWorkbenchPutaway(IsRemake=false)
+        else:
+            Player.PlayerWorkbenchPutaway(IsRemake=true)
+        EventFlowSystemActor.SoundDuckingOff(Id=18)
+    else:
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=22)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            Player.PlayerWorkbenchPutaway(IsRemake=false)
+        else:
+            Player.PlayerWorkbenchPutaway(IsRemake=true)
+        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+
+flow WorkingTable_Borrow():
+    Player.PlayerWorkbenchThinking()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_WorkingTable:021')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run DIY()
+            case 1:
+                if EventFlowSystemActor.IsMyVillage() == 0:
+                    run Remake()
+                else:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:VisitorRemakeWorkingTable') != 0:
+                        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_WorkingTable:022')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:VisitorRemakeWorkingTable')
+                    run Remake()
+            case 2:
+                run Cancel()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_WorkingTable:021_01')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run DIY()
+        else:
+            run Cancel()
+
+flow WorkingTable_Normal():
+    Player.PlayerWorkbenchThinking()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_WorkingTable:001')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run DIY()
+            case 1:
+                run Remake()
+            case 2:
+                run Cancel()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_WorkingTable:001_01')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run DIY()
+        else:
+            run Cancel()
+

@@ -1,0 +1,324 @@
+flow ChkATMNotice():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=2):
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnCommuneATMNoticeDone') == 1:
+                switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayerTemp:SpnCheckPlace', ChoiceNumber=3):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1061')
+                        run Sub_Event218()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1061_01')
+                        run Sub_Event218()
+                    default:
+                        return
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnCommuneATMNoticeDone')
+        default:
+            return
+
+flow ChkEnableDonation():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSloDonation', ChoiceNumber=3):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneCmlDonation', ChoiceNumber=3):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneFoxDonation', ChoiceNumber=3):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneBptDonation', ChoiceNumber=3):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSkkDonation', ChoiceNumber=3):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneAlpDonation', ChoiceNumber=3):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneTtlDonation', ChoiceNumber=3):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    if (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSloDonation', ChoiceNumber=3) == 2) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneCmlDonation', ChoiceNumber=3) == 2) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneFoxDonation', ChoiceNumber=3) == 2) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneBptDonation', ChoiceNumber=3) == 2) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSkkDonation', ChoiceNumber=3) == 2) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneAlpDonation', ChoiceNumber=3) == 2) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneTtlDonation', ChoiceNumber=3) == 2):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+
+flow Root():
+    run ToJuneBrideStudio()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnFirstTalkedAtCommuneIsland') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnFirstTalkedAtCommuneIsland')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnTalkAtHomelandToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:001_01_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:001_01_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:001_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkAtCommuneToday')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnTodayCompleteDonation') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1052')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:SpnTodayCompleteDonation')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTodayThanksDonation')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkAtCommuneToday')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnTodayDonation') != 0:
+        run SkipThanksDonation()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnTodayThanksDonation') == 0:
+        run SkipThanksDonation()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1051')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:SpnTodayDonation')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTodayThanksDonation')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkAtCommuneToday')
+
+flow SkipThanksDonation():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnTalkAtCommuneToday') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkAtCommuneToday')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnPhotoStudioGuideDone') == 0:
+            switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayerTemp:SpnCheckPlace', ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:021')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:022')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1001')
+                    run ChkEnableDonation()
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1002')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1011')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:011')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnPhotoStudioGuideDone') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:002')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CompleteCommuneExpandEvent') == 0:
+        run v200_SpnMainSel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:023')
+        run SNPC_spn_03_Studio::Spn_Explain_Select()
+
+flow Spn_JuneBride_GetFence():
+    switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+        case 6:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') == 1:
+                run Sub_grp_Event59()
+        case 7:
+            run Sub_grp_Event59()
+        default:
+            return
+
+flow Spn_JuneBride_Select():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:010')
+    run Event31()
+
+local flow Sub_Event110():
+    EventFlowSystemActor.MessageSuspend()
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnJuneBrideGetFenceFrag')
+    if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12894, UnlockType='') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:018_01')
+        run Sub_grp_Event72()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:018')
+        run Sub_grp_Event72()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:018_02')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event158():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:012')
+    run SNPC_spn_03_Studio::Spn_Explain_Select()
+
+local flow Sub_Event218():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1062')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnCommuneATMNoticeDone')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event161():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1035')
+
+local flow Sub_grp_Event179():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=2):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1031')
+            run Sub_grp_Event161()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1032')
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=3) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1033_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1033')
+                run Sub_grp_Event161()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1034')
+
+local flow Sub_grp_Event59():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnJuneBrideGetFenceFrag') == 1:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnJuneBrideNotGetFenceTodayFrag') == 0:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12894, UnlockType='') == 0:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=10)
+                if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:017_04_01')
+                    run Sub_Event110()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=12894)
+                if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:017_04')
+                    run Sub_Event110()
+        else:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12894, UnlockType='') == 0:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=10)
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=12894)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:017_01')
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12894, UnlockType='') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:017_02_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:017_02')
+                run Sub_Event110()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:017_03')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnJuneBrideNotGetFenceTodayFrag')
+                EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event72():
+    switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+        case 6:
+            EventFlowSystemActor.ExitFlowchart()
+        case 7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:019')
+entrypoint Event31:
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:011')
+                    EventFlowSystemActor.MessageSuspend()
+                    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cHeartWipe', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cJuneBrideStudio')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:012')
+                    run SNPC_spn_03_Studio::Spn_Explain_Select()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:013')
+            EventFlowSystemActor.ExitFlowchart()
+        default:
+            return
+
+local flow Sub_grp_Event73():
+    if EventFlowSystemActor.EnvCheckBetweenDate(Day0=30, Day1=30, Month0=6, Month1=6, TimeType='cLastGrowUpTime') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:014_03')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:014_01')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow ToJuneBrideStudio():
+    if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') != 0:
+        if (EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=7, Month0=7, Month1=7, TimeType='cGrowUpTime') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnJuneBrideTalkEventFrag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnJuneBrideClearTalkFrag') == 1):
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=0, FlagCheckType=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:027')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:020')
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=6, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:025')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:026')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:028')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnJuneBrideClearTalkFrag')
+            EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0:
+        run SNPC_alw_01_Studio::Alw_DayChk()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') != 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnTalkAtCommuneToday') == 0:
+                run Spn_JuneBride_GetFence()
+                run Spn_JuneBride_Select()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkAtCommuneToday')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:009')
+                run Spn_JuneBride_GetFence()
+                run Spn_JuneBride_Select()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnJuneBrideClearTalkFrag') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnJuneBrideClearTalkFrag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkAtCommuneToday')
+            switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+                case 0, 1, 2, 3, 4, 5:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:014')
+                    run Sub_grp_Event73()
+                case 6:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:015')
+                    run Spn_JuneBride_GetFence()
+                    EventFlowSystemActor.ExitFlowchart()
+                case 7:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/GEvent/SP_spn_GEvent_JuneBride:016')
+                    run Spn_JuneBride_GetFence()
+                    run Sub_grp_Event73()
+        elif EventFlowSystemActor.SubflowResultChoice8(SetIndex=0) in (0, 1, 2, 3, 4, 5):
+            run Spn_JuneBride_Select()
+        else:
+            run Spn_JuneBride_GetFence()
+            run Spn_JuneBride_Select()
+
+flow v200_SpnFreeTalk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1101')
+    switch EventFlowSystemActor.RandomChoice5(ChoiceNumber=5):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1102')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1103')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1104')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1105')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1106')
+
+flow v200_SpnMainSel():
+    run ChkEnableDonation()
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayerTemp:SpnCheckPlace', ChoiceNumber=3) in (0, 1):
+        run ChkATMNotice()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1022')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run Sub_Event158()
+            case 1:
+                run Sub_grp_Event179()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1041')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1021')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run Sub_Event158()
+            case 1:
+                run Sub_grp_Event179()
+            case 2:
+                run v200_SpnFreeTalk()
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_02_Commune:1041')
+

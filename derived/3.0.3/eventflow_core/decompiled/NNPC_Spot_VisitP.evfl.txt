@@ -1,0 +1,223 @@
+flow Begin():
+    MainNpc.NpcSetAIBlackBoard(Key='SpeakTypeBed', Value=0)
+    MainNpc.NpcSetAIBlackBoard(Key='SpeakTypeChair', Value=0)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:VisitPGoHomeCheckCondition')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:VisitPStayExtendTime', SetNum=0)
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:ExtendStayTimeVisitP')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:CockroachMovingChk')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:NotAddTalkCount')
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcTemp:VisitQuestCallCount', Border=1, FlagCheckType=3) == 0:
+        run VisitSecond()
+    else:
+        EventFlowSystemActor.EmitDoorSound(DoorSoundType='cKnock')
+        MainNpc.NpcAISetting(Flag=true, SettingType=9)
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerEntranceRoom') == 0:
+            MainNpc.NpcAISetting(Flag=true, SettingType=5)
+        run VisitFirst()
+        run VisitSecond()
+
+flow End():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:VisitPNPCGoHomeMyself') != 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:403')
+                run Sub_Event81()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:404')
+                run Sub_Event81()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:405')
+                run Sub_Event81()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:ExtendStayTimeVisitP') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:400')
+                run Sub_Event81()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:401')
+                run Sub_Event81()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:402')
+                run Sub_Event81()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:500')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:503')
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:VisitPStayExtendTime', SetNum=5)
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ExtendStayTimeVisitP')
+            MainNpc.SetVisitPGoHomeCheckCondition()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:504')
+            run Sub_Event81()
+
+flow Free_VisitP():
+    if (EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) != 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:IsPlayedQuestMiniGame') != 0) and (MainNpc.NpcNowPosture() == 0):
+        run Game_VisitP()
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        run NNPC_FreeC::FunitureP_Chk()
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:206')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:207')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:208')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:209')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:210')
+
+flow Game_VisitP():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:211')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event41:
+                run NNPC_Game_2ChoiceQuiz::Root()
+                MainNpc.NpcAddFriendship(AddValue=1)
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:214')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:212')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Yes()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:215')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:213')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Yes()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:216')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:IsPlayedQuestMiniGame')
+
+flow Present_VisitP():
+    if EventFlowSystemActor.PercentChoice(Percent=20) == 0:
+        run NNPC_Quest_AllReward::Good()
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:200')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:201')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:202')
+    else:
+        run NNPC_Quest_AllReward::Gift()
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:203')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:204')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:205')
+    MainNpc.NpcDelivery(Command=1, Option='"Default"')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:SurpriseVisitPresentGave')
+    MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+
+local flow Sub_Event81():
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    MainNpc.NpcVisitQuestGoHome()
+    EventFlowSystemActor.SetSharePlayChangeCondition(Lock=false)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcVisitPlayerHouse')
+    Player.PlayerWarp(WarpType=8)
+    EventFlowSystemActor.CameraResetRoomAngle(IsInterpolate=true, ResetAngle=0.0)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='AddWaveHands')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcTemp:VisitQuestCallCount', SetNum=0)
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:SurpriseVisitEntered')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:AtHomeAI')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FinishVisitPToday')
+
+flow Talk():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:TalkEndWait')
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcTemp:IndoorTalkCount', Border=1, FlagCheckType=3) != 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:100')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:101')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:102')
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:SurpriseVisitPresentGave') == 0:
+        run Free_VisitP()
+    else:
+        if (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0) and (MainNpc.NpcNowPosture() == 0):
+            run Present_VisitP()
+        else:
+            run Free_VisitP()
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:AtHomeAI')
+
+flow VisitFirst():
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:003')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+
+flow VisitSecond():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerEntranceRoom') == 0:
+        Player.PlayerSetupForNpcQuestPVisit()
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+        MainNpc.ChangeNpcPlace(NpcPlace='cTalkPlayerHouse')
+        MainNpc.ChangeClothForVisitQuest(IsChangeRainWearOnly=false, IsUseEquipId=false)
+        EventFlowSystemActor.EmitDoorSound(DoorSoundType='cDoorEnter')
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        MainNpc.NpcEnter(Distance=-2, NextInfoKey='Entrance', OffsetX=0.0)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:CockroachMovingChk') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:010')
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+            MainNpc.NpcSetSurpriseVisitDate()
+            MainNpc.NpcVisitQuestGoHome()
+            EventFlowSystemActor.SetSharePlayChangeCondition(Lock=false)
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcVisitPlayerHouse')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor.FadeIn(IsWait=true)
+            MainNpc.EventFlagNpcSet(AccessKey='cNpcTemp:VisitQuestCallCount', SetNum=0)
+            MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:SurpriseVisitEntered')
+            MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:AtHomeAI')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FinishVisitPToday')
+            MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:PastCountFromLastVisitPlayerHouse', SetNum=1)
+        else:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:006')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:007')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:008')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:SurpriseVisitEntered')
+            MainNpc.NpcSetAIBlackBoard(Key='SurpriseHide', Value=0)
+            MainNpc.NpcSetAIBlackBoard(Key='SurpriseVisit', Value=1)
+            MainNpc.SystemSetInviteQuestEnterTime()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:VisitCount', AddNum=1)
+            MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:PastCountFromLastVisitPlayerHouse', SetNum=1)
+            MainNpc.NpcSetSurpriseVisitDate()
+            EventFlowSystemActor.SetSharePlayChangeCondition(Lock=true)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NpcVisitPlayerHouse')
+            run NNPC_FreeH_Progress::Conceal_MyHouseBuilt()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerStungByBee') == 0:
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkBeefaceToday')
+    else:
+        EventFlowSystemActor.EmitDoorSound(DoorSoundType='cKnock')
+        EventFlowSystemActor.WaitFrame(WaitFrame=10)
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcTemp:VisitQuestCallCount', Border=1, FlagCheckType=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:005')
+            MainNpc.NpcVisitQuestGoHome()
+            MainNpc.EventFlagNpcSet(AccessKey='cNpcTemp:VisitQuestCallCount', SetNum=0)
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcVisitPlayerHouse')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_VisitP:004')
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcTemp:VisitQuestCallCount', AddNum=1)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NpcVisitPlayerHouse')
+
+flow Yes():
+    run Event41()
+

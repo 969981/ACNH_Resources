@@ -1,0 +1,88 @@
+flow Prologue_NnpcTentChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Prologue4BuiltNpcHA') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:008_02')
+        Player.TurnNeck(IsFast=false, TurnTarget=11)
+        EventFlowSystemActor.WaitFrame(WaitFrame=10)
+        EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='isSpeak', NpcLabel='rco', Option=1, Value=1)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4HaGetTent') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:025_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:008_03')
+
+flow Root():
+    MainNpc.SetNpcName(ID=0, NpcNameType=13)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueDone1stTalkAtPlaza') != 0:
+        if MainNpc.NpcBlackBoard(Border=1, Key='ArrivePlaza') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue_FreeTalk_AN:002')
+        else:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=false):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue_FreeTalk_AN:000_01')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue_FreeTalk_AN:000_02')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue_FreeTalk_AN:000_03')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueStartedCampfire') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue_FreeTalk_AN:101')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueAfterBuiltTentTalk') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue_FreeTalk_AN:001')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Prologue4BuiltNpcAN') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4AnGetTent') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:021')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4AnBuiltTent') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:024')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4HaGetTent') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:025_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:025_01')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Prologue4AnBuiltTent')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:022')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                case 0, 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:023')
+                    run Prologue_NnpcTentChk()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4AnGetTent') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:013')
+    else:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage') != 0:
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:001')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerPocketUIEnable') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:002')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Prologue4BuiltPlayer') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4AnNoTent') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:014')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Prologue4AnNoTent')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:004')
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=3)
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:005')
+                    run System_Structure_Common::PreviewStructure(StructurePosType='cNpc', StructureType='cNormalNpcHouse', BuildTiming='cNew')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:006')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:007')
+                        run System_Structure_Common::DeletePreviewAndBuildStructureInNpcTalk(StructurePosType='cNpc', StructureType='cNormalNpcHouse', BuildTiming='cNew')
+                        MainNpc.SetItemName(ID=0, ItemTarget=3, TagType=0)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:008_01')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:Prologue4BuiltNpcAN')
+                        run Prologue_NnpcTentChk()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:010')
+                        run System_Structure_Common::DeletePreviewStructureInNpcTalk(StructurePosType='cNpc', StructureType='cNormalNpcHouse')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:011')
+                    MainNpc.NpcDelivery(Command=1, Option='Keep')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:012')
+                    MainNpc.NpcDelivery(Command=2, Option='"Default"')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Prologue4AnGetTent')
+                    MainNpc.NpcSetAIBlackBoard(Key='HasTent', Value=0)
+                    MainNpc.NpcSetAIBlackBoard(Key='BuildingSiteIndex', Value=-1)
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:009')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_AN:003')
+

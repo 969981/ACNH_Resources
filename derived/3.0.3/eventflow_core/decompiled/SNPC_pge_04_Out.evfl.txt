@@ -1,0 +1,59 @@
+flow Root():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeItemGetFirstFlag') == 1):
+        MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeBaseWait')
+        run SetItem()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge_04_Out:001')
+        Player.PlayerDemoMove(Direction='cNextInfoAngle', Distance=3)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_04_Out:001_01')
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeItemGetCount', Border=0, FlagCheckType=0) == 0:
+            EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=14565)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge_04_Out:002')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge_04_Out:003')
+        Player.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+        EventFlowSystemActor.WaitFrame(WaitFrame=35)
+        MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:PgeItemGetCount', AddNum=1)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeItemGetFirstFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge_04_Out:005')
+        EventFlowSystemActor.WaitFrame(WaitFrame=7)
+        Player.TurnBody(TurnAngle=90.0, TurnTarget=12)
+        Player.PlayerWaitTurn()
+        Player.PlayerDemoMove(Direction='cForward', Distance=3)
+
+flow Root_Init():
+    run SNPC_pge::SetupSharePlayCamera()
+
+flow SetItem():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=5, FlagCheckType=3) != 0:
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeItemGetCount', Border=0, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14565, RemakePatternIndex=0, SetNum=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=10, FlagCheckType=3) != 0:
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeItemGetCount', Border=1, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14574, RemakePatternIndex=0, SetNum=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=15, FlagCheckType=3) != 0:
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeItemGetCount', Border=2, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14569, RemakePatternIndex=0, SetNum=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=20, FlagCheckType=3) != 0:
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeItemGetCount', Border=3, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14573, RemakePatternIndex=0, SetNum=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=30, FlagCheckType=3) != 0:
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeItemGetCount', Border=4, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=427, RemakePatternIndex=0, SetNum=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=40, FlagCheckType=3) != 0:
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeItemGetCount', Border=5, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=429, RemakePatternIndex=0, SetNum=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=50, FlagCheckType=3) != 0:
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeItemGetCount', Border=6, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14090, RemakePatternIndex=0, SetNum=1)
+    else:
+        EventFlowSystemActor.ExitFlowchart()
+

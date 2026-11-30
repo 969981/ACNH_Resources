@@ -1,0 +1,74 @@
+flow Enter():
+    MainNpc.NpcAISetting(Flag=true, SettingType=12)
+    MainNpc.NpcEnter(Distance=-2, NextInfoKey='Entrance', OffsetX=0.0)
+
+flow Enter2F():
+    MainNpc.NpcAISetting(Flag=true, SettingType=12)
+    MainNpc.NpcEnter(Distance=-2, NextInfoKey='To_1F', OffsetX=0.0)
+
+flow EnterShare():
+    fork:
+        branch:
+            MainNpc.NpcAISetting(Flag=true, SettingType=12)
+            MainNpc.NpcEnter(Distance=-2, NextInfoKey='Entrance', OffsetX=-5.0)
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=60)
+            SubNpc.NpcAISetting(Flag=true, SettingType=12)
+            SubNpc.NpcEnter(Distance=-2, NextInfoKey='Entrance', OffsetX=5.0)
+            SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+
+flow ForceTalk():
+    EventFlowSystemActor.SoundDuckingOff(Id=54)
+    EventFlowSystemActor.SystemBGMVolumeFadeIn(DelaySec=0.0, FadeCurveType=0, FadeSec=0.0)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_CustomerTalkReserve_House')
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    MainNpc.NpcAISetting(Flag=true, SettingType=5)
+    MainNpc.NpcAISetting(Flag=true, SettingType=3)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:129_06')
+    run NNPC_Spot_WherearenGarden::FaceToFace()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:129_07')
+
+flow ForceTalk_Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    if MainNpc.WherearenIsNpcLiveTogether() == 0:
+        MainNpc.WherearenCustomerEntrySubCast(CastID=1, IsFirstCustomer=false, IsHousemate=true, IsResumeCustomer=false, IsResumeHousemate=false, IsSecondCustomer=false)
+
+flow ReflectRoomSketch():
+    if MainNpc.WherearenIsNpcLiveTogether() == 0:
+        fork:
+            branch:
+                Npc_1.TurnNeck(IsFast=false, TurnTarget=11)
+                Npc_1.TurnBody(TurnAngle=180.0, TurnTarget=12)
+                Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Clapping')
+            branch:
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+                MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=12)
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Clapping')
+            branch:
+                Player.TurnNeck(IsFast=false, TurnTarget=11)
+                Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+                Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+        run Sub_Event39()
+    else:
+        fork:
+            branch:
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+                MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=12)
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Clapping')
+            branch:
+                Player.TurnNeck(IsFast=false, TurnTarget=11)
+                Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+                Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+        run Sub_Event39()
+
+flow ReflectRoomSketch_Init():
+    if MainNpc.WherearenIsNpcLiveTogether() == 0:
+        MainNpc.WherearenCustomerEntrySubCast(CastID=1, IsFirstCustomer=false, IsHousemate=true, IsResumeCustomer=false, IsResumeHousemate=false, IsSecondCustomer=false)
+
+local flow Sub_Event39():
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+

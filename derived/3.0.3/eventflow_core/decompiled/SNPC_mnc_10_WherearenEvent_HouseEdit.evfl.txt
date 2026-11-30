@@ -1,0 +1,105 @@
+flow Done():
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:161')
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:162')
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:163')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqFirstEditOngoing')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cCompleteDemoEnd')
+    run Demo_Common_Wherearen::WorkDoneReturnOffice()
+
+flow Gatekeep():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    run Event8()
+
+flow Root():
+    MainNpc.NpcAISetting(Flag=true, SettingType=9)
+    Player.TurnNeck(IsFast=false, TurnTarget=1)
+    SubNpc.SetNpcName(ID=0, NpcNameType=0)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Shocked')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:111')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:112')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:113')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:114')
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='BigSmile')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:115')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:116_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:118_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:119')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=12)
+    Player.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:123')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:124')
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:125')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:126')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqHouseEditTutorialDone')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cEditStart')
+    EventFlowSystemActor.UIThemeAppear(ThemeType='')
+
+flow Root_Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.WherearenCustomerEntrySubCast(CastID=1, IsFirstCustomer=false, IsHousemate=false, IsResumeCustomer=false, IsResumeHousemate=false, IsSecondCustomer=false)
+
+flow Talk():
+    if EventFlowSystemActor.WherearenEditEndTerms(WherearenEditEndTerms='cOpendAllCardboard') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:141')
+    else:
+entrypoint Event8:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:140')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:142')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:149')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:150')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:151')
+    else:
+        EventFlowSystemActor.MessageSuspend()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 1:
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+        Player.TurnNeck(IsFast=false, TurnTarget=11)
+        Player.PlayerDemoMove(Direction='cNextInfoAngle', Distance=1)
+
+flow VisitTalk_FristEdit():
+    run NNPC_Spot_WherearenGarden::EnterGarden(Main=SubNpc, Sub=MainNpc)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:101')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:102')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:103')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_House')
+    run `00_System_StageChange`::ChangeStage(FadeColorString='cBlack', TargetStage='cWherearenHouseEditTutorialDemo', FadeOutKindString='cCircle', FadeInKindString='cCircle', FadeOutSpeed=0.0, FadeInSpeed='cNormal')
+

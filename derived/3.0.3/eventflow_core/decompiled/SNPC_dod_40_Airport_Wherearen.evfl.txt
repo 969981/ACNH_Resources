@@ -1,0 +1,61 @@
+flow DepartureWherearen():
+    EventFlowSystemActor.MiniGameSilentCancel()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+        if Player.HotelMannequinIsRentalAny() == 0:
+            run SNPC_dod_AirPort::LandMakingRemove_Soloplay()
+        else:
+            run SNPC_dod_AirPort::LandMakingRemove_Soloplay()
+    else:
+        if Player.HotelMannequinIsRentalAny() == 0:
+            run SNPC_dod_AirPort::RentalMannequinCodeRemove()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:037_01')
+    run Dod_GoToWherearen()
+
+flow Dod_GoToWherearen():
+    Player.PlayerChangeDemoState(ChangeDemoState='cReserveNextSceneStartToolOff')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodSingleFlightToday')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=143)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Airplane_Takeoff_Short', FadeHandleId=-1)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=159)
+    EventFlowSystemActor.StartMeasurePlayTime(Type='cWherearenIslands')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_VisitDone') == 0:
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:doc', DemoTarget='', UseNearCulling=false)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cDALWherearenWithLoadWait', FadeOutSpeed=1.0, TargetStage='cWherearenGrowUp')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_VisitDone')
+        EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=8)
+        EventFlowSystemActor.ReserveSystemFlowDemo(EntryName='OpDemo_Introduction', FlowFile='Demo_Wherearen_Op', IsDemoRun=false, IsImmediate=false, IsPlayerTurnAccept=false)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cDALWherearenWithLoadWait', FadeOutSpeed=1.0, TargetStage='cWherearenOpeningMessage')
+
+flow GoToWherearen():
+    if EventFlowSystemActor.IsWherearenAocAvailable() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1001')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1002')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:037')
+            if EventFlowSystemActor.SaveHasWherearenIslands() == 0:
+                run DepartureWherearen()
+            elif EventFlowSystemActor.SaveExtensionCheck(SaveExtensionData='cWherearenIslands') == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:4003')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                EventFlowSystemActor.SaveExtend(SaveExtensionData='cWherearenIslands')
+                EventFlowSystemActor.MessageSuspend()
+                if EventFlowSystemActor.SaveExtensionIsSuccess() == 0:
+                    run DepartureWherearen()
+                else:
+                    EventFlowSystemActor.ExitFlowchart()
+            else:
+                run DepartureWherearen()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:903')
+            EventFlowSystemActor.ExitFlowchart()
+    else:
+        run NoAoC()
+
+flow NoAoC():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.UIVersionGuideAppear(InType='cNormal', Mount='cOn')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:4000')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    EventFlowSystemActor.ExitFlowchart()
+

@@ -1,0 +1,244 @@
+flow About_MyHome_v200():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMoveHouseReserved') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingOrderHouseMoveInIsland') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReturnMyHomeMoving8000PMoving') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1005_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1005')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoMoveHouseReserved')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerMovingOrderHouseMoveInIsland')
+        else:
+            run SNPC_rco_10_Common_MoveHouse::MoveMyHouseOngoing()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoChangeHouseDesignReserved') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingOrderChangeHouseDesign') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1001')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1002_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1003')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerMovingOrderChangeHouseDesign')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:010')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoOrderedHouseBuilt') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingOrderHouseBuilt') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1001')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1002')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1003')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerMovingOrderHouseBuilt')
+        else:
+            switch EventFlowSystemActor.PlayerHouseLevel():
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:261_01')
+                case 2, 3, 4, 5, 6, 7, 8:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:261')
+                default:
+                    return
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStorageExpansionReserved') != 0:
+        run RcoChkAboutMyHomeSel()
+        switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+            case 0, 1, 2, 3, 4, 5:
+                run NotOpenStorageExpansion()
+            case 6:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1192')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        run SNPC_rco_10_Common_ExpandHouseStorage::Root()
+                    case 1:
+                        run SNPC_rco_10_Common_ChangeHouseDesign::Root()
+                    case 2:
+                        run Rco_AboutMyHome_Cancel()
+            case 7:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMoveMyHome') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1191')
+                    switch EventFlowSystemActor.GeneralTalkChoice4():
+                        case 0:
+                            run SNPC_rco_10_Common_ExpandHouseStorage::Root()
+                        case 1:
+                            run SNPC_rco_10_Common_ChangeHouseDesign::Root()
+                        case 2:
+                            run SNPC_rco_10_Common_MoveHouse::Root()
+                        case 3:
+                            run Rco_AboutMyHome_Cancel()
+                else:
+                    run RcoChkTalkAboutMoveMyHome()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingReservedStorageExpand') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1001')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1021')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1003')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerMovingReservedStorageExpand')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1116')
+
+flow ChkAboutStorageExpansion():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStorageExpansionLevel') != 0:
+        run SelEnable_ExpandStorage()
+    elif EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cPlayer:RcoStorageExpansion_v200_AddLevel', ChoiceNumber=4) in (0, 1, 2):
+        run SelEnable_ExpandStorage()
+    elif EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:RcoStorageExpansion_v300', ChoiceNumber=3) in (0, 1):
+        run SelEnable_ExpandStorage()
+    elif EventFlowSystemActor.OfficeLevel() in (0, 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+
+flow MoveOpen_NotOpenStorageExpansion():
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:056')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run RcoCheckUpgradeMyHome()
+                case 1:
+                    run SNPC_rco_10_Common_MoveHouse::Root()
+                case 2:
+                    run Rco_AboutMyHome_Cancel()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:058')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run SNPC_rco_10_Common_ChangeHouseDesign::Root()
+                case 1:
+                    run SNPC_rco_10_Common_MoveHouse::Root()
+                case 2:
+                    run Rco_AboutMyHome_Cancel()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:057')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run RcoCheckUpgradeMyHome()
+                case 1:
+                    run SNPC_rco_10_Common_ChangeHouseDesign::Root()
+                case 2:
+                    run SNPC_rco_10_Common_MoveHouse::Root()
+                case 3:
+                    run Rco_AboutMyHome_Cancel()
+        default:
+            return
+
+flow NotOpenStorageExpansion():
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+        case 0:
+            run RcoCheckUpgradeMyHome()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:053')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run SNPC_rco_10_Common_ChangeHouseDesign::Root()
+            else:
+                run Rco_AboutMyHome_Cancel()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:052')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run RcoCheckUpgradeMyHome()
+                case 1:
+                    run SNPC_rco_10_Common_ChangeHouseDesign::Root()
+                case 2:
+                    run Rco_AboutMyHome_Cancel()
+        case 3:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMoveMyHome') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:055')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        run RcoCheckUpgradeMyHome()
+                    case 1:
+                        run SNPC_rco_10_Common_MoveHouse::Root()
+                    case 2:
+                        run Rco_AboutMyHome_Cancel()
+            else:
+                run RcoChkTalkAboutMoveMyHome()
+        case 4:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMoveMyHome') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:051')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        run SNPC_rco_10_Common_ChangeHouseDesign::Root()
+                    case 1:
+                        run SNPC_rco_10_Common_MoveHouse::Root()
+                    case 2:
+                        run Rco_AboutMyHome_Cancel()
+            else:
+                run RcoChkTalkAboutMoveMyHome()
+        case 5:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMoveMyHome') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:054')
+                switch EventFlowSystemActor.GeneralTalkChoice4():
+                    case 0:
+                        run RcoCheckUpgradeMyHome()
+                    case 1:
+                        run SNPC_rco_10_Common_ChangeHouseDesign::Root()
+                    case 2:
+                        run SNPC_rco_10_Common_MoveHouse::Root()
+                    case 3:
+                        run Rco_AboutMyHome_Cancel()
+            else:
+                run RcoChkTalkAboutMoveMyHome()
+
+flow RcoCheckUpgradeMyHome():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerLoanRepaying') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:262')
+    else:
+        run SNPC_rco_10_Common_UpgradeMyhome::Root()
+
+flow RcoChkAboutMyHomeSel():
+    switch EventFlowSystemActor.PlayerHouseLevel():
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        case 2, 3, 4:
+            if EventFlowSystemActor.OfficeLevel() in (0, 1):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+        case 5, 6, 7:
+            if EventFlowSystemActor.OfficeLevel() in (0, 1):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=0)
+        case 8:
+            run ChkAboutStorageExpansion()
+        default:
+            return
+
+flow RcoChkTalkAboutMoveMyHome():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:012')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutMoveMyHome')
+    switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+        case 0, 1, 2, 3, 4, 5:
+            run MoveOpen_NotOpenStorageExpansion()
+        case 7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1193')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run SNPC_rco_10_Common_ExpandHouseStorage::Root()
+                case 1:
+                    run SNPC_rco_10_Common_ChangeHouseDesign::Root()
+                case 2:
+                    run SNPC_rco_10_Common_MoveHouse::Root()
+                case 3:
+                    run Rco_AboutMyHome_Cancel()
+        default:
+            return
+
+flow Rco_AboutMyHome_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:101')
+    if EventFlowSystemActor.OfficeLevel() == 2:
+        run SNPC_rco_00_Common::Rco_Office_CmnSelAgain()
+
+flow Root():
+    if EventFlowSystemActor.OfficeLevel() in (0, 1):
+        run About_MyHome_v200()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCordinateNpcHouseSelEnable') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1200')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run About_MyHome_v200()
+            case 1:
+                run SNPC_rco_11_CoordinateNpcHouse_Office::Root()
+            case 2:
+                run Rco_AboutMyHome_Cancel()
+    else:
+        run About_MyHome_v200()
+
+flow SelEnable_ExpandStorage():
+    if EventFlowSystemActor.OfficeLevel() in (0, 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=0)
+

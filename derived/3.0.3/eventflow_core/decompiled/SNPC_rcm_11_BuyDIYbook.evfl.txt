@@ -1,0 +1,172 @@
+flow Branch_ChkHarvestRecipe():
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=5605, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='DIYbook3') == 0:
+            run RcmDIYbookBought()
+        else:
+            run RcmDIYbookBuySel()
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='DIYbook3')
+            run Event28()
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13787, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='HarvestFtr') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:2003')
+            run SNPC_rcm_00_Common::BuyCancelNoAsk()
+        else:
+            run RcmDIYbookBuySel()
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='HarvestFtr')
+entrypoint Event28:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:107_02')
+            run Event50()
+
+flow Branch_WhatIsHarvestRecipe():
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=5605, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:106_01_03')
+        run Event71()
+        return
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13787, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:2004')
+        run Event71()
+        return
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14811, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4011')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4019')
+        run RcmDIYbookBuySel()
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14816, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4012')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4019')
+        run RcmDIYbookBuySel()
+    else:
+        return
+
+flow ChkCookingOrDIY():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=14)
+    if (EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14811, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0) or (EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14816, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0):
+        run CookingRecipeBook()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow CookingRecipeBook():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4001')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe_v2') != 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4021')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4022')
+        run SNPC_rcm_00_Common::BuyCancelNoAsk()
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14811, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.PlayerHasCookingRecipe(ItemUniqueId=65534, UnlockType='DishShopRecipeBook') == 0:
+            run RcmDIYbookBought()
+        else:
+            run RcmDIYbookBuySel()
+            EventFlowSystemActor.PlayerSetCookingRecipe(ItemUniqueId=65534, UnlockType='DishShopRecipeBook')
+            run Sub_Event113()
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14816, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.PlayerHasCookingRecipe(ItemUniqueId=65534, UnlockType='DishHarvestRecipeBook') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4020')
+            run SNPC_rcm_00_Common::BuyCancelNoAsk()
+        else:
+            run RcmDIYbookBuySel()
+            EventFlowSystemActor.PlayerSetCookingRecipe(ItemUniqueId=65534, UnlockType='DishHarvestRecipeBook')
+            run Sub_Event113()
+
+flow RcmDIYbookBought():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:104_02')
+    run SNPC_rcm_00_Common::BuyCancelNoAsk()
+
+flow RcmDIYbookBuySel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:104')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run SNPC_rcm_00_Common::Rcm_Common_BuyCheckUI()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmBoughtGrocery')
+            EventFlowSystemActor.UIShopBuyDisappear()
+            if (EventFlowSystemActor.NetIsConnected() != 0) and (EventFlowSystemActor.ShopLevel() != 0):
+                MainNpc.NpcMoveToPlayer()
+            Player.PlayerChangeStateDemoTalk()
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+            Player.PlayerWaitTurn()
+            MainNpc.SmartPhone(ActionType=0)
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=14) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rcm/SP_rcm_00_common:107_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4002')
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.SmartPhone(ActionType=0)
+            fork:
+                branch:
+                    Player.SmartPhone(ActionType=4)
+                branch:
+                    MainNpc.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+            MainNpc.SmartPhone(ActionType=4)
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            MainNpc.SmartPhone(ActionType=5)
+            Player.SmartPhone(ActionType=5)
+        case 1:
+            if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=5603, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:106_01_01')
+entrypoint Event71:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:106_02')
+                run RcmDIYbookBuySel()
+            elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=5604, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:106_01_02')
+entrypoint Event71:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:106_02')
+                run RcmDIYbookBuySel()
+            else:
+                run Branch_WhatIsHarvestRecipe()
+        case 2:
+            run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Cancel()
+
+flow Rcm_Cmn_DisableDIY():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:104_01_01')
+        if EventFlowSystemActor.ShopLevel() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:104_01_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:104_01_03')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:108')
+
+flow Root():
+    run ChkCookingOrDIY()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:105_01')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+        run Rcm_Cmn_DisableDIY()
+        run SNPC_rcm_00_Common::BuyCancelNoAsk()
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=5603, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='DIYbook1') == 0:
+            run RcmDIYbookBought()
+        else:
+            run RcmDIYbookBuySel()
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='DIYbook1')
+            run Event28()
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=5604, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') != 0:
+        run Branch_ChkHarvestRecipe()
+    elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='DIYbook2') == 0:
+        run RcmDIYbookBought()
+    else:
+        run RcmDIYbookBuySel()
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='DIYbook2')
+        run Event28()
+
+local flow Sub_Event113():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4003')
+entrypoint Event50:
+    fork:
+        branch:
+            MainNpc.SmartPhone(ActionType=1)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.SmartPhone(ActionType=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmBoughtGrocery')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:092')
+    if EventFlowSystemActor.ShopLevel() != 0:
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=13)
+        Player.PlayerWaitTurn()
+    run SNPC_rcm_00_Common::Rcm_Common_BuyAgain2()
+

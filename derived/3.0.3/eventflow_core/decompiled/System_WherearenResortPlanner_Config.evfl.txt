@@ -1,0 +1,65 @@
+flow EntryPoint_AuthorID():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_DisclosePlannerID') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:402')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:WHEREAREN_DisclosePlannerID')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:405')
+        else:
+            run EntryPoint_Setting_Continue()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:403')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_DisclosePlannerID')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:406')
+        else:
+            run EntryPoint_Setting_Continue()
+    run EntryPoint_Repetition()
+
+flow EntryPoint_Cancel():
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:418')
+    EventFlowSystemActor.NetWherearenUploadProfile(IsForce=false, IsSkipError=true)
+    EventFlowSystemActor.UploadProfile(IsForce=false, IsSkipError=true)
+    EventFlowSystemActor.MessageUnlockNext()
+    EventFlowSystemActor.MessageSuspend()
+
+flow EntryPoint_PickupSet():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Pickup_Disclose') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:407')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:WHEREAREN_Pickup_Disclose')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:409')
+        else:
+            run EntryPoint_Setting_Continue()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:408')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Pickup_Disclose')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:410')
+        else:
+            run EntryPoint_Setting_Continue()
+    run EntryPoint_Repetition()
+
+flow EntryPoint_Repetition():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:411')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run EntryPoint_AuthorID()
+        case 1:
+            run EntryPoint_PickupSet()
+        case 2:
+            run EntryPoint_Cancel()
+
+flow EntryPoint_Setting_Continue():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:404')
+
+flow Root():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:401')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run EntryPoint_AuthorID()
+        case 1:
+            run EntryPoint_PickupSet()
+        case 2:
+            run EntryPoint_Cancel()
+

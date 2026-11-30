@@ -1,0 +1,185 @@
+flow Begin():
+    MainNpc.NpcDecideCatchRequestItem()
+    switch MainNpc.NpcCheckCatchQuestType():
+        case 0:
+            run InsectNormal()
+        case 1:
+            run InsectRare()
+        case 2:
+            run FishNormal()
+        case 3:
+            run FishRare()
+
+flow Begin_Ap():
+    MainNpc.NpcDecideCatchRequestItem()
+    switch MainNpc.NpcCheckCatchQuestType():
+        case 0, 2:
+            run NNPC_Approach::Reselection()
+        case 1:
+            MainNpc.SetItemName(ID=0, ItemTarget=0, TagType=2)
+            if MainNpc.CheckNpcApproachType() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:101')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:103')
+                    run Sub_Event126()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:104')
+                    MainNpc.NpcQuestControl(Next='cFinish')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:102')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:105')
+                    run Sub_Event126()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:106')
+                    MainNpc.NpcQuestControl(Next='cFinish')
+        case 3:
+            MainNpc.SetItemName(ID=0, ItemTarget=0, TagType=3)
+            if MainNpc.CheckNpcApproachType() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:201')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:203')
+                    run Sub_Event59()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:204')
+                    MainNpc.NpcQuestControl(Next='cFinish')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:202')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:205')
+                    run Sub_Event59()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:206')
+                    MainNpc.NpcQuestControl(Next='cFinish')
+
+flow FishNormal():
+    MainNpc.SetItemName(ID=0, ItemTarget=0, TagType=3)
+    if MainNpc.NpcCatchQuestFishNormalType() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:031')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Normal_Yes()
+        else:
+            run Normal_No()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:032')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Normal_Yes()
+        else:
+            run Normal_No()
+
+flow FishRare():
+    MainNpc.SetItemName(ID=0, ItemTarget=0, TagType=3)
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:008')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Rare_Yes()
+        else:
+            run Rare_No()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:009')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Rare_Yes()
+        else:
+            run Rare_No()
+
+flow InsectNormal():
+    MainNpc.SetItemName(ID=0, ItemTarget=0, TagType=2)
+    switch MainNpc.NpcCatchQuestInsectNormalType():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:021')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Normal_Yes()
+            else:
+                run Normal_No()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:022')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Normal_Yes()
+            else:
+                run Normal_No()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:023')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Normal_Yes()
+            else:
+                run Normal_No()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:025')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Normal_Yes()
+            else:
+                run Normal_No()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:026')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Normal_Yes()
+            else:
+                run Normal_No()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:027')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Normal_Yes()
+            else:
+                run Normal_No()
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:028')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Normal_Yes()
+            else:
+                run Normal_No()
+
+flow InsectRare():
+    MainNpc.SetItemName(ID=0, ItemTarget=0, TagType=2)
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:003')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Rare_Yes()
+        else:
+            run Rare_No()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:004')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Rare_Yes()
+        else:
+            run Rare_No()
+
+flow Normal_No():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:015')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:016')
+    MainNpc.NpcQuestControl(Next='cFinish')
+
+flow Normal_Yes():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:011')
+    else:
+        MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:012')
+    MainNpc.NpcQuestControl(Next='cStart')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:OrderQuest')
+
+flow Rare_No():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:017')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:018')
+    MainNpc.NpcQuestControl(Next='cFinish')
+
+flow Rare_Yes():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:013')
+    else:
+        MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_CatchFishInsect_Begin:014')
+    MainNpc.NpcQuestControl(Next='cStart')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:OrderQuest')
+
+local flow Sub_Event126():
+    MainNpc.NpcQuestControl(Next='cStart')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ApproachQuestOrdered')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:OrderQuest')
+
+local flow Sub_Event59():
+    MainNpc.NpcQuestControl(Next='cStart')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ApproachQuestOrdered')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:OrderQuest')
+

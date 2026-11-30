@@ -1,0 +1,52 @@
+flow Default():
+    MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=false, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_HotelGuest_NoRoom')
+
+flow FallPit():
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cFallPitHotel', SubEntryName='', TalkEntryPointName='FallPit', TalkEventFlowName='NNPC_HotelGuest_Reaction')
+
+flow Hit():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHit', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow InviteDemo():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+        MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=0, ArgStr0='', IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    else:
+        MainNpc.NpcReservrForErase()
+
+flow PassiveBln():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.NpcBalloonRequest(AppearType='cAppearNear', DispFrame=0, MessageID='System/Balloon/BLN_Approach:03_BO', XLinkAction='ApproachPassive')
+    else:
+        MainNpc.NpcBalloonRequest(AppearType='cAppearNear', DispFrame=0, MessageID='System/Balloon/BLN_Approach:04_BO', XLinkAction='ApproachPassive')
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cHotelEntrance') == 0:
+        run InviteDemo()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcTemp:FallPit') == 0:
+        run FallPit()
+    else:
+        switch MainNpc.IsWarningInsect():
+            case 0:
+                MainNpc.NpcAISetting(Flag=false, SettingType=2)
+                MainNpc.NpcAISetting(Flag=false, SettingType=3)
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWarningInsect', SubEntryName='', TalkEntryPointName='Poison', TalkEventFlowName='NNPC_HotelGuest_Reaction')
+            case 1:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWarningInsect', SubEntryName='', TalkEntryPointName='Run', TalkEventFlowName='NNPC_HotelGuest_Reaction')
+            case 2:
+                if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcTemp:IsCalmlyWandering') == 0:
+                    run Default()
+                elif MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0:
+                    MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcTemp:IsCalmlyWandering')
+                    run Default()
+                elif (EventFlowSystemActor.NetIsConnected() != 0) and (EventFlowSystemActor.IsSharePlay(TargetMode=0) != 0) and (MainNpc.CheckWorkDataVIPEditNpc() not in (0, 1)):
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHotelPassiveApproach', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_HotelGuest_NoRoom')
+                    run PassiveBln()
+                else:
+                    run Default()
+

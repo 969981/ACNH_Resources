@@ -1,0 +1,301 @@
+flow Hint_Nuts_Rco():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        switch EventFlowSystemActor.EnvMonth():
+            case 8, 9, 10:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:612_01')
+                run Hint_Nuts_Rco_Cmn()
+            case 11:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:612_01_01')
+                run Hint_Nuts_Rco_Cmn()
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.EnvMonth():
+            case 2, 3, 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:612_01')
+                run Hint_Nuts_Rco_Cmn()
+            case 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:612_01_01')
+                run Hint_Nuts_Rco_Cmn()
+            default:
+                return
+
+flow Hint_Nuts_Rco_Cmn():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:612_03')
+    elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=6079, UnlockType='') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:612_03')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:612_02_01')
+        run Demo_Common_PhoneCall::SendingDataOneWay()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:612_02_02')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=6079, UnlockType='')
+
+flow Hint_Nuts_Sza():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        switch EventFlowSystemActor.EnvMonth():
+            case 8, 9, 10:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:612_01')
+                run Hint_Nuts_Sza_Cmn()
+            case 11:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:612_01_01')
+                run Hint_Nuts_Sza_Cmn()
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.EnvMonth():
+            case 2, 3, 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:612_01')
+                run Hint_Nuts_Sza_Cmn()
+            case 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:612_01_01')
+                run Hint_Nuts_Sza_Cmn()
+            default:
+                return
+
+flow Hint_Nuts_Sza_Cmn():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:612_03')
+    elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=6079, UnlockType='') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:612_03')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:612_02_01')
+        run Demo_Common_PhoneCall::SendingDataOneWay()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:612_02_02')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=6079, UnlockType='')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:711')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') == 0:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PublicAnnouncement_MarinsuitHint') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IsOnPlayerMemoriesDivingFirst') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:703')
+            if EventFlowSystemActor.ShopLevel() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:703_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:703_02')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PublicAnnouncement_MarinsuitHint')
+        else:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:703')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:704')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:705')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:706')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:702')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:702')
+
+flow SeasonNews_Rco():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:610')
+    switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=11):
+        case 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_SummerShell')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:611_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:611_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4376, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:611_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:611_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:611_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4376, UnlockType='')
+        case 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_AutumnNuts')
+            run Hint_Nuts_Rco()
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_AutumnMushroom')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:613_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:613_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4726, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:613_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:613_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:613_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4726, UnlockType='')
+        case 3:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_AutumnRedLeaf')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:616_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:616_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4271, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:616_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:616_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:616_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4271, UnlockType='')
+        case 4:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_WinterSnowball')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:615')
+        case 5:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_WinterSnowFlake')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:614_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:614_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4375, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:614_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:614_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:614_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4375, UnlockType='')
+        case 6:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_SpringBamboo')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:618_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:618_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5979, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:618_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:618_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:618_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5979, UnlockType='')
+        case 7:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_SpringSakura')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:617_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:617_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=6033, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:617_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:617_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:617_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=6033, UnlockType='')
+        case 9:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHalloween')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:048_01')
+            if EventFlowSystemActor.ShopLevel() == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PeddlingAvailableSlo') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:048_02_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:048_03_01')
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PeddlingAvailableSlo') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:048_02')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:048_03')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:048_06')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHalloween')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AnnounceHalloween2Ready')
+        default:
+            return
+
+flow SeasonNews_Sza():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:610')
+    switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=11):
+        case 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_SummerShell')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:611_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:611_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4376, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:611_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:611_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:611_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4376, UnlockType='')
+        case 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_AutumnNuts')
+            run Hint_Nuts_Sza()
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_AutumnMushroom')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:613_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:613_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4726, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:613_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:613_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:613_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4726, UnlockType='')
+        case 3:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_AutumnRedLeaf')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:616_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:616_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4271, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:616_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:616_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:616_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4271, UnlockType='')
+        case 4:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_WinterSnowball')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:615')
+        case 5:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_WinterSnowFlake')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:614_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:614_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4375, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:614_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:614_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:614_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4375, UnlockType='')
+        case 6:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_SpringBamboo')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:618_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:618_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5979, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:618_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:618_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:618_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5979, UnlockType='')
+        case 7:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_SpringSakura')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:617_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:617_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=6033, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:617_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:617_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:617_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=6033, UnlockType='')
+        case 8:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounce_WinterOrnament')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:619_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:619_03')
+            elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4377, UnlockType='') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:619_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:619_02_01')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:619_02_02')
+                EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4377, UnlockType='')
+        case 9:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHalloween')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_08_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PeddlingAvailableSlo') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_08_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_08_03')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_08_07')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHalloween')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AnnounceHalloween2Ready')
+

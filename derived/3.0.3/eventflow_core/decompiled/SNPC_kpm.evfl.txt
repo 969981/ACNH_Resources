@@ -1,0 +1,1389 @@
+flow AmiiboRoot():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:HotelReserveKpmAmiiboSpeak')
+    EventFlowSystemActor.SetupOrderInfoForVip()
+    EventFlowSystemActor.DecideHotelAmiiboNpcVIP()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:5501')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:013_01')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event917:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:7402')
+        EventFlowSystemActor.UIHotelRoomThemeSelectHandling()
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.SetupHotelThemeMode(IsFreeThemeMode=false)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:013_03')
+            run Sub_Event911()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7400')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run ReturnThemeSelect()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7401')
+                run Sub_Event911()
+    else:
+        EventFlowSystemActor.SetupHotelThemeMode(IsFreeThemeMode=true)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:013_03')
+        run Sub_Event911()
+
+flow CanEditRoom():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') == 0:
+        switch EventFlowSystemActor.EventFlagSystemComqare(AccessKey1='cLand:HotelUnlockNormalRoomNumber', AccessKey2='cPlayer:HotelKnownUnlockRoom'):
+            case 0:
+                run CheckEmptyRoom()
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+entrypoint Event197:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelUnlockVipRoom') == 0:
+                        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomIntroductionDone') == 0:
+                            run EditOrder()
+                        else:
+                            run VipRoomTutorial()
+                    else:
+                        run EditOrder()
+                else:
+                    run UnlockRoomNews()
+            case 1:
+                run VIPExplanation()
+            case 2:
+                run EditOrder()
+    else:
+        run EntranceEditTutorial()
+
+flow CanNotEdit():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:551')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:552')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7300')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow CancelTalk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:014')
+
+flow CheckEmptyRoom():
+    if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom1') != 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelUnlockNormalRoomNumber', Border=1, FlagCheckType=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom2') != 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelUnlockNormalRoomNumber', Border=2, FlagCheckType=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom3') != 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelUnlockNormalRoomNumber', Border=3, FlagCheckType=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom4') != 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelUnlockNormalRoomNumber', Border=4, FlagCheckType=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom5') != 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelUnlockNormalRoomNumber', Border=5, FlagCheckType=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom6') != 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelUnlockNormalRoomNumber', Border=6, FlagCheckType=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom7') != 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelUnlockNormalRoomNumber', Border=7, FlagCheckType=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom8') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelUnlockNormalRoomNumber', Border=8, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow ChkHotelFlags():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelOpend') == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HotelOpend')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HotelOpenDay')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:HotelOpenDaysCount', SetNum=1)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelMakingRoom1')
+        EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_HotelOpen')
+
+flow CommonGuestDemoEnd():
+    Player.PlayerWarp(WarpType=12)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+
+flow CommonGuestDemoStart():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='GuestDemo', CameraTargetKey='Npc:kpm', UseNearCulling=false)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+
+flow CompleteOrder():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:HotelReserveKpmDoneSpeak')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0:
+        run ReturnEntranceTutorial()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EditTutorialFirstCustomer') == 0:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=200)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:214')
+            run Sub_Event795()
+        else:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=200)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:217')
+            run Sub_Event795()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomIntroductionDone') == 0) and ((EventFlowSystemActor.HotelOrderType() not in (0, 2, 3)) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TodayGetHotelCoupon') == 0)):
+        if EventFlowSystemActor.IsWanderingInviteEdit() == 0:
+            EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cWanderingNpc', TagID=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:102_03')
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=100)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:6004')
+            EventFlowSystemActor.HotelOrderCallback(CallbackTiming='cFinish')
+            EventFlowSystemActor.UIHotelTicketAppear()
+            run GetHotelCouponHotelGuidance()
+        elif (EventFlowSystemActor.IsEditHotelVIPRoom() == 0) and (EventFlowSystemActor.HotelOrderType() == 0):
+            EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cInvitedVIP', TagID=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:102_03')
+            run NoNPC()
+        else:
+            run NoNPC()
+    else:
+        if (EventFlowSystemActor.IsEditHotelVIPRoom() == 0) and (EventFlowSystemActor.HotelOrderType() == 0):
+            EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cInvitedVIP', TagID=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:102_03')
+            run EditRoomType()
+        else:
+            run EditRoomType()
+        run EditEndText()
+        if EventFlowSystemActor.IsWanderingInviteEdit() == 0:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=300)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:6009')
+            run Sub_Event795()
+        else:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=200)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:101')
+            run Sub_Event795()
+
+flow CompleteOrder_Init():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelIsCompletedEditTutorialAnyone') == 1):
+        MainNpc.HotelVisitorEntrySubCast(CastID=1, TargetVisitor='FirstVisitor')
+
+flow EditCheck():
+    switch EventFlowSystemActor.FlagSystemIntValue9(AccessKey='cLand:HotelUnlockNormalRoomNumber', ChoiceNumber=9):
+        case 2:
+            if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom2') == 0:
+                run Sub_Event667()
+        case 4:
+            if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom4') == 0:
+                run Sub_Event667()
+        case 6:
+            if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom6') == 0:
+                run Sub_Event667()
+        case 8:
+            switch EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom8'):
+                default:
+                    return
+        default:
+            return
+
+flow EditEnd():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:102_04')
+
+flow EditEndText():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelNewVIPRoomText') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:HotelNewVIPRoomText')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelNewRoomText') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:102')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:HotelNewRoomText')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelRoomReworkText') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:102_01')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:HotelRoomReworkText')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelRoomText') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:102_02')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:HotelRoomText')
+
+flow EditFirstRound():
+    switch EventFlowSystemActor.FlagSystemIntValue9(AccessKey='cLand:HotelUnlockNormalRoomNumber', ChoiceNumber=9):
+        case 2:
+            if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom2') == 0:
+                run CanNotEdit()
+            else:
+                EventFlowSystemActor.SetEditHotelRoomNo(RoomNo=2)
+                run EditRoomSetting()
+        case 4:
+            if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom3') != 0:
+                EventFlowSystemActor.SetEditHotelRoomNo(RoomNo=3)
+                run EditRoomSetting()
+            elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom4') == 0:
+                run CanNotEdit()
+            else:
+                EventFlowSystemActor.SetEditHotelRoomNo(RoomNo=4)
+                run EditRoomSetting()
+        case 6:
+            if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom5') != 0:
+                EventFlowSystemActor.SetEditHotelRoomNo(RoomNo=5)
+                run EditRoomSetting()
+            elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom6') == 0:
+                run CanNotEdit()
+            else:
+                EventFlowSystemActor.SetEditHotelRoomNo(RoomNo=6)
+                run EditRoomSetting()
+        case 8:
+            if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom7') != 0:
+                EventFlowSystemActor.SetEditHotelRoomNo(RoomNo=7)
+                run EditRoomSetting()
+            elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom8') != 0:
+                EventFlowSystemActor.SetEditHotelRoomNo(RoomNo=8)
+                run EditRoomSetting()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelUnlockVipRoom') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:218')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') == 0:
+                run VipRoomOpenFirst()
+            else:
+                run VipRoomTutorial()
+        default:
+            return
+
+flow EditFirstRoundThemeSelect():
+    EventFlowSystemActor.UIHotelRoomThemeSelectHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetupHotelThemeMode(IsFreeThemeMode=false)
+        EventFlowSystemActor.SetHotelThemeMessageTag(TagID=0, TagType='CurrentTheme')
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:057')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:057_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:003')
+        run GoToHotelRoom()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:058')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:059')
+            run EditFirstRoundThemeSelect()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:060')
+
+flow EditOrder():
+    run Greeting()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EditFirstRoundFinish') == 0:
+        run NextToEditOrder()
+    else:
+        switch EventFlowSystemActor.FlagSystemIntValue9(AccessKey='cLand:HotelUnlockNormalRoomNumber', ChoiceNumber=9):
+            case 2:
+                if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom2') == 0:
+                    run CanNotEdit()
+                else:
+                    run NextToEditOrder()
+            case 4:
+                if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom4') == 0:
+                    run CanNotEdit()
+                else:
+                    run NextToEditOrder()
+            case 6:
+                if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom6') == 0:
+                    run CanNotEdit()
+                else:
+                    run NextToEditOrder()
+            case 8:
+                if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom8') != 0:
+                    run NextToEditOrder()
+                elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomLeadIn') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:601_04')
+                else:
+                    run VipRoomOpenFirst()
+            default:
+                return
+
+flow EditRoomSetting():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:KpmTodayGreetingNextText') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockRoomNewsNext') == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:KpmTodayGreetingNextText')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:UnlockRoomNewsNext')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Sub_grp_Event522()
+                else:
+                    run EndTalk()
+            else:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:KpmTodayGreetingNextText')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Sub_grp_Event522()
+                else:
+                    run EndTalk()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockRoomNewsNext') == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:UnlockRoomNewsNext')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_grp_Event522()
+            else:
+                run EndTalk()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:001_05')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_grp_Event522()
+            else:
+                run EndTalk()
+    else:
+        run Sub_grp_Event522()
+
+flow EditRoomType():
+    switch EventFlowSystemActor.HotelOrderType():
+        case 0:
+            if EventFlowSystemActor.IsEditHotelVIPRoom() == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelNewVIPRoomText')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelNewRoomText')
+        case 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelRoomReworkText')
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelRoomText')
+        default:
+            return
+
+flow EditRoot():
+    if MainNpc.IsExistTakeldPlayerSuspendData() == 0:
+        EventFlowSystemActor.RecoverOrderDataFromSuspendData()
+        EventFlowSystemActor.SetHotelRoomNumberTag(Source='cSuspend', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:003_01')
+        run GoToHotelRoom()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_02')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.SetupOrderInfoForVip()
+            if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cNowPlayerVIP') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_05')
+                EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cEditRoomGuest', TagID=0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_05_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_07')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run FromTheBeginning()
+                else:
+                    run NotChangeTheme()
+            else:
+                run VIPRoot()
+        else:
+            run NomalRoomRoot()
+
+flow EditTutorialEndTalkAtFront():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:203')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:IsStopSaveForHotel')
+
+flow EditTutorialFirstCustomer():
+    SubNpc.NpcChangeNameStatus(NameStatus=1)
+    SubNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:SkipNamedTraveler')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:206')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=20)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Shocked')
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', SoundDucking='cWorldDucking', FadeSpeed='cSlow')
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    Player.PlayerWarp(WarpType=11)
+    SubNpc.NpcWarpDemoPos(DemoPosTypeString='cHotelGuestDemo')
+    SubNpc.NpcChangeNameStatus(NameStatus=0)
+    SubNpc.NpcAISetting(Flag=true, SettingType=25)
+    run CommonGuestDemoStart()
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:207')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            SubNpc.TurnNeck(IsFast=true, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub2.WaitFrame(WaitFrame=40)
+            Player.TurnNeck(IsFast=true, TurnTarget=0)
+    SubNpc.TurnNeck(IsFast=true, TurnTarget=11)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.TurnNeck(IsFast=true, TurnTarget=11)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:208')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:209')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            SubNpc.TurnNeck(IsFast=true, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub2.WaitFrame(WaitFrame=40)
+            Player.TurnNeck(IsFast=true, TurnTarget=0)
+    SubNpc.TurnNeck(IsFast=true, TurnTarget=11)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.TurnNeck(IsFast=true, TurnTarget=11)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:210')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:211')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            SubNpc.TurnNeck(IsFast=true, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub2.WaitFrame(WaitFrame=40)
+            Player.TurnNeck(IsFast=true, TurnTarget=0)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:212')
+        branch:
+            EventFlowSystemActor@sub.WaitFrame(WaitFrame=30)
+            SubNpc.TurnNeck(IsFast=true, TurnTarget=11)
+        branch:
+            EventFlowSystemActor@sub2.WaitFrame(WaitFrame=40)
+            Player.TurnNeck(IsFast=true, TurnTarget=0)
+    Player.TurnNeck(IsFast=true, TurnTarget=11)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='FaintSmile')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    SubNpc.NpcRequestAction(ActionIdx=3)
+    run CommonGuestDemoEnd()
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:212_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:219')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:213')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EditTutorialFirstCustomer')
+
+flow EndTalk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:004')
+
+flow EntranceEditTutorial():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelIsCompletedEditTutorialAnyone') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:IsStopSaveForHotel')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:IsHotelEditTutorial')
+    if not ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelNotOpenIntroductionDone') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelIsCompletedEditTutorialAnyone') == 0)):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelIsCompletedEditTutorialAnyone') == 0:
+                run OpenHotel()
+            else:
+                run Sub_Event92()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelIsCompletedEditTutorialAnyone') == 0:
+                run OpenHotel()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:201_03')
+                run Sub_Event92()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelOpenElplanation') == 0:
+        run EditCheck()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting') == 0:
+            run OpenHotel()
+        else:
+            if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:201_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:201_04')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting')
+entrypoint Event516:
+            if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom8') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:201')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run EditFirstRound()
+                else:
+                    run EditTutorialEndTalkAtFront()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelUnlockVipRoom') == 0:
+                run VipRoomTutorial()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:218')
+    else:
+        run EditCheck()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelOpenElplanation')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:201_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:201_02')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run EditFirstRound()
+        else:
+            run EditTutorialEndTalkAtFront()
+
+flow FirstRoundThemeSelect():
+    run Event471()
+
+flow FreeTheme():
+    EventFlowSystemActor.SetupHotelThemeMode(IsFreeThemeMode=true)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:007')
+    run GoToHotelRoom()
+
+flow FromTheBeginning():
+    EventFlowSystemActor.SetupHotelReformWithReset(Pattern='cReform')
+    run ThemeOrFree()
+
+flow GetHotelCoupon():
+    MainNpc.SmartPhone(ActionType=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:GuideNomalRoom') == 0:
+        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+        EventFlowSystemActor.ReflectWanderingInviteBonus(HotelRoomEditTicketTypeString='Normal')
+    else:
+        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+        EventFlowSystemActor.DecideHotelReward()
+        EventFlowSystemActor.AddHotelTicket(Source='cPlayerTempFlag', TicketNum=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhone(ActionType=5)
+    Player.SmartPhone(ActionType=5)
+    MainNpc.TurnNeck(IsFast=true, TurnTarget=11)
+    fork:
+        branch:
+            MainNpc.SmartPhone(ActionType=1)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.SmartPhone(ActionType=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:GuideNomalRoom') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:GuideNomalRoom')
+entrypoint Event88:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6003')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TodayGetHotelCoupon')
+
+flow GetHotelCouponHotelGuidance():
+    MainNpc.SmartPhone(ActionType=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    fork:
+        branch:
+            Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+        branch:
+            EventFlowSystemActor.ReflectWanderingInviteBonus(HotelRoomEditTicketTypeString='VIP')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhone(ActionType=5)
+    Player.SmartPhone(ActionType=5)
+    MainNpc.TurnNeck(IsFast=true, TurnTarget=11)
+    fork:
+        branch:
+            MainNpc.SmartPhone(ActionType=1)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.SmartPhone(ActionType=1)
+    run Event88()
+
+flow GoToHotelRoom():
+    EventFlowSystemActor.SoundDuckingOn(Id=73)
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='OkayOnehandLeft')
+            EventFlowSystemActor.WaitFrame(WaitFrame=28)
+    run Event24()
+
+flow GoToHotelRoom_3P():
+    EventFlowSystemActor.SoundDuckingOn(Id=73)
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Assent')
+            EventFlowSystemActor.WaitFrame(WaitFrame=33)
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor@sub.WaitFrame(WaitFrame=30)
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+            else:
+                DynamicCast_HotelVisitorNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+entrypoint Event24:
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelReserveKpmSpeak')
+    EventFlowSystemActor.HotelOrderCallback(CallbackTiming='cJustBeforeGoToRoom')
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='HotelWipe_Go', FadeHandleId=-1)
+    run NetEndSession()
+    EventFlowSystemActor.MiniGameSilentCancel()
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cHotel', FadeInSpeed=1.0, FadeOutKindString='cHotel', FadeOutSpeed=1.0, TargetStage='cHotelSelectRoom')
+
+flow GoToNomalRoom():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6005')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    run InviteNomalRoom()
+
+flow Greeting():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting')
+    else:
+        switch EventFlowSystemActor.EnvTimeZone():
+            case 0, 1:
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcKpmMorningGreeting') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelSpeakTokpm') != 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:001')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpmMorningGreeting')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:001_04')
+            case 2, 3:
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcKpmAfternoonGreeting') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelSpeakTokpm') != 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:001_01')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpmAfternoonGreeting')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:001_04')
+            case 4, 5:
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcKpmNightGreeting') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelSpeakTokpm') != 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:001_02')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpmNightGreeting')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:001_04')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:KpmTodayGreetingNextText')
+
+flow InviteNomalRoom():
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6006')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub2.WaitFrame(WaitFrame=10)
+            Player.TurnNeck(IsFast=true, TurnTarget=11)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:GuideNomalRoom')
+    SubNpc.TurnNeck(IsFast=true, TurnTarget=11)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:101')
+    SubNpc.HotelNpcBecomeAcquainedWithPlayer()
+    EventFlowSystemActor.StayWanderingToHotelRoom()
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    SubNpc.NpcRequestAction(ActionIdx=3)
+    run CommonGuestDemoEnd()
+    EventFlowSystemActor.UIHotelTicketAppear()
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6007')
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=50)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:6004')
+    run GetHotelCoupon()
+
+flow InviteVIPRoom():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:013_04')
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    if EventFlowSystemActor.IsFindNpcByLabel(NpcLabel='kps') == 0:
+        EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='CancelWorkMotion', NpcLabel='kps', Option=1, Value=1)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    EventFlowSystemActor.SetupActorPosition(Type=19)
+    run CommonGuestDemoStart()
+    DynamicCast_HotelVisitorNpc.NpcAISetting(Flag=true, SettingType=25)
+    DynamicCast_HotelVisitorNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:015')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            DynamicCast_HotelVisitorNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub2.WaitFrame(WaitFrame=40)
+            Player.TurnNeck(IsFast=true, TurnTarget=0)
+    DynamicCast_HotelVisitorNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.TurnNeck(IsFast=true, TurnTarget=11)
+    DynamicCast_HotelVisitorNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:90001')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:016')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            DynamicCast_HotelVisitorNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub2.WaitFrame(WaitFrame=40)
+            Player.TurnNeck(IsFast=true, TurnTarget=0)
+    DynamicCast_HotelVisitorNpc.TurnNeck(IsFast=true, TurnTarget=11)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.TurnNeck(IsFast=true, TurnTarget=11)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    DynamicCast_HotelVisitorNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedHotelNpc')
+    DynamicCast_HotelVisitorNpc.HotelNpcBecomeAcquainedWithPlayer()
+    run GoToHotelRoom_3P()
+
+flow KpmTalkToHotel():
+    run Event909()
+
+flow NetEndSession():
+    if (EventFlowSystemActor.NetIsConnected() == 0) and (EventFlowSystemActor.NetHasVisitor() == 1) and (EventFlowSystemActor.IsVillageGateOpened() == 1):
+        EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+
+flow NextToEditOrder():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EditFirstRoundFinish') != 0:
+        run EditFirstRound()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TodayGetHotelCoupon') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:KpmTodayGreetingNextText') == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:KpmTodayGreetingNextText')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run EditRoot()
+            else:
+                run EndTalk()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:001_05')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run EditRoot()
+            else:
+                run EndTalk()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:KpmTodayGreetingNextText') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:KpmTodayGreetingNextText')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CanNotGetHotelCouponToday')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:018')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run EditRoot()
+        else:
+            run EndTalk()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CanNotGetHotelCouponToday')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:017')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run EditRoot()
+        else:
+            run EndTalk()
+
+flow NoEditTutorialGreeting():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelSpeakTokpm') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7107')
+
+flow NoHomeFreeTheme():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:016')
+    Player.TurnNeck(IsFast=true, TurnTarget=11)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    run GoToHotelRoom_3P()
+
+flow NoHomeSelectTheme():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6004_06')
+    EventFlowSystemActor.UIHotelRoomThemeSelectHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetupHotelThemeMode(IsFreeThemeMode=false)
+        EventFlowSystemActor.SetHotelThemeMessageTag(TagID=0, TagType='CurrentTheme')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6004_07')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:6004_08')
+        Player.TurnNeck(IsFast=true, TurnTarget=11)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+        run GoToHotelRoom_3P()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6004_09')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run NoHomeSelectTheme()
+            case 1:
+                run NoHomeFreeTheme()
+            case 2:
+                run GoToNomalRoom()
+
+flow NoNPC():
+    run EditRoomType()
+    EventFlowSystemActor.HotelOrderCallback(CallbackTiming='cFinish')
+    run EditEndText()
+    run EditEnd()
+
+flow NoRoomNpcRoot():
+    SubNpc.NpcAISetting(Flag=true, SettingType=25)
+    EventFlowSystemActor.UIShopHotelTicketDisappear()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:HotelReserveInviteDemo')
+    EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cWanderingNpc', TagID=0)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.TurnNeck(IsFast=true, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:6001')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.TurnNeck(IsFast=true, TurnTarget=1)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Greeting')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    if (MainNpc.IsExistTakeldPlayerSuspendData() != 0) and (EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cNowPlayerVIP') != 0):
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cWanderingNpc', TagID=0)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6004_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6004_02')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                SubNpc.TurnNeck(IsFast=true, TurnTarget=11)
+            branch:
+                EventFlowSystemActor@sub2.WaitFrame(WaitFrame=40)
+                Player.TurnNeck(IsFast=true, TurnTarget=0)
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run VIPRoomSelect()
+        else:
+            run GoToNomalRoom()
+    else:
+        run InviteNomalRoom()
+
+flow NoRoomNpcRoot_Init():
+    MainNpc.HotelVisitorEntrySubCast(CastID=1, TargetVisitor='Wandering')
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    Player.TurnBody(TurnAngle=45.0, TurnTarget=11)
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+
+flow NomalRoomOpenFirst():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:551')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:552')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7308')
+
+flow NomalRoomRoot():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_03')
+    EventFlowSystemActor.UIHotelRoomSelectEditVisitListHandling(Mode=0)
+    if EventFlowSystemActor.UIResultMenuDecide() != 0:
+        run EndTalk()
+    elif EventFlowSystemActor.IsUISelectedRoomCreatedWithMe() == 0:
+        EventFlowSystemActor.SetHotelRoomNumberTag(Source='cEditting', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_05_01')
+        if EventFlowSystemActor.IsStayNpcEditHotelRoom() == 0:
+            EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cEditRoomGuest', TagID=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_05_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_07')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run FromTheBeginning()
+        else:
+entrypoint Event789:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CanNotGetHotelCouponToday') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EditRework') != 0):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EditRework')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_09')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:002_11')
+                    run ReworkGoToTheRoom()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_10')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run FromTheBeginning()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:004')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:002_08')
+                run ReworkGoToTheRoom()
+    else:
+        EventFlowSystemActor.SetHotelRoomNumberTag(Source='cEditting', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_05_01')
+        if EventFlowSystemActor.IsStayNpcEditHotelRoom() == 0:
+            EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cEditRoomGuest', TagID=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:002_05_02')
+            run FromTheBeginning()
+        else:
+            run FromTheBeginning()
+
+flow NotChangeTheme():
+    EventFlowSystemActor.SetupHotelReformWithReset(Pattern='cCancel')
+    run Event789()
+
+flow NotCompleteOrder():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:HotelReserveKpmStopSpeak')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:103')
+    EventFlowSystemActor.HotelOrderCallback(CallbackTiming='cFinish')
+
+flow NotCompletedFirstTutorial():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0) or (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Fireworks') == 0):
+        if (EventFlowSystemActor.NetIsConnected() == 0) and (EventFlowSystemActor.NetHasVisitor() == 0):
+            if EventFlowSystemActor.NetIsInviteFriend() == 0:
+                run NoEditTutorialGreeting()
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+            else:
+                run NotEditTutorialGreetingGest()
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:TalkKpm')
+        else:
+            run NoEditTutorialGreeting()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelOpend') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7101')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7103')
+    elif EventFlowSystemActor.NetIsConnected() != 0:
+        run NoEditTutorialGreeting()
+        if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7108_01')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+        else:
+entrypoint Event909:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelOpend') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7102_01')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7102')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+    elif EventFlowSystemActor.NetHasVisitor() != 0:
+        run NoEditTutorialGreeting()
+        if (EventFlowSystemActor.IsVillageGateOpened() != 0) and (not ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HasLookMyHouseExplain') == 0))):
+            run KpmTalkToHotel()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7109')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+    elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+        run NoEditTutorialGreeting()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7108')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7002')
+
+flow NotEditTutorialGreetingGest():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:TalkKpm') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7107')
+    else:
+        return
+
+flow NotVIPFirstChallenge():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:060')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:IsStopSaveForHotel')
+
+flow OpenHotel():
+    run Event516()
+
+flow OpenRoom3-4():
+    if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom3') == 0:
+        if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom4') == 0:
+            if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom5') == 0:
+                if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom6') == 0:
+                    if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom7') == 0:
+                        if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom8') == 0:
+                            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelUnlockVipRoomReserve') != 0:
+                                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelOpenVipRoom')
+                                run VipRoomOpenFirst()
+                                run UnlockRoom()
+                            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomIntroductionDone') == 0:
+                                run EditEnd()
+                            else:
+                                run VIPTutorialEndTalk()
+                                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EditFirstRoundFinish')
+                                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelVipRoomIntroductionDone')
+                                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:IsStopSaveForHotel')
+                                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:HotelNewVIPRoomText')
+                                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HotelIsCompletedVipEditTutorialAnyone')
+                                EventFlowSystemActor.SaveUnlockVipPlayerOrder()
+                                EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+                        else:
+                            run EditEnd()
+                    else:
+                        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelRoom8UnlockIntroductionDone') == 0:
+                            run EditEnd()
+                        else:
+                            run Room8OpenFirst()
+                            run UnlockRoom()
+                else:
+                    run EditEnd()
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelRoom6UnlockIntroductionDone') == 0:
+                    run EditEnd()
+                else:
+                    run Room6OpenFirst()
+                    run UnlockRoom()
+        else:
+            run EditEnd()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelRoom4UnlockIntroductionDone') == 0:
+            run EditEnd()
+        else:
+            run Room4OpenFirst()
+            run UnlockRoom()
+
+flow PlayVipTutorial():
+    EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cVIPFromNormalRoom', TagID=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_09')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:602_10')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7306')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7306_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:7306_02')
+    EventFlowSystemActor.UIHotelRoomThemeSelectHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetupHotelThemeMode(IsFreeThemeMode=false)
+        EventFlowSystemActor.SetHotelThemeMessageTag(TagID=0, TagType='CurrentTheme')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_11')
+        run InviteVIPRoom()
+    else:
+        run VIPTutorialCancel()
+
+flow ReturnEntranceTutorial():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelIsCompletedEditTutorialAnyone') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:204')
+        run EditTutorialFirstCustomer()
+    elif EventFlowSystemActor.IsEditHotelVIPRoom() == 0:
+        EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cInvitedVIP', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:102_03')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:219')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:216')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:220')
+
+flow ReturnThemeSelect():
+    run Event917()
+
+flow ReworkGoToTheRoom():
+    EventFlowSystemActor.SetOnlyHotelTheme(Type='Reform')
+    run GoToHotelRoom()
+
+flow Room4OpenFirst():
+    run NomalRoomOpenFirst()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelRoom4UnlockIntroductionDone')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:HotelNewRoomText')
+
+flow Room6OpenFirst():
+    run NomalRoomOpenFirst()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelRoom6UnlockIntroductionDone')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:HotelNewRoomText')
+
+flow Room8OpenFirst():
+    run NomalRoomOpenFirst()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelRoom8UnlockIntroductionDone')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:HotelNewRoomText')
+
+flow Root():
+    EventFlowSystemActor.UIShopHotelTicketDisappear()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelIntroductionDone') != 0:
+        run NotCompletedFirstTutorial()
+    elif EventFlowSystemActor.NetIsConnected() != 0:
+        if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7003')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            run CanEditRoom()
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        if EventFlowSystemActor.NetIsInviteFriend() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7003')
+            run Sub_Event678()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7002')
+            run Sub_Event678()
+    elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7001')
+        run Sub_Event678()
+    else:
+        run CanEditRoom()
+
+flow SelectFirstTheme():
+    EventFlowSystemActor.SetHotelRoomNumberTag(Source='cEditting', TagID=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:054')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') == 0:
+entrypoint Event471:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:056')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7301_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7302')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:7303')
+    run EditFirstRoundThemeSelect()
+
+flow SelectTheme():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:006')
+    EventFlowSystemActor.UIHotelRoomThemeSelectHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetupHotelThemeMode(IsFreeThemeMode=false)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:008')
+        run GoToHotelRoom()
+    elif EventFlowSystemActor.IsUISelectedRoomCreatedWithMe() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:005_01')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run NotChangeTheme()
+            case 1:
+                run SelectTheme()
+            case 2:
+                run FreeTheme()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:005_02')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run SelectTheme()
+        else:
+            run FreeTheme()
+
+local flow Sub_Event281():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_05')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_05_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_05_02')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:VIPOpenExplanationAtFloor')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_06')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run VIPFirstChallenge()
+    else:
+        run NotVIPFirstChallenge()
+
+local flow Sub_Event350():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:013_03')
+    run InviteVIPRoom()
+
+local flow Sub_Event667():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:IsStopSaveForHotel')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:IsHotelEditTutorial')
+    run CanNotEdit()
+
+local flow Sub_Event678():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event795():
+    EventFlowSystemActor.UIHotelTicketAppear()
+    run GetHotelCoupon()
+    EventFlowSystemActor.HotelOrderCallback(CallbackTiming='cFinish')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:214_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:215')
+        if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom2') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVIPTutorialEndExplanation') == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:HotelVIPTutorialEndExplanation')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:104')
+                EventFlowSystemActor.SetLookAtTargetObject(LookAtTargetObject='cWherearenAmiiboDevice')
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:104_01')
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:104_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7307')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7307_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:7307_02')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelVipRoomIntroductionDone')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelVipRoomLeadIn')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EditFirstRoundFinish')
+                EventFlowSystemActor.SaveUnlockVipPlayerOrder()
+                EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+            else:
+                run OpenRoom3-4()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:215_01')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SeqHotelEditTutorialDone')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HotelIsCompletedEditTutorialAnyone')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HotelKnownUnlockRoom', SetNum=2)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:IsHotelEditTutorial')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:IsStopSaveForHotel')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:VIPOpenExplanationAtFloor')
+        run ChkHotelFlags()
+    elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom2') == 0:
+        run OpenRoom3-4()
+    else:
+        run EditEnd()
+
+local flow Sub_Event911():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:003')
+    run GoToHotelRoom()
+
+local flow Sub_Event92():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:201')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:202')
+        EventFlowSystemActor.SetHotelTutorialOrderInfo()
+        run GoToHotelRoom()
+    else:
+        run EditTutorialEndTalkAtFront()
+
+local flow Sub_grp_Event522():
+    if EventFlowSystemActor.ExistSuspendedDataForEditHotelRoom() != 0:
+        run SelectFirstTheme()
+    elif MainNpc.IsExistTakeldPlayerSuspendData() == 0:
+        EventFlowSystemActor.RecoverOrderDataFromSuspendData()
+        EventFlowSystemActor.SetHotelRoomNumberTag(Source='cSuspend', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:003_01')
+        run GoToHotelRoom()
+    else:
+        MainNpc.SetPlayerName(PlayerNameType=7)
+        EventFlowSystemActor.SetHotelRoomNumberTag(Source='cEditting', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7301')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:051')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:051_01')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run SelectFirstTheme()
+        elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom7') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:053')
+        elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom8') == 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:053_01')
+
+flow ThemeOrFree():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:005')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run SelectTheme()
+    else:
+        run FreeTheme()
+
+flow UnlockRoom():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelUnlockVipRoom') == 0:
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        switch EventFlowSystemActor.FlagSystemIntValue9(AccessKey='cLand:HotelUnlockNormalRoomNumber', ChoiceNumber=9):
+            case 2:
+                if (EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom1') == 0) and (EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom2') == 0):
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:HotelUnlockNormalRoomNumberReserve', SetNum=4)
+            case 4:
+                if (EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom3') == 0) and (EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom4') == 0):
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:HotelUnlockNormalRoomNumberReserve', SetNum=6)
+            case 6:
+                if (EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom5') == 0) and (EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom6') == 0):
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:HotelUnlockNormalRoomNumberReserve', SetNum=8)
+            case 8:
+                if (EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom7') == 0) and (EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom8') == 0):
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelUnlockVipRoomReserve') != 0:
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelOpenVipRoom')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HotelUnlockVipRoomReserve')
+            default:
+                return
+
+flow UnlockRoomNews():
+    run Greeting()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:501')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelKnownUnlockRoom', Border=4, FlagCheckType=4) == 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HotelKnownUnlockRoom', SetNum=4)
+    else:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelKnownUnlockRoom', Border=6, FlagCheckType=4) == 0:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HotelKnownUnlockRoom', SetNum=6)
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelKnownUnlockRoom', Border=8, FlagCheckType=4) == 0:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HotelKnownUnlockRoom', SetNum=8)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockRoomNewsNext')
+    run EditOrder()
+
+flow VIPExplanation():
+    run Event197()
+
+flow VIPFirstChallenge():
+    EventFlowSystemActor.SetupOrderInfoForVip()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_07')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:602_08')
+    EventFlowSystemActor.UIHotelVipNpcSelectHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        run PlayVipTutorial()
+    else:
+        run VIPTutorialCancel()
+
+flow VIPRoomSelect():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6004_03')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:015')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub2.WaitFrame(WaitFrame=10)
+            Player.TurnNeck(IsFast=true, TurnTarget=11)
+    EventFlowSystemActor.SetupOrderInfoForVip()
+    EventFlowSystemActor.DecideWanderingNpcVIP()
+    SubNpc.TurnNeck(IsFast=true, TurnTarget=11)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:90001')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6004_04')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub2.WaitFrame(WaitFrame=40)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:6004_05')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run NoHomeSelectTheme()
+    else:
+        run NoHomeFreeTheme()
+
+flow VIPRoot():
+    if EventFlowSystemActor.HotelNpcCheck(HotelNpcCheckTypeString='cIsExistNormalRoomNpc') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:011_01')
+        EventFlowSystemActor.UIHotelVipNpcSelectHandling()
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.SetTagHotelVisitorNpcName(GuestNpc='cVIPFromNormalRoom', TagID=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:013')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:013_01')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:006')
+                EventFlowSystemActor.UIHotelRoomThemeSelectHandling()
+                if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                    EventFlowSystemActor.SetupHotelThemeMode(IsFreeThemeMode=false)
+                    run Sub_Event350()
+                else:
+                    run CancelTalk()
+            else:
+                EventFlowSystemActor.SetupHotelThemeMode(IsFreeThemeMode=true)
+                run Sub_Event350()
+        else:
+            run CancelTalk()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:010')
+
+flow VIPTutorialCancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:602_12')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:IsStopSaveForHotel')
+
+flow VIPTutorialEndTalk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:104')
+    EventFlowSystemActor.SetLookAtTargetObject(LookAtTargetObject='cWherearenAmiiboDevice')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:104_01')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:104_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:106')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:106_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:107')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:108')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AfterEditFirstRound')
+
+flow VipRoomOpenFirst():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelOpenVipRoom') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:601')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:TipsAllHotelRoomCoordinated')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:601_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:601_03')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelVipRoomLeadIn')
+
+flow VipRoomTutorial():
+    run Greeting()
+    if EventFlowSystemActor.HotelNpcCheck(HotelNpcCheckTypeString='cIsExistNormalRoomNpc') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:IsStopSaveForHotel')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:VIPOpenExplanationAtFloor') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_13')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run VIPFirstChallenge()
+            else:
+                run NotVIPFirstChallenge()
+        elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelOpenVipRoom') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomLeadIn') == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_01')
+            run Sub_Event281()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:602_04')
+            run Sub_Event281()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:201')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.SetupOrderInfoForVip()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7304_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7305')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7305_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:7305_01_01')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:VIPOpenExplanationAtFloor')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpm/SP_kpm:7305_02')
+                EventFlowSystemActor.UIHotelVipNpcSelectHandling()
+                if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                    run PlayVipTutorial()
+                else:
+                    run VIPTutorialCancel()
+            else:
+                run NotVIPFirstChallenge()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomLeadIn') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:601_05')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:601_06')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:601_05')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:601_07')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpm/SP_kpm:601_08')
+

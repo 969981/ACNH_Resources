@@ -1,0 +1,40 @@
+flow Preparation():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqKabetasuEventReady')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_House')
+
+flow Root():
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:121')
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:122')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:123')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=1)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    run Demo_Common_PhoneCall::SendingDataWithP_Npc1()
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=12681, UnlockType='None')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:124')
+    run Demo_Common_PhoneCall::PuttingMobileAwayWithP_Npc1()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:125')
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:126')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=8)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:127')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqGetRecipeKabetasu')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+    run Demo_Common_Wherearen::Demo_SetNormalPositionInOffice()
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+
+flow Root_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+

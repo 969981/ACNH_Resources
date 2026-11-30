@@ -1,0 +1,221 @@
+flow GstGiveSpirits():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=4702, RemakePatternIndex=0)
+    run Gst_ClearProcess()
+    MainNpc.NpcDelivery(Command=15, Option='Default')
+    EventFlowSystemActor.DeleteTargetItem(DeleteNum=5, IsPriorityFewItems=false, ItemUniqueId=4702)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gst/SP_gst:030')
+    MainNpc.NpcDelivery(Command=16, Option='Default')
+    MainNpc.NpcGstChange(CurrentType=0)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:031')
+    run Gst_Choose_Category()
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:032')
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+        case 0:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:033_01')
+        case 1:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:033_02')
+        case 2:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:033_03')
+        case 3:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:033_04')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:035')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:036_01')
+        run Gst_Choose_Item_NotHave()
+    else:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:036_02')
+        run Gst_Choose_Item_Rich()
+    SubNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+    SubNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    SubNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:037')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:038')
+    MainNpc.NpcGstChange(CurrentType=2)
+    EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_Gst_Help')
+
+flow Gst_Choose_Category():
+    if EventFlowSystemActor.PlayerHouseLevel() not in (0, 1):
+        run Moving_SubPlayer()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NotBuilt2PMyHomeAfterMoving') == 0):
+        run Moving_SubPlayer()
+    elif EventFlowSystemActor.PercentChoice(Percent=75) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+
+flow Gst_Choose_Item_NotHave():
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+        case 0:
+            MainNpc.GstDecideReward(ItemGroup=0, NotCollect=true, PriceBottom=0, PriceTop=10001)
+        case 1:
+            MainNpc.GstDecideReward(ItemGroup=1, NotCollect=true, PriceBottom=0, PriceTop=10000)
+        case 2:
+            MainNpc.GstDecideReward(ItemGroup=2, NotCollect=true, PriceBottom=0, PriceTop=10000)
+        case 3:
+            MainNpc.GstDecideReward(ItemGroup=3, NotCollect=true, PriceBottom=0, PriceTop=10000)
+
+flow Gst_Choose_Item_Rich():
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+        case 0:
+            if EventFlowSystemActor.ShopLevel() in (0, 1):
+                MainNpc.GstDecideReward(ItemGroup=0, NotCollect=false, PriceBottom=3500, PriceTop=15001)
+            else:
+                MainNpc.GstDecideReward(ItemGroup=0, NotCollect=false, PriceBottom=6600, PriceTop=100001)
+        case 1:
+            MainNpc.GstDecideReward(ItemGroup=1, NotCollect=false, PriceBottom=2000, PriceTop=10000)
+        case 2:
+            MainNpc.GstDecideReward(ItemGroup=2, NotCollect=false, PriceBottom=2000, PriceTop=10000)
+        case 3:
+            MainNpc.GstDecideReward(ItemGroup=3, NotCollect=false, PriceBottom=3500, PriceTop=10000)
+
+flow Gst_ClearProcess():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GstQuestClearFlag')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:GstQuestStartFlag')
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:HelpGst', AddNum=1)
+
+flow Gst_Hit():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gst/SP_gst:065_01')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gst/SP_gst:065_02')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gst/SP_gst:065_03')
+
+flow Gst_HoleChat():
+    if (MainNpc.CountHole(Border=2) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:GstTalkHoleChat') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:GstTalkHoleChat')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:070')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Gst_Quest():
+    run Gst_HoleChat()
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=4702, NeedNum=5) != 0:
+        if EventFlowSystemActor.HasTargetItem(ItemUniqueId=4702, NeedNum=4) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:015')
+        elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=4702, NeedNum=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:014')
+        elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=4702, NeedNum=2) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:013')
+        elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=4702, NeedNum=1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:012')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:011')
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gst/SP_gst:040')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:016')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run GstGiveSpirits()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:017')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run GstGiveSpirits()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:018')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run GstGiveSpirits()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:019')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run GstGiveSpirits()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:020')
+                        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                            run GstGiveSpirits()
+                        else:
+                            do:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:021')
+                            while EventFlowSystemActor.GeneralTalkChoice2() == 1
+                            run GstGiveSpirits()
+
+flow Gst_Share():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:GstQuestStartLandFlag') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GstQuestStartFlag') == 0:
+            run Gst_Quest()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:061')
+            EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GstQuestClearFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:060')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        run Gst_Start()
+
+flow Gst_Start():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gst/SP_gst:001')
+    MainNpc.NpcGstChange(CurrentType=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:002')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GstQuestBreakFlag') == 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:050')
+        else:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:045_01')
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:050_01')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:051')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:GstTalkAnyone') != 0:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:003')
+            run Sub_grp_Event141()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GstTalkBefore') == 0:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:045')
+            else:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:045_01')
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:045_02')
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:046')
+        else:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:004')
+            run Sub_grp_Event141()
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:007')
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Net') != 0:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:052')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:053')
+    run Gst_StartProcess()
+
+flow Gst_StartProcess():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:GstTalkAnyone')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GstTalkBefore')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GstQuestStartFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:GstQuestStartLandFlag')
+
+flow Megaphone():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GstQuestStartFlag') == 1:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        run Gst_Start()
+
+flow Megaphone_Init():
+    run Root_Init()
+
+flow Moving_SubPlayer():
+    switch EventFlowSystemActor.PercentChoice3(PercentA=75, PercentB=10, PercentC=15):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        case 1:
+            if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+
+flow Root():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        run Gst_Share()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GstQuestStartFlag') == 0:
+        run Gst_Quest()
+    else:
+        run Gst_Start()
+
+flow Root_Init():
+    if EventFlowSystemActor.NetHasVisitor() == 1:
+        MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='gstA')
+
+local flow Sub_grp_Event141():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:004_01')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:005')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gst/SP_gst:006')
+

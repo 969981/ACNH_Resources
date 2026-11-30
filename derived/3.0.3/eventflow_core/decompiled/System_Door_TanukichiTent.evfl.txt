@@ -1,0 +1,19 @@
+flow Message():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:101')
+
+flow Message_Init():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 1:
+        MainNpc.NpcAISetting(Flag=true, SettingType=4)
+        MainNpc.NpcAISetting(Flag=true, SettingType=2)
+        MainNpc.NpcAISetting(Flag=true, SettingType=7)
+        MainNpc.NpcAISetting(Flag=true, SettingType=3)
+
+flow Root():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:116')
+        EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ValidatePlayerSaveFlag') == 0:
+        EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=0)
+    else:
+        EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=2)
+

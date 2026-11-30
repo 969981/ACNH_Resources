@@ -1,0 +1,26 @@
+flow CommuneExpansionDemo():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_doc_52_CommuneIsland', EntryName='Doc_CommuneExpansionWalk')
+
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') == 0:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cFirstDemoSpn')
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cCommuneExpansion')
+    if EventFlowSystemActor.DuringTransitionByUIStage() == 0:
+        MainNpc.NpcAISetPos(IsUseCreateOffset=true, SetAngle=0.0, SetPosX=0.0, SetPosZ=0.0, isUseEventPlazaOffset=false)
+
+flow JuneBrideDemo_First():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_doc_52_CommuneIsland', EntryName='Doc_FirstJuneBrideWalk')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:DocCommuneIslandFirstTalkDone') == 0:
+        MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_doc_52_CommuneIsland')
+    else:
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_doc_52_CommuneIsland', EntryName='Root')
+

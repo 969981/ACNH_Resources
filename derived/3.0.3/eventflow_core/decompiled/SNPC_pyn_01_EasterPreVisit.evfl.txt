@@ -1,0 +1,142 @@
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_PynTalkFlag') == 0:
+entrypoint Event59:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:022')
+                    return
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:031')
+                    return
+                case 2:
+                    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+                    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+                    EventFlowSystemActor.WaitFrame(WaitFrame=1)
+                    MainNpc.NpcStartAS(ASType='NpcSpPynDance', IsContinueEmot=false, IsWaitEnd=false)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:024_01')
+                    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:024_02')
+                    return
+                case 3:
+                    if EventFlowSystemActor.EnvHourOverGrowUp() == 0:
+                        run Event59()
+                    else:
+                        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=0, TagType='cEasterMonthDay', Value=0)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:030')
+                        return
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_PynTalkFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:025')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:026')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:027')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:013')
+            MainNpc.NpcStartAS(ASType='NpcSpPynDance', IsContinueEmot=false, IsWaitEnd=false)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:014')
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:015')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:028')
+            return
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PynTalkPreVisitDayFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PynTalkBeforeFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PynTalkPreVisitDayFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:010')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:011')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:012')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:013')
+        MainNpc.NpcStartAS(ASType='NpcSpPynDance', IsContinueEmot=false, IsWaitEnd=false)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:014')
+        MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:015')
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12414, UnlockType='') == 0:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12514, RemakePatternIndex=0, SetNum=10)
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                run Sub_Event23()
+            else:
+                run Sub_Event4()
+        else:
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                run Sub_Event23()
+            else:
+                run Sub_Event4()
+        return
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PynCannotGetItemFlag') == 0:
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12414, UnlockType='') == 0:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12514, RemakePatternIndex=0, SetNum=10)
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                run Sub_Event32()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:020')
+        else:
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                run Sub_Event32()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:020')
+        return
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PynExplainEasterDateFlag') == 0:
+entrypoint Event30:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:022')
+                    return
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:023')
+                    return
+                case 2:
+                    MainNpc.NpcStartAS(ASType='NpcSpPynDance', IsContinueEmot=false, IsWaitEnd=false)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:024_01')
+                    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:024_02')
+                    return
+                case 3:
+                    run Sub_Event49()
+        else:
+            run Sub_Event49()
+
+local flow Sub_Event23():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:016')
+    MainNpc.MessageSuspend()
+    if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12414, UnlockType='') == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:017_01')
+    else:
+        MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=12414)
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:017')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:230')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PynGetPreVisitRecipeFlag')
+
+local flow Sub_Event32():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:019')
+    MainNpc.MessageSuspend()
+    if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12414, UnlockType='') == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:017_01')
+    else:
+        MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=12414)
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:017')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:230')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PynCannotGetItemFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PynGetPreVisitRecipeFlag')
+
+local flow Sub_Event4():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:018')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PynCannotGetItemFlag')
+
+local flow Sub_Event49():
+    if EventFlowSystemActor.EnvHourOverGrowUp() == 0:
+        run Event30()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PynExplainEasterDateFlag')
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=0, TagType='cEasterMonthDay', Value=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:021')
+        return
+

@@ -1,0 +1,57 @@
+flow GreetV_Again1():
+    MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Again1', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+
+flow GreetV_Again2():
+    MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Again2', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+
+flow GreetV_Field1():
+    switch MainNpc.EnvWeatherNNpcTalkCustom():
+        case 0:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Field1', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cFineWeather', StartType2='', StartType3='')
+        case 1:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Field1', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cCloudWeather', StartType2='', StartType3='')
+        case 2:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Field1', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cRainWeather', StartType2='', StartType3='')
+        case 3:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Field1', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cRainWeather', StartType2='cHardRainWeather', StartType3='')
+        case 4:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Field1', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cSnowWeather', StartType2='', StartType3='')
+        case 5:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Field1', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cSnowWeather', StartType2='cHardSnowWeather', StartType3='')
+        case 6:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Field1', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cFineWeather', StartType2='cBlossomShower', StartType3='')
+
+flow GreetV_XX2():
+    switch MainNpc.EnvWeatherNNpcTalkCustom():
+        case 0:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Fine2', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cFineWeather', StartType2='', StartType3='')
+        case 1:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Fine2', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cCloudWeather', StartType2='', StartType3='')
+        case 2:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Rain2', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cRainWeather', StartType2='', StartType3='')
+        case 3:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Rain2', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cRainWeather', StartType2='cHardRainWeather', StartType3='')
+        case 4:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Snow2', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cSnowWeather', StartType2='', StartType3='')
+        case 5:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Snow2', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cSnowWeather', StartType2='cHardSnowWeather', StartType3='')
+        case 6:
+            MainNpc.NpcSelectMessage(MessageID0='TalkNNpc/B1_Bo/Greet/BO_GreetV_Fine2', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cFineWeather', StartType2='cBlossomShower', StartType3='')
+
+flow Root():
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:ContinuousTalkCount', Border=1, FlagCheckType=3) == 0:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:ContinuousTalkCount', Border=4, FlagCheckType=3) == 0:
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:Again2Count', AddNum=1)
+            run GreetV_Again2()
+        else:
+            run GreetV_Again1()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingNpcHouse') == 0:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountInNpcHouseToday', Border=1, FlagCheckType=3) == 0:
+            run NNPC_Talk_Greet::Greet_House2()
+        else:
+            run NNPC_Talk_Greet::Greet_House1()
+    elif MainNpc.ContinuousNpcTalkCount(TalkCount=1) == 0:
+        run GreetV_XX2()
+    else:
+        run GreetV_Field1()
+

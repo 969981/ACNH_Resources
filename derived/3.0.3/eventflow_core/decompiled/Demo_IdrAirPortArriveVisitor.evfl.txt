@@ -1,0 +1,28 @@
+flow Root():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=50)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Cut0', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    fork:
+        branch:
+            SubNpc.NpcRailMove(IsReverse=false, IsWarp=true, MoveType=0, PointA=-1, PointB=-1, RailID=0)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+            MainNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Clapping')
+    fork:
+        branch:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cNetDemoPlayerName', Value=0)
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cNetDemoPlayerLandName', Value=0)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:020')
+        branch:
+            SubNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=0, PointA=-1, PointB=-1, RailID=1)
+    EventFlowSystemActor.MessageSuspend()
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.PlayReport(Num0=0, PlayReportKind='cVisitFriend')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    fork:
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor.NetDemoNextStep(Step='cArriveVisitor')
+        branch:
+            SubNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=0, PointA=-1, PointB=-1, RailID=2)
+

@@ -1,0 +1,81 @@
+flow Greet_Museum_Art():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:001')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:005')
+
+flow Greet_Museum_Fish():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:001')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:003')
+
+flow Greet_Museum_Fossil():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:001')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:004')
+
+flow Greet_Museum_Insect():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:001')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:002')
+
+flow Greet_Store():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:001')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:006')
+
+flow Greet_Tailor():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:001')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Greet/BO_Greet_Spot:007')
+
+flow Root():
+    MainNpc.NpcSetTalkManualChoice()
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumInsect') == 0:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountInFacilityToday', Border=1, FlagCheckType=3) == 0:
+            run NNPC_Talk_Greet::Greet_Again1()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+        else:
+            run Greet_Museum_Insect()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumFish') == 0:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountInFacilityToday', Border=1, FlagCheckType=3) == 0:
+            run NNPC_Talk_Greet::Greet_Again1()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+        else:
+            run Greet_Museum_Fish()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumFossil') == 0:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountInFacilityToday', Border=1, FlagCheckType=3) == 0:
+            run NNPC_Talk_Greet::Greet_Again1()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+        else:
+            run Greet_Museum_Fossil()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMametubu') == 0:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountInFacilityToday', Border=1, FlagCheckType=3) == 0:
+            run NNPC_Talk_Greet::Greet_Again1()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+        else:
+            run Greet_Store()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTailor') == 0:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountInFacilityToday', Border=1, FlagCheckType=3) == 0:
+            run NNPC_Talk_Greet::Greet_Again1()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+        else:
+            run Greet_Tailor()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumArt') == 0:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountInFacilityToday', Border=1, FlagCheckType=3) == 0:
+            run NNPC_Talk_Greet::Greet_Again1()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+        else:
+            run Greet_Museum_Art()
+            MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+

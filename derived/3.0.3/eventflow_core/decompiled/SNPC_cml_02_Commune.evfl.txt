@@ -1,0 +1,83 @@
+flow Cmi_Commune_Again_NoMoney():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:015')
+entrypoint Event20:
+    EventFlowSystemActor.UIShopBuyReselectionAppear()
+    run Event14()
+
+flow Cml_Commune_Again_Buy():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:013')
+    run Event20()
+
+flow Cml_Commune_Again_Look():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:014')
+    run Cmi_Commune_Again_NoMoney()
+
+flow Root():
+    EventFlowSystemActor.CommuneTrailerSetCulling(CullingType='cON', TrailerType='bpt')
+    run cml_Main()
+    EventFlowSystemActor.CommuneTrailerSetCulling(CullingType='cOFF', TrailerType='bpt')
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+
+local flow Sub_Event8():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CmlCommuneTalkBefore')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkCmlCommuneOpenEvent') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:003')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:004')
+
+flow cml_Main():
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanTalkBeforeFlag') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CmlCommuneTalkBefore') != 0:
+                run Sub_Event8()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CmlCommuneBuyToday') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:005')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:006')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RollanTalkBeforeFlag')
+            run Sub_Event8()
+        fork:
+            branch:
+                EventFlowSystemActor.UIMoneyAppear()
+            branch:
+                EventFlowSystemActor@UI.UIShopBuyAppear(ItemBitType='cCommuneIslandInterior')
+entrypoint Event14:
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cCommuneCmlItemPrice')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:009')
+            if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                run Cml_Commune_Again_Look()
+            elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cShopping', ItemUniqueId=65534) != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:010')
+                fork:
+                    branch:
+                        EventFlowSystemActor.UIMoneyDisappear()
+                    branch:
+                        EventFlowSystemActor@msg.MessageSuspend()
+                    branch:
+                        EventFlowSystemActor@UI.UIShopBuyDisappear()
+            elif MainNpc.ShopHasBellCount(Rate=1.2000000476837158) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/cml/SP_cml_02_Commune:012')
+                run Demo_Common::Demo_Cmn_Shopping()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/cml/SP_cml_02_Commune:016')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CmlCommuneBuyToday')
+                run Cml_Commune_Again_Buy()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:011')
+                run Cmi_Commune_Again_NoMoney()
+        else:
+            fork:
+                branch:
+                    EventFlowSystemActor.UIMoneyDisappear()
+                branch:
+                    EventFlowSystemActor@UI.UIShopBuyDisappear()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CmlCommuneBuyToday') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:008')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:007')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml_02_Commune:001')
+

@@ -1,0 +1,509 @@
+flow BuyItem():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:151')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:152')
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:153')
+    elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cHotelItem', ItemUniqueId=65534) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:154')
+    elif MainNpc.ShopHasBellCount(Rate=1.0) == 0:
+        MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=false, UseTailorTicket=false)
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelStoreFirstBuyItem') != 0) and (EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cLand:UnlockHotelItemFromLevel', ChoiceNumber=4) in (0, 1, 2)):
+            run FirstBuyItemNews_fromDisplay()
+        else:
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:156')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:155')
+
+flow ChangeTalkCamera():
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+    MainNpc.NpcSetEnableShopItemCamera(Enable=false)
+    MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+
+flow CheckDisplay_DoNotTutorial():
+    if EventFlowSystemActor.NetIsConnected() != 0:
+        run MustGetHotelCoupon()
+    elif EventFlowSystemActor.NetHasVisitor() != 0:
+        run MustGetHotelCoupon()
+    elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+        run MustGetHotelCoupon()
+    else:
+        run HotelShopOpen_Visitor()
+
+flow CheckDisplay_TutorialDone():
+    if not ((EventFlowSystemActor.NetIsConnected() == 0) and (EventFlowSystemActor.NetHasVisitor() == 0)):
+        run ShoppingOrTutorial()
+    elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+        run ShoppingOrTutorial()
+    else:
+        run HotelShopOpen_Visitor()
+
+flow Check_Display():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalk')
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelIntroductionDone') == 0) and (EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom1') == 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelShopOpen') == 0:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelDiyTradeAchieveOrderNumNowIsland', Border=1, FlagCheckType=3) != 0):
+                run CheckDisplay_DoNotTutorial()
+            else:
+                run CheckDisplay_TutorialDone()
+        else:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelDiyTradeAchieveOrderNumNowIsland', Border=1, FlagCheckType=3) != 0):
+                run CheckDisplay_DoNotTutorial()
+            else:
+                run CloseHotelShopCheckDisplay_TutorialDone()
+        run TodayKpgTalk()
+    else:
+        run GettingReady()
+        run TodayKpgTalk()
+
+flow CloseHotelShopCheckDisplay_TutorialDone():
+    if EventFlowSystemActor.NetIsConnected() != 0:
+        run ShoppingOrTutorial()
+    elif EventFlowSystemActor.NetHasVisitor() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcKpgFirstTalkToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:109_02')
+            EventFlowSystemActor.MessageSuspend()
+            run ChangeTalkCamera()
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:051')
+            EventFlowSystemActor.MessageSuspend()
+            run ChangeTalkCamera()
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:109_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:109_03')
+    elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcKpgFirstTalkToday') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:051')
+            EventFlowSystemActor.MessageSuspend()
+            run ChangeTalkCamera()
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:109')
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelDiyTradeAchieveOrderNumNowIsland', Border=1, FlagCheckType=3) != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:106')
+        EventFlowSystemActor.MessageSuspend()
+        run ChangeTalkCamera()
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:054')
+    else:
+        run GettingReady()
+
+flow CloseHotelShop_DoNotTutorial():
+    run OpenHotelShop_DoNotTutorial()
+
+flow CloseHotelShop_TutorialDone():
+    if EventFlowSystemActor.NetIsConnected() != 0:
+        run ForHost()
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        if EventFlowSystemActor.NetIsInviteFriend() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KpgTalkToHotelCoupon') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:001')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KpgTalkToHotelCoupon')
+                if EventFlowSystemActor.HasHotelTicketCount(TicketNum=1) != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:111_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:109')
+        else:
+            run ForVisitor()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KpgTalkToHotelCoupon') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:109_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:001')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KpgTalkToHotelCoupon')
+            if EventFlowSystemActor.HasHotelTicketCount(TicketNum=1) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:109_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:111_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:109_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:109_03')
+
+flow CommonText():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:301')
+    EventFlowSystemActor.MessageSuspend()
+    run StoreShopCamera()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:003')
+
+flow CommonTextTalkKpg():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:301')
+
+flow FirstBuyItemNews():
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:199')
+    run Event73()
+
+flow FirstBuyItemNews_fromDisplay():
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:199')
+    EventFlowSystemActor.MessageSuspend()
+    run ChangeTalkCamera()
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+entrypoint Event73:
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:200')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelUnlockDIYTrade') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:200_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:201')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelStoreFirstBuyItem')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+
+flow ForHost():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelFurnitureIntroductionDone') == 0:
+        run OpenNewFurnitureNewsTalkKpg()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:OpenNewFurnitureNewsTalk') == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:OpenNewFurnitureNewsTalk')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:101_03')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run LookCatalog()
+            else:
+                run NotLookCatalog()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcKpgFirstTalkToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:101_02')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run LookCatalog()
+            else:
+                run NotLookCatalog()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:101')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run LookCatalog()
+            else:
+                run NotLookCatalog()
+    else:
+        run StoreTutorial_KpgTalk_1()
+        run StoreTutorial_2()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:002_01')
+
+flow ForVisitor():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelDiyTradeAchieveOrderNumNowIsland', Border=1, FlagCheckType=3) != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:060')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:106')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:110')
+
+flow ForVisitor0():
+    return
+
+flow GettingReady():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelShopOpen') == 0:
+        run MustGetHotelCoupon()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelStoreKpgTalkItem') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:054')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:051')
+        EventFlowSystemActor.MessageSuspend()
+        run ChangeTalkCamera()
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:053')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelStoreKpgTalkItem')
+
+flow HotelShopOpenForVisitor():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelDiyTradeAchieveOrderNumNowIsland', Border=1, FlagCheckType=3) != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:060')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:106')
+        if EventFlowSystemActor.IsSoldOutShopHotel() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:108')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:107')
+
+flow HotelShopOpen_Visitor():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelDiyTradeAchieveOrderNumNowIsland', Border=1, FlagCheckType=3) != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:060')
+    else:
+        run JumpBuyItem()
+
+flow JumpBuyItem():
+    MainNpc.ShopCheckItemSet(BlackBoardKey='CheckItemIndex', ShopType='cHotelEntrance')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cHotelShopItemPrice')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+    Player.TurnNeck(IsFast=false, TurnTarget=13)
+    run BuyItem()
+
+flow LookCatalog():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.UIShopBuyHandling(ItemBitType='cHotelEntrance')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HasBoughtFromHotelCatalog') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelStoreFirstBuyItem') == 0:
+            switch EventFlowSystemActor.UIHotelCatalogOrderItemNum():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:102')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:104')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:105')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+        else:
+            if EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cLand:UnlockHotelItemFromLevel', ChoiceNumber=4) in (0, 1, 2):
+                run FirstBuyItemNews()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:102')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:102')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+
+flow MustGetHotelCoupon():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcKpgFirstTalkToday') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:051')
+        EventFlowSystemActor.MessageSuspend()
+        run ChangeTalkCamera()
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:110_01')
+
+flow NotHotelFirstTutorial():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0) or (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Fireworks') == 0):
+        if not ((EventFlowSystemActor.NetIsConnected() == 0) and (EventFlowSystemActor.NetHasVisitor() == 0)):
+            run smalltalk()
+        elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+            run smalltalk()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:060')
+    elif not ((EventFlowSystemActor.NetIsConnected() == 0) and (EventFlowSystemActor.NetHasVisitor() == 0)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:063')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+    elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:063')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+    else:
+        run ForVisitor()
+
+flow NotLookCatalog():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpg/SP_kpg:153')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+
+flow NotOpenHotelStore():
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        if EventFlowSystemActor.NetHasVisitor() == 0:
+            if EventFlowSystemActor.NetIsInviteFriend() != 0:
+                run ForVisitor()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelStoreKpgTalkEdit') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:055_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:054_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:055')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:055_02')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelStoreKpgTalkEdit')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:064')
+    else:
+        if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:064')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelStoreKpgTalkEdit') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:056')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:054_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:055')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:055_01')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelStoreKpgTalkEdit')
+
+flow OpenHotelShop_DoNotTutorial():
+    if (EventFlowSystemActor.NetIsConnected() == 0) and (EventFlowSystemActor.NetHasVisitor() == 0) and (EventFlowSystemActor.NetIsInviteFriend() != 0):
+        run HotelShopOpenForVisitor()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:111')
+
+flow OpenHotelShop_TutorialDone():
+    if not ((EventFlowSystemActor.NetIsConnected() == 0) and (EventFlowSystemActor.NetHasVisitor() == 0)):
+        run ForHost()
+    elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+        run ForHost()
+    else:
+        run HotelShopOpenForVisitor()
+
+flow OpenNewFurnitureNews():
+    switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cLand:UnlockHotelItemFromLevel', ChoiceNumber=4):
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OpenNewFurnitureNews', Border=1, FlagCheckType=3) == 1:
+                EventFlowSystemActor.MessageSuspend()
+                run ChangeTalkCamera()
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:300')
+                run CommonText()
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OpenNewFurnitureNews', SetNum=1)
+                run Sub_Event94()
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OpenNewFurnitureNews', Border=2, FlagCheckType=3) == 1:
+                EventFlowSystemActor.MessageSuspend()
+                run ChangeTalkCamera()
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:305')
+                run CommonText()
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OpenNewFurnitureNews', SetNum=2)
+                run Sub_Event94()
+        case 3:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OpenNewFurnitureNews', Border=3, FlagCheckType=3) == 1:
+                EventFlowSystemActor.MessageSuspend()
+                run ChangeTalkCamera()
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:306')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:305_01')
+                EventFlowSystemActor.MessageSuspend()
+                run StoreShopCamera()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:003')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OpenNewFurnitureNews', SetNum=3)
+                run Sub_Event94()
+        default:
+            return
+
+flow OpenNewFurnitureNewsTalkKpg():
+    switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cLand:UnlockHotelItemFromLevel', ChoiceNumber=4):
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OpenNewFurnitureNews', Border=1, FlagCheckType=3) == 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:300')
+                run CommonTextTalkKpg()
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OpenNewFurnitureNews', SetNum=1)
+                run Sub_Event338()
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OpenNewFurnitureNews', Border=2, FlagCheckType=3) == 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:305')
+                run CommonTextTalkKpg()
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OpenNewFurnitureNews', SetNum=2)
+                run Sub_Event338()
+        case 3:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OpenNewFurnitureNews', Border=3, FlagCheckType=3) == 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:306')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:305_01')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OpenNewFurnitureNews', SetNum=3)
+                run Sub_Event338()
+        default:
+            return
+
+flow Root():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalk')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelIntroductionDone') != 0:
+        run NotHotelFirstTutorial()
+        run TodayKpgTalk()
+    elif EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom1') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelShopOpen') == 0:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelDiyTradeAchieveOrderNumNowIsland', Border=1, FlagCheckType=3) != 0):
+                run OpenHotelShop_DoNotTutorial()
+            else:
+                run OpenHotelShop_TutorialDone()
+        else:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HotelDiyTradeAchieveOrderNumNowIsland', Border=1, FlagCheckType=3) != 0):
+                run CloseHotelShop_DoNotTutorial()
+            else:
+                run CloseHotelShop_TutorialDone()
+        run TodayKpgTalk()
+    else:
+        run NotOpenHotelStore()
+        run TodayKpgTalk()
+
+flow ShoppingOrTutorial():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelFurnitureIntroductionDone') == 0:
+        run OpenNewFurnitureNews()
+        run JumpBuyItem()
+    else:
+        run StoreTutorial_1()
+        run StoreTutorial_2()
+        if EventFlowSystemActor.HasHotelTicketCount(TicketNum=1) == 0:
+            run StoreTutorial_CheckItem()
+            EventFlowSystemActor.MessageSuspend()
+            run StoreShopCamera()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:003')
+            run JumpBuyItem()
+        else:
+            EventFlowSystemActor.ExitFlowchart()
+
+flow StoreShopCamera():
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+    MainNpc.NpcSetEnableShopItemCamera(Enable=true)
+    MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+
+flow StoreTutorial_1():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HotelFurnitureIntroductionDoneAnyone')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KpgTalkToHotelCoupon') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:001_01')
+        run Sub_Event322()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:001')
+        if EventFlowSystemActor.HasHotelTicketCount(TicketNum=1) == 0:
+            run Sub_Event322()
+        else:
+            EventFlowSystemActor.MessageSuspend()
+            run ChangeTalkCamera()
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:111_01')
+
+flow StoreTutorial_2():
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:001_02')
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingWithHotelCoupon') == 0) and (EventFlowSystemActor.HasHotelTicketCount(TicketNum=1) == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:001_02_01')
+    if EventFlowSystemActor.IsSoldOutShopHotel() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:001_05')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:001_04')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:002')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SeqHotelFurnitureIntroductionDone')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HotelShopOpen')
+    switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cLand:UnlockHotelItemFromLevel', ChoiceNumber=4):
+        case 1:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OpenNewFurnitureNews', SetNum=1)
+        case 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OpenNewFurnitureNews', SetNum=2)
+        case 3:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OpenNewFurnitureNews', SetNum=3)
+        default:
+            return
+
+flow StoreTutorial_CheckItem():
+    EventFlowSystemActor.SetLookAtTargetObject(LookAtTargetObject='cHotelShopCheckItem')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+    Player.TurnNeck(IsFast=false, TurnTarget=13)
+
+flow StoreTutorial_KpgTalk_1():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HotelFurnitureIntroductionDoneAnyone')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KpgTalkToHotelCoupon') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:001_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:001')
+        if EventFlowSystemActor.HasHotelTicketCount(TicketNum=1) == 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:111_01')
+
+flow StoreTutorial_LookItem0():
+    EventFlowSystemActor.SetLookAtTargetObject(LookAtTargetObject='cHotelShopItem0')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+    Player.TurnNeck(IsFast=false, TurnTarget=13)
+
+local flow Sub_Event322():
+    EventFlowSystemActor.MessageSuspend()
+    run ChangeTalkCamera()
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+
+local flow Sub_Event338():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:OpenNewFurnitureNewsTalk')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelStoreFirstBuyItem')
+
+local flow Sub_Event94():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:OpenNewFurnitureNewsTalk')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelStoreFirstBuyItem')
+
+flow TodayKpgTalk():
+    if not ((EventFlowSystemActor.NetIsConnected() == 0) and (EventFlowSystemActor.NetHasVisitor() == 0)):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+    elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+
+flow smalltalk():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpgFirstTalkToday')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpg/SP_kpg:063')
+

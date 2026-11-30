@@ -1,0 +1,149 @@
+flow CompleteActing():
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    fork:
+        branch:
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=15)
+        branch:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=15)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='MncHappy')
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='RequestWillingness')
+    EventFlowSystemActor.WaitFrame(WaitFrame=100)
+
+flow Gate():
+    EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=false)
+    switch EventFlowSystemActor.WherearenOrderStatus():
+        case 0:
+            run GateTalk_VisitChk()
+            run Sub_Event1()
+        case 1, 2, 3, 4, 5, 7:
+            run Sub_Event1()
+        case 6:
+            run GateTalk_ReturnMainErea()
+
+flow GateTalk_ReturnMainErea():
+    EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=false)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqHousePhotoTutorialDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:006')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:042')
+
+flow GateTalk_VisitChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVistCustomerOngoing') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:082')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ReturnMainErea():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:201')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:007')
+        EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cReturnToMainIsland')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:VisitHouseReturn')
+        run Demo_Common_Wherearen::CheckReturnWithTakumi()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat', FadeHandleId=-1)
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenOfficeReturnEntrance')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:ReturnWithOtg')
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat', FadeHandleId=-1)
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenOfficeReturn')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:008')
+
+flow Root():
+    EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=false)
+    run Sub_Event1()
+
+local flow Sub_Event1():
+    switch EventFlowSystemActor.WherearenOrderStatus():
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVistCustomerOngoing') == 0:
+                run SNPC_mnc_14_WherearenEvent_FirstVisitCustomer::TalkInGarden()
+            else:
+                run ReturnMainErea()
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstEditOngoing') == 0:
+                run SNPC_mnc_10_WherearenEvent_HouseEdit::Talk()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Prohibit_SuspendEdit') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:001')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:003')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:004')
+                        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_GetDrink')
+                        EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cCancel')
+                        EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cReturnToMainIsland')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+                        run Demo_Common_Wherearen::CheckReturnWithTakumi()
+                        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat', FadeHandleId=-1)
+                            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenOfficeReturnEntrance')
+                        else:
+                            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat', FadeHandleId=-1)
+                            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenOfficeReturn')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:005')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:002')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqOtgSickOngoing') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:001_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:001_01')
+        case 3, 6:
+            run UnderShooting()
+        default:
+            return
+
+flow UnderShooting():
+    EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=false)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqHousePhotoTutorialDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:022')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:041')
+
+flow VisitTalk():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_Garden')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstEditOngoing') == 0:
+        run SNPC_mnc_10_WherearenEvent_HouseEdit::VisitTalk_FristEdit()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVistCustomerOngoing') == 0:
+        run SNPC_mnc_14_WherearenEvent_FirstVisitCustomer::VisitTalk_FristVisitCustomer()
+    elif EventFlowSystemActor.IsResumeWherearenOrder() == 0:
+        run NNPC_Spot_WherearenGarden::EnterGarden(Main=SubNpc, Sub=MainNpc)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:102')
+        EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cEditStart')
+        EventFlowSystemActor.UIThemeAppear(ThemeType='')
+    else:
+        if EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='mnc', Type='cCustomer') == 0:
+            run NNPC_Spot_WherearenGarden::EnterGarden(Main=SubNpc, Sub=MainNpc)
+        else:
+            run NNPC_Spot_WherearenGarden::EnterGardenWithoutCustomer()
+        EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=false)
+        if (EventFlowSystemActor.IsSharehouseOrderCustomer() != 0) and (EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='alp', Type='cCustomer') != 0) and (EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='rct', Type='cCustomer') != 0) and (EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='hgs', Type='cCustomer') != 0) and (EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='kpp', Type='cCustomer') != 0) and (EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='boa', Type='cCustomer') != 0) and (EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='bey', Type='cCustomer') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:103')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenGarden:104')
+
+flow VisitTalk_Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstEditOngoing') == 0:
+        MainNpc.WherearenCustomerEntrySubCast(CastID=1, IsFirstCustomer=false, IsHousemate=false, IsResumeCustomer=false, IsResumeHousemate=false, IsSecondCustomer=false)
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVistCustomerOngoing') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVisitCustomerArrivalTalk') == 0:
+                MainNpc.WherearenCustomerEntrySubCast(CastID=1, IsFirstCustomer=false, IsHousemate=false, IsResumeCustomer=false, IsResumeHousemate=false, IsSecondCustomer=false)
+            else:
+                MainNpc.NpcAISetting(Flag=false, SettingType=5)
+                MainNpc.NpcAISetting(Flag=false, SettingType=2)
+                MainNpc.WherearenCustomerEntrySubCast(CastID=1, IsFirstCustomer=false, IsHousemate=false, IsResumeCustomer=false, IsResumeHousemate=false, IsSecondCustomer=false)
+        elif EventFlowSystemActor.IsResumeWherearenOrder() == 0:
+            if EventFlowSystemActor.WherearenIsResumeNpcLiveTogether() == 0:
+                MainNpc.WherearenCustomerEntrySubCast(CastID=2, IsFirstCustomer=false, IsHousemate=false, IsResumeCustomer=false, IsResumeHousemate=true, IsSecondCustomer=false)
+            MainNpc.WherearenCustomerEntrySubCast(CastID=1, IsFirstCustomer=false, IsHousemate=false, IsResumeCustomer=true, IsResumeHousemate=false, IsSecondCustomer=false)
+        else:
+            MainNpc.WherearenCustomerEntrySubCast(CastID=1, IsFirstCustomer=false, IsHousemate=false, IsResumeCustomer=false, IsResumeHousemate=false, IsSecondCustomer=false)
+

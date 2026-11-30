@@ -1,0 +1,109 @@
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 0:
+        GeneralObject.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cNpcHouseDoor', Value=0)
+        switch GeneralObject.CheckLockReason():
+            case 0:
+                run Sys_Door_Sleep()
+                EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+            case 1:
+                run Sys_Door_Out()
+                EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+            case 2:
+                run Sys_Door_Move()
+                EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+            case 3:
+                run Sys_Door_Sick()
+                EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+            case 4:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:VisitN')
+                EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+            case 5:
+                EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=0)
+    else:
+        EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+
+flow Sys_Door_Move():
+    switch GeneralObject.HouseOwnerLooks():
+        case 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Move_BO')
+        case 1:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Move_HA')
+        case 2:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Move_KO')
+        case 3:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Move_ZK')
+        case 4:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Move_FU')
+        case 5:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Move_GE')
+        case 6:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Move_OT')
+        case 7:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Move_AN')
+
+flow Sys_Door_Out():
+    if GeneralObject.HouseIsTent() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Out_Tent')
+    else:
+        switch GeneralObject.HouseOwnerLooks():
+            case 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Out_BO')
+            case 1:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Out_HA')
+            case 2:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Out_KO')
+            case 3:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Out_ZK')
+            case 4:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Out_FU')
+            case 5:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Out_GE')
+            case 6:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Out_OT')
+            case 7:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Out_AN')
+
+flow Sys_Door_Sick():
+    if GeneralObject.HouseIsTent() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sick_Tent')
+    else:
+        switch GeneralObject.HouseOwnerLooks():
+            case 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sick_BO')
+            case 1:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sick_HA')
+            case 2:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sick_KO')
+            case 3:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sick_ZK')
+            case 4:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sick_FU')
+            case 5:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sick_GE')
+            case 6:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sick_OT')
+            case 7:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sick_AN')
+
+flow Sys_Door_Sleep():
+    if GeneralObject.HouseIsTent() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sleep_Tent')
+    else:
+        switch GeneralObject.HouseOwnerLooks():
+            case 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sleep_BO')
+            case 1:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sleep_HA')
+            case 2:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sleep_KO')
+            case 3:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sleep_ZK')
+            case 4:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sleep_FU')
+            case 5:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sleep_GE')
+            case 6:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sleep_OT')
+            case 7:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:Sleep_AN')
+

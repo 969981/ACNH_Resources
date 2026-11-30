@@ -1,0 +1,56 @@
+flow Cmn_UserAcc_Connect():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:005')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:007')
+    fork:
+        branch:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) != 0:
+                EventFlowSystemActor.ResetNA()
+            if EventFlowSystemActor.IsSelectedVillageLeader() == 0:
+                EventFlowSystemActor.ReconnectPlayerVIllager(ReconnectPlayerVillager='cVillageLeader')
+            else:
+                EventFlowSystemActor.ReconnectPlayerVIllager(ReconnectPlayerVillager='cSpecified')
+            EventFlowSystemActor.SavePlayerRegionLanguageUpdate()
+            EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=60)
+            if EventFlowSystemActor@Sub.SubflowResultChoice2(SetIndex=1) == 1:
+                EventFlowSystemActor@Sub.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:005')
+                EventFlowSystemActor@Sub.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.MessageUnlockNext()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:006')
+    EventFlowSystemActor.MessageSuspend()
+
+flow Cmn_UserAcc_ResetOnline():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:007')
+    fork:
+        branch:
+            EventFlowSystemActor.ResetNA()
+            EventFlowSystemActor.SavePlayerRegionLanguageUpdate()
+            EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.MessageUnlockNext()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:006')
+    EventFlowSystemActor.MessageSuspend()
+
+flow Cmn_User_Delete():
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:002')
+    fork:
+        branch:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                EventFlowSystemActor.SaveRemove(Process='cPlayer')
+            else:
+                EventFlowSystemActor.SaveRemove(Process='cSpecifiedPlayer')
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.MessageUnlockNext()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Save:003')
+    EventFlowSystemActor.MessageSuspend()
+

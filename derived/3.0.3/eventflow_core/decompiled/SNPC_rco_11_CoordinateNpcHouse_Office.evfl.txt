@@ -1,0 +1,348 @@
+flow AfterProposalDemo():
+    EventFlowSystemActor.UIMoneyAppear()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:017')
+    EventFlowSystemActor.BellCountDown(Money=9000, Reverse=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.UIMoneyDisappear()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged')
+    EventFlowSystemActor.UpdateUISelectedNpcLastTalkDate()
+    EventFlowSystemActor.StructureTranscriptNpcHouseCustom(ManupilateType=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:004')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        run Entry_Interior()
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        run Entry_Exterior()
+
+flow Cancel_First():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:068')
+    EventFlowSystemActor.UIMoneyDisappear()
+
+flow Cancel_Middle():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:062')
+
+flow Cancel_NotEnoughMoney():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:035')
+    EventFlowSystemActor.UIMoneyDisappear()
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Cancel_ReturnMoney():
+    if EventFlowSystemActor.MoneyCapacity(AddMoney=9000, SellType='cMoneyBox') in (0, 1):
+        EventFlowSystemActor.UIMoneyAppear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:037_01_01')
+        EventFlowSystemActor.BellCountDown(Money=9000, Reverse=false)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        EventFlowSystemActor.UIMoneyDisappear()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:037_01_02')
+        EventFlowSystemActor.SavingCountDown(Money=9000, Reverse=false)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:037_02')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow ChangeScene_NpcHouse():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NpcInteriorCoordinate')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.PlayerToolTakeoff()
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cSelectNpcHouse')
+
+flow Entry_Exterior():
+    if EventFlowSystemActor.IsOnNpcExteriorReserveFlag() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:043')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:021')
+entrypoint Event92:
+    EventFlowSystemActor.UIMoneyDisappear()
+    EventFlowSystemActor.UICustomNpcHomeHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake') == 0:
+            if EventFlowSystemActor.IsOnNpcInteriorReserveFlag() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:044')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:044_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:022')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Entry_Interior()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake') == 0:
+                if EventFlowSystemActor.IsOnNpcInteriorReserveFlag() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:045')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:046')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:023')
+            if EventFlowSystemActor.IsOnNpcExteriorReserveFlag() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:047')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:023_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:024')
+            EventFlowSystemActor.StructureTranscriptNpcHouseCustom(ManupilateType=0)
+            EventFlowSystemActor.SetNpcExteriorReserveFlag(ToOn=true)
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake') != 0:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:NpcHouseCoordinateTodayCount', AddNum=1)
+            EventFlowSystemActor.UIMoneyDisappear()
+            EventFlowSystemActor.ExitFlowchart()
+    elif (EventFlowSystemActor.IsOnNpcExteriorReserveFlag() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:055')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            run Return_HouseDesignUI()
+        elif EventFlowSystemActor.IsOnNpcInteriorReserveFlag() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:072')
+            run Sub_grp_Event25()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:056')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Entry_Interior()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:061')
+                run Cancel_ReturnMoney()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:071')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            if EventFlowSystemActor.IsOnNpcInteriorReserveFlag() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:072')
+                run Sub_grp_Event25()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:073')
+                run Sub_grp_Event25()
+        else:
+            run Return_HouseDesignUI()
+
+flow Entry_Interior():
+    if EventFlowSystemActor.IsOnNpcInteriorReserveFlag() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:042')
+        run ChangeScene_NpcHouse()
+    else:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:020')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:020_01')
+        run ChangeScene_NpcHouse()
+
+flow ForceTalk_Return():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cUISelectedNpcName', Value=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcInteriorCoordinateDone') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:3111')
+            run Sub_Event27()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:067')
+            run Sub_Event27()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcInteriorCoordinateDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:3101')
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:NpcHouseCoordinateTodayCount', Border=0, FlagCheckType=2) != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:3102')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:3103')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:3104')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:NpcHouseCoordinateTodayCount', AddNum=1)
+        run Sub_Event27()
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcInteriorCoordinate')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcInteriorCoordinateDone')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+        EventFlowSystemActor.CancelNpcHouseEditReserve()
+        run Cancel_ReturnMoney()
+
+flow PreProposalCoordinateHouse(Type: int):
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    EventFlowSystemActor.SoundDuckingOn(Id=71)
+    Player.PlayerChangeDemoState(ChangeDemoState='cSharePlaySubHideUntilDemoEnd')
+    EventFlowSystemActor.SetupActorPosition(Type=Type)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='LandReadjust', CameraTargetKey='Npc:rco', UseNearCulling=false)
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    Player.TurnBody(TurnAngle=45.0, TurnTarget=12)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    DynamicCast_LandReadjustNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.SmartPhone(ActionType=3)
+    MainNpc.SmartPhone(ActionType=1)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+
+flow ProposalCoordinateHouse():
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    DynamicCast_LandReadjustNpc.SetNpcName(ID=0, NpcNameType=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:015')
+    DynamicCast_LandReadjustNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Office:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:016')
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Assent')
+            EventFlowSystemActor.WaitFrame(WaitFrame=45)
+        branch:
+            EventFlowSystemActor@Sub1.WaitFrame(WaitFrame=15)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+        branch:
+            EventFlowSystemActor@Sub2.WaitFrame(WaitFrame=10)
+            DynamicCast_LandReadjustNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    EventFlowSystemActor.SoundDuckingOff(Id=71)
+    DynamicCast_LandReadjustNpc.NpcReservrForErase()
+    MainNpc.NpcAISetting(Flag=true, SettingType=4)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    Player.PlayerChairWaitImmediately(CardinalDirection='cN', PositionX=150.0, PositionY=3.0, PositionZ=170.0)
+    MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+
+flow ProposalCoordinateHouse_Root(Type: int):
+    MainNpc.SmartPhone(ActionType=0)
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.SmartPhone(ActionType=2)
+    run PreProposalCoordinateHouse(Type=Type)
+    run ProposalCoordinateHouse()
+
+flow Return_HouseDesignUI():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:075')
+    run Event92()
+
+flow Root():
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        if EventFlowSystemActor.IsVillageGateOpened() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:102')
+        else:
+            EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+            run Sub_grp_Event89()
+    else:
+        run Sub_grp_Event89()
+
+flow Sel_Retake_Cancel():
+    run Event35()
+
+flow Sel_Retake_Exterior():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged')
+    EventFlowSystemActor.StructureTranscriptNpcHouseCustom(ManupilateType=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    run Entry_Exterior()
+
+flow Sel_Retake_Interior():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged')
+    EventFlowSystemActor.StructureTranscriptNpcHouseCustom(ManupilateType=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    run Entry_Interior()
+
+local flow Sub_Event12():
+    EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cNpcRehome')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetUISelectedNpcVillagerIndex()
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cSelectNpcName')
+        if EventFlowSystemActor.IsSelectedNpcMoveInToday() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:031')
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.IsSelectedNpcMoveOutDecided() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:032')
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.IsSelectedNpcIsTent() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:034')
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.IsOnReformReserveFlag() != 0:
+            if EventFlowSystemActor.IsUISelectNpcSick() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:034_01')
+                EventFlowSystemActor.ExitFlowchart()
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:NpcHouseCoordinateTodayCount', Border=0, FlagCheckType=2) == 0:
+                EventFlowSystemActor.UIMoneyAppear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:013_01')
+                if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                    run Cancel_First()
+                elif EventFlowSystemActor.HasBellCount(Money=9000) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:013_02')
+                    EventFlowSystemActor.UIMoneyDisappear()
+                    run ProposalCoordinateHouse_Root(Type=6)
+                    run AfterProposalDemo()
+                else:
+                    run Cancel_NotEnoughMoney()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:003')
+                run ProposalCoordinateHouse_Root(Type=6)
+                run AfterProposalDemo()
+        elif EventFlowSystemActor.IsOnNpcInteriorReserveFlag() == 0:
+            if EventFlowSystemActor.IsOnNpcExteriorReserveFlag() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:041')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:041_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:041')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:041_02')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run Sel_Retake_Interior()
+                case 1:
+                    run Sel_Retake_Exterior()
+                case 2:
+entrypoint Event35:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:036')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:037')
+                        EventFlowSystemActor.SetNpcExteriorReserveFlag(ToOn=false)
+                        EventFlowSystemActor.SetNpcInteriorReserveFlag(ToOn=false)
+                        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:NpcHouseCoordinateTodayCount', AddNum=-1)
+                        EventFlowSystemActor.CancelNpcHouseEditReserve()
+                        run Cancel_ReturnMoney()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:038')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:038')
+        else:
+            if EventFlowSystemActor.IsOnNpcExteriorReserveFlag() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:041')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:041_03')
+                switch EventFlowSystemActor.GeneralTalkChoice4():
+                    case 0:
+                        run Sel_Retake_Exterior()
+                    case 1:
+                        run Sel_Retake_Interior()
+                    case 2:
+                        run Sel_Retake_Cancel()
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:038')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:033')
+                EventFlowSystemActor.ExitFlowchart()
+    else:
+        run Cancel_Middle()
+
+local flow Sub_Event27():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcInteriorCoordinate')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcInteriorCoordinateDone')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+
+local flow Sub_grp_Event25():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Entry_Interior()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:074')
+
+local flow Sub_grp_Event89():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:101')
+    elif Player.HasNoAcquaintance() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:063')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:NpcHouseCoordinateTodayCount', Border=0, FlagCheckType=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:011')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:012')
+            run Sub_Event12()
+        else:
+            run Cancel_First()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:001')
+        EventFlowSystemActor.UIMoneyAppear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:001_01')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            run Cancel_First()
+        elif EventFlowSystemActor.HasBellCount(Money=9000) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:002')
+            EventFlowSystemActor.UIMoneyDisappear()
+            run Sub_Event12()
+        else:
+            run Cancel_NotEnoughMoney()
+

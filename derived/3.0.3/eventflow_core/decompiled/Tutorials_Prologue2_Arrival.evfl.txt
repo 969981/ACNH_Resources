@@ -1,0 +1,22 @@
+flow Root():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='cBirdView', CameraTargetKey='Keep', UseNearCulling=false)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:PrologueArrivalTalked')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FirstPlayAfterPlayerMake')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue2_Arrival:003')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue2_Arrival:004')
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.800000011920929, FadeOutKindString='cCircle', FadeOutSpeed=0.800000011920929, IsUseDucking=true)
+        EventFlowSystemActor.SetupActorPosition(Type=3)
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='EventPlazaPrologue', CameraTargetKey='Npc:rco', UseNearCulling=false)
+        EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='isSpeak', NpcLabel='rco', Option=1, Value=1)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue2_Arrival:001')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue2_Arrival:002')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0:
+            if EventFlowSystemActor.SystemHasBaggageItem(CheckNum=1) == 0:
+                EventFlowSystemActor.PlayerBaggageOperationForEvent(OperationType='cReserve')
+                EventFlowSystemActor.PlayerBaggageOperationForEvent(OperationType='cRemove')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingwithNoBelongings')
+

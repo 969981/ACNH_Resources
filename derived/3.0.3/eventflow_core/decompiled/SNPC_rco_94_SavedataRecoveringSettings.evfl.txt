@@ -1,0 +1,94 @@
+flow AskStart():
+    if EventFlowSystemActor.SaveIsEnabledBackupSetting() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:002_01')
+        run Event2()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:002')
+        run Event2()
+
+flow Enable_Backup():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:003_01')
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:011')
+    EventFlowSystemActor.SaveVerifyBackupLicense()
+    if EventFlowSystemActor.SaveBackupLicenseEnabled() == 0:
+        run SaveRecoveringSetting()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:003_02')
+        run Seq_Close_AfterEnable()
+    else:
+        EventFlowSystemActor.MessageUnlockNext()
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:008')
+        run SNPC_rco_92_OtherSettings::Seq_Close()
+
+flow Return_RestoringExplain():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:002_09')
+    run Event3()
+
+flow Root():
+    if EventFlowSystemActor.SaveIsEnabledBackupSetting() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:001_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:001')
+entrypoint Event2:
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            if not ((EventFlowSystemActor.BackupAgentExist() == 0) and (EventFlowSystemActor.SaveIsEnabledBackupSetting() == 0)):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:003')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Enable_Backup()
+                else:
+                    run SNPC_rco_92_OtherSettings::Delete_Cancel()
+            elif EventFlowSystemActor.BackupAgentIsMainPlayer() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:004')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    EventFlowSystemActor.SaveDisableBackupSetting()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:005_01')
+                    run Seq_Close_AfterEnable()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:006')
+                    run AskStart()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:007')
+                run AskStart()
+        case 1:
+            run SavedataRestoringExplain()
+        case 2:
+            run SNPC_rco_92_OtherSettings::Sel_EndMenu()
+
+flow SaveRecoveringSetting():
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:001')
+    fork:
+        branch:
+            EventFlowSystemActor.SaveRegisterBackupAgent()
+            EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+            EventFlowSystemActor.SaveEnableBackupSetting()
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.MessageUnlockNext()
+    EventFlowSystemActor.MessageSuspend()
+
+flow SavedataRestoringExplain():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:002_04')
+entrypoint Event3:
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:002_05')
+            run Return_RestoringExplain()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:002_06')
+            run Return_RestoringExplain()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:002_07')
+            run Return_RestoringExplain()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:002_08')
+            run Return_RestoringExplain()
+        case 4:
+            run AskStart()
+
+flow Seq_Close_AfterEnable():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:054')
+    run SNPC_rco_92_OtherSettings::Seq_Close()
+

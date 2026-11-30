@@ -1,0 +1,17 @@
+flow Init():
+    run InitOpDemo()
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    if (EventFlowSystemActor.DuringTransitionByUIStage() == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:BridgeFromGrowUp') == 0):
+        MainNpc.NpcAISetPos(IsUseCreateOffset=true, SetAngle=0.0, SetPosX=0.0, SetPosZ=0.0, isUseEventPlazaOffset=false)
+
+flow InitOpDemo():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TutorialDone') == 1:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcAISetPos(IsUseCreateOffset=false, SetAngle=270.0, SetPosX=447.0, SetPosZ=675.0, isUseEventPlazaOffset=false)
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_DocMainEreaFirstTalkDone') == 0:
+        MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_doc_53_Wherearen')
+    else:
+        run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_doc_53_Wherearen')
+

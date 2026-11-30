@@ -1,0 +1,25 @@
+flow CallMegaphone():
+    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_gst', EntryName='Megaphone')
+
+flow Hit():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:GstQuestStartLandFlag') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHit', SubEntryName='', TalkEntryPointName='Gst_Hit', TalkEventFlowName='SNPC_gst')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHit', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_gst')
+
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+
+flow Prank():
+    run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_gst')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:GstQuestClearFlag') == 0:
+        MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_gst')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:GstQuestStartLandFlag') == 0:
+        MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=4, ArgInt2=19, ArgInt3=19, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_gst')
+    else:
+        MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_gst')
+

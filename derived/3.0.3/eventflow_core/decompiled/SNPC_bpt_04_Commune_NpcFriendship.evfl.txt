@@ -1,0 +1,62 @@
+flow Bpt_Friendship_Result():
+    switch MainNpc.BptGetFriendship():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:211')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:212')
+            run Sub_grp_Event33()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:213')
+            run Sub_grp_Event33()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:214')
+            run Sub_grp_Event33()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:215')
+            run Sub_grp_Event33()
+        case 5, 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:216')
+
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:201')
+    EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cFortuneTelling')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Bpt_FinishCompatibilityToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Bpt_1stTalk')
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cSelectNpcName')
+        run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_PayFortuneFee()
+        EventFlowSystemActor.PrepareCommuneDecoFortuneDisplayContent(DisplayType='cNPCIcon')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:203')
+        run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_Start_FortuneTelling()
+        run Bpt_Friendship_Result()
+        run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_Finish_FortuneTelling()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:221')
+            EventFlowSystemActor.SetPlayReporterBptTelling(Exorcise=false, FortuneTelling='cFriendship', Magic=false)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:222')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:223')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_PayExtraFee()
+                EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=3)
+                EventFlowSystemActor.PrepareCommuneDecoFortuneDisplayContent(DisplayType='cNPCIcon')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:225')
+                run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_Start_FortuneTelling()
+                run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_Finish_FortuneTelling()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:226')
+                EventFlowSystemActor.SetPlayReporterBptTelling(Exorcise=false, FortuneTelling='cFriendship', Magic=true)
+                MainNpc.BptAddFriendShip(Friendship=2)
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:224')
+                EventFlowSystemActor.SetPlayReporterBptTelling(Exorcise=false, FortuneTelling='cFriendship', Magic=false)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:202')
+        EventFlowSystemActor.UIMoneyDisappear()
+
+local flow Sub_grp_Event33():
+    if EventFlowSystemActor.HasBellCount(Money=10000) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+

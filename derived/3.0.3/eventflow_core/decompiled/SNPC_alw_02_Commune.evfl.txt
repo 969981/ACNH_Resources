@@ -1,0 +1,37 @@
+flow Root():
+    SubNpc.NpcWaitTalkPrepare()
+    SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/SP_alw_02_Commune:005')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwCommuneTalkBeforeFlag') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkAlpCommuneOpenEvent') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/SP_alw_02_Commune:011')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideTalkBeforeFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/SP_alw_02_Commune:010')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/SP_alw_02_Commune:009')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwCommuneTalkBeforeFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneAlpOpenEvent')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideTalkBeforeFlag')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwCommuneTalkTodayFlag') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/SP_alw_02_Commune:006')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/SP_alw_02_Commune:007')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/SP_alw_02_Commune:008')
+    else:
+        switch EventFlowSystemActor.EnvTimeZone():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/SP_alw_02_Commune:002')
+            case 2, 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/SP_alw_02_Commune:003')
+            case 4, 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/SP_alw_02_Commune:004')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwCommuneTalkTodayFlag')
+
+flow Root_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='alp')
+

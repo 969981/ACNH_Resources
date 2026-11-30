@@ -1,0 +1,346 @@
+flow Close_NetworkConnection():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:251_01')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    fork:
+        branch:
+            run EntryPoint_PreProcedure(ContinueAS=true)
+            EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        branch:
+            EventFlowSystemActor@Net.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+    run EntryPoint_PostProcedure()
+    run Event102()
+
+flow DALNoveltyCountUp():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:DodPresentCounterToday', Border=3, FlagCheckType=3) == 1:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:DodPresentCounterToday', AddNum=1)
+
+flow EntryPoint_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:800')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+
+flow EntryPoint_Cancel_Nega():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:801')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+
+flow EntryPoint_ChangeToJoin():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:220')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:802')
+        fork:
+            branch:
+                run EntryPoint_PreProcedure(ContinueAS=true)
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            branch:
+                EventFlowSystemActor@Net.NetDestroySessionVillage(Command='cDestroyVillage', IsErrorHandling=false)
+        run EntryPoint_PostProcedure()
+        if EventFlowSystemActor.EnvHourOverGrowUp() == 0:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1401')
+        else:
+            run SNPC_dod_01_Airport_NormalSeq::SelectIsland_NoRoger()
+    else:
+        run EntryPoint_Cancel()
+
+flow EntryPoint_CheckOpenGateFirst():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OdekakeFirstOpenGate') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:125')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OdekakeFirstOpenGate')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:126')
+
+flow EntryPoint_CloseGateAndResetNetwork():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:222')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    fork:
+        branch:
+            run EntryPoint_PreProcedure(ContinueAS=true)
+            EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        branch:
+            EventFlowSystemActor@Net.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+    run EntryPoint_PostProcedure()
+    EventFlowSystemActor.CloseVillageGate()
+entrypoint Event102:
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:251_02')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+
+flow EntryPoint_Host():
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        EventFlowSystemActor.UIVersionGuideAppear(InType='cNormal', Mount='cOn')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:110')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run SNPC_dod_10_Airport_LocalHost::EntryPoint_LocalHost()
+            case 1:
+                run SNPC_dod_20_Airport_InetHost::EntryPoint_InetHost()
+            case 2:
+                run EntryPoint_Cancel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:401')
+
+flow EntryPoint_LockRetryLeave():
+    if Player.HotelMannequinIsRentalAny() == 0:
+        run RentalMannequinCodeRemove()
+        EventFlowSystemActor.MessageSuspend()
+    run EntryPoint_PreProcedure(ContinueAS=true)
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:005')
+    EventFlowSystemActor.NetDemoLock(Situation=1)
+    EventFlowSystemActor.MessageUnlockNext()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        MainNpc.MessageSuspend()
+        run EntryPoint_PostProcedure()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:108_01')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run EntryPoint_LockRetryLeave()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:118_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:118_02')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run EntryPoint_LockRetryLeave()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:701')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:701')
+    else:
+        MainNpc.MessageSuspend()
+        EventFlowSystemActor.NetLeaveSessionVillage(Command='cLeaveSession', IsErrorHandling=false)
+
+flow EntryPoint_PostProcedure():
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Serious')
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=2)
+
+flow EntryPoint_PreProcedure(ContinueAS: bool):
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=-90.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    MainNpc.NpcStartAS(ASType='DodProcedure', IsContinueEmot=ContinueAS, IsWaitEnd=false)
+
+flow EntryPoint_RememberKeyword():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:224')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+
+flow EntryPoint_RememberPassword():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:223')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+
+flow EntryPoint_Visitor():
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        EventFlowSystemActor.UIVersionGuideAppear(InType='cNormal', Mount='cOn')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoEnableBuyHousingKit') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnableInviteMoveoutNPC')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:101')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run SNPC_dod_11_Airport_LocalVisitor::EntryPoint_LocalVisitor()
+            case 1:
+                run SNPC_dod_21_Airport_InetVisitor::EntryPoint_InetVisitor()
+            case 2:
+                run EntryPoint_Cancel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:400')
+
+flow InDreamSeq():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:DodDreamTalk') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:602')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:601')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:DodDreamTalk')
+
+flow LandMakingRemove_Host():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodHeardAboutIslandCreator') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:121_01')
+        if Player.HotelMannequinIsRentalAny() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodRemoveMannequinRentalCode') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1502')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1503')
+            Player.HotelMannequinRental(IsImmediateOff=false, IsOffWithLicense=true, IsOn=false, IsTurnToCamera=true)
+        else:
+            run Sub_Event93()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:120_01')
+        if Player.HotelMannequinIsRentalAny() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodRemoveMannequinRentalCode') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1502')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1503')
+            Player.HotelMannequinRental(IsImmediateOff=false, IsOffWithLicense=true, IsOn=false, IsTurnToCamera=true)
+        else:
+            run Sub_Event93()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodHeardAboutIslandCreator') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:121_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:120_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodHeardAboutIslandCreator')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodRemoveMannequinRentalCode')
+
+flow LandMakingRemove_Soloplay():
+    run LandMakingRemove_Host()
+
+flow LandMakingRemove_Visitor():
+    run LandMakingRemove_Host()
+
+flow OnlyLandMakingRemove_Host():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodHeardAboutIslandCreator') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:121_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:120_01')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:EquipLicenseHelmet')
+    Player.PlayerOutfitFieldMakeToolKit(FieldMakeToolKit='cOff')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodHeardAboutIslandCreator') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:121_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:120_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodHeardAboutIslandCreator')
+
+flow RentalMannequinCodeRemove():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodRemoveMannequinRentalCode') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1500')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1501')
+    Player.HotelMannequinRental(IsImmediateOff=false, IsOffWithLicense=false, IsOn=false, IsTurnToCamera=true)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodRemoveMannequinRentalCode') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:121_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:120_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodRemoveMannequinRentalCode')
+
+flow Root():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        run InDreamSeq()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        if EventFlowSystemActor.NetIsInviteFriend() == 0:
+            EventFlowSystemActor.UIVersionGuideAppear(InType='cNormal', Mount='cOn')
+            if EventFlowSystemActor.NetHasVisitor() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:300')
+                switch EventFlowSystemActor.NetSessionCreateSetting():
+                    case 0:
+                        run SNPC_dod_02_Airport_GateCheck::EntryPoint_GateCheck()
+                    case 1:
+                        if EventFlowSystemActor.IsVillageGateOpened() == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:302')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:301')
+                        switch EventFlowSystemActor.GeneralTalkChoice3():
+                            case 0:
+                                run SNPC_dod_02_Airport_GateCheck::Dod_ChangeGate()
+                            case 1:
+                                run EntryPoint_RememberPassword()
+                            case 2:
+                                run EntryPoint_Cancel()
+                    case 2:
+                        if EventFlowSystemActor.IsVillageGateOpened() == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:304')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:303')
+                        switch EventFlowSystemActor.GeneralTalkChoice3():
+                            case 0:
+                                run SNPC_dod_02_Airport_GateCheck::Dod_ChangeGate()
+                            case 1:
+                                run EntryPoint_RememberKeyword()
+                            case 2:
+                                run EntryPoint_Cancel()
+            elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+                switch EventFlowSystemActor.NetSessionCreateSetting():
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:210')
+                        switch EventFlowSystemActor.GeneralTalkChoice3():
+                            case 0:
+                                run EntryPoint_CloseGateAndResetNetwork()
+                            case 1:
+                                run EntryPoint_ChangeToJoin()
+                            case 2:
+                                run EntryPoint_Cancel()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:211')
+                        switch EventFlowSystemActor.GeneralTalkChoice4():
+                            case 0:
+                                run EntryPoint_CloseGateAndResetNetwork()
+                            case 1:
+                                run EntryPoint_RememberPassword()
+                            case 2:
+                                run EntryPoint_ChangeToJoin()
+                            case 3:
+                                run EntryPoint_Cancel()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:212')
+                        switch EventFlowSystemActor.GeneralTalkChoice4():
+                            case 0:
+                                run EntryPoint_CloseGateAndResetNetwork()
+                            case 1:
+                                run EntryPoint_RememberKeyword()
+                            case 2:
+                                run EntryPoint_ChangeToJoin()
+                            case 3:
+                                run EntryPoint_Cancel()
+            else:
+                switch EventFlowSystemActor.NetSessionCreateSetting():
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:200')
+                        switch EventFlowSystemActor.GeneralTalkChoice4():
+                            case 0:
+                                run SNPC_dod_02_Airport_GateCheck::Dod_OpenGate()
+                            case 1:
+                                run Close_NetworkConnection()
+                            case 2:
+                                run EntryPoint_ChangeToJoin()
+                            case 3:
+                                run EntryPoint_Cancel()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:201')
+                        switch EventFlowSystemActor.GeneralTalkChoice5():
+                            case 0:
+                                run SNPC_dod_02_Airport_GateCheck::Dod_OpenGate()
+                            case 1:
+                                run Close_NetworkConnection()
+                            case 2:
+                                run EntryPoint_RememberPassword()
+                            case 3:
+                                run EntryPoint_ChangeToJoin()
+                            case 4:
+                                run EntryPoint_Cancel()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:202')
+                        switch EventFlowSystemActor.GeneralTalkChoice5():
+                            case 0:
+                                run SNPC_dod_02_Airport_GateCheck::Dod_OpenGate()
+                            case 1:
+                                run Close_NetworkConnection()
+                            case 2:
+                                run EntryPoint_RememberKeyword()
+                            case 3:
+                                run EntryPoint_ChangeToJoin()
+                            case 4:
+                                run EntryPoint_Cancel()
+        elif EventFlowSystemActor.EnvHourOverGrowUp() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1400')
+        elif (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OdekakeFirstTalk') == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:350')
+        else:
+            run SNPC_dod_01_Airport_NormalSeq::Root()
+    else:
+        run Visitor_Root()
+
+flow Root_Init():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.NetHasVisitor() == 1):
+        MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='doc')
+
+local flow Sub_Event93():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:EquipLicenseHelmet')
+    Player.PlayerOutfitFieldMakeToolKit(FieldMakeToolKit='cOff')
+
+flow Visitor_Root():
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:700')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:802')
+        run EntryPoint_LockRetryLeave()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:701')
+

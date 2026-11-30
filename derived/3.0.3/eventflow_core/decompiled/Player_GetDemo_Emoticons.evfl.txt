@@ -1,0 +1,28 @@
+flow Get_Emoticon():
+    fork:
+        branch:
+            run UploadEmoticon()
+        branch:
+            Player.PlayerOpenEmoticonGetMessage()
+
+flow Get_Emoticon_FesDance():
+    fork:
+        branch:
+            run UploadEmoticon()
+        branch:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1320')
+            EventFlowSystemActor.GetReaction(GetActionType='cFes2_0')
+
+flow Get_Emoticon_byRadioGymnastics():
+    fork:
+        branch:
+            run UploadEmoticon()
+        branch:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1110_01')
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1110_02')
+            EventFlowSystemActor.GetGymnasticsEmoticon()
+
+flow UploadEmoticon():
+    if (EventFlowSystemActor.NetHasPOPID(IsRawDataCheck=false) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Activate_WebService') == 0) and (EventFlowSystemActor.NetMode() == 2):
+        EventFlowSystemActor.NetUploadEmoticon(CheckHash=false, SkipError=true, Timeout=5)
+

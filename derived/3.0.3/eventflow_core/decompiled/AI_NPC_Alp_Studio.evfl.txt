@@ -1,0 +1,27 @@
+flow ExitStrc():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cPhotoStudio') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cExitReaction', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow Init():
+    MainNpc.NpcDisableServiceMotion()
+
+flow Root():
+    if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnJuneBrideTalkEventFrag') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cPhotoStudio') != 0):
+                MainNpc.NpcAISetting(Flag=false, SettingType=3)
+                MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='spn', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_alp_01_Studio')
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:JuneBrideCeremonyDemoAfterNow') == 0:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='PartyNow_alp', TalkEventFlowName='Demo_CelemonyJuneBride')
+                else:
+                    run Sub_grp_Event12()
+    else:
+        run Sub_grp_Event12()
+
+local flow Sub_grp_Event12():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cEnterReaction', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='SNPC_alp_01_Studio')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='SNPC_alp_01_Studio')
+

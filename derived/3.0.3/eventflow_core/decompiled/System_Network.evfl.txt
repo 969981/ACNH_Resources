@@ -1,0 +1,52 @@
+flow ForcePurgeAttention():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OhirakiRollbackTutorial') == 1:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0805')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OhirakiRollbackTutorial')
+
+flow MultiplaySave():
+    switch EventFlowSystemActor.NetDemoType():
+        case 1:
+            if EventFlowSystemActor.NetIsDemoPlayer() == 1:
+                run Sub_Event5()
+        case 2, 3:
+            run Sub_Event5()
+        default:
+            return
+
+flow MultiplaySave_HostSave():
+    if EventFlowSystemActor.NetCloudIslandPlaying() == 0:
+        EventFlowSystemActor.SaveSimpleSave(Process='cCloudIsland')
+    else:
+        EventFlowSystemActor.SaveSimpleSave(Process='cNet')
+
+local flow Sub_Event5():
+    EventFlowSystemActor.NetWaitDemo(Kind='cStartSave')
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:001')
+    if EventFlowSystemActor.NetIsInviteFriend() == 0:
+        run MultiplaySave_HostSave()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=3) == 0:
+            EventFlowSystemActor.NetDemoNextStep(Step='cSaveFailed')
+        else:
+            EventFlowSystemActor.NetDemoNextStep(Step='cSaveSuccess')
+    else:
+        EventFlowSystemActor.NetWaitDemo(Kind='cEndSave')
+    EventFlowSystemActor.MessageUnlockNext()
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.NetDemoNextStep(Step='cSaveDone')
+
+flow VisitEndMileGet():
+    EventFlowSystemActor.WaitFaderSleep()
+    EventFlowSystemActor.WaitSpecialDemoEnter(Type='cTravelReturn')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:VisitFriendMileageGet') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:VisitFriendMileageGet')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodTodayFlightMileGet') != 0:
+            EventFlowSystemActor.UISonkatsuPointAppear()
+            if EventFlowSystemActor.IsDifferentAreaVisit() == 0:
+                EventFlowSystemActor.LifeSupportPointCountDown(Point=1200, Reverse=false)
+            else:
+                EventFlowSystemActor.LifeSupportPointCountDown(Point=800, Reverse=false)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodTodayFlightMileGet')
+            EventFlowSystemActor.UISonkatsuPointDisappear()
+    EventFlowSystemActor.SpecialDemoEnd(Kind='cReturnMulti')
+

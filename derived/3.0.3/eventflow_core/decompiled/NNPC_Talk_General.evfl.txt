@@ -1,0 +1,141 @@
+flow End():
+    MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_End', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+
+flow End_Bye():
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Greeting')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=10)
+            MainNpc.RequestSimple(AsCommand='NpcGreeting', WaitFinish=true)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+
+flow End_Root():
+    if MainNpc.NpcGreetTypeNegative() == 0:
+        run End()
+    else:
+        EventFlowSystemActor.MessageSuspend()
+        run End_Bye()
+
+flow PresentAvailable_Chk():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ReceivedFirstPresent') == 1:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FriendshipBecomeAcqH') != 0:
+            switch MainNpc.CheckNpcFavorLevel():
+                case 0, 1, 2, 3, 4:
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FriendshipBecomeAcqH')
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FriendshipBecomeAcqHToday')
+        elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FriendshipBecomeAcqHToday') == 1:
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ReceivedFirstPresent')
+
+flow QuestOrder_Chk():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:ContinuousTalkCount', Border=2, FlagCheckType=3) == 0):
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:ContinuousTalkCount', Border=9, FlagCheckType=2) == 0:
+            if MainNpc.NpcCanStartQuest() == 0:
+                run Sub_grp_Event23()
+        elif (MainNpc.NpcCanStartReactQuestTalk() not in (0, 1, 3)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:SickQuestGossip') != 0):
+            run NNPC_Quest_Sick_Begin::Begin()
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            if (MainNpc.NpcCanStartQuest() == 0) and (EventFlowSystemActor.PercentChoice(Percent=50) == 0):
+                run Sub_grp_Event23()
+
+flow QuestStart_Chk():
+    if MainNpc.NpcIsQuestClient(CheckPlayer=false, IncludeFinish=false, QuestType='cTreasure') == 0:
+        run NNPC_Quest_TreasureHunt_End::Root()
+        EventFlowSystemActor.ExitFlowchart()
+    elif MainNpc.NpcIsQuestClient(CheckPlayer=true, IncludeFinish=false, QuestType='cDelivery') == 0:
+        if MainNpc.NpcIsQuestFlagOn(QuestFlag='cDeliveryEnd') == 0:
+            run NNPC_Quest_Delivery_Report::Report()
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.NpcQuestIsLimitOver(QuestType='cDelivery') == 0:
+            run NNPC_Quest_Delivery_TimeOver::TimeOver()
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Quest_ConfirmGive():
+    if MainNpc.NpcIsQuestClient(CheckPlayer=true, IncludeFinish=false, QuestType='cMyQuest') == 0:
+        switch MainNpc.NpcHaveQuestType(IncludeFinish=''):
+            case 1, 2, 4, 7:
+                if MainNpc.HasNpcRequestedItem() == 0:
+                    switch MainNpc.NpcHaveQuestType(IncludeFinish=''):
+                        case 1:
+                            run NNPC_Quest_CatchFishInsect_End::End()
+                        case 2:
+                            run NNPC_Quest_LostProperty_End::Give1()
+                        default:
+                            return
+                else:
+                    switch MainNpc.NpcHaveQuestType(IncludeFinish=''):
+                        case 1:
+                            run NNPC_Quest_CatchFishInsect_End::Confirm_Root()
+                        case 2:
+                            run NNPC_Quest_LostProperty_End::Confirm()
+                        default:
+                            return
+            case 3:
+                if MainNpc.NpcIsQuestFlagOn(QuestFlag='cDeliveryEnd') == 0:
+                    run NNPC_Quest_Delivery_Report::Report()
+                elif MainNpc.IsDeliveryQuestReceiver() == 1:
+                    run NNPC_Quest_Delivery_Begin::Confirm()
+            case 5:
+                run NNPC_Quest_VisitN_Begin::Confirm()
+            case 6:
+                run NNPC_Quest_VisitP_Begin::Confirm()
+            default:
+                return
+    elif (MainNpc.NpcIsQuestClient(CheckPlayer=false, IncludeFinish=false, QuestType='cLost') != 0) and (MainNpc.IsDeliveryQuestReceiver() == 0) and (MainNpc.NpcIsQuestFlagOn(QuestFlag='cDeliveryEnd') != 0):
+        run NNPC_Quest_Delivery_Give::Give()
+    elif MainNpc.HasNpcRequestedItem() == 0:
+        run NNPC_Quest_LostProperty_End::Give2()
+
+flow Root():
+    run PresentAvailable_Chk()
+    run QuestStart_Chk()
+    run NNPC_Talk_Greet::Root()
+    switch EventFlowSystemActor.NpcGeneralTalkChoice():
+        case 0:
+            run NNPC_FreeH::HintTalkChk()
+            run NNPC_FreeH::Progress_NpcHouseBuilt()
+            run NNPC_FreeH::ForMarketBuilding_Chk()
+            run NNPC_FreeH::ForMileTicketSupport_Chk()
+            run NNPC_FreeA::TentFirst_Chk()
+            if (MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:ContinuousTalkCount', Border=1, FlagCheckType=3) == 0) and (MainNpc.NpcIsSitting() not in (0, 1, 2, 3, 5)) and (EventFlowSystemActor.EnvHourCompare(Hour=2, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0):
+                run QuestOrder_Chk()
+            run NNPC_Free_Root::Root()
+        case 1:
+            run End_Root()
+        case 2:
+            run Quest_ConfirmGive()
+        case 3:
+            run NNPC_Select_Present::Root()
+        case 4:
+            run NNPC_GEvent_BirthdayP::Give_Capcake()
+
+local flow Sub_grp_Event23():
+    if MainNpc.NpcIsQuestClient(CheckPlayer=true, IncludeFinish=true, QuestType='cMyQuest') == 1:
+        switch MainNpc.NpcHaveQuestType(IncludeFinish=''):
+            case 1:
+                run NNPC_Quest_CatchFishInsect_Begin::Begin()
+                EventFlowSystemActor.ExitFlowchart()
+            case 2:
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:LostPropertyFound') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:QuestCancell') == 1):
+                    run NNPC_Quest_LostProperty_Begin::Begin()
+                    EventFlowSystemActor.ExitFlowchart()
+            case 3:
+                run NNPC_Quest_Delivery_Begin::Begin()
+                EventFlowSystemActor.ExitFlowchart()
+            case 4:
+                run NNPC_Quest_TreasureHunt_Begin::Begin()
+                EventFlowSystemActor.ExitFlowchart()
+            case 5:
+                if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FinishVisitNToday') == 1:
+                    run NNPC_Quest_VisitN_Begin::Begin()
+                    EventFlowSystemActor.ExitFlowchart()
+            case 6:
+                if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FinishVisitPToday') == 1:
+                    run NNPC_Quest_VisitP_Begin::Begin()
+                    EventFlowSystemActor.ExitFlowchart()
+            default:
+                return
+

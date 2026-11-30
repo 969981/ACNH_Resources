@@ -1,0 +1,146 @@
+flow ChristmasGetItem():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasCannotGetNnpcItemFlag') == 0:
+        if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+            run NNPC_Reaction_Sitting::StandingUp_Chk()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Christmas:001')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13357, RemakePatternIndex=0)
+                MainNpc.NpcDelivery(Command=1, Option='Default')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Christmas:002')
+                MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:ChristmasCannotGetNnpcItemFlag')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:ChristmasWreathNoGetFlag')
+                EventFlowSystemActor.SetChristmasWreathGetYear()
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Christmas:003')
+                EventFlowSystemActor.ExitFlowchart()
+
+flow EasterGetRecipe():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:EasterCannotGetNnpcRecipeFlag') != 0:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PynExplainNnpcRecipeFlag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EasterCannotGetNnpcRecipeFlag') == 1) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:EasterGetRecipeFlag') == 1) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:EasterNnpcRecipeCount', Border=2, FlagCheckType=3) == 1):
+            if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:StandingUpFlag')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:101')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:EasterNnpcRecipeCount', Border=1, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:021')
+                    run NNPC_ApproachG_Easter::GetEasterRecipe2()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:020')
+                    run NNPC_ApproachG_Easter::GetEasterRecipe1()
+                MainNpc.SetEasterApproachVillagerIndex(ApproachType=0)
+                EventFlowSystemActor.ExitFlowchart()
+    elif MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:StandingUpFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:100')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:EasterNnpcRecipeCount', Border=1, FlagCheckType=3) == 0:
+        if (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12447, UnlockType='') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:EasterCannotGetNnpcIsRecipeFlag') != 0):
+            run EasterNpc_GetEgg_Recieve()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:002')
+            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=12447)
+            run Sub_grp_Event2()
+    elif (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12445, UnlockType='') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:EasterCannotGetNnpcIsRecipeFlag') != 0):
+        run EasterNpc_GetEgg_Recieve()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:001')
+        MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=12445)
+        run Sub_grp_Event2()
+
+flow EasterNpc_GetEgg_Recieve():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:EasterNnpcRecipeCount', Border=1, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12513, RemakePatternIndex=0, SetNum=5)
+    else:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12514, RemakePatternIndex=0, SetNum=5)
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:200')
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+        MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:EasterCannotGetNnpcRecipeFlag')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:EasterCannotGetNnpcRecipeFlag')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.MessageSuspend()
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:201')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:EasterNnpcRecipeCount', AddNum=1)
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterGetRecipeFlag')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:202')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow FireworksGetItem():
+    if MainNpc.IsFirewoksApproachNpc() == 0:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FireworksCannotGetNnpcItemFlag') != 0:
+            if (EventFlowSystemActor.EventCheck(EventLabelString='Fireworks') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FireworkCannotGetNnpcItemFlag') == 1) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FireworksGetItemFlag') == 1):
+                if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:StandingUpFlag')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Fireworks:101')
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Fireworks:020')
+                    run NNPC_ApproachG_Fireworks::GetFireworksItem()
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FireworksGetItemFlag')
+                    EventFlowSystemActor.ExitFlowchart()
+        elif MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:StandingUpFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Fireworks:100')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Fireworks:001')
+            if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+                run FireworksSet_Red()
+                if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=5743) == 0:
+                    run Sub_Event35()
+                else:
+                    run FireworksSet_Blue()
+                    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=12974) == 0:
+                        run Sub_Event35()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Fireworks:011')
+            else:
+                run FireworksSet_Blue()
+                if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=12974) == 0:
+                    run Sub_Event35()
+                else:
+                    run FireworksSet_Red()
+                    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=5743) == 0:
+                        run Sub_Event35()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Fireworks:011')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow FireworksSet_Blue():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=12974, RemakePatternIndex=0)
+
+flow FireworksSet_Red():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5743, RemakePatternIndex=0)
+
+flow Root():
+    run EasterGetRecipe()
+    run FireworksGetItem()
+    run ChristmasGetItem()
+
+local flow Sub_Event35():
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Fireworks:010')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:FireworksCannotGetNnpcItemFlag')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:FireworkCannotGetNnpcItemFlag')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FireworksGetItemFlag')
+
+local flow Sub_grp_Event2():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:EasterCannotGetNnpcRecipeFlag')
+        MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:EasterCannotGetNnpcIsRecipeFlag')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:EasterCannotGetNnpcRecipeFlag')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:010')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:EasterNnpcRecipeCount', AddNum=1)
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterGetRecipeFlag')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Receive_Easter:011')
+    EventFlowSystemActor.ExitFlowchart()
+

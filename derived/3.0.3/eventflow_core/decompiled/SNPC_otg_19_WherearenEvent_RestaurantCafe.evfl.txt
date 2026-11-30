@@ -1,0 +1,276 @@
+flow IntroduceCafe():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=148)
+    EventFlowSystemActor.FadeIn(IsWait=false)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='FacilityEditStartDemo_0', CameraParamKey='FacilityCafeEditStartDemo', CameraTargetKey='Player', UseNearCulling=false)
+    fork:
+        branch:
+            Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='', TargetX=542.0, TargetZ=534.0, UseStateAfterWait=false)
+            Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+        branch:
+            MainNpc.NpcMoveDirection(Angle=180.0, Distance=25.0, IsEndWaitAction=false, IsUseFollower=false, MoveType=1)
+            MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=12)
+    EventFlowSystemActor.WaitFrame(WaitFrame=70)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:022')
+    run Event46()
+
+flow IntroduceRestaurant():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=148)
+    EventFlowSystemActor.FadeIn(IsWait=false)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='FacilityEditStartDemo_0', CameraParamKey='FacilityRestaurantEditStartDemo', CameraTargetKey='Player', UseNearCulling=false)
+    fork:
+        branch:
+            Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='', TargetX=580.0, TargetZ=400.0, UseStateAfterWait=false)
+            Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+        branch:
+            MainNpc.NpcMoveDirection(Angle=180.0, Distance=25.0, IsEndWaitAction=false, IsUseFollower=false, MoveType=1)
+            MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=12)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:021')
+entrypoint Event46:
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=12)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:WhichBuildRestaurantCafe') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:023')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:024')
+    run Demo_Common_Wherearen::EditFacilityExterior()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility')
+    EventFlowSystemActor.ReserveSkipSceneStartDemo()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ReserveFaderKeep')
+    run `00_System_StageChange`::ChangeStage(FadeColorString='cBlack', TargetStage='cWherearenFacilityOrder', FadeOutSpeed=0.0, FadeInSpeed='cNormal', FadeOutKindString='cCircle', FadeInKindString='cCircle')
+
+flow PostEdit():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqRestaurantEditOngoing')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Faclility_Restaurant') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqRestaurantEdit2Ongoing') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:MncGenerateInOfficeRestaurantEdit2')
+
+flow PreEdit():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=147)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ChoiceRestaurant') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:051')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:051_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:052')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ChoiceRestaurant') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:041')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:041_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:042')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Unlock_RoomDimming')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone')
+
+flow PreEdit_LaterCafe():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=147)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:151_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:152')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:141_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:142')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone')
+
+flow PreEdit_LaterRestaurant():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=147)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:151')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:152')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:141')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:142')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone')
+
+flow ReturnOffice():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:061')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:062')
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=2)
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:063')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    Player.TurnNeck(IsFast=false, TurnTarget=2)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:064')
+    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='ShyBoy')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:065')
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=12)
+    Npc_2.TurnNeck(IsFast=false, TurnTarget=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ChoiceRestaurant') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:066')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:066_01')
+    Npc_2.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:067')
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:068')
+    Npc_2.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:069')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ChoiceRestaurant') != 0:
+        run TalkAboutTerraceSalary()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:069_03')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:070')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ChoiceRestaurant') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:071')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:071_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:072')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_Faclility_Restaurant')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_Faclility_Cafe')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OtgTipsComplete2ndFacilityBuild')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OtgTipsBuildEitherCafeRestaulant')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ChoiceRestaurant') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OtgTipsCompleteRestaulantBuild')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OtgTipsCompleteCafeBuild')
+    run Demo_Common_Wherearen::Demo_SetNormalPositionInOffice()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+
+flow ReturnOffice_2nd():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:WhichBuildRestaurantCafe') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:361')
+        SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        fork:
+            branch:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:362')
+            branch:
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=1)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:363')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:364')
+        run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:365')
+        run Sub_Event208()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:261')
+        SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        fork:
+            branch:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:262')
+            branch:
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=1)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:263')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:264')
+        run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+        run TalkAboutTerraceSalary()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:265')
+        run Sub_Event208()
+
+flow ReturnOffice_2nd_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+    run SNPC_otg_22_WherearenEvent_ShareHouse::CastChk()
+
+flow ReturnOffice_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:001')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:002')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:003')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:ChoiceRestaurant')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:WhichBuildRestaurantCafe')
+        EventFlowSystemActor.WherearenTakeOnFacilityOrder(OrderID='cRestaurant', OrderType='cNew')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:004')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:WhichBuildRestaurantCafe')
+        EventFlowSystemActor.WherearenTakeOnFacilityOrder(OrderID='cCafe', OrderType='cNew')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:005')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqRestaurantEditOngoing')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:IsFacilityEditStartDemo', SetNum=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ReserveFaderKeep')
+    EventFlowSystemActor.ReserveSkipSceneStartDemo()
+    run StartReaction()
+
+flow Root_2nd():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ChoiceRestaurant') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:201')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:202')
+        EventFlowSystemActor.WherearenTakeOnFacilityOrder(OrderID='cCafe', OrderType='cNew')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:WhichBuildRestaurantCafe')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:301')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:302')
+        EventFlowSystemActor.WherearenTakeOnFacilityOrder(OrderID='cRestaurant', OrderType='cNew')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:WhichBuildRestaurantCafe')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqRestaurantEdit2Ongoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqRestaurantEditOngoing')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:IsFacilityEditStartDemo', SetNum=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ReserveFaderKeep')
+    EventFlowSystemActor.ReserveSkipSceneStartDemo()
+    run StartReaction()
+
+flow StartReaction():
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=0.800000011920929)
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Assent')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cStart')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cConfirm')
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Demo_Oshigoto_Wipe', FadeHandleId=-1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=6)
+    EventFlowSystemActor.NextLPFadeTime(FadeSec=0.7300000190734863)
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=10)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:WhichBuildRestaurantCafe') == 0:
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:RestaurantEditStartDemo_0', DemoTarget='Player', UseNearCulling=false)
+    else:
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:CafeEditStartDemo_0', DemoTarget='Player', UseNearCulling=false)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cOrderWherearen', FadeInSpeed=1.0, FadeOutKindString='cOrderWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenFacilitySuspended')
+
+local flow Sub_Event208():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqRestaurantEdit2Ongoing')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OtgTipsBuildEitherCafeRestaulant')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncGenerateInOfficeRestaurantEdit2')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone')
+    run Demo_Common_Wherearen::Demo_SetNormalPositionInOffice_NoFlagChange()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+
+flow TalkAboutTerraceSalary():
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_06_WherearenEvent_RestaurantCafe:069_01')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+

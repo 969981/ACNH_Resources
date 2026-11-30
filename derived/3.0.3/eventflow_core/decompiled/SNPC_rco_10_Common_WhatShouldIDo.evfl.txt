@@ -1,0 +1,198 @@
+flow AlreadyFenceUnlock():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestRunning') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:162')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:182')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:160')
+
+flow Connect_DayOnce():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoTentAskedHintTmp') == 1) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') != 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestRunning') == 1)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:101')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTentAskedHintTmp')
+
+flow PlayerMovingJump_MainP():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestComplete') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestRunning') == 0:
+            run SNPC_rco_53_MigrantsQuest::Root()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+            run Rco_Hint_AboutDIYWS()
+        elif EventFlowSystemActor.MuseumLevel() == 3:
+            run Rco_Hint_AboutSetMuseumTent()
+        elif EventFlowSystemActor.PlayerHouseLevel() in (0, 1):
+            run Rco_Hint_AboutSetMuseumTent()
+        else:
+            run Rco_Hint_AfterBuildHouse()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Plorogue4BuiltMuseum') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:151')
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:152_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:152_02')
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQGetQuestPrize') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:153_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:153_02')
+            case 2:
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:154_02')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:154_01')
+    else:
+        run Rco_Hint_AboutSetMuseumTent()
+
+flow PlayerMovingJump_SubP():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestComplete') != 0:
+        run AlreadyFenceUnlock()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ObjRcoMachineHeardFenceRecipe') == 0:
+        run AlreadyFenceUnlock()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:163')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ObjRcoMachineHeardFenceRecipe')
+
+flow Rco_Hint_AboutDIYWS():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:102')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTentEnableDIYtrial')
+
+flow Rco_Hint_AboutLoan():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoPaid1stCharge') == 0:
+        switch EventFlowSystemActor.PlayerHouseLevel():
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cHouse:HouseOrder1') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:109')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:108')
+            case 2, 3, 4, 5, 6, 7, 8:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') != 0:
+                    run Rco_Hint_AfterBuildHouse()
+                elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PlayerMovingEnableShopMaterialCollect') == 0:
+                    run Rco_Hint_AfterBuildHouse()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:183')
+            default:
+                return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:106')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:107')
+
+flow Rco_Hint_AboutRemakeWS():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoRemakeTrialOngoing') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:902')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:901')
+
+flow Rco_Hint_AboutSetMuseumTent():
+    if EventFlowSystemActor.MuseumDonationNumCheck(Border=5) != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:103')
+        else:
+            run Rco_Hint_AboutLoan()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Plorogue4BuiltMuseum') != 0:
+        if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2755, NeedNum=1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:104')
+        else:
+            run Rco_Hint_AboutLoan()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoHeardThanksForBuiltOwlTent') == 0:
+        run Rco_Hint_AboutLoan()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardThanksForBuiltOwlTent')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:105')
+        run Rco_Hint_AboutLoan()
+
+flow Rco_Hint_AfterBuildHouse():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmTookQuestReq') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:130')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4RcmGetTent') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:150')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:140')
+        if (EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Axe') == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=2502, NeedNum=1) == 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:140_01')
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=2502) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:140_02')
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2502, RemakePatternIndex=0)
+                MainNpc.NpcDelivery(Command=1, Option='Default')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:140_03')
+
+flow Rco_Hint_Complete():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:900')
+
+flow Rco_Hint_WaitingInvite1stCamper():
+    switch EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestTalkAboutFirstCamper'):
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:351')
+
+flow Rco_Hint_WaitingOpenCampSite():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') != 0) and (EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:901')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestTalkAfterBuildCamp') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuiltToday') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:163_01_02')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:163_02')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:164')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:164')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:162_01_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:162_02')
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:163_01_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:163_02')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:162_01_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:162_02')
+            case 2:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestCampSetMySelf') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:161_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:161_02')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') != 0:
+        run Root_SubPlayer()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandDevQuestRunning') == 0:
+        run SNPC_rco_54_IslandDevelopment::Root()
+    else:
+        run Connect_DayOnce()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQClearNextDay') != 0:
+            run PlayerMovingJump_MainP()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Plorogue4BuiltMuseum') == 0:
+                run Rco_Hint_Complete()
+            else:
+                run Rco_Hint_AboutSetMuseumTent()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoEnableRemakeTrial') == 0:
+            run Rco_Hint_AboutRemakeWS()
+        else:
+            run PlayerMovingJump_MainP()
+
+flow Root_SubPlayer():
+    run Connect_DayOnce()
+    switch EventFlowSystemActor.PlayerHouseLevel():
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NotBuilt2PMyHomeAfterMoving') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:181')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:110')
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+                run Rco_Hint_AboutLoan()
+            else:
+                run Rco_Hint_AboutDIYWS()
+        case 2, 3, 4, 5, 6, 7, 8:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                run Rco_Hint_AboutDIYWS()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQClearNextDay') != 0:
+                run PlayerMovingJump_SubP()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+                run Rco_Hint_Complete()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoEnableRemakeTrial') == 0:
+                run Rco_Hint_AboutRemakeWS()
+            else:
+                run PlayerMovingJump_SubP()
+

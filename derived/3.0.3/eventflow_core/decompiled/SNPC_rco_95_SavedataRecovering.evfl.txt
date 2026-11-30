@@ -1,0 +1,105 @@
+flow AfterSuccessRecovring():
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cNormalFader', FadeInSpeed=0.800000011920929, FadeOutKindString='cNormalFader', FadeOutSpeed=0.800000011920929, TargetStage='cBoot')
+
+flow EndRecoveringMenu():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:125')
+    EventFlowSystemActor.MessageLockNext(WaitIconType=3)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:004')
+    EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+
+flow SavedataRestoring():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:100_01')
+    EventFlowSystemActor.MessageSuspend()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9017')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:100_03')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run SearchAgain()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:123')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:124')
+        run EndRecoveringMenu()
+
+flow SearchAgain():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:100_04')
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:012')
+    fork:
+        branch:
+            EventFlowSystemActor.SaveListDownloadableBackupInfo()
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.MessageUnlockNext()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        run Search_InternetError()
+    elif EventFlowSystemActor.SaveIsSucceededDownloadableBackupInfoListup() != 0:
+entrypoint Event56:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:122_01')
+        run Sub_Event85()
+    elif EventFlowSystemActor.SaveIsDownloadableBackupInfoGreaterThan(Count=1) == 0:
+        if EventFlowSystemActor.SaveIsDownloadableBackupInfoGreaterThan(Count=2) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:105')
+entrypoint Event12:
+            EventFlowSystemActor.SetRecoverySaveChoice()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:106')
+            EventFlowSystemActor.DecideRecoverySaveChoice()
+        else:
+            EventFlowSystemActor.DecideRecoverySaveSingle()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:103')
+        EventFlowSystemActor.UIRecoverySaveDataHandling()
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:107')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:107_01')
+                EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:009')
+                EventFlowSystemActor.SaveDownloadBackup()
+                if EventFlowSystemActor.SaveIsDownloadedBackup() == 0:
+                    run SuccessRecovering()
+                else:
+                    EventFlowSystemActor.MessageUnlockNext()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:126')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:131')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run SearchAgain()
+                    else:
+                        run EndRecoveringMenu()
+            else:
+                run Sub_grp_Event29()
+        else:
+            run Sub_grp_Event29()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:122_02')
+        run Sub_Event85()
+
+flow Search_InternetError():
+    run Event56()
+
+flow ShowListAgain():
+    run Event12()
+
+local flow Sub_Event85():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:123')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:124')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:131')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run SearchAgain()
+    else:
+        run EndRecoveringMenu()
+
+local flow Sub_grp_Event29():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        run EndRecoveringMenu()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:108')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run ShowListAgain()
+        else:
+            run EndRecoveringMenu()
+
+flow SuccessRecovering():
+    EventFlowSystemActor.MessageUnlockNext()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_94_SavedataRestoring:110')
+    run AfterSuccessRecovring()
+

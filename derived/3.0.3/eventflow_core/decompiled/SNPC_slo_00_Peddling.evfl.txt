@@ -1,0 +1,580 @@
+flow Get_HedgeFence():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkAboutHedge') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:050')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkAboutHedge')
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            run HedgePresentSlo()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:053')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloGetHedge') == 0:
+        run slo_Select()
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:052')
+        run HedgePresentSlo()
+    else:
+        run slo_Select()
+
+flow HedgePresentSlo():
+    MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=12758)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloGetHedge')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:051')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoEarthDayGetHedge')
+
+flow Root():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:ReijiTalkSceneFlag')
+    if EventFlowSystemActor.EnvHourCompare(Hour=22, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:054')
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        run `slo_Root_MyIsland2.0.0`()
+    else:
+        run slo_Select()
+
+flow Slo_Chk_PumpkinSeeding():
+    if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=31, Month0=10, Month1=10, TimeType='cLastGrowUpTime') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:038')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainPumpkinSeedingFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:038')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:104')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainPumpkinSeedingFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:106')
+
+flow Slo_PumpkinSeeding():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ExplainPumpkinColorFlag') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainPumpkinColorFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainAddPumpkinFlag')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainAddPumpkinFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainAddPumpkinFlag')
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:108')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:108_01')
+        if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=31, Month0=10, Month1=10, TimeType='cLastGrowUpTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:109')
+            run Sub_grp_Event182()
+        else:
+            run Sub_grp_Event182()
+    elif (EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=31, Month0=10, Month1=10, TimeType='cLastGrowUpTime') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainAddVegetable') == 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:107')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainAddVegetable')
+        run Sub_grp_Event182()
+
+flow Slo_Purchase_Processing():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cSloItemPrice')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cSloItem5Price')
+    run `slo_Purchase2.0.0`()
+
+local flow Sub_Event196():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:195')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SloWeedingFlag')
+    MainNpc.SloDecideReward(RewardType=0)
+    EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_slo', FromType='cSlo', LabelIndex=1, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+
+local flow Sub_Event200():
+    EventFlowSystemActor.UIMoneyAppear()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkCommuneBeforeFlag') == 0:
+        if EventFlowSystemActor.SloMainFieldWeedNum(WeedNum=800) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:172')
+            if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:023')
+            elif EventFlowSystemActor.HasBellCount(Money=50000) == 0:
+                EventFlowSystemActor.BellCountDown(Money=-50000, Reverse=false)
+                EventFlowSystemActor.PlayReport(Num0=50000, PlayReportKind='cSloWeedingService')
+                run Sub_Event196()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:193_01')
+        else:
+            if EventFlowSystemActor.SloMainFieldWeedNum(WeedNum=500) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:171')
+                if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:023')
+                elif EventFlowSystemActor.HasBellCount(Money=40000) == 0:
+                    EventFlowSystemActor.BellCountDown(Money=-40000, Reverse=false)
+                    EventFlowSystemActor.PlayReport(Num0=40000, PlayReportKind='cSloWeedingService')
+                    run Sub_Event196()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:193_01')
+            elif EventFlowSystemActor.SloMainFieldWeedNum(WeedNum=30) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:170')
+                if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:023')
+                elif EventFlowSystemActor.HasBellCount(Money=30000) == 0:
+                    EventFlowSystemActor.BellCountDown(Money=-30000, Reverse=false)
+                    EventFlowSystemActor.PlayReport(Num0=30000, PlayReportKind='cSloWeedingService')
+                    run Sub_Event196()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:193_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:193')
+        EventFlowSystemActor.UIMoneyDisappear()
+        run slo_Again()
+    else:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=70000)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:165')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event252()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:168')
+
+local flow Sub_Event216():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cSloWeatherBushName', Value=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:058')
+
+local flow Sub_Event252():
+    if EventFlowSystemActor.HasBellCount(Money=70000) == 0:
+        EventFlowSystemActor.BellCountDown(Money=-70000, Reverse=false)
+        EventFlowSystemActor.PlayReport(Num0=70000, PlayReportKind='cSloWeedingService')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:167')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SloWeedingFlag')
+        MainNpc.SloDecideReward(RewardType=0)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_slo', FromType='cSlo', LabelIndex=1, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:193_01')
+
+local flow Sub_Event318():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:197')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainPumpkinColorFlag')
+    if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=31, Month0=10, Month1=10, TimeType='cLastGrowUpTime') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:203')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainPumpkinSeedingFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:203')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:202')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainPumpkinSeedingFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:106')
+
+local flow Sub_Event361():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/slo/SP_slo:011')
+    fork:
+        branch:
+            EventFlowSystemActor.UIMoneyDisappear()
+        branch:
+            EventFlowSystemActor@sub2.MessageSuspend()
+        branch:
+            EventFlowSystemActor@sub.UIShopBuyDisappear()
+
+local flow Sub_Event365():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:055')
+    fork:
+        branch:
+            EventFlowSystemActor.UIMoneyDisappear()
+        branch:
+            EventFlowSystemActor@sub2.MessageSuspend()
+        branch:
+            EventFlowSystemActor@sub.UIShopBuyDisappear()
+
+local flow Sub_Event387():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:012')
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2114, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=0, Option='Default')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=false, UseTailorTicket=false)
+    else:
+        MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=true, UseTailorTicket=false)
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cSloItem5Price')
+    MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloBuyToday') != 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:SloBuyCount', AddNum=1)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SloPeddlerPurchaceToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloBuyToday')
+    if (EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13227, ItemUniqueID2=3045, ItemUniqueID3=2649, ItemUniqueID4=3035, ItemUniqueID5=3030, ItemUniqueID6=3040, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloBuyVegetableToday') != 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloBuyVegetableToday')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:SloVegetableCount', AddNum=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:056')
+    run slo_Buy_Again()
+
+local flow Sub_Event436():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cSloWeatherBushName', Value=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:302_01')
+
+local flow Sub_Event437():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cSloWeatherBushName', Value=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:302')
+
+local flow Sub_Event449():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cSloWeatherBushName', Value=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:311')
+
+local flow Sub_grp_Event182():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainPumpkinColorFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:102')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainPumpkinColorFlag')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:110')
+
+local flow Sub_grp_Event355():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if MainNpc.ShopHasBellCount(Rate=1.0) == 0:
+            run Sub_grp_Event358()
+        else:
+            run Sub_Event365()
+    else:
+        if MainNpc.ShopHasBellCount(Rate=5.0) == 0:
+            run Sub_grp_Event358()
+        else:
+            run Sub_Event365()
+
+local flow Sub_grp_Event358():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cSlo', ItemUniqueId=65534) == 0:
+            run Sub_Event387()
+        else:
+            run Sub_Event361()
+    else:
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cSlo5', ItemUniqueId=65534) == 0:
+            run Sub_Event387()
+        else:
+            run Sub_Event361()
+
+local flow Sub_grp_Event38(EachWeedPrice: int, TotalWeedPrice: int, WeedNum: int, SellTotal: int):
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Weed') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:022')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.ShopSellCalc(EntryVariableKeyInt_SellTotal='SellTotal', ExpensivePurchase=true, IsBox=false, Rate=2.0)
+            run Demo_Common::Demo_Slo_Selling()
+            if EventFlowSystemActor.MoneyCapacity(AddMoney=0, SellType='cShop') == 0:
+                MainNpc.ShopSellDone(IsBox=false, Rate=2.0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:024')
+            else:
+                MainNpc.ShopSellDone(IsBox=false, Rate=2.0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:027')
+            EventFlowSystemActor.UIMoneyDisappear()
+            run slo_Again()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:023')
+            run slo_Again()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:021')
+        run slo_Again()
+
+flow slo_Again():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkCommuneBeforeFlag') == 0) or ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloWeedingBeforeCommune') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') == 0))):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:179')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run slo_Buy()
+            case 1:
+                run slo_SellWeed()
+            case 2:
+                run slo_WeedingService()
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/slo/SP_slo_02_Commune:016')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:029')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run slo_Buy()
+            case 1:
+                run slo_SellWeed()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/slo/SP_slo:031')
+
+flow slo_Buy():
+    run `slo_Buy2.0.0`()
+
+flow `slo_Buy2.0.0`():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainVegetableSeedling') == 0:
+        if (EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=31, Month0=10, Month1=10, TimeType='cLastGrowUpTime') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainAddVegetable') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:107')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainAddVegetable')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:110')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:198')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainPumpkinColorFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:200')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:199')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainVegetableSeedling')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainBuyVegetableSeedling')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:007')
+    EventFlowSystemActor.UIMoneyAppear()
+    EventFlowSystemActor.UIShopBuyAppear(ItemBitType='cReiji')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        run Slo_Purchase_Processing()
+    else:
+        fork:
+            branch:
+                EventFlowSystemActor.UIMoneyDisappear()
+            branch:
+                EventFlowSystemActor@sub.UIShopBuyDisappear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:023')
+
+flow slo_Buy_Again():
+    EventFlowSystemActor.UIShopBuyReselectionAppear()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        run Slo_Purchase_Processing()
+    else:
+        fork:
+            branch:
+                EventFlowSystemActor.UIMoneyDisappear()
+            branch:
+                EventFlowSystemActor@sub.UIShopBuyDisappear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:008')
+
+flow `slo_FirstTalk2.0.0`():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:040')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:041')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:042')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:061')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainbush')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReijiTalkBeforeFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkedToday')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:048')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainVegetableSeedling')
+
+flow `slo_Purchase2.0.0`():
+    if (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='BushSeedling', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainbush') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:301')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:SloExplainbush')
+        if EventFlowSystemActor.SloIsWeatherBushCommune() == 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:CommuneSloDonation', Border=2, FlagCheckType=3) == 0:
+                if EventFlowSystemActor.EnvWeatherArea() == 0:
+                    if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=20, Month0=6, Month1=9, TimeType='cGrowUpTime') == 0:
+                        run Sub_Event436()
+                    else:
+                        run Sub_Event437()
+                elif EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=20, Month0=12, Month1=3, TimeType='cGrowUpTime') == 0:
+                    run Sub_Event436()
+                else:
+                    run Sub_Event437()
+            else:
+                run Sub_Event437()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:303')
+    else:
+        if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13227, ItemUniqueID2=3045, ItemUniqueID3=2649, ItemUniqueID4=3035, ItemUniqueID5=3030, ItemUniqueID6=3040, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainBuyVegetableSeedling') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:199')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainBuyVegetableSeedling')
+                if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13227, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+                    run Sub_Event318()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:201')
+            elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13227, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:038')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainPumpkinColorFlag') == 0:
+                run Slo_Chk_PumpkinSeeding()
+            else:
+                run Sub_Event318()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:038')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            run Sub_grp_Event355()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            run Sub_grp_Event355()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:039')
+            run slo_Buy_Again()
+
+flow `slo_Root_MyIsland2.0.0`():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReijiTalkBeforeFlag') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkSloCommuneOpenEvent') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:155')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:157')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReijiTalkBeforeFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkCommuneBeforeFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloFirstTalkCommune')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkBeforeCommune')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainbush')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainVegetableSeedling')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkedToday')
+        else:
+            run `slo_FirstTalk2.0.0`()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloFirstTalkCommune') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkBeforeCommune') == 0:
+            run `slo_Select2.0.0`()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:155')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:157')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkBeforeCommune')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkCommuneBeforeFlag') != 0:
+        run `slo_Select2.0.0`()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkBeforeCommune') == 0:
+        run `slo_Select2.0.0`()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:158')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:159')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainWeeding') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloWeedingBeforeCommune') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:162')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:160')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:161')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkBeforeCommune')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkBeforeCommune')
+
+flow slo_Select():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkedToday') == 0:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainAddVegetable') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ExplainPumpkinColorFlag') == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:005')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:057')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:004')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkedToday')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:057')
+        if EventFlowSystemActor.SloIsWeatherBushCommune() == 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:CommuneSloDonation', Border=2, FlagCheckType=3) == 0:
+                if EventFlowSystemActor.EnvWeatherArea() == 0:
+                    if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=20, Month0=6, Month1=9, TimeType='cGrowUpTime') == 0:
+                        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cSloWeatherBushName', Value=0)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:311')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:004')
+                    else:
+                        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cSloWeatherBushName', Value=0)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:058')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:004')
+                elif EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=20, Month0=12, Month1=3, TimeType='cGrowUpTime') == 0:
+                    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cSloWeatherBushName', Value=0)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:311')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:004')
+                else:
+                    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cSloWeatherBushName', Value=0)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:058')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:004')
+            else:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cSloWeatherBushName', Value=0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:058')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:004')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:004')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run slo_Buy()
+        case 1:
+            run slo_SellWeed()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/slo/SP_slo:008')
+
+flow `slo_Select2.0.0`():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoEarthDayGetHedge') != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SloBuyCount', Border=3, FlagCheckType=3) == 0):
+        run Get_HedgeFence()
+    elif EventFlowSystemActor.SloMainFieldWeedNum(WeedNum=500) == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloWeedingBeforeCommune')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainWeeding') == 0:
+            run slo_Select_With_Weedling()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') != 0:
+            run slo_Select()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkCommuneBeforeFlag') == 0:
+            run slo_Select_With_Weedling()
+        else:
+            run slo_WeedingService()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloWeedingBeforeCommune') == 0:
+        run slo_Select_With_Weedling()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkCommuneBeforeFlag') == 0:
+        run slo_Select_With_Weedling()
+    else:
+        run slo_Select()
+
+flow slo_Select_With_Weedling():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkedToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:178')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkedToday')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo_02_Commune:057')
+        if EventFlowSystemActor.SloIsWeatherBushCommune() == 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:CommuneSloDonation', Border=2, FlagCheckType=3) == 0:
+                if EventFlowSystemActor.EnvWeatherArea() == 0:
+                    if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=20, Month0=6, Month1=9, TimeType='cGrowUpTime') == 0:
+                        run Sub_Event449()
+                    else:
+                        run Sub_Event216()
+                elif EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=20, Month0=12, Month1=3, TimeType='cGrowUpTime') == 0:
+                    run Sub_Event449()
+                else:
+                    run Sub_Event216()
+            else:
+                run Sub_Event216()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:173')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run slo_Buy()
+        case 1:
+            run slo_SellWeed()
+        case 2:
+            run slo_WeedingService()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/slo/SP_slo_02_Commune:016')
+
+flow slo_SellWeed(EachWeedPrice: int = 0, TotalWeedPrice: int = 0, WeedNum: int = 0, SellTotal: int = 0):
+    MainNpc.SloTagSet(EntryVariableKeyInt_EachWeedPrice='EachWeedPrice', EntryVariableKeyInt_TotalWeedPrice='TotalWeedPrice', EntryVariableKeyInt_WeedNum='WeedNum', Param0=2, Param1=3, Param2=4)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkedWeedFirst') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:020')
+        run Sub_grp_Event38(EachWeedPrice=EachWeedPrice, TotalWeedPrice=TotalWeedPrice, WeedNum=WeedNum, SellTotal=SellTotal)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:044')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:045')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:046')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:047')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:059')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloTalkedWeedFirst')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:060')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_grp_Event38(EachWeedPrice=EachWeedPrice, TotalWeedPrice=TotalWeedPrice, WeedNum=WeedNum, SellTotal=SellTotal)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:023')
+
+flow slo_WeedingService():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainWeeding') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainWeeding_After3')
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloWeedingBeforeCommune') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkCommuneBeforeFlag') != 0):
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:163')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainWeeding')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:164')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_Event252()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:168')
+            EventFlowSystemActor.UIMoneyDisappear()
+            run slo_Again()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloTalkedWeedFirst') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:180')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:186')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:187')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:183')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:186')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:187')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:188')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:189')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainWeeding')
+            if EventFlowSystemActor.SloMainFieldWeedNum(WeedNum=30) == 0:
+                run Sub_Event200()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:193_02')
+                run slo_Again()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainWeeding_After3') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainWeedingPriceDown') != 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SloWeedingFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:194')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:400')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainWeedingPriceDown')
+            EventFlowSystemActor.ExitFlowchart()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SloWeedingFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:194')
+        else:
+            if EventFlowSystemActor.SloMainFieldWeedNum(WeedNum=30) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:169')
+                run Sub_Event200()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/slo/SP_slo:193')
+

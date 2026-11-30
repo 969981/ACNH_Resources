@@ -1,0 +1,277 @@
+flow BridgeReserveKit(BuildTiming: str):
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cBridgeSlopeKitName')
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cBridge')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cBridge') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:906')
+        run HousingKitCommon(StructureType='cBridge', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ContributedBuildBridgeorSlope')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_Bridge', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cBridge', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow CampSiteReserveKit(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cCampSite')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cCampSite') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:909_03')
+        run HousingKitCommon(BuildTiming=BuildTiming, StructureType='cCampSite', StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_CampSite_Built', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cCampSite', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow FacilityBuild_Root():
+    if EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=2755, MultiItem=true) == 0:
+        run MuseumReserveKit(BuildTiming='cNew')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=2756, MultiItem=true) == 0:
+        run ShopReserveKit(BuildTiming='cNew')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=4411, MultiItem=true) == 0:
+        run TailorReserveKit(BuildTiming='cNew')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5166, MultiItem=true) == 0:
+        run CampSiteReserveKit(BuildTiming='cNew')
+    else:
+        run Moving_root()
+
+flow FirstNNPCTentKit(BuildTiming: str):
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cTentNpcName')
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cNormalNpcHouse')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cNormalNpcHouse') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:904')
+        run HousingKitCommon(StructureType='cNormalNpcHouse', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        if EventFlowSystemActor.UIResultHousingKitNpcType() == 0:
+            EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_HATent_Built', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+        else:
+            EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_ANTent_Built', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cNormalNpcHouse', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow HouseBuild_Root():
+    Player.PlayerDemoTurn(Direction4='cNorth')
+    if EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=3349, MultiItem=true) == 0:
+        run NNPCReserveKit(BuildTiming='cNew')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=2750, MultiItem=true) == 0:
+        run PlayerTentkit(BuildTiming='cNew')
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0) and (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=13346, MultiItem=true) == 0):
+        run HousingKit_PlayerSaveMoving(BuildTiming='cPlayerMove')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=2757, MultiItem=true) == 0:
+        run FirstNNPCTentKit(BuildTiming='cNew')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5827, MultiItem=true) == 0:
+        run MigrateQuestA(BuildTiming='cNew')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5828, MultiItem=true) == 0:
+        run MigrateQuestB(BuildTiming='cNew')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5829, MultiItem=true) == 0:
+        run MigrateQuestC(BuildTiming='cNew')
+    else:
+        run FacilityBuild_Root()
+
+flow HousingKitCommon(StructureType: str, BuildTiming: str, StructureBuildPosType: str):
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='AbsentMindedness')
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            run System_Structure_Common::PreviewStructure(StructureType=StructureType, StructurePosType=StructureBuildPosType, BuildTiming=BuildTiming)
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            if EventFlowSystemActor.HasObstacle(StructureBuildPosType=StructureBuildPosType, StructureBuildTiming=BuildTiming, StructureType=StructureType) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:931')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:932')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.BuildStructurePlayReport(StructureBuildPosType=StructureBuildPosType, StructureBuildTiming=BuildTiming, StructureType=StructureType)
+                run System_Structure_Common::DeletePreviewAndBuildStructure(StructureType=StructureType, StructurePosType=StructureBuildPosType, BuildTiming=BuildTiming)
+                EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindow')
+            else:
+                run System_Structure_Common::DeletePreviewStructure(StructureType=StructureType, StructurePosType=StructureBuildPosType)
+                EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            EventFlowSystemActor.BuildStructurePlayReport(StructureBuildPosType=StructureBuildPosType, StructureBuildTiming=BuildTiming, StructureType=StructureType)
+            run System_Structure_Common::BuildStructure(StructureType=StructureType, StructurePosType=StructureBuildPosType, BuildTiming=BuildTiming)
+            EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindow')
+        case 2:
+            EventFlowSystemActor.StructureDeletePreviewGuide(IsImmediately=false)
+            EventFlowSystemActor.ExitFlowchart()
+
+flow HousingKitCommonError(StructureType: str, StructureBuildPosType: str, StructureBuildTiming: str):
+    EventFlowSystemActor.BuildStructureErrorMsg(StructureBuildPosType=StructureBuildPosType, StructureBuildTiming=StructureBuildTiming, StructureType=StructureType)
+    EventFlowSystemActor.BuildStructurePlayReport(StructureBuildPosType=StructureBuildPosType, StructureBuildTiming=StructureBuildTiming, StructureType=StructureType)
+    EventFlowSystemActor.StructureDeletePreviewGuide(IsImmediately=false)
+
+flow HousingKit_PlayerSaveMoving(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cPlayerHouse')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cPlayerHouse') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:901_01')
+        run HousingKitCommon(StructureType='cPlayerHouse', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_MovingOtherP_PcHouse_Built', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cPlayerHouse', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow MigrateQuestA(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cSettlerQuest', StructureBuildTiming=BuildTiming, StructureType='cReserveNpcHouse')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cSettlerQuest', StructureBuildTiming=BuildTiming, StructureType='cReserveNpcHouse') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:909')
+        run HousingKitCommon(StructureType='cReserveNpcHouse', BuildTiming=BuildTiming, StructureBuildPosType='cSettlerQuest')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_NnpcImmigrateQuestA', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cReserveNpcHouse', StructureBuildTiming=BuildTiming, StructureBuildPosType='cSettlerQuest')
+
+flow MigrateQuestB(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cSettlerQuest', StructureBuildTiming=BuildTiming, StructureType='cReserveNpcHouse')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cSettlerQuest', StructureBuildTiming=BuildTiming, StructureType='cReserveNpcHouse') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:909_01')
+        run HousingKitCommon(StructureType='cReserveNpcHouse', BuildTiming=BuildTiming, StructureBuildPosType='cSettlerQuest')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_NnpcImmigrateQuestB', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cReserveNpcHouse', StructureBuildPosType='cSettlerQuest', StructureBuildTiming=BuildTiming)
+
+flow MigrateQuestC(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cSettlerQuest', StructureBuildTiming=BuildTiming, StructureType='cReserveNpcHouse')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cSettlerQuest', StructureBuildTiming=BuildTiming, StructureType='cReserveNpcHouse') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:909_02')
+        run HousingKitCommon(StructureType='cReserveNpcHouse', BuildTiming=BuildTiming, StructureBuildPosType='cSettlerQuest')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_NnpcImmigrateQuestC', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cReserveNpcHouse', StructureBuildPosType='cSettlerQuest', StructureBuildTiming=BuildTiming)
+
+flow MovingKit_CampSite(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cCampSite')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cCampSite') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:909_04')
+        run HousingKitCommon(BuildTiming=BuildTiming, StructureType='cCampSite', StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_CampSiteMove', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cCampSite', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow MovingKit_Museum(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cMuseum')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cMuseum') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:943')
+        run HousingKitCommon(StructureType='cMuseum', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_MuseumMove', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cMuseum', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow MovingKit_NNPC(BuildTiming: str):
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cTentNpcName')
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cNormalNpcHouse')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cNormalNpcHouse') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:942')
+        run HousingKitCommon(BuildTiming=BuildTiming, StructureType='cNormalNpcHouse', StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_NPCHouseMove', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cNormalNpcHouse', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow MovingKit_Player(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cPlayerHouse')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cPlayerHouse') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:941')
+        run HousingKitCommon(StructureType='cPlayerHouse', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_PcHouseMove', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cPlayerHouse', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow MovingKit_Shop(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cMarket')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cMarket') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:944')
+        run HousingKitCommon(StructureType='cMarket', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_ShopMove', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cMarket', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow MovingKit_Tailor(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cTailor')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cTailor') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:945')
+        run HousingKitCommon(StructureType='cTailor', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_TailorMove', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cTailor', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow Moving_root():
+    Player.PlayerDemoTurn(Direction4='cNorth')
+    if EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=906, MultiItem=true) == 0:
+        run Player_HousingKit_CloudIsland::MovingKit_Cloud(BuildTiming='cMoving')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5358, MultiItem=true) == 0:
+        run MovingKit_Player(BuildTiming='cMoving')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5357, MultiItem=true) == 0:
+        run MovingKit_NNPC(BuildTiming='cMoving')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5361, MultiItem=true) == 0:
+        run MovingKit_Museum(BuildTiming='cMoving')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5360, MultiItem=true) == 0:
+        run MovingKit_Shop(BuildTiming='cMoving')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5359, MultiItem=true) == 0:
+        run MovingKit_Tailor(BuildTiming='cMoving')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=6841, MultiItem=true) == 0:
+        run MovingKit_CampSite(BuildTiming='cMoving')
+
+flow MuseumReserveKit(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cMuseum')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cMuseum') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:902')
+        run HousingKitCommon(StructureType='cMuseum', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_OwlTent_Built', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cMuseum', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow NNPCReserveKit(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cReserveNpcHouse')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cReserveNpcHouse') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:905')
+        run HousingKitCommon(StructureType='cReserveNpcHouse', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoMeetFirstVisitorOngoing') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoMeetFirstVisitorComplete')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_NnpcNewProperty', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cReserveNpcHouse', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow PlayerTentkit(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cPlayerHouse')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cPlayerHouse') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:901')
+        run HousingKitCommon(StructureType='cPlayerHouse', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_PcTent_Built', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cPlayerHouse', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow Root():
+    if EventFlowSystemActor.IsRunningMiniGame(MiniGameType='cTreasure') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:990')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=909, MultiItem=true) == 0:
+        run Player_HousingKit_CloudIsland::BridgeBuildKit_Cloud(BuildTiming='cNew')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=910, MultiItem=true) == 0:
+        run Player_HousingKit_CloudIsland::SlopeBuildKit_Cloud(BuildTiming='cNew')
+    elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=4310, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=7211, MultiItem=true) == 0):
+        run BridgeReserveKit(BuildTiming='cNew')
+    elif EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=4311, MultiItem=true) == 0:
+        run SlopeReserveKit(BuildTiming='cNew')
+    else:
+        run HouseBuild_Root()
+
+flow ShopReserveKit(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cMarket')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cMarket') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:903')
+        run HousingKitCommon(StructureType='cMarket', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_Shop_Built', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cMarket', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow SlopeReserveKit(BuildTiming: str):
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cBridgeSlopeKitName')
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cSlope')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cSlope') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:907')
+        run HousingKitCommon(StructureType='cSlope', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ContributedBuildBridgeorSlope')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_Slope', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cSlope', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow TailorReserveKit(BuildTiming: str):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cTailor')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cTailor') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:908')
+        run HousingKitCommon(StructureType='cTailor', BuildTiming=BuildTiming, StructureBuildPosType='cPlayer')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_Tailor_Built', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        run HousingKitCommonError(StructureType='cTailor', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+

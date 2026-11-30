@@ -1,0 +1,246 @@
+flow Baggage_Chk():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:046')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Cancell():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:045')
+
+flow Examine():
+    if EventFlowSystemActor.IsInspectingWherearen() != 0:
+        run ShareHouseMate_Chk()
+    if EventFlowSystemActor.IsImmendiatelyAfterWherearenDoctorEvent() == 0:
+        run FacilityName_Chk()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Hospital:204')
+        run KKFes_Chk()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:DoctorEventStart') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:GetMedicalEquipToday') != 0) and (EventFlowSystemActor.IsInspectingWherearen() != 0) and (EventFlowSystemActor.WherearenOrderStatus() == 0):
+        run HospitalEvent()
+    else:
+        MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cHospitalExamination')
+        run FacilityName_Chk()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Hospital:201')
+        run KKFes_Chk()
+
+flow FacilityName_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cHospital') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cHospital', GetFrom='cSelectFacility', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Hospital:203')
+        run KKFes_Chk()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow HeadGear_Chk():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=3, CheckTargrt='cPocketBag') == 1:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:WHEREAREN_OperationFlag', SetNum=3)
+
+flow Head_A1():
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=12975, SetNum=1)
+
+flow Head_A2():
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=4452, SetNum=1)
+
+flow Head_B1():
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=4677, SetNum=1)
+
+flow Head_B2():
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5324, SetNum=1)
+
+flow Head_B3():
+    switch EventFlowSystemActor.RandomChoice5(ChoiceNumber=5):
+        case 0:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=14673, SetNum=1)
+        case 1:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=14675, SetNum=1)
+        case 2:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=14676, SetNum=1)
+        case 3:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=12963, SetNum=1)
+        case 4:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=14674, SetNum=1)
+
+flow HospitalEvent():
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    if (MainNpc.NpcIsTalkedFromBehind() == 0) and (MainNpc.NpcNowPosture() != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:030')
+    else:
+        switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cWherearenPlayer:HospitalReceptionFlag', ChoiceNumber=4):
+            case 0:
+                MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cHospitalExamination')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Hospital:201')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:031')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:041_01')
+                        run Baggage_Chk()
+                        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                            run Treatment_Demo()
+                            run Head_A1()
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:051_01')
+                            run Sub_Event44()
+                        else:
+                            run Treatment_Demo()
+                            run Head_A2()
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:051_02')
+                            run Sub_Event44()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:041_02')
+                        run Baggage_Chk()
+                        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                            case 0:
+                                run Treatment_Demo()
+                                run Head_B1()
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:052_01')
+                                run Sub_Event44()
+                            case 1:
+                                run Treatment_Demo()
+                                run Head_B2()
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:052_02')
+                                run Sub_Event44()
+                            case 2:
+                                run Treatment_Demo()
+                                run Head_B3()
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:052_03')
+                                run Sub_Event44()
+                    case 2:
+                        run Cancell()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:032')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:042_01')
+                        run Baggage_Chk()
+                        run Treatment_Demo()
+                        run Nose_A1()
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:053_01')
+                        run Sub_Event43()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:042_02')
+                        run Baggage_Chk()
+                        run Treatment_Demo()
+                        run Nose_B1()
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:054_01')
+                        run Sub_Event43()
+                    case 2:
+                        run Cancell()
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:034')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:044_01')
+                        run Baggage_Chk()
+                        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                            run Treatment_Demo()
+                            run Knee_A1()
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:057_01')
+                            run Sub_Event41()
+                        else:
+                            run Sub_Event24()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:044_02')
+                        run Baggage_Chk()
+                        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                            run Sub_Event24()
+                        else:
+                            run Treatment_Demo()
+                            run Knee_B1()
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:058_01')
+                            run Sub_Event41()
+                    case 2:
+                        run Cancell()
+
+flow KKFes_Chk():
+    if (EventFlowSystemActor.IsInspectingWherearen() == 1) and (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 2):
+        MainNpc.TurnNeck(IsFast=true, TurnTarget=10)
+        MainNpc.NpcKKFesJoinOpenMessage(MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:103')
+            run Demo_Common_Wherearen::ToKKFesDemoLive()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:200')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Knee_2():
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=3607, SetNum=1)
+
+flow Knee_A1():
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=12966, SetNum=1)
+
+flow Knee_B1():
+    switch EventFlowSystemActor.RandomChoice5(ChoiceNumber=5):
+        case 0:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=14669, SetNum=1)
+        case 1:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=14671, SetNum=1)
+        case 2:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=14672, SetNum=1)
+        case 3:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=12960, SetNum=1)
+        case 4:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=14670, SetNum=1)
+
+flow Nose_A1():
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=12965, SetNum=1)
+
+flow Nose_B1():
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=14247, SetNum=1)
+
+flow OnePiece_Chk():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=2, CheckTargrt='cPocketBag') == 1:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:WHEREAREN_OperationFlag', SetNum=2)
+
+flow Root():
+    if EventFlowSystemActor.IsInspectingWherearen() != 0:
+        run ShareHouseMate_Chk()
+    if EventFlowSystemActor.IsImmendiatelyAfterWherearenDoctorEvent() == 0:
+        run FacilityName_Chk()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Hospital:205')
+        run KKFes_Chk()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:DoctorEventStart') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:GetMedicalEquipToday') != 0) and (EventFlowSystemActor.IsInspectingWherearen() != 0) and (EventFlowSystemActor.WherearenOrderStatus() == 0):
+        run HospitalEvent()
+    else:
+        MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cHospitalExamination')
+        run FacilityName_Chk()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Hospital:202')
+        run KKFes_Chk()
+
+flow ShareHouseMate_Chk():
+    if EventFlowSystemActor.WherearenOrderStatus() == 1:
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow StandSleep():
+    run NNPC_RestaurantCustomer::`StandSleep_2.1`()
+
+local flow Sub_Event24():
+    run Treatment_Demo()
+    run Knee_2()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:056_02')
+    run Sub_Event41()
+
+local flow Sub_Event41():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:060')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:GetMedicalEquipToday')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:HospitalReceptionFlag', SetNum=0)
+
+local flow Sub_Event43():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:060')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:GetMedicalEquipToday')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:HospitalReceptionFlag', SetNum=0)
+
+local flow Sub_Event44():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:060')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:GetMedicalEquipToday')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:HospitalReceptionFlag', SetNum=0)
+
+flow Treatment_Demo():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Hospital:047')
+    run Treatment_Fade()
+
+flow Treatment_Fade():
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+

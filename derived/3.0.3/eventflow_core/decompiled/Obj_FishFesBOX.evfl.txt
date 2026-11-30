@@ -1,0 +1,13 @@
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:CatchFishFesQuestStart') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_InsectFishFesBOX:002')
+    elif EventFlowSystemActor.InsectFishBoxIsEmpty() == 0:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cFesTent', CameraParamKey='cFesTent', CameraTargetKey='CameraTag:FesTent', UseNearCulling=true)
+        GeneralObject.StartAnimation(ActionName='Open', ActionType='アクション終了を待たない')
+        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+        EventFlowSystemActor.UICreatureHarvestBoxHandling(mMode=1)
+        GeneralObject.StartAnimation(ActionName='Close', ActionType='アクション終了を待たない')
+        EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_InsectFishFesBOX:010')
+

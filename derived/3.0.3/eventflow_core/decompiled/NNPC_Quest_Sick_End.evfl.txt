@@ -1,0 +1,132 @@
+flow Cheer():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:013')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:014')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:015')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:SickQuestGossip')
+
+flow End():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkedDuringSick')
+    run NNPC_Reaction_First_Root::Root()
+    run NNPC_FreeH_Progress::Conceal_NpcHouseBuilt()
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2777, NeedNum=1) != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:SickQuestGossip') == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:007')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:008')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:009')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:SickQuestGossip')
+        else:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:010')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:011')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:012')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:SickQuestGossip') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:001')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run TakeMedicine()
+                else:
+                    run Cheer()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:002')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run TakeMedicine()
+                else:
+                    run Cheer()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:003')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run TakeMedicine()
+                else:
+                    run Cheer()
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:004')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run TakeMedicine()
+                else:
+                    run Cheer()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:005')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run TakeMedicine()
+                else:
+                    run Cheer()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:006')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run TakeMedicine()
+                else:
+                    run Cheer()
+
+flow TakeMedicine():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:100')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:101')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:102')
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cQuest', IsSingleSelect=false, ItemFilterType='', ItemKindType='Medicine', ItemUniqueID=2777, Mode='cItemSelect')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+        MainNpc.NpcDelivery(Command=0, Option='Keep')
+        EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+        MainNpc.NpcDelivery(Command=9, Option='"Default"')
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:103')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:104')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:105')
+        run NNPC_Quest_AllReward::Root()
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            switch MainNpc.NpcQuestReward():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:109')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:110')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:111')
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+            MainNpc.NpcDelivery(Command=1, Option='"Default"')
+            MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:112')
+                case 1:
+                    MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:113')
+                case 2:
+                    MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:114')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:200')
+            MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_OverFlow', LabelIndexBegin=1, LabelIndexEnd=3, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SickQuestFirst') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SickQuestFirst')
+        MainNpc.NpcQuestControl(Next='cFinish')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:SickCured')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLifeSupportDaily:AchieveQuest')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:AchieveVillagersQuest', AddNum=1)
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:106')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:107')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_End:108')
+        MainNpc.NpcAddFriendship(AddValue=-1)
+

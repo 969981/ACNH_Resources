@@ -1,0 +1,223 @@
+flow ChkExistFriend():
+    if EventFlowSystemActor.NetHasFriend() == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4501')
+        EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkProfileNG():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UploadPlayerProfileIllegal') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImprovePlayerProfile') == 1):
+        EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4531')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkSwitch2EditionMode():
+    if EventFlowSystemActor.IsSwitch2Edition() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IsExplainedSwitch2EditionMode') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IsExplainedSwitch2EditionMode')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4551')
+entrypoint Event100:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:10701')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4011')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4011_01')
+            case 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4011_02')
+            case 2:
+                run ExplainSwitch2EditionMode()
+            case 3:
+                EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+                run SNPC_tap_03_InCloudIsland::GoodBye_AfterCancel()
+
+flow CloudIsland_NetErrorOccur(ErrorType: int):
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:401')
+    if EventFlowSystemActor.CheckEntryVariableInt(CheckType=2, CheckValue=0, Value=ErrorType) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:402')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Retry_NetworkConnect()
+        else:
+            run SNPC_tap_03_InCloudIsland::GoodBye_AfterCancel()
+
+flow ExplainPassword():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OdekakeTutorialKeyword') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4014')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OdekakeTutorialKeyword')
+
+flow ExplainSwitch2EditionMode():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4552')
+    run Event100()
+
+flow FocusGateClose(NotSetCameraTalk: any):
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='LookAtGate', CameraParamKey='LookAtGate', CameraTargetKey='CameraTag:Gate', UseNearCulling=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='GateClose', FadeHandleId=-1)
+    EventFlowSystemActor.ChangeSwitchCloudIslandGate(IsOn=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=70)
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=NotSetCameraTalk) == 1:
+        MainNpc.TalkCamera(CameraInterpolateKey='LookAtGate', IsInterpolate=true, Option=0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=45)
+
+flow FocusGateOpen(NotSetCameraTalk: bool):
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='LookAtGate', CameraParamKey='LookAtGate', CameraTargetKey='CameraTag:Gate', UseNearCulling=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='GateOpen', FadeHandleId=-1)
+    EventFlowSystemActor.ChangeSwitchCloudIslandGate(IsOn=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=70)
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=NotSetCameraTalk) == 1:
+        MainNpc.TalkCamera(CameraInterpolateKey='LookAtGate', IsInterpolate=true, Option=0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=45)
+
+flow GateOpenSeq():
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        run Retry_NetworkConnect()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4521')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow NoticeMultiplay():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4511')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0804')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OdekakeFirstInternet')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4512')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 1:
+        run SNPC_tap_03_InCloudIsland::GoodBye_AfterCancel()
+
+flow OpenSession_Friend():
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=1):
+            case 0:
+                run ChkExistFriend()
+                run SendAppFriendList()
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=false, Type='cCloudIslandFriend')
+            case 1:
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=false, Type='cCloudIslandBestFriend')
+            case 2:
+                run ChkExistFriend()
+                run SendAppFriendList()
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=false, Type='cCloudIslandPasswordFriend')
+            case 3:
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=false, Type='cCloudIslandPasswordBestFriend')
+            case 4:
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=false, Type='cCloudIslandPassword')
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=1):
+            case 0:
+                run ChkExistFriend()
+                run SendAppFriendList()
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=true, Type='cCloudIslandFriend')
+            case 1:
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=true, Type='cCloudIslandBestFriend')
+            case 2:
+                run ChkExistFriend()
+                run SendAppFriendList()
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=true, Type='cCloudIslandPasswordFriend')
+            case 3:
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=true, Type='cCloudIslandPasswordBestFriend')
+            case 4:
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=true, Type='cCloudIslandPassword')
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        run CloudIsland_NetErrorOccur(ErrorType=2)
+    else:
+        run FocusGateOpen(NotSetCameraTalk=false)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4021')
+        if EventFlowSystemActor.SubflowResultChoice5(SetIndex=1) in (2, 3, 4):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4022')
+
+flow OpenSession_Password():
+    run ExplainPassword()
+    if EventFlowSystemActor.NetHasAddressData(Type='cBestFriend') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4015')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run Sub_Event75()
+            case 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+                run OpenSession_Friend()
+            case 2:
+                run Sub_Event70()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4016')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event75()
+        else:
+            run Sub_Event70()
+
+flow Retry_NetworkConnect():
+    EventFlowSystemActor.UIVersionGuideAppear(InType='cNormal', Mount='cOn')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OdekakeFirstInternet') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4006')
+    else:
+        run NoticeMultiplay()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=29)
+    run System_ServerRegistration::UserRegist_CloudIslandSession(WithLogin=true, WithSave=true, Terminate=false)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        run ChkProfileNG()
+        run ChkSwitch2EditionMode()
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+        if EventFlowSystemActor.NetHasAddressData(Type='cBestFriend') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4012')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+                    run OpenSession_Friend()
+                case 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+                    run OpenSession_Friend()
+                case 2:
+                    run OpenSession_Password()
+                case 3:
+                    run Sub_Event54()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4013')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+                    run OpenSession_Friend()
+                case 1:
+                    run OpenSession_Password()
+                case 2:
+                    run Sub_Event54()
+    else:
+        run SNPC_tap::ConnectionMsg_End()
+        run CloudIsland_NetErrorOccur(ErrorType=1)
+
+flow SendAppFriendList():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuFriendList') == 1:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.WaitFrame(WaitFrame=5)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4541')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4541_01')
+        run Demo_Common_PhoneCall::SendingDataWithP_TapHost()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuFriendList')
+        EventFlowSystemActor.UIMenuDeviceAppear(Application='cFriendList', EventType='cInstall')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4542')
+        run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+
+local flow Sub_Event54():
+    EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+    run SNPC_tap_03_InCloudIsland::GoodBye_AfterCancel()
+
+local flow Sub_Event70():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:4017')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=1)
+            run OpenSession_Friend()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+            run OpenSession_Friend()
+        case 2:
+            EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+            run SNPC_tap_03_InCloudIsland::GoodBye_AfterCancel()
+
+local flow Sub_Event75():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+    run OpenSession_Friend()
+

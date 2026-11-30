@@ -1,0 +1,100 @@
+flow Cmn_RndItem():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious8(ChoiceNumber=8, IsSetSpeakerChoiceResult=false):
+        case 0:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2319, RemakePatternIndex=0)
+        case 1:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=3816, RemakePatternIndex=0)
+        case 2:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=4379, RemakePatternIndex=0)
+        case 3:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=3078, RemakePatternIndex=0)
+        case 4:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=144, RemakePatternIndex=0)
+        case 5:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=3346, RemakePatternIndex=0)
+        case 6:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=9619, RemakePatternIndex=0)
+        case 7:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=11943, RemakePatternIndex=0)
+    MainNpc.SetItemName(ID=0, ItemTarget=14, TagType=0)
+
+flow Root():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:AppE_WelcomoMigrants')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:AppE_WelcomeMigrantsToday')
+    MainNpc.SetNpcName(ID=0, NpcNameType=10)
+    switch MainNpc.CheckNpcLook():
+        case 3:
+            MainNpc.SetNpcName(ID=1, NpcNameType=13)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:AppE_WelcomoMigrants_AN')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppE_WelcomoMigrants_Occured') == 0:
+                run WelcomeMigrants_AN2()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AppE_WelcomoMigrants_Occured')
+                run WelcomeMigrants_AN1()
+        case 5:
+            MainNpc.SetNpcName(ID=1, NpcNameType=14)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:AppE_WelcomoMigrants_HA')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppE_WelcomoMigrants_Occured') == 0:
+                run WelcomeMigrants_HA2()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AppE_WelcomoMigrants_Occured')
+                run WelcomeMigrants_HA1()
+        default:
+            return
+
+flow WelcomeMigrants_AN1():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:001')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:003')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:004')
+    run Cmn_RndItem()
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:006_01')
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:006_02')
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:005')
+        MainNpc.NpcMailSend(FileIndex='MAIL_XX_LifeStart', LabelIndex=2, Present='cDeliveryItem', PrimaryItem=false, Route='cFastToday', TagType='cNone')
+
+flow WelcomeMigrants_AN2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:011')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:012')
+    run Cmn_RndItem()
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:014')
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_WelcomeMigrants:013')
+        MainNpc.NpcMailSend(FileIndex='MAIL_XX_LifeStart', LabelIndex=2, Present='cDeliveryItem', PrimaryItem=false, Route='cFastToday', TagType='cNone')
+
+flow WelcomeMigrants_HA1():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:001')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:003')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:004')
+    run Cmn_RndItem()
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:006_01')
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:006_02')
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:005')
+        MainNpc.NpcMailSend(FileIndex='MAIL_XX_LifeStart', LabelIndex=2, Present='cDeliveryItem', PrimaryItem=false, Route='cFastToday', TagType='cNone')
+
+flow WelcomeMigrants_HA2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:011')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:012')
+    run Cmn_RndItem()
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:014')
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_WelcomeMigrants:013')
+        MainNpc.NpcMailSend(FileIndex='MAIL_XX_LifeStart', LabelIndex=2, Present='cDeliveryItem', PrimaryItem=false, Route='cFastToday', TagType='cNone')
+

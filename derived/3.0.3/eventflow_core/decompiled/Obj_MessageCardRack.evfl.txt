@@ -1,0 +1,164 @@
+flow EntryPoint_Cancel():
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:801')
+    EventFlowSystemActor.UIMoneyDisappear()
+
+flow EntryPoint_CancelNega():
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:802')
+    EventFlowSystemActor.UIMoneyDisappear()
+
+flow EntryPoint_ConfirmEndOdekake():
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:053')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:054')
+        run EntryPoint_PreProcedure(ContinueAS=true)
+        EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+        run EntryPoint_PostProcedure()
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:052')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        run StartCardEditing()
+    else:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:055')
+        EventFlowSystemActor.UIMoneyDisappear()
+
+flow EntryPoint_ConfirmGateClose():
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:050')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:051')
+        run EntryPoint_PreProcedure(ContinueAS=true)
+        EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+        run EntryPoint_PostProcedure()
+        EventFlowSystemActor.CloseVillageGate()
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:052')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        run StartCardEditing()
+    else:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:804')
+        EventFlowSystemActor.UIMoneyDisappear()
+
+flow EntryPoint_EditCancel():
+    switch EventFlowSystemActor.UIGetMessageCardEditCancelStatus():
+        case 0:
+            run EntryPoint_EditKeep()
+        case 1:
+            DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:522')
+            if EventFlowSystemActor.HasAttachedPresent() == 0:
+                DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:550')
+                EventFlowSystemActor.ReturnAttachedPresentToBaggage()
+            EventFlowSystemActor.DeleteUnfinishMail()
+            DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:800')
+        case 2:
+            DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:523')
+
+flow EntryPoint_EditKeep():
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:520')
+    run EntryPoint_EditKeepByNoMoney()
+
+flow EntryPoint_EditKeepByNoMoney():
+    if EventFlowSystemActor.HasAttachedPresent() == 0:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:551')
+        EventFlowSystemActor.ReturnAttachedPresentToBaggage()
+    run EntryPoint_SaveToMenu()
+
+flow EntryPoint_PostProcedure():
+    DynamicCast_dod.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    DynamicCast_dod.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    DynamicCast_dod.TurnNeck(IsFast=false, TurnTarget=10)
+
+flow EntryPoint_PreProcedure(ContinueAS: bool):
+    DynamicCast_dod.TurnNeck(IsFast=false, TurnTarget=11)
+    DynamicCast_dod.TurnBody(TurnAngle=-90.0, TurnTarget=12)
+    DynamicCast_dod.NpcWaitTurn(IsWaitSkip=false)
+    DynamicCast_dod.NpcStartAS(ASType='DodProcedure', IsContinueEmot=ContinueAS, IsWaitEnd=false)
+
+flow EntryPoint_SaveToMenu():
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:001')
+    EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:800')
+
+flow EntryPoint_SelectTo():
+    EventFlowSystemActor.CreateChoiceMailDestination(IsNoCancel=false)
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:081')
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            run Obj_MessageCardRack_01_SendVillage::EntryPoint_SendVillage()
+        case 1:
+            run Obj_MessageCardRack_02_SendFuture::EntryPoint_SendFuture()
+        case 2:
+            run Obj_MessageCardRack_03_SendFriend::EntryPoint_SendFriend()
+        case 3, 4:
+            run EntryPoint_CancelNega()
+
+flow EntryPoint_StartTalk():
+    if EventFlowSystemActor.ExistUnfinishMail() == 0:
+        run Obj_MessageCardRack_05_EditingCardResume::Root()
+    else:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:070')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run EntryPoint_SelectTo()
+        else:
+            run EntryPoint_Cancel()
+
+flow EntryPoint_StockFull():
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:290')
+
+flow InDreamSeq():
+    DynamicCast_dod.NpcWaitTalkPrepare()
+    DynamicCast_dod.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:DodDreamTalk') != 0:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:1001')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:DodDreamTalk')
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:1002')
+
+flow MesCardEnable_MovingFirstDay():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        run InDreamSeq()
+    elif EventFlowSystemActor.IsMyVillage() != 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MessageCardRack:090')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OdekakeFirstTalk') != 0:
+        DynamicCast_dod.NpcWaitTalkPrepare()
+        DynamicCast_dod.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:998')
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MessageCardRack:091')
+    elif EventFlowSystemActor.PlayerHouseLevel() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MessageCardRack:010')
+        DynamicCast_dod.NpcWaitTalkPrepare()
+        DynamicCast_dod.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:999_02')
+    else:
+        EventFlowSystemActor.UIMoneyAppear()
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MessageCardRack:010')
+        if EventFlowSystemActor.HasBellCount(Money=200) == 0:
+            DynamicCast_dod.NpcWaitTalkPrepare()
+            DynamicCast_dod.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            if EventFlowSystemActor.NetIsConnected() != 0:
+                run Obj_MessageCardRack_03_SendFriend::EntryPoint_CheckUnlockFriend()
+            elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+                run EntryPoint_ConfirmGateClose()
+            else:
+                run EntryPoint_ConfirmEndOdekake()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MessageCardRack:011')
+            EventFlowSystemActor.UIMoneyDisappear()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:VillageDaysCount', Border=1, FlagCheckType=4) != 0:
+        run MesCardEnable_MovingFirstDay()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandProducedByPlayerMoving') == 0:
+        run MesCardEnable_MovingFirstDay()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MessageCardRack:001')
+
+flow StartCardEditing():
+    run EntryPoint_StartTalk()
+

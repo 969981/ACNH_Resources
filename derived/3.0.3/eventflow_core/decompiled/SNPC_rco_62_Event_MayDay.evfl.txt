@@ -1,0 +1,32 @@
+flow DIYExplain():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_62_Event_MayDay:016')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RecommendDIYtrialMayDay')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CompleteEventMayDay') == 1:
+            run Sub_grp_Event1()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RecommendDIYtrialMayDay') == 1:
+            run Sub_grp_Event1()
+
+local flow Sub_grp_Event1():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetMayDayTicket') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UseMayDayTicket') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_62_Event_MayDay:008')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_62_Event_MayDay:009')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_62_Event_MayDay:009_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ClearMayDayTour') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_62_Event_MayDay:010')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_62_Event_MayDay:011')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CompleteEventMayDay')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodHeardAboutMayDayTravelTicket') == 0:
+            switch EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoHeardAboutMayDayTravelTicket'):
+                default:
+                    return
+

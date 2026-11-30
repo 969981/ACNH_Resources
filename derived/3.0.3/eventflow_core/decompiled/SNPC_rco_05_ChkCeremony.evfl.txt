@@ -1,0 +1,321 @@
+flow Bridge():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=7)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_07')
+    run Rco_Ceremony_CmnSel()
+
+flow CampSite():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=7)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_06')
+    run Rco_Ceremony_CmnSel()
+
+flow ChkCeremonyBridge():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyBridge') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CeremonyBuildBridge') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=9)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLandTemp:CountEnableCeremony', AddNum=1)
+
+flow ChkCeremonyCampsite():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyCampSite') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') == 0) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cCampSite', Days=8) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=10)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLandTemp:CountEnableCeremony', AddNum=1)
+
+flow ChkCeremonyHotel():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyHotel') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelOpend') == 0) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cHotelOpen', Days=8) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=16)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLandTemp:CountEnableCeremony', AddNum=1)
+
+flow ChkCeremonyMarket():
+    switch EventFlowSystemActor.ShopLevel():
+        case 1:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyMarket1') == 1) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMarket1', Days=8) == 0):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=13)
+                run Sub_Event100()
+        case 2:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyMarket2') == 1) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMarket2', Days=8) == 0):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=13)
+                run Sub_Event100()
+        default:
+            return
+
+flow ChkCeremonyMuseum():
+    if EventFlowSystemActor.MuseumLevel() in (3, 0, 1, 2):
+        switch EventFlowSystemActor.MuseumLevel():
+            case 1:
+                if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:MuseumConstruction2', Border=1, FlagCheckType=3) == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyMuseum') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2Built') == 0) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMuseum', Days=8) == 0):
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+                    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLandTemp:CountEnableCeremony', AddNum=1)
+            case 2:
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumCafeConstruction_2_ConstructionDay') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyMuseum2') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum3Built') == 0) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMuseum2', Days=8) == 0):
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+                    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLandTemp:CountEnableCeremony', AddNum=1)
+            default:
+                return
+    else:
+        run ChkCeremonyMuseum3()
+
+flow ChkCeremonyMuseum3():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyMuseum3') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumCafeConstruction_4_Opened') == 0) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMuseum3', Days=8) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=12)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLandTemp:CountEnableCeremony', AddNum=1)
+
+flow ChkCeremonyOffice():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HerdCeremonyOffice') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:BuiltTownOffice') == 0) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cOffice', Days=8) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLandTemp:CountEnableCeremony', AddNum=1)
+
+flow ChkCeremonySlope():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonySlope') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CeremonyBuildSlope') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=8)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLandTemp:CountEnableCeremony', AddNum=1)
+
+flow ChkCeremonyTailor():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyTailor') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TailorBuilt') == 0) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cTailor', Days=8) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=11)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLandTemp:CountEnableCeremony', AddNum=1)
+
+flow Hotel():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=8, SetIndex=7)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_10')
+    run Rco_Ceremony_CmnSel()
+
+flow Market1():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=7)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_02')
+    run Rco_Ceremony_CmnSel()
+
+flow Market2():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=7)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_03')
+    run Rco_Ceremony_CmnSel()
+
+flow Museum():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=7)
+    run Event158()
+
+flow Museum2():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=7)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltSkippedMuseum1') == 0:
+entrypoint Event158:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_04')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_09')
+    run Rco_Ceremony_CmnSel()
+
+flow Museum3():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=7)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_09')
+    run Rco_Ceremony_CmnSel()
+
+flow Office():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=7)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_01')
+    run Rco_Ceremony_CmnSel()
+
+flow Over5_NoOffice():
+    MainNpc.SetCeremonyChoice()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:111')
+    switch EventFlowSystemActor.SelectCeremony():
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=7)
+            run Rco_Ceremony_Attend()
+        case 1:
+            switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=13):
+                case 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=7)
+                    run Rco_Ceremony_Attend()
+                case 2:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=7)
+                    run Rco_Ceremony_Attend()
+                default:
+                    return
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=7)
+            run Rco_Ceremony_Attend()
+        case 3:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=7)
+            run Rco_Ceremony_Attend()
+        case 4:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=7)
+            run Rco_Ceremony_Attend()
+        case 5:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=7)
+            run Rco_Ceremony_Attend()
+        case 6:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=7)
+            run Rco_Ceremony_Attend()
+        case 7:
+            run Rco_Ceremony_Multi_Cancel()
+        case 8:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=8, SetIndex=7)
+            run Rco_Ceremony_Attend()
+
+flow RcoAttendCeremony():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:101')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLandTemp:CountEnableCeremony', Border=6, FlagCheckType=3) != 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLandTemp:CountEnableCeremony', Border=2, FlagCheckType=3) == 0:
+            run Over5_NoOffice()
+        elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=16) != 0:
+            run Hotel()
+        elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=14) == 0:
+            switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=13):
+                case 0:
+                    if EventFlowSystemActor.SubflowResultChoice4(SetIndex=12) in (0, 1, 2):
+                        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=12):
+                            case 0:
+                                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=11) != 0:
+                                    run Tailor()
+                                elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=10) != 0:
+                                    run CampSite()
+                                elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=9) == 0:
+                                    run Slope()
+                                else:
+                                    run Bridge()
+                            case 1:
+                                run Museum()
+                            case 2:
+                                run Museum2()
+                    else:
+                        run Museum3()
+                case 1:
+                    run Market1()
+                case 2:
+                    run Market2()
+        else:
+            run Office()
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=16) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:112')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=7)
+                run Rco_Ceremony_Attend()
+            case 1:
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=9) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:114')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:113')
+                switch EventFlowSystemActor.GeneralTalkChoice6():
+                    case 0:
+                        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=13):
+                            case 1:
+                                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=7)
+                                run Rco_Ceremony_Attend()
+                            case 2:
+                                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=7)
+                                run Rco_Ceremony_Attend()
+                            default:
+                                return
+                    case 1:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=7)
+                        run Rco_Ceremony_Attend()
+                    case 2:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=7)
+                        run Rco_Ceremony_Attend()
+                    case 3:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=7)
+                        run Rco_Ceremony_Attend()
+                    case 4:
+                        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=9) == 0:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=7)
+                            run Rco_Ceremony_Attend()
+                        else:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=7)
+                            run Rco_Ceremony_Attend()
+                    case 5:
+                        run Rco_Ceremony_Multi_Cancel()
+            case 2:
+                run Rco_Ceremony_Multi_Cancel()
+    else:
+        run Over5_NoOffice()
+
+flow Rco_Ceremony_Attend():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:202')
+    if EventFlowSystemActor.SubflowResultChoice9(SetIndex=7) in (0, 1, 2, 3, 4, 5, 6, 7):
+        switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=7):
+            case 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HerdCeremonyOffice')
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonyOffice')
+            case 1:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeldCeremonyMarket1')
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonyMarket')
+            case 2:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeldCeremonyMarket2')
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonyMarket')
+            case 3:
+                if EventFlowSystemActor.SubflowResultChoice4(SetIndex=12) in (0, 1, 2):
+                    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=12):
+                        case 1:
+                            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeldCeremonyMuseum')
+                            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonyMuseum')
+                        case 2:
+                            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeldCeremonyMuseum2')
+                            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonyMuseum')
+                        default:
+                            return
+                else:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeldCeremonyMuseum3')
+                    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonyMuseum')
+            case 4:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeldCeremonyTailor')
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonyTailor')
+            case 5:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeldCeremonyCampSite')
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonyCampSite')
+            case 6:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeldCeremonyBridge')
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonyBridge')
+            case 7:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeldCeremonySlope')
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonySlope')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeldCeremonyHotel')
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldCeremonyHotel')
+
+flow Rco_Ceremony_CmnSel():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Rco_Ceremony_Attend()
+    else:
+        if (EventFlowSystemActor.SubflowResultChoice9(SetIndex=7) in (0, 1, 2, 3, 4, 5, 6, 7)) and (EventFlowSystemActor.SubflowResultChoice8(SetIndex=7) not in (0, 1, 2, 3, 4, 5)):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:203_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:203_01')
+        if EventFlowSystemActor.OfficeLevel() == 2:
+            run SNPC_rco_00_Common::Rco_Office_CmnSelAgain()
+
+flow Rco_Ceremony_Multi_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:203_03')
+    if EventFlowSystemActor.OfficeLevel() == 2:
+        run SNPC_rco_00_Common::Rco_Office_CmnSelAgain()
+
+flow Root():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:CountEnableCeremony', SetNum=0)
+    run ChkCeremonyOffice()
+    run ChkCeremonyHotel()
+    run ChkCeremonyMarket()
+    run ChkCeremonyMuseum()
+    run ChkCeremonyTailor()
+    run ChkCeremonyCampsite()
+    run ChkCeremonyBridge()
+    run ChkCeremonySlope()
+
+flow Slope():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=7)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_08')
+    run Rco_Ceremony_CmnSel()
+
+local flow Sub_Event100():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLandTemp:CountEnableCeremony', AddNum=1)
+
+flow Tailor():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=7)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_08_Ceremony:102_05')
+    run Rco_Ceremony_CmnSel()
+

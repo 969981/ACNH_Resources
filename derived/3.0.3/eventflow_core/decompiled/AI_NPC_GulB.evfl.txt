@@ -1,0 +1,39 @@
+flow CallWithMegaphone():
+    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_gulB', EntryName='MegaphoneWakeUp')
+
+flow Hit():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHit', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_gulB')
+
+flow Init():
+    run AI_NPC_Gul::InitCommon()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') == 0:
+        run AI_NPC_Gul::InitWakeup()
+    else:
+        run AI_NPC_Gul::InitSleep()
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnyInvisible') == 0:
+            run Sub_Event7()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') == 0:
+                run AI_NPC_Gul::SetStateWakeup(EntryName='Root', FlowName='SNPC_gulB')
+            else:
+                run AI_NPC_Gul::SetStateSleep(EntryName='Root', FlowName='SNPC_gulB')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') == 0:
+        if MainNpc.CanMoveUnit(IsCheckCliffLevel=false, IsExpandArea=true) == 0:
+            run AI_NPC_Gul::SetStateWakeup(EntryName='Root', FlowName='SNPC_gulB')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:JohnnyInvisible')
+        else:
+            run Sub_Event7()
+    else:
+        if MainNpc.CanMoveUnit(IsCheckCliffLevel=false, IsExpandArea=false) == 0:
+            run AI_NPC_Gul::SetStateSleep(EntryName='Root', FlowName='SNPC_gulB')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:JohnnyInvisible')
+        else:
+            run Sub_Event7()
+
+local flow Sub_Event7():
+    MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:JohnnyInvisible')
+

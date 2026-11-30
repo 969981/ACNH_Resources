@@ -1,0 +1,156 @@
+flow ChkCompReport():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundDiveFish') == 1) and (EventFlowSystemActor.MuseumComplete() == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlExplainDiveFishAfterComp') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlExplainDiveFishAfterComp')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:FutaExplanationDonationComp')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlPaintingDiveFish')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:001')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkDiveFishNoticeAtToday1stTalk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundDiveFish') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlShowDiveFishReport') == 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:301')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowDiveFishReport')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow DonateDiveFish(MultiComplete: bool = false, CompleteRoomType: int = 0):
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:201')
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemKind', IsSingleSelect=false, ItemFilterType='', ItemKindType='DiveFish', ItemUniqueID=65534, Mode='')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:OwlFoundDiveFish')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowDiveFishReport')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:FutaExplanationDonationComp')
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        MainNpc.NpcDelivery(Command=0, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:120')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:205')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:206')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:131')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:132')
+                MainNpc.OwlOpenItemMessage()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:133')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:113')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:134')
+            MainNpc.NpcDelivery(Command=3, Option='"Default"')
+            MainNpc.OwlDonationDone(EntryVariableKeyBool_MultiComplete='MultiComplete', EntryVariableKeyInt_CompleteRoomType='CompleteRoomType')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:207')
+            MainNpc.NpcDelivery(Command=10, Option='"Default"')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:204')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:202')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundDiveFish') != 0:
+        switch EventFlowSystemActor.MuseumLevel():
+            case 1:
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlWantsPainting') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumGrowupEnable2') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlPaintingQuestExplain') == 0):
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlPaintingDiveFish') == 0:
+                        run Select4_DiveFish()
+                else:
+                    run Select5_DiveFish()
+            case 2:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlPaintingDiveFish') == 0:
+                    run Select5_DiveFish()
+            case 4:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:OwlFoundDiveFish')
+                run SNPC_owl_22_Museum_RenualQuest::Root()
+            default:
+                return
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlShowDiveFishReport') == 0:
+        switch EventFlowSystemActor.MuseumLevel():
+            case 0:
+                run SNPC_owl_10_Tent::OwlTentDefaultChoice()
+            case 1, 2, 4:
+                run SNPC_owl_22_Museum_RenualQuest::Root()
+            default:
+                return
+    else:
+        run TodayTalk1st()
+
+flow Select4_DiveFish():
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='DiveFish') != 0:
+        if (EventFlowSystemActor.HasKindItem(CheckItemKindType='cFilter', ItemFilterType='OwlDonation1_5', ItemKindType='Picture') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum3Built') != 0):
+            run SNPC_owl_22_Museum_RenualQuest::Select5_Painting()
+        else:
+            run SNPC_owl_00_Common::owlNoFishArt()
+    elif (EventFlowSystemActor.HasKindItem(CheckItemKindType='cFilter', ItemFilterType='OwlDonation1_5', ItemKindType='Picture') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum3Built') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:103')
+        switch EventFlowSystemActor.GeneralTalkChoice6():
+            case 0:
+                run DonateDiveFish()
+            case 1:
+                run SNPC_owl_22_Museum_RenualQuest::DonatePainting()
+            case 2:
+                run SNPC_owl_01_Museum_Donation::Root()
+            case 3:
+                run SNPC_owl_02_Museum_Judgment::Root()
+            case 4:
+                run SNPC_owl_03_Museum_Commentary::Root()
+            case 5:
+                run SNPC_owl_00_Common::End()
+    else:
+        run Select5_DiveFish()
+
+flow Select4_DiveFish_Again():
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='DiveFish') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:104')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run DonateDiveFish()
+            case 1:
+                run SNPC_owl_01_Museum_Donation::Root()
+            case 2:
+                run SNPC_owl_02_Museum_Judgment::Root()
+            case 3:
+                run SNPC_owl_00_Common::End()
+    else:
+        run SNPC_owl_00_Common::Select3_Again()
+
+flow Select5_DiveFish():
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='DiveFish') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:101')
+        switch EventFlowSystemActor.GeneralTalkChoice5():
+            case 0:
+                run DonateDiveFish()
+            case 1:
+                run SNPC_owl_01_Museum_Donation::Root()
+            case 2:
+                run SNPC_owl_02_Museum_Judgment::Root()
+            case 3:
+                run SNPC_owl_03_Museum_Commentary::Root()
+            case 4:
+                run SNPC_owl_00_Common::End()
+    else:
+        run SNPC_owl_22_Museum_RenualQuest::Root()
+
+flow Select5_DiveFish_Again():
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        run SNPC_owl::NoTopic()
+    elif EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='DiveFish') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:102')
+        switch EventFlowSystemActor.GeneralTalkChoice5():
+            case 0:
+                run DonateDiveFish()
+            case 1:
+                run SNPC_owl_01_Museum_Donation::Root()
+            case 2:
+                run SNPC_owl_02_Museum_Judgment::Root()
+            case 3:
+                run SNPC_owl_03_Museum_Commentary::Root()
+            case 4:
+                run SNPC_owl_00_Common::End()
+    else:
+        run SNPC_owl_00_Common::Painting_Again()
+
+flow SkipDIveFishNotice_Comp():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundDiveFish') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlShowDiveFishReport') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowDiveFishReport')
+
+flow TodayTalk1st():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_23_Museum_DiveFish:301')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowDiveFishReport')
+

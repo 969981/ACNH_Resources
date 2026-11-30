@@ -1,0 +1,61 @@
+flow EasterNpc_GetEgg():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:EasterNnpcRecipeCount', Border=1, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12513, RemakePatternIndex=0, SetNum=5)
+    else:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12514, RemakePatternIndex=0, SetNum=5)
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Easter:013')
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.MessageSuspend()
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Easter:014')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:EasterNnpcRecipeCount', AddNum=1)
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterGetRecipeFlag')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Easter:015')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterCannotGetNnpcRecipeFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EasterCannotGetNnpcRecipeFlag')
+
+flow GetEasterRecipe1():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=12445)
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Easter:002')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:EasterNnpcRecipeCount', AddNum=1)
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterGetRecipeFlag')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Easter:003')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterCannotGetNnpcRecipeFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EasterCannotGetNnpcRecipeFlag')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterCannotGetNnpcIsRecipeFlag')
+
+flow GetEasterRecipe2():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=12447)
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Easter:011')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:EasterNnpcRecipeCount', AddNum=1)
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterGetRecipeFlag')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Easter:012')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterCannotGetNnpcRecipeFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EasterCannotGetNnpcRecipeFlag')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterCannotGetNnpcIsRecipeFlag')
+
+flow Root():
+    MainNpc.SetEasterApproachVillagerIndex(ApproachType=0)
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:EasterNnpcRecipeCount', Border=1, FlagCheckType=3) == 0:
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12447, UnlockType='') == 0:
+            run EasterNpc_GetEgg()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Easter:010')
+            run GetEasterRecipe2()
+    elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12445, UnlockType='') == 0:
+        run EasterNpc_GetEgg()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Easter:001')
+        run GetEasterRecipe1()
+

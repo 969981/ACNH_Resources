@@ -1,0 +1,77 @@
+flow Explanation():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HighAndLowPlayed')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:017')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='NpcHoldout')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.SystemDecideHighAndLowCard(Initialize=true)
+    EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cGameStart')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:003')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:014')
+entrypoint Event4:
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='NpcShuffle')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='NpcHoldout')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cNextCardIn')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:100')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.SystemJudgeHighAndLowResult(Select='cLarger')
+    else:
+        MainNpc.SystemJudgeHighAndLowResult(Select='cSmaller')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:101')
+    EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cNextCardOpen')
+    if MainNpc.SystemIsHighAndLowPlayerWin() == 0:
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Success_Level1', FadeHandleId=-1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:112')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+        MainNpc.RegistToReleaseItemList(Route=4)
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=65534) == 0:
+            EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cGameEnd')
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:120')
+            MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSetTmpTool')
+            MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+        else:
+            EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cGameEnd')
+            MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_Game', LabelIndexBegin=1, LabelIndexEnd=3, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:103')
+            MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSetTmpTool')
+    else:
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Fail', FadeHandleId=-1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:104')
+        EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cGameEnd')
+        switch MainNpc.SystemCheckHighAndLow1stCard():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:115')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:106')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:107')
+        MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSetTmpTool')
+
+flow NoExplanation():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:016')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:018')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='NpcHoldout')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.SystemDecideHighAndLowCard(Initialize=true)
+    EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cGameStart')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:009')
+    run Event4()
+
+flow Root():
+    MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=1)
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:001')
+    MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cStoreTmpTool')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HighAndLowPlayed') == 0:
+        run NoExplanation()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Game/BO_Game_HighLow:005')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Explanation()
+        else:
+            run NoExplanation()
+
