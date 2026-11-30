@@ -187,3 +187,20 @@ Mode3 完成回调真实入口 RVA 25EEA60（之前 25EE9A4 实为 RET）：先 
 VisitorArrive 分支先取 owner+10；NULL 跳本地 action 完成尾部，非NULL设 W10=0 后进入共享 C87FD4：machine+476<2 则完成；否则比较 U32(+3D8) 与 U32(+3D4)-1，相等时保留 W10=0（继续等待），不等时 W10=1（完成）。不能把 action 完成理解成远方岛屿已抵达，更不能把不等直接视为成功。此处是该机器码逻辑的静态归纳，角色/异常路径仍需实机对照。
 
 Mode3 +511: 全 text scalar overlap 7115（store 750），直接 B/BL 3116（notify helper 3111、backend construct 3、request prepare 2），不是已证 manager 的访问总数。实际在 RVA 25EE994 找到 gate 写1，完整短函数入口 25EE978：保存 X0 到 X19，25EE988 BL 2603290，25EE98C MOV W8,#1，25EE990 AND W0,W0,#1，25EE994 STRB W8,[X19,#511]，25EE9A0 RET。无条件写1并返回构造函数低位，故 gate 表示构造调用已返回，而非成功位。25EE494 STRH WZR,[X19,#510] 同时初始化 flag510/511；25EE9E0 和25EEA94 分别清 gate。完成回调按 request mask 置 bit2 并清 request/gate；构造失败也可能到 gate=1，因此 bit2 不独立证明成功，选择器仍需 bit1。尚无完整异步任务调度器及实机时序，且扫描不覆盖计算地址、间接及原子/SIMD写入。runtime_verified=false、production_eligible=false。
+
+## 第六阶段：FlowRecord 122条与原生调度器 ABI
+
+新增解析器 [6d9004d](https://github.com/969981/ACNH_Resources/commit/6d9004dbcaa4700f3b6b0b6f6c8283baee5714ff)，[Run 46440954564](https://github.com/969981/ACNH_Resources/actions/runs/46440954564) success；artifact 15390280075 实际下载 1317802 bytes，独立复算 SHA256 5fa96ee0f8750b2890c8ef8120035e2aae03c9348d3310e92b8bafd9768dac3a 与 GitHub digest 一致。解析 arrival_flow_records.json，六表122条记录、244个代码描述符、104个独立方法、52种回调对；244个第二字均为0。三套 Alt 表均不含 Set4/Poll4。表名为研究标签，不代表官方角色或业务名称。
+
+|表|首RVA|数量|Set4/Poll4索引|
+|---|---|---:|---|
+|A|49559C8|22|15|
+|A-alt|4955C88|17|无|
+|B|4955F48|27|20|
+|B-alt|49562A8|19|无|
+|C|4956548|23|16|
+|C-alt|4956828|14|无|
+
+原始调度器：A RVA 1C453F4，B poll RVA 1C45F04、next entry RVA 1C45F6C，C poll RVA 1C46A90、next entry RVA 1C46B00，另有 short flow RVA 1C437EC。A 路径 RVA 1C45420..44：LDRSW index; table+index*32; LDR X9,[X19,#3C0]; LDP X8,X10,[record,#10]; ADD X0,X9,X10,ASR#1; TBZ W10,#0; bit0非零则 LDR vptr,[X0] / LDR X8,[vptr,X8]; BLR X8。由此确认第二字高位为有符号 this adjustment（右移1），bit0 选择间接虚表路径；第一字为直接函数地址或虚表偏移。此为 ARM64 成员回调描述符 ABI 形状，不声称官方类型名。重要：receiver 来自 +3C0，而非直接使用持有 +3C8/+3D8 的 X19；Set4 的 receiver+3D0 与 EventFlow 所取 OnlineOwner+10 session+3D0 是否同一地址仍需证明。
+
+Poll 返回0：留在当前记录；返回1：index++，小于 count 时清 +3D0/+3DE，再取下一记录的第一描述符执行；达到 count 走结束分支。其他非零：清表与index，单独处理返回2（B路径转状态0x26）；不把2命名为全局错误码。+3DC 每次更新加1，+3DE 非空表轮询时加1并在推进下一记录时清零，暂称更新计数/当前记录轮询计数，非真实时间。A poll call 1C45444 / next entry tail BR 1C454B4；C 同类；B 为 BLR 后继续尾部。正常三表抵达回调下一条均为 1C557C4/1C557D0，后续剩余记录均为6条（包含紧邻一条，不能当作完成点），即 22-15-1、27-20-1、23-16-1。Alt 分支不含该回调，不能将缺失等同异常。后续须核对 +3C0 对象发布及与 OnlineOwner+10 的同一性、104个方法业务分类、表终结转换及控制权恢复。保持 runtime_verified=false、production_eligible=false。
