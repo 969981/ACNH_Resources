@@ -173,3 +173,17 @@ Mode3 完成回调真实入口 RVA 25EEA60（之前 25EE9A4 实为 RET）：先 
 末端恰为同一选择路径的另一表首，支持边界。另一路 +AA0==3 分别选择 4955C88/17、49562A8/19、4956828/14；首组分支 RVA 1C45270..1C45288。3组表角色及32B record第二字的精确 ABI 尚未证实。Set4 与 Poll4 分别占 record+0/+10，两个调整字段为0；不把它们视为任意可调用的游戏接口。+3D8 的完整更新语义与间接调用 receiver 仍需验证。
 
 [Run 46439615787](https://github.com/969981/ACNH_Resources/actions/runs/46439615787) failed：新增代码局部 raw 字节变量覆盖 decode 返回的 raw 读取函数，ptr(q)→matched→raw(a,n) 触发 TypeError。修复 [de6b070](https://github.com/969981/ACNH_Resources/commit/de6b070689b365fca74730dbb745d00e53e3c753)，改用 pair_bytes，并保留原始严格字符串/表/重定位门禁；新增 +511 重叠整数 scalar load/store、manager callback B/BL 与重定位候选扫描，输出 mode3_completion_gate.json。完成回调前8字节认证；排除间接及派生地址的覆盖限制明确。新 [Run 46440292061](https://github.com/969981/ACNH_Resources/actions/runs/46440292061) 尚待回读。+511 真正置位者未确认，实机及生产逻辑不变。
+
+### 第五阶段专项 CI 回读：Kind 6/6 与完成门禁生产者
+[Run 46440292061](https://github.com/969981/ACNH_Resources/actions/runs/46440292061) completed/success，job 141923180343，artifact 15388699087 实际下载并复算 SHA256 28e5568f59d418bb10fe54a3f0f301acd11ac047b04c844cdf5aba3b37766e67，与 GitHub digest 一致。ZIP 含12份JSON。Kind 跳表原始 00 20 37 3E 48 52，六字符串与三个32B回调对均通过。
+|Kind|index|目标 RVA|
+|---|---:|---|
+|cStartSave|0|C87E58|
+|cEndSave|1|C87ED8|
+|cVisitorArrive|2|C87F34|
+|cEnterDream|3|C87F50|
+|cExitDream|4|C87F78|
+|cStartGym|5|C87FA0|
+VisitorArrive 分支先取 owner+10；NULL 跳本地 action 完成尾部，非NULL设 W10=0 后进入共享 C87FD4：machine+476<2 则完成；否则比较 U32(+3D8) 与 U32(+3D4)-1，相等时保留 W10=0（继续等待），不等时 W10=1（完成）。不能把 action 完成理解成远方岛屿已抵达，更不能把不等直接视为成功。此处是该机器码逻辑的静态归纳，角色/异常路径仍需实机对照。
+
+Mode3 +511: 全 text scalar overlap 7115（store 750），直接 B/BL 3116（notify helper 3111、backend construct 3、request prepare 2），不是已证 manager 的访问总数。实际在 RVA 25EE994 找到 gate 写1，完整短函数入口 25EE978：保存 X0 到 X19，25EE988 BL 2603290，25EE98C MOV W8,#1，25EE990 AND W0,W0,#1，25EE994 STRB W8,[X19,#511]，25EE9A0 RET。无条件写1并返回构造函数低位，故 gate 表示构造调用已返回，而非成功位。25EE494 STRH WZR,[X19,#510] 同时初始化 flag510/511；25EE9E0 和25EEA94 分别清 gate。完成回调按 request mask 置 bit2 并清 request/gate；构造失败也可能到 gate=1，因此 bit2 不独立证明成功，选择器仍需 bit1。尚无完整异步任务调度器及实机时序，且扫描不覆盖计算地址、间接及原子/SIMD写入。runtime_verified=false、production_eligible=false。
