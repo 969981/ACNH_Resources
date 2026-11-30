@@ -1,0 +1,35 @@
+name: ACNH 3.0.3 Parasol native model evidence
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_parasol_model_evidence.py'
+      - '.github/workflows/acnh303-parasol-model-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/1/Model/FtrWherearenParasol.Nin_NX_NVN.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Model/FtrWherearenParasolReBody0.Nin_NX_NVN.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Model/FtrWherearenParasolReBody1.Nin_NX_NVN.zs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install zstandard==0.23.0
+      - run: python Scripts/acnh303_parasol_model_evidence.py --root . --out artifacts/parasol-native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-parasol-native-model-evidence-v1
+          path: artifacts/parasol-native/
+          if-no-files-found: error
