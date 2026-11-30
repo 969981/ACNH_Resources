@@ -1,0 +1,39 @@
+name: ACNH 3.0.3 ItemResourceCore V1.1 field recovery
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_itemparam_field_recovery.py'
+      - 'Research/ItemMetadataReadable/ItemParam.field_dictionary_v11.*'
+      - '.github/workflows/acnh303-itemparam-field-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /Research/ItemMetadataReadable/ItemParam.field_dictionary_v11.json
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python -m py_compile Scripts/acnh303_itemparam_field_recovery.py
+      - run: python Scripts/acnh303_itemparam_field_recovery.py --root . --out artifacts/itemparam-v11
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-itemparam-v11-${{ github.run_id }}
+          path: artifacts/itemparam-v11/
+          if-no-files-found: warn
