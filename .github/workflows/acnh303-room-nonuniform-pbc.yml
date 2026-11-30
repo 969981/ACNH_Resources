@@ -1,0 +1,40 @@
+name: ACNH Room Nonuniform PBC Audit
+on:
+  push:
+    branches: [adb-category-core-v1]
+    paths:
+      - Scripts/acnh303_room_nonuniform_pbc.py
+      - .github/workflows/acnh303-room-nonuniform-pbc.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r Scripts/requirements-media.txt
+      - name: Select exact support and structure PBC files
+        run: |
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/15320119493/zip" > "$RUNNER_TEMP/evidence.zip"
+          python Scripts/acnh303_room_nonuniform_pbc.py select --archive "$RUNNER_TEMP/evidence.zip" --out "$RUNNER_TEMP/plan"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/plan/sources.sparse"
+      - name: Inspect nonuniform original grid records
+        run: python Scripts/acnh303_room_nonuniform_pbc.py run --archive "$RUNNER_TEMP/evidence.zip" --plan "$RUNNER_TEMP/plan" --out "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-nonuniform-pbc-audit
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
