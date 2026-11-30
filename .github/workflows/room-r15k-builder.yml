@@ -1,0 +1,71 @@
+name: R15K native room candidate rebuild
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r15j_builder.py'
+      - 'Scripts/room_r15k_render.py'
+      - '.github/workflows/room-r15k-builder.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rooms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==12.3.0 trimesh scipy numba
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15e-pilot-assets
+          run-id: 46359881455
+          github-token: ${{ github.token }}
+          path: artifacts/r15g-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15h-texture-core
+          run-id: 46361546766
+          github-token: ${{ github.token }}
+          path: artifacts/r15h-textures
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15i-color-furniture
+          run-id: 46362258546
+          github-token: ${{ github.token }}
+          path: artifacts/r15i-color-ci-input
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15d-transform-core
+          run-id: 46358958437
+          github-token: ${{ github.token }}
+          path: artifacts/r15d-transform
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14t-placement-core
+          run-id: 46346846007
+          github-token: ${{ github.token }}
+          path: artifacts/r15d-inputs
+      - run: |
+          cd artifacts
+          sha256sum r15g-assets/asset_evidence.json r15g-assets/pilot_rooms.json r15d-inputs/FurniturePlacementCore.v1.json r15d-transform/pilot_transforms.json
+          printf '%s\n' \
+            '60cde00c31d16dd4dc34008b575dfa16dc4139aa6e3f067dee4fceebe0c72d5b  r15g-assets/asset_evidence.json' \
+            'd37583c54a9348b07085df50a832189befebdff298b245118f43f80658bb480f  r15g-assets/pilot_rooms.json' \
+            '9c1a700e981451173c5c882f04ae51eebf68234058b0f2e7cd35125e8394a2b2  r15d-inputs/FurniturePlacementCore.v1.json' \
+            '47c0cd4abb98f27134b2a80512671292a363596f20c97fed76b9ba81be04ad6d  r15d-transform/pilot_transforms.json' | sha256sum -c -
+      - run: python Scripts/room_r15j_builder.py --base artifacts --out artifacts/rooms
+      - run: python Scripts/room_r15k_render.py --inputs artifacts/rooms --out artifacts/renders --size 960
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r15k-candidates-and-renders
+          path: |
+            artifacts/rooms/
+            artifacts/renders/
+          if-no-files-found: error
