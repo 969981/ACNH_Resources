@@ -356,6 +356,16 @@ def decode_selected_float(p,w):
         row.update(mnemonic="fmul32i",operands=[a,{"kind":"float_immediate","bits":f"{bits:08x}",
                    "value":value if value==value and abs(value)!=float("inf") else None}],
                    saturate=bool(w&(1<<55)),flush_mode_raw=(w>>53)&3)
+    elif w&0xfef8000000000000 in (0x3858000000000000,0x3860000000000000):
+        bits=(((w>>20)&0x7ffff)|(((w>>56)&1)<<19))<<12
+        value=struct.unpack("<f",struct.pack("<I",bits))[0]
+        is_minmax=w&0xfef8000000000000==0x3860000000000000
+        row.update(mnemonic="fmnmx_imm20" if is_minmax else "fadd_imm20",
+                   operands=[a,{"kind":"float_immediate","bits":f"{bits:08x}",
+                   "value":value if value==value and abs(value)!=float("inf") else None}],
+                   negate_a=bool(w&(1<<48)),absolute_a=bool(w&(1<<46)),
+                   negate_b=bool(w&(1<<45)),absolute_b=bool(w&(1<<49)),flush_to_zero=bool(w&(1<<44)))
+        if is_minmax:row["selector_predicate_raw"]=(w>>39)&15
     elif k in (0x5c60000000000000,0x4c60000000000000):
         row.update(mnemonic="fmnmx",operands=[a,b if k==0x5c60000000000000 else cb],
                    negate_a=bool(w&(1<<48)),absolute_a=bool(w&(1<<46)),
@@ -483,6 +493,30 @@ def local_register_interference(data,info,program):
                     "guard_raw":(w>>16)&15,"indexed":bool(w&(1<<38)),
                     "attribute_raw_fields":{"bits20_27":(w>>20)&255,"bits28_37":(w>>28)&1023,
                                             "bits39_46":(w>>39)&255}}
+        # Pinned gm107.c: classify destination width even when full arithmetic
+        # semantics are not yet needed. A b64 constant load writes two registers.
+        if w&0xfff8000000000000==0xef90000000000000:
+            size=(w>>48)&7;dst=w&255
+            if size<=5:
+                return {"offset":p,"kind":"constant_load","width_raw":size,
+                        "writes":[v for v in range(dst,dst+(2 if size==5 else 1)) if v<255]}
+        scalar_specs=((0x3820000000000000,0xfef8000000000000,"imnmx_imm"),
+                      (0x5c20000000000000,0xfff8000000000000,"imnmx"),
+                      (0x3848000000000000,0xfef8000000000000,"shl_imm"),
+                      (0x3828000000000000,0xfef8000000000000,"shr_imm"),
+                      (0x5c98000000000000,0xfff8000000000000,"mov_reg"),
+                      (0x1c00000000000000,0xfe80000000000000,"iadd32i"),
+                      (0x5800000000000000,0xff00000000000000,"fset"))
+        for value,mask,name in scalar_specs:
+            if w&mask==value:
+                return {"offset":p,"kind":name,"writes":[w&255] if w&255!=255 else [],
+                        "guard_raw":(w>>16)&15}
+        if w&0xfff0000000000000==0x5b60000000000000 or w&0xfef0000000000000==0x3660000000000000:
+            return {"offset":p,"kind":"isetp","writes":[]}
+        if w&0xfff8000000000000==0xf0f8000000000000:
+            return {"offset":p,"kind":"sync","writes":[],"control_flow":True}
+        if w&0xfff0000000000020==0xe240000000000000:
+            return {"offset":p,"kind":"bra","writes":[],"control_flow":True}
         if w&0xfff8000000000000==0xf0f0000000000000:
             return {"offset":p,"kind":"depbar","writes":[]}
         if (w&0xfff0000000000000 in (0x5bb0000000000000,0x4bb0000000000000) or
@@ -497,6 +531,7 @@ def local_register_interference(data,info,program):
                 "decoded_interfering_writes":writes,"unknown_instructions":unknown,
                 "low_byte_matches_in_unknown":[x for x in unknown if x["low_byte"]==reg],
                 "no_intervening_write_proved":not writes and not unknown,
+                "control_flow_instructions":[x for x in rows if x.get("control_flow")],
                 "instruction_count":len(rows)}
     # Each source component must remain stable from its square through output.
     spans={1312:((808,856,2),(856,888,2),(888,904,2),(904,936,2),(904,944,2),(904,968,2),
@@ -555,6 +590,30 @@ def local_register_interference(data,info,program):
         result["r30_prelog_decoded_writers"]=prewriters[-12:]
         result["r30_prelog_unknown_lowbyte_candidates"]=[x for x in prelog if x["kind"]=="unknown" and x["low_byte"]==30][-12:]
         if prewriters:result["r30_prelog_latest_interval"]=interval(prewriters[-1]["offset"],7288,30)
+        candidate=decode_selected_float(3560,words[3560])
+        require(candidate and candidate["mnemonic"]=="fadd_imm20" and candidate["destination"]==30,"prelog FADD")
+        result["r30_prelog_fadd"]=candidate
+        result["r30_prelog_fadd_source_candidates"]=[]
+        for operand in candidate["operands"]:
+            if operand["kind"]!="register":continue
+            reg=operand["register"]
+            hits=[classify(p,w) for p,w in words.items() if p<3560]
+            writers=[x for x in hits if reg in x.get("writes",[])]
+            result["r30_prelog_fadd_source_candidates"].append({"register":reg,"recent_writers":writers[-6:],
+                "latest_interval":interval(writers[-1]["offset"],3560,reg) if writers else None})
+        # Verify the three FFMA -> saturated FADD pairs and their live ranges.
+        blend=[]
+        for first,last,reg in ((8008,8040,40),(8016,8056,42),(8136,8200,41)):
+            x,y=(decode_selected_float(p,words[p]) for p in (first,last))
+            require(x["mnemonic"]=="ffma" and x["destination"]==reg and x["negate_b"] and not x["negate_c"],"blend FFMA")
+            require(y["mnemonic"]=="fadd" and y["destination"]==reg and y["saturate"],"blend FADD")
+            require([v["register"] for v in x["operands"]]==[reg,19,reg] and [v["register"] for v in y["operands"]]==[19,reg],"blend operands")
+            require(x["guard_raw"]==y["guard_raw"]==7,"blend guard")
+            check=interval(first,last,reg)
+            power=interval(7952,last,19)
+            blend.append({"register":reg,"multiply_add":x,"saturated_add":y,"color_interval":check,"power_interval":power,
+                          "local_arithmetic_verified":check["no_intervening_write_proved"] and power["no_intervening_write_proved"]})
+        result["second_exponent_blend_pairs"]=blend
         result["r30_log_to_input_resolved"]=all(result[k]["no_intervening_write_proved"] for k in ("r30_latest_to_first_input",))
         result["r30_between_exponent_inputs"]=interval(7792,7880,30)
         result["second_r8_to_rro"]=interval(7880,7928,8)
