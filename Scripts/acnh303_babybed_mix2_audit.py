@@ -160,10 +160,24 @@ def mix2_lifetime(data,info,words,sample):
         "controls":controls,"full_cfg_verified":False,"physical_semantics_verified":False}
     print("BABYBED_MIX2_LIFETIME "+json.dumps({"sample_r":r,"sample_g":g,"centered_g":centered,
         "products":[{"instruction":x["instruction"],"other_operand_writer":x["other_operand"].get("writer"),"output":x["output"]} for x in products]},separators=(",",":")))
+    # Check whether the same X value reaches both FADD and final FFMA.
+    chains=[]
+    for add,mul,final,x,k,dst in ((3752,3848,3976,8,216,9),(3824,3864,3920,5,208,5),(3856,3896,3952,40,212,42)):
+        a=words[add]["instruction"];b=words[mul]["instruction"];c=words[final]["instruction"]
+        require(a["mnemonic"]=="fadd" and a["operands"]==[{"kind":"register","register":x},{"kind":"constant_buffer","bank":6,"byte_offset":220}],"add identity")
+        require(c["mnemonic"]=="ffma" and c["saturate"] and c["destination"]==dst and c["operands"]==[{"kind":"register","register":x},{"kind":"constant_buffer","bank":6,"byte_offset":k},{"kind":"register","register":b["destination"]}],"ffma identity")
+        spans=[interval(add,mul,a["destination"]),interval(add,final,x),interval(mul,final,b["destination"]),interval(start,mul,10)]
+        chain={"base_register":x,"add":a,"multiply":b,"combine":c,"intervals":spans,"base_origin":backward(x,add),"result_lifetime":forward(final,dst),"local_candidate":all(v["straight_line_candidate"] for v in spans)}
+        chains.append(chain)
+    gd=words[4104]["instruction"]
+    require(gd["mnemonic"]=="ffma_imm20" and gd["destination"]==20 and gd["saturate"] and gd["operands"]==[{"kind":"register","register":11},{"kind":"float_immediate","bits":"40000000","value":2.0},{"kind":"register","register":38}],"G identity")
+    gchain={"center":words[3408]["instruction"],"combine":gd,"base_origin":backward(38,4104),"result_lifetime":forward(4104,20),"intervals":[interval(start,3408,11),interval(3408,4104,11)]}
+    report.update(rgb_chains=chains,g_chain=gchain)
+    print("BABYBED_MIX2_CHAINS "+json.dumps({"rgb":[{"base_register":c["base_register"],"local_candidate":c["local_candidate"],"base_writer":c["base_origin"].get("writer"),"result_reads":c["result_lifetime"]["reads"],"intervals":c["intervals"]} for c in chains],"g":gchain},separators=(",",":")))
     print("BABYBED_MIX2_CONTROL "+json.dumps(controls,separators=(",",":")))
     return report
 
-def run(native,evidence,out):
+def run(native,evidence,out,material_links=None):
     out.mkdir(parents=True,exist_ok=False)
     m=json.loads(evidence.read_text());require(m["schema"]=="acnh303-babybed-fragment-targets-v1","schema")
     results=[]
@@ -216,10 +230,27 @@ def run(native,evidence,out):
         for trace in traces:print("BABYBED_MIX2_TRACE "+json.dumps(trace,separators=(",",":")))
     require({r["program"] for r in results}=={2976,5712},"program coverage")
     report={"schema":"acnh303-babybed-mix2-evidence-v1","programs":results,"native_runtime_verified":False,"production_render_enabled":False}
+    if material_links is not None:
+        links=json.loads(material_links.read_text())
+        # Preserve raw offsets and source bytes; bank 6 mapping is a candidate.
+        fabric=next(x for x in links if x["material"]=="mReFabric")
+        params=[]
+        for x in fabric["parameter_links"]:
+            off=x.get("reference_renderer_offset_candidate")
+            if off is None or not x.get("direct_float_copy_candidate"):continue
+            raw=bytes.fromhex(x["raw_hex"])
+            if len(raw)%4:continue
+            for n,v in enumerate(struct.unpack("<"+"f"*(len(raw)//4),raw)):
+                if off+n*4 in (208,212,216,220):
+                    params.append({"parameter":x["name"],"component":n,"offset":off+n*4,"value":v,"raw_hex":raw[n*4:n*4+4].hex()})
+        require(sorted(x["offset"] for x in params)==[208,212,216,220],"Mix2 uniform offset coverage")
+        report["mix2_uniform_candidates"]=params
+        print("BABYBED_MIX2_UNIFORMS "+json.dumps({"params":params,"hardware_bank_mapping_verified":False},separators=(",",":")))
     (out/"manifest.json").write_text(json.dumps(report,indent=2)+"\n")
     require(any(r["program"]==5712 and r["mix2_traces"] for r in results),"no direct TEXS Mix2 candidate")
     require(all(not r["layout"]["out_of_prefix_branches"] for r in results),"direct branch escapes bounded prefix")
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for n in ("native","evidence","out"):p.add_argument("--"+n,type=Path,required=True)
-    a=p.parse_args();run(a.native,a.evidence,a.out)
+    p.add_argument('--material-links',type=Path)
+    a=p.parse_args();run(a.native,a.evidence,a.out,a.material_links)
