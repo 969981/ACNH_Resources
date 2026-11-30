@@ -1,0 +1,47 @@
+name: ACNH historical PNG provenance reuse
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/resource_upgrade_legacy_images.py'
+      - '.github/workflows/acnh-resource-upgrade-legacy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-evidence-pilot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /assets/evidence/rom-villager/batch-0000-0250.json
+            /assets/evidence/rom-completeness/native-layout-batches/FtrIcon-00000-00001.json
+            /assets/images/villager/photos/NpcNmlAnt00.png
+            /assets/images/completion-original-layout/FtrIcon/CookingRecipe.png
+            /e10617820db06889e1638499478da0de_NCA/1/Model/Layout_NpcBromide_NpcNmlAnt00.Nin_NX_NVN.zs
+            /e10617820db06889e1638499478da0de_NCA/1/Model/Layout_FtrIcon_CookingRecipe.Nin_NX_NVN.zs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r Scripts/requirements-media.txt
+      - name: Verify historical PNG and original BNTX without decoder download
+        run: |
+          python Scripts/resource_upgrade_legacy_images.py --repo . --romfs e10617820db06889e1638499478da0de_NCA/1 --out "$RUNNER_TEMP/historical-png" --report "$RUNNER_TEMP/historical-report.json"
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"historical-report.json"
+          r=json.loads(p.read_text())
+          assert r["counts"]=={"historical_png_reused":2},r
+          assert all(not x["current_decoder_equivalence_verified"] for x in r["results"])
+          print(r["counts"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-png-evidence
+          path: ${{ runner.temp }}/historical-report.json

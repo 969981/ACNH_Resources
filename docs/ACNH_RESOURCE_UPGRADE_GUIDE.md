@@ -153,3 +153,15 @@ python Scripts/resource_upgrade_images.py --romfs NEW --wimgt /path/to/wimgt --c
 缓存层 1：原始 .zs SHA→来源索引，未变化则跳过解压与转换。缓存层 2：BNTX SHA→PNG，外层压缩容器变更但 BNTX 完全一致则跳过纹理解码。PNG 相同不表示所有原始源语义相同。旧 R73 已有 PNG 还未导入此缓存，首次建立可能需要全量解码；不要将历史 PNG 直接当作新缓存。现阶段只支持单进程使用同一缓存；后续再做并行、锁和旧证据迁移。
 
 专项 CI [acnh-resource-upgrade-images.yml](../.github/workflows/acnh-resource-upgrade-images.yml)：Windows/Linux 7 项合成回归、真实 3 个原版源冷启动/换目录缓存命中。新版本尚未实际验证。
+
+## 9. V1.4 历史图片证据复用及 CI 修复
+
+V1.3 全局 CI 6/6；图片专项 Windows 路径规范化错误、旧 nightly 下载 404。修复 source_list 根路径解析，改用 nintoolbox 稳定 v1.2 Linux x86_64 发行包，固定 SHA256 7000aa867e1e78cf462d66405c3478559cd1d4149b1d2cbddb2afe813a6f0cfd（GitHub release asset digest），不是任意最新 nightly。
+
+历史复用入口：
+
+```sh
+python Scripts/resource_upgrade_legacy_images.py --repo /path/to/ACNH_Resources --romfs /path/to/NEW --out /path/to/historical-png --report /path/to/historical-report.json
+```
+
+读取 rom-items batch、rom-villager batch 和 native-layout-batches 三类历史证据；原始源 SHA、实际 BNTX 单纹理及 BRTI 名、历史 PNG SHA/尺寸/CRC/完整像素逐项验收。已有 BNTX hash 的证据必须匹配；旧 item batch 未保存 BNTX hash，因此本轮重新抽取并记录。复用输出与当前 decoder fingerprint cache 分开，不将历史 PNG 冒充新版解码结果；源变化或缺失证据/PNG 明确标记 needs_decode，冲突及损坏标记 failed。支持 --evidence 和 --source 选择。历史输出不可覆盖原仓库或 RomFS；同一目录不适合并行写。专项 CI 先验证两个真实原版资源；未执行历史全量迁移，后续补齐其它历史证据 schema 与全量审计、统一 pipeline。

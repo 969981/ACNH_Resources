@@ -76,6 +76,7 @@ def copy_checked(src, dst, meta):
 
 
 def source_list(root):
+    root = root.resolve(strict=True)
     folder = root/"Model"
     if not folder.is_dir() or folder.is_symlink():
         raise ValueError("missing or unsafe Model directory")
