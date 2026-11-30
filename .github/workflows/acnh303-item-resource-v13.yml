@@ -1,0 +1,40 @@
+name: ACNH ItemResourceCore V1.3 native loader and domain proof
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_item_resource_v13.py'
+      - '.github/workflows/acnh303-item-resource-v13.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /Research/ItemMetadataReadable/ItemParam.field_dictionary_v11.json
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemKind.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemOutfitInfo.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python -m py_compile Scripts/acnh303_item_resource_v13.py
+      - run: python Scripts/acnh303_item_resource_v13.py --root . --out artifacts/item-resource-v13
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-item-resource-v13-${{ github.run_id }}
+          path: artifacts/item-resource-v13/
+          if-no-files-found: warn
