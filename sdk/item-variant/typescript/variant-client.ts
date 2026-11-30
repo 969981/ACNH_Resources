@@ -16,6 +16,7 @@ export class VariantClient {
   return await r.json() as T;
  }
  item(id:number,locale:Locale="CNzh"){return this.get<Item>("items/"+id+"?locale="+encodeURIComponent(locale))}
+ batch(ids:number[],locale:Locale="CNzh"){return this.get<Flags & {locale:Locale;items:Item[];missing_item_ids:number[]}>("items?"+new URLSearchParams({ids:ids.join(","),locale}))}
  combinations(id:number,mode:Mode="ordinary",limit=50,offset=0){return this.get<Page>("items/"+id+"/combinations?"+new URLSearchParams({mode,limit:String(limit),offset:String(offset)}))}
  categories(locale:Locale="CNzh"){return this.get<{locale:Locale;items:Category[]}>("common-categories?locale="+encodeURIComponent(locale))}
 }

@@ -1,0 +1,2 @@
+# ADB-139 API query performance
+Add a bounded batch endpoint (1–50 unique IDs, order preserved, missing IDs explicit). Shared single/batch query path. Page resource lookups consolidated to one SQL per page; common pattern model refs now included. Python benchmark runs against accepted V1.1.3 data, checks output parity and counts actual SQL statements with trace callback, records elapsed time and EXPLAIN QUERY PLAN. No speculative indexes: examine plan report before changing database schema. SDK parity tests expanded. All flags remain false. CI pending.

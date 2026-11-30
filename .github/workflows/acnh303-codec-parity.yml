@@ -93,6 +93,12 @@ jobs:
       - run: python Scripts/acnh303_variant_v111_candidate.py --root . --src artifacts/variant-v11-candidate --out artifacts/variant-v111-candidate
       - run: python Scripts/acnh303_variant_v112_candidate.py --root . --src artifacts/variant-v111-candidate --native artifacts/native --out artifacts/variant-v112-candidate
       - run: python Scripts/acnh303_variant_v113_candidate.py --root . --src artifacts/variant-v112-candidate --out artifacts/variant-v113-candidate
+      - run: python sdk/item-variant/python/benchmark.py --src artifacts/variant-v113-candidate --out artifacts/variant-api-perf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-variant-api-query-perf-v1
+          path: artifacts/variant-api-perf/
+          if-no-files-found: error
       - name: Verify read-only variant API and SDKs
         shell: bash
         run: |

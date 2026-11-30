@@ -11,4 +11,8 @@ Check((await api.ItemAsync(370)).selectors.Length==8);
 Check((await api.CombinationsAsync(370,"photo",200)).total==16);
 Check((await api.CategoriesAsync()).items.Length==11);
 try {await api.CombinationsAsync(79,"ordinary",201);throw new Exception("Invalid limit accepted");}catch(HttpRequestException){}
+var batch=await api.BatchAsync(new[]{370,65535,79},"JPja");
+Check(batch.items.Select(x=>x.parent.item_id).SequenceEqual(new[]{370,79}) && batch.missing_item_ids.SequenceEqual(new[]{65535}));
+Check(batch.items[1].selectors.SequenceEqual(baby.selectors));
+try {await api.BatchAsync(new[]{79,79});throw new Exception("Duplicate IDs accepted");}catch(HttpRequestException){}
 Console.WriteLine("ADB_VARIANT_CS_API PASS");

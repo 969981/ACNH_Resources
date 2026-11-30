@@ -214,6 +214,63 @@
           }
         }
       }
+    },
+    "/v1/variants/items": {
+      "get": {
+        "operationId": "batchItems",
+        "parameters": [
+          {
+            "name": "ids",
+            "in": "query",
+            "required": true,
+            "description": "Comma-separated unique item IDs, 1–50 entries; response preserves request order",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+(,[0-9]+){0,49}$"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CNzh",
+                "TWzh",
+                "JPja",
+                "USen",
+                "EUen",
+                "KRko",
+                "EUde",
+                "EUfr",
+                "EUes",
+                "EUit",
+                "EUnl",
+                "EUru",
+                "USes",
+                "USfr"
+              ],
+              "default": "CNzh"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Batch result including missing IDs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Batch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid IDs or locale"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -570,6 +627,56 @@
         "required": [
           "locale",
           "items"
+        ]
+      },
+      "Batch": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "CNzh",
+              "TWzh",
+              "JPja",
+              "USen",
+              "EUen",
+              "KRko",
+              "EUde",
+              "EUfr",
+              "EUes",
+              "EUit",
+              "EUnl",
+              "EUru",
+              "USes",
+              "USfr"
+            ],
+            "default": "CNzh"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "missing_item_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "runtime_verified": {
+            "const": false
+          },
+          "sku_enabled": {
+            "const": false
+          }
+        },
+        "required": [
+          "locale",
+          "items",
+          "missing_item_ids",
+          "runtime_verified",
+          "sku_enabled"
         ]
       }
     }
