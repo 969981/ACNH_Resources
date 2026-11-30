@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'Scripts/acnh303_eventflow_core.py'
+      - 'Scripts/acnh303_eventflow_database.py'
+      - 'Scripts/test_acnh303_eventflow_database.py'
+      - 'docs/ACNH303_EVENTFLOW_DATABASE.md'
       - '.github/workflows/acnh303-eventflow-core.yml'
       - 'docs/ACNH303_EVENTFLOW_CORE.md'
   workflow_dispatch:
@@ -31,6 +34,8 @@ jobs:
           git -C .eventflow-decompiler checkout 95f33afe29572649d94b820128d54b5026e1b191
       - run: python -m py_compile Scripts/acnh303_eventflow_core.py
       - run: python Scripts/acnh303_eventflow_core.py --decompiler .eventflow-decompiler
+      - run: python -m unittest discover -s Scripts -p test_acnh303_eventflow_database.py
+      - run: python Scripts/acnh303_eventflow_database.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -38,3 +43,41 @@ jobs:
           path: artifacts/eventflow-core/
           if-no-files-found: error
           retention-days: 90
+
+  publish:
+    needs: convert
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'eventflow-core-v1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: eventflow-core-v1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /derived/3.0.3/eventflow_core/
+          lfs: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-eventflow-core
+          path: validated
+      - name: Promote validated corpus to PR branch
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test -s validated/eventflow.sqlite3
+          test -s validated/eventflow.summary.json
+          test -s validated/manifest.json
+          dest=derived/3.0.3/eventflow_core
+          mkdir -p "$dest"
+          cp -a validated/. "$dest/"
+          git add -f "$dest"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish validated ACNH 3.0.3 EventFlowCore corpus"
+          git push origin HEAD:eventflow-core-v1
