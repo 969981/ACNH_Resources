@@ -33,7 +33,7 @@ def main(paths,raw,req,out):
     try:
      for mat in fmat_refs(b):fmats.append(dict(mat,target=target,source=r['stem']))
     except (ValueError,AssertionError,KeyError,struct.error) as exc:
-     errors.append(dict(source=r['stem'],stage='fmat',error=repr(exc)))
+     errors.append(dict(source=r['stem'],target=target,stage='fmat',error=repr(exc)))
     ep=struct.unpack_from('<Q',b,0xb8)[0]
     if ep and ep+16<=len(b):
      o,n=struct.unpack_from('<QQ',b,ep)
@@ -47,7 +47,7 @@ def main(paths,raw,req,out):
       with Image.open(f) as re:assert sha(re.tobytes())==t['pixel_sha256']
       tex.append(dict(t,target=target,source_stem=r['stem'],file=f.name,png_sha256=sha(f.read_bytes())))
     except (KeyError,ValueError,AssertionError,struct.error) as e:
-     errors.append(dict(source=r['stem'],stage='bntx',error=repr(e)))
+     errors.append(dict(source=r['stem'],target=target,stage='bntx',error=repr(e)))
  for r in batch['targets']:
   n=r['model']
   try:
@@ -56,11 +56,16 @@ def main(paths,raw,req,out):
    uv=uv_records(b);assert len(uv)==len(rs)
    geom.append(dict(model=n,instances=r['instance_count'],shapes=rs,uv_shapes=len(uv),source_sha256=sha(b),glb_sha256=sha(f.read_bytes()),inverse_rest_max_error=res))
   except (KeyError,ValueError,AssertionError,IndexError,struct.error) as exc:
-   geometry_errors.append(dict(model=n,error=repr(exc)));continue
+   geometry_errors.append(dict(model=n,error=repr(exc)))
+   (glb/(n+'.glb')).unlink(missing_ok=True)
+   for par in requirements[n]['variants']:
+    variants.append(dict(model=n,free_param=par['free_param_u32'],additional_param=par['additional_param'],status='missing_geometry',error=repr(exc)))
+   continue
   mats=[x for x in fmats if x['source']==n]
   for par in requirements[n]['variants']:
    fp=par['free_param_u32'];ap=par['additional_param'];v=dict(model=n,free_param=fp,additional_param=ap,albedo_candidates=[]);variants.append(v)
    try:
+    assert mats and not any(e['target']==n and e['stage']=='fmat' for e in errors),'incomplete material catalog'
     for mat in mats:
      for tn in mat['texture_refs']:
       if not tn.endswith('_Alb'):continue
@@ -72,9 +77,10 @@ def main(paths,raw,req,out):
     assert np.allclose(re.bounds,re2.bounds,atol=1e-6,rtol=0) and sum(len(g.faces) for g in re.geometry.values())==sum(len(g.faces) for g in re2.geometry.values())
     v.update(status='color_preview',file=dest.name,sha256=sha(data),shapes=len(audit),textured=sum(x['albedo'] is not None for x in audit))
    except (KeyError,ValueError,AssertionError,IndexError,struct.error) as exc:
+    (color/f'{n}-{fp:08x}-{ap:08x}.glb').unlink(missing_ok=True)
     v.update(status='unresolved',error=repr(exc));variant_errors.append(dict(model=n,free_param=fp,additional_param=ap,error=repr(exc)))
  report=dict(**cnt,textures=len(tex),formats=dict(collections.Counter(t['format'] for t in tex)),fmat=len(fmats),models=len(geom),instances=sum(r['instances'] for r in geom),meshes=sum(len(r['shapes']) for r in geom),triangles=sum(s['triangles'] for r in geom for s in r['shapes']),color_variants=sum(v['status']=='color_preview' for v in variants),color_shapes=sum(v.get('shapes',0) for v in variants),textured_shapes=sum(v.get('textured',0) for v in variants),errors=errors,geometry_errors=geometry_errors,variant_errors=variant_errors,requested_models=32,requested_placements=419,requested_variant_keys=sum(len(requirements[r['model']]['variants']) for r in batch['targets']),runtime_verified=False)
- assert report['models']+len(geometry_errors)==32 and report['color_variants']+len(variant_errors)==len(variants) and len(geom)>0
+ assert report['models']+len(geometry_errors)==32 and report['color_variants']+len(variant_errors)+sum(v['status']=='missing_geometry' for v in variants)==len(variants)==report['requested_variant_keys'] and len(geom)>0
  for n,o in [('report.json',report),('geometry.json',geom),('texture_catalog.json',tex),('material_refs.json',fmats),('color_variants.json',variants)]:save(out/n,o)
  print(json.dumps(report))
 if __name__=='__main__':
