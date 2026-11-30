@@ -165,7 +165,7 @@ def run(root,out):
                 b=bytearray()
                 for k in range(128):
                     x=matched(a+k,1)
-                    if x is None or x==b"\\x00":break
+                    if x is None or x==bytes(1):break
                     b.extend(x)
                 record["parameter_literals"].append({"rva":hex(a),"va":va(a),"raw":b.hex(),
                     "text":b.decode("utf-8",errors="replace")})
@@ -173,9 +173,51 @@ def run(root,out):
                     "target_va":va(ptr(q)) if ptr(q) is not None else None}
                     for q in (0x4ab6560,0x4ab2020)]
         focused.append(record)
-    (out/"focused_vtables.json").write_text(json.dumps(focused,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    (out/"focused_vtables.json").write_text(json.dumps(focused,ensure_ascii=False,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_FOCUSED_VTABLES",json.dumps([{"name":x["name"],"address_point_va":x["address_point_va"],
         "slots":[[s["offset"],s["target_va"]] for s in x["slots"] if s["entry_window"]]} for x in focused]))
+    # Method boundaries use the next observed distinct vtable entry; not a full CFG.
+    method_specs=[("IsMyVillage",0x010417e8,0x0104191c),
+                  ("NetDemoNextStep",0x00d6fca0,0x00d7053c),
+                  ("NetIsDemoPlayer",0x01070090,0x01070180)]
+    method_report=[]
+    for label,begin,stop in method_specs:
+        rows=ins(begin-BASE,stop-begin)
+        branches=[]; formed=[]
+        for i in rows:
+            w=int.from_bytes(i.bytes,"little")
+            t=branch_target(w,i.address)
+            if t is not None:
+                branches.append({**row(i),"target_va":va(t),"inside_method":begin-BASE<=t<stop-BASE,
+                                 "target_window":window(t,0x100) if i.mnemonic=="bl" and not(begin-BASE<=t<stop-BASE) else []})
+        # Step literals are read from matched original bytes, not inferred hashes.
+        for i in rows:
+            w=int.from_bytes(i.bytes,"little");a=adr_target(w,i.address)
+            p=adrp_target(w,i.address)
+            if a is not None: candidates=[a]
+            elif p is not None:
+                candidates=[]
+                for f in ins(i.address+4,0x20):
+                    fw=int.from_bytes(f.bytes,"little");ad=add_imm(fw)
+                    if ad and ad["rn"]==(w&31):
+                        candidates.append(p+ad["imm"])
+                    if f.mnemonic in ("b","bl","blr","ret","br"):break
+            else:continue
+            for a in candidates:
+                b=bytearray()
+                for k in range(64):
+                    v=matched(a+k,1)
+                    if v is None or v==bytes(1):break
+                    b.extend(v)
+                if len(b)>=3 and all(32<=v<127 for v in b):
+                    formed.append({"site_va":va(i.address),"candidate_va":va(a),"text":b.decode("ascii")})
+        method_report.append({"name":label,"begin_va":hex(begin),"end_exclusive_va":hex(stop),
+                              "instructions":[row(i) for i in rows],"direct_branches":branches,
+                              "literal_candidates":formed,"runtime_verified":False})
+    (out/"arrival_methods.json").write_text(json.dumps(method_report,ensure_ascii=False,indent=2)+chr(10),encoding="utf-8")
+    # Validate JSON serialization itself; no literal backslash-n suffix permitted.
+    json.loads((out/"focused_vtables.json").read_text("utf-8"))
+    json.loads((out/"arrival_methods.json").read_text("utf-8"))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
