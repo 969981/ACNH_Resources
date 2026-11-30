@@ -371,6 +371,48 @@ def run(root,out):
     print("ARRIVAL_WRITER_SUMMARY",json.dumps({"candidates":len(writes),
         "value_4_hints":[x["site_va"] for x in writes if x["value_hint"] and x["value_hint"]["value"]==4],
         "controls":sorted(controls)}))
+    # Resolve direct call and relocation references to the adjacent wait
+    # callbacks. Address-point/owner inference is intentionally separate.
+    wait_targets={0x1c599e0:"set3",0x1c59a1c:"poll3",0x1c59a40:"set4",
+                  0x1c59a4c:"poll4",0x1c651dc:"message_consumer",
+                  0xc87de8:"wait_demo_consumer",0x25ee9a4:"manager_callback_candidate"}
+    wait_refs=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        pc=start+4*k
+        if w&0x7c000000!=0x14000000:continue
+        imm=w&0x3ffffff
+        if imm&0x2000000:imm-=0x4000000
+        dst=pc+imm*4
+        if dst in wait_targets:
+            wait_refs.append({"kind":"bl" if w&0x80000000 else "b","site_rva":hex(pc),
+                              "target_rva":hex(dst),"name":wait_targets[dst],
+                              "context":window(pc-0x20,0x44)})
+    wait_tables=[]
+    for q,rr in sorted(rel.items()):
+        if rr.get("addend") not in wait_targets:continue
+        t=ptr(q)
+        if t not in wait_targets:continue
+        wait_tables.append({"slot_rva":hex(q),"target_rva":hex(t),"name":wait_targets[t],
+                            "relocation":rr,"nearby_slots":slots(q)})
+    # Preserve the complete known function windows, not merely the STORE site.
+    focus=[]
+    for label,a,n in (("wait_set_poll_cluster",0x1c59900,0x240),
+                      ("wait_demo_consumer_extended",0xc87de8,0x2a0),
+                      ("manager_completion_candidate",0x25ee9a4,0x148),
+                      ("session_message_consumer_extended",0x1c651dc,0x900)):
+        focus.append({"name":label,"rva":hex(a),"window":window(a,n)})
+    # Control gate: authenticate all three words of the short setter.
+    if matched(0x1c59a40,12)!=bytes.fromhex("8800805208d003b9c0035fd6"):
+        raise ValueError("wait state 4 setter drift")
+    followup={"schema":"acnh303-wait-callback-bindings-v1","direct_references":wait_refs,
+              "relocation_references":wait_tables,"focus":focus,
+              "setter_opcode_verified":True,"runtime_verified":False,
+              "limits":"Direct B/BL and authenticated relocation references only. Nearby tables may cross adjacent objects; callback owner requires additional proof."}
+    (out/"arrival_wait_bindings.json").write_text(json.dumps(followup,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_WAIT_BINDINGS",json.dumps({"direct":len(wait_refs),
+        "relocations":len(wait_tables),"by_target":{n:{"direct":sum(x["name"]==n for x in wait_refs),
+        "relocations":sum(x["name"]==n for x in wait_tables)} for n in wait_targets.values()},
+        "setter_opcode_verified":True}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
