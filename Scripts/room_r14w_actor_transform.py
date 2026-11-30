@@ -6,7 +6,7 @@ from capstone import Cs, CS_ARCH_ARM64, CS_MODE_ARM
 import acnh303_r100_nso_decode as dec
 from acnh303_round11_elf_xref import parse_elf, get_bytes_va
 BASE=0x100000
-TARGETS={0x01473944:"actor_size",0x01afb1a0:"size_fields",0x017f7a50:"bounds_producer",0x017f7884:"dynamic_bounds",0x01a4fa00:"scene_bounds_getter",0x0153dfac:"wall_actor_a",0x0153e274:"wall_actor_b",0x0093a950:"height_registry"}
+TARGETS={0x01473944:"actor_size",0x01afb1a0:"size_fields",0x017f7a50:"bounds_producer",0x017f7884:"dynamic_bounds",0x01a4fa00:"scene_bounds_getter",0x0153dfac:"wall_actor_a",0x0153e274:"wall_actor_b",0x0093a950:"height_registry",0x0153a17c:"controller_factory",0x017ba710:"bounds_dispatch",0x015bc77c:"height_correction",0x015cb668:"height_interpolation"}
 PINS={"wall_inputs.json":"2acd85beacbc21a07218665e9d75579256bc1eb198339624b5f3b9eab6278dea","FurniturePlacementCore.v1.json":"9c1a700e981451173c5c882f04ae51eebf68234058b0f2e7cd35125e8394a2b2"}
 def sha(b):return hashlib.sha256(b).hexdigest()
 def load(p):
@@ -92,6 +92,10 @@ def main(root,walls,catalog,out):
     # Byte-checked windows for the missing controller implementations.
     for va in (0x01538ea8,0x0153afb0,0x0153ccd8,0x0153b170,0x0153df48,0x0153d1d4,0x0153bf40):
         windows[hex(va)]=window(va,0x100)
+    # R14Z: expand windows to adjacent known entry boundaries; these
+    # are bounded byte ranges, not claims of complete CFG coverage.
+    for va,n in [(0x01538ea8,0x174),(0x0153afb0,0x1c0),(0x0153b170,0x6b8),(0x0153ccd8,0x118),(0x0153a17c,0x2b0),(0x00705c50,0x160),(0x0099aad0,0x200),(0x015bc77c,0x240),(0x015cb668,0x260),(0x0093b024,0x120)]:
+        windows[hex(va)]=window(va,n)
     save(out/"native_windows.json",windows)
     rows=load(walls);cat={r["item_id"]:r for r in load(catalog)}
     assert len(rows)==608 and len(cat)==11178
@@ -117,7 +121,7 @@ def main(root,walls,catalog,out):
             assert (a*5+(a+w-1)*5+5)*.5==5*(a+w/2)
             assert (a*5+(a+h-1)*5+5)*.5==5*(a+h/2)
     save(out/"wall_actor_center_candidates.json",results)
-    report={"source_elf_sha256":sha(elf),"source_nso_sha256":sha(nso),"direct_call_candidates":{v:len(hits[v]) for v in TARGETS.values()},"relocated_pointer_candidates":len(pointers),"wall_records":608,"center_counts":dict(counts),"wall_native_xyz_verified":0,"native_support_height_verified":0,"runtime_verified":False}
+    report={"source_elf_sha256":sha(elf),"source_nso_sha256":sha(nso),"direct_call_candidates":{v:len(hits[v]) for v in TARGETS.values()},"relocated_pointer_candidates":len(pointers),"controller_table_count":len(tables),"controller_scene_reference_candidates":len(got_hits),"native_window_count":len(windows),"wall_records":608,"center_counts":dict(counts),"wall_native_xyz_verified":0,"native_support_height_verified":0,"runtime_verified":False}
     save(out/"report.json",report);print(json.dumps(report))
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--root",type=Path,default=Path("."));p.add_argument("--walls",type=Path,required=True);p.add_argument("--catalog",type=Path,required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args();main(a.root.resolve(),a.walls,a.catalog,a.out)
