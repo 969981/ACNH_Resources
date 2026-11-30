@@ -493,6 +493,22 @@ def local_register_interference(data,info,program):
                     "guard_raw":(w>>16)&15,"indexed":bool(w&(1<<38)),
                     "attribute_raw_fields":{"bits20_27":(w>>20)&255,"bits28_37":(w>>28)&1023,
                                             "bits39_46":(w>>39)&255}}
+        # TEXS has two encoded destinations; conservatively account for both
+        # possible adjacent register pairs, without asserting channel ordering.
+        if w&0xf600000000000000==0xd000000000000000:
+            bases=(w&255,(w>>28)&255)
+            return {"offset":p,"kind":"texs","writes":sorted({r for b in bases if b!=255 for r in (b,b+1) if r<255}),
+                    "destination_bases":list(bases),"guard_raw":(w>>16)&15,"conservative_pair_width":True}
+        if w&0xfff0000000000020==0xe290000000000000:
+            return {"offset":p,"kind":"ssy","writes":[],"control_flow":True}
+        # Conversion and integer multiply-add forms; restrict the classification
+        # to the observed opcodes and retain their unverified arithmetic semantics.
+        for value,mask,name in ((0x4cb8000000000000,0xfff8000000000000,"i2f"),
+                                (0x5cb0000000000000,0xfff8000000000000,"f2i"),
+                                (0x4e00000000000000,0xfe00000000000000,"xmad_cbuf"),
+                                (0x5b00000000000000,0xffc0000000000000,"xmad_reg")):
+            if w&mask==value:
+                return {"offset":p,"kind":name,"writes":[w&255] if w&255!=255 else [],"guard_raw":(w>>16)&15}
         # Pinned gm107.c: classify destination width even when full arithmetic
         # semantics are not yet needed. A b64 constant load writes two registers.
         if w&0xfff8000000000000==0xef90000000000000:
@@ -541,7 +557,33 @@ def local_register_interference(data,info,program):
     checks=[interval(*v) for v in spans[program]]
     result={"normalization_intervals":checks,"normalization_local_no_write_proved":all(x["no_intervening_write_proved"] for x in checks),
             "control_flow_verified":False}
+    # Bounded backwards slice with explicit unknown/control-flow barriers.
+    def trace(reg,end,depth=0):
+        if reg==255:return {"register":reg,"zero_register":True}
+        prior=[classify(p,w) for p,w in words.items() if p<end]
+        writers=[x for x in prior if reg in x.get("writes",[])]
+        if not writers:return {"register":reg,"consumer_offset":end,"writer_found":False}
+        last=writers[-1];check=interval(last["offset"],end,reg)
+        item={"register":reg,"consumer_offset":end,"writer":last,"interval":check}
+        if depth<3 and last["kind"]=="decoded_float":
+            item["inputs"]=[trace(x["register"],last["offset"],depth+1) for x in last["instruction"]["operands"] if x["kind"]=="register"]
+        return item
+    sample_offset=176 if program==1312 else 184
+    normal_regs=(2,3) if program==1312 else (4,5)
+    normalization_start=808 if program==1312 else 1008
+    vector_inputs=(15,9,3) if program==1312 else (2,7,5)
+    result["normal_source_traces"]=[trace(r,normalization_start) for r in vector_inputs]
+    result["normal_sample_first_reads"]=[]
+    for reg in normal_regs:
+        rows=[]
+        for p,w in words.items():
+            if not sample_offset<p<normalization_start:continue
+            d=decode_selected_float(p,w)
+            if d and {"kind":"register","register":reg} in d["operands"]:
+                rows.append({"instruction":d,"sample_interval":interval(sample_offset,p,reg)})
+        result["normal_sample_first_reads"].append({"register":reg,"reads":rows[:12]})
     if program==3568:
+        result["r22_source_trace"]=trace(22,3560)
         emi_spans=((7992,8376,9),(7992,8664,9),(7992,8680,9),(7608,8664,2),(7656,8680,3),
                    (7920,8376,18),(8376,8792,18),(8664,8776,0),(8680,8784,2))
         result["emission_intervals"]=[interval(*v) for v in emi_spans]
@@ -657,11 +699,12 @@ def emission_material_core(target,uniforms,interference,arithmetic,out):
         "r14_to_ex2_interval","r9_ex2_to_first_minmax_interval","r9_first_to_second_minmax_interval","r8_latest_decoded_to_rro_interval")]+interference["emission_intervals"][3:]
     require(len(checks)==13 and all(x["no_intervening_write_proved"] for x in checks),"emission local interval regression")
     require(not interference["emission_span_direct_branch_candidates"],"unexpected direct branch in emission span")
-    record={"schema":"acnh303-emission-material-core-v1","program":3568,"variation":1784,
+    record={"schema":"acnh303-emission-material-core-v1","program":3568,"variation":target["variation_index"],
         "source_fragment_sha256":target["shader"]["fragment"]["bytecode_sha256"],
         "parameter_offset_matches":parameters,"verified_local_register_intervals":checks,
         "selected_arithmetic":arithmetic["emission"]["selected_producers_and_consumers"],
         "r30_producer_evidence":{k:v for k,v in interference.items() if k.startswith("r30_")},
+        "r22_source_trace":interference["r22_source_trace"],
         "second_exponent_evidence":{k:v for k,v in interference.items() if k.startswith("second_")},
         "candidate_expression":"E * const_color4.a * (1 - clamp(EX2(RRO(R30 * sharpness)), 0, edge_intensity)) * intensity",
         "hardware_bank_mapping_verified":False,"texture_to_arithmetic_reaching_definitions_verified":False,
@@ -681,6 +724,7 @@ def normal_material_core(target,bindings,normalization,interference,out,program)
     record={"schema":"acnh303-normal-material-core-v1","program":program,
             "variation":target["variation_index"],"source_fragment_sha256":target["shader"]["fragment"]["bytecode_sha256"],
             "texture_sampling_evidence":tex,"local_normalization":n,"verified_local_register_intervals":checks,
+            "source_vector_traces":interference["normal_source_traces"],"sample_first_reads":interference["normal_sample_first_reads"],
             "texture_to_vector_reaching_definitions_verified":False,"tangent_basis_verified":False,
             "normal_channel_remap_verified":False,"native_runtime_verified":False,"production_render_enabled":False}
     (out/f"normal-material-core-v1-program-{program}.json").write_text(json.dumps(record,indent=2)+"\n","utf-8")
@@ -766,6 +810,13 @@ def run(native,evidence,envydis,out):
         print("PARK_UBER_NORMALIZATION_EMISSION "+json.dumps({"program":program,**norm_emi},separators=(",",":")))
         interference=local_register_interference(data,info,program)
         print("PARK_UBER_LOCAL_INTERFERENCE "+json.dumps({"program":program,**interference},separators=(",",":")))
+        mix=next(x for x in bindings["material_rows"] if x["material_texture"].endswith("_Mix"))
+        mix_evidence={"schema":"acnh303-mix-material-core-v1","program":program,"variation":variation,
+            "source_fragment_sha256":t["shader"]["fragment"]["bytecode_sha256"],"texture_sampling_evidence":mix,
+            "channel_semantics_verified":False,"native_runtime_verified":False,"production_render_enabled":False}
+        (out/f"mix-material-core-v1-program-{program}.json").write_text(json.dumps(mix_evidence,indent=2)+"\n","utf-8")
+        print("PARK_UBER_MIX_CORE "+json.dumps({"program":program,"sample_offset":mix["offset"],
+            "candidate_components":mix["candidate_component_registers"],"production_render_enabled":False},separators=(",",":")))
         normal_material_core(t,bindings,norm_emi,interference,out,program)
         if program==3568:emission_material_core(t,norm_emi,interference,arithmetic,out)
         row={"program":program,"variation":variation,"material":t["material"],"layout":info,
