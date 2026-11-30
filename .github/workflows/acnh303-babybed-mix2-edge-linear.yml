@@ -1,0 +1,55 @@
+name: ACNH 3.0.3 Babybed Mix2 G linear Float32 edge diagnostics
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_babybed_mix2_edge_linear_blender.py'
+      - 'Scripts/acnh303_babybed_mix2_float_export.py'
+      - 'Scripts/acnh303_babybed_mix2_edge_linear_audit.py'
+      - '.github/workflows/acnh303-babybed-mix2-edge-linear.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/1/Model/FtrBabybed.Nin_NX_NVN.zs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r Scripts/requirements-media.txt numpy OpenEXR
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender python3-numpy
+          blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-babybed-mix2-material-core-v1
+          run-id: 46432660353
+          github-token: ${{ github.token }}
+          path: artifacts/core
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-babybed-batch-preview-v1
+          run-id: 46409936912
+          github-token: ${{ github.token }}
+          path: artifacts/batch
+      - run: python Scripts/acnh303_babybed_mix2_float_export.py --root . --core artifacts/core/manifest.json --out artifacts/float
+      - run: blender -b -t 4 --python-exit-code 1 --python Scripts/acnh303_babybed_mix2_edge_linear_blender.py -- --candidate artifacts/batch --floatdir artifacts/float --out artifacts/hd
+      - run: python Scripts/acnh303_babybed_mix2_edge_linear_audit.py --root artifacts/hd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-babybed-mix2-edge-linear-diagnostic-v1
+          path: artifacts/hd/
+          if-no-files-found: warn
