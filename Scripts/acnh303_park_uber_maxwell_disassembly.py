@@ -343,6 +343,22 @@ def decode_selected_float(p,w):
         row.update(mnemonic="fmul32i",operands=[a,{"kind":"float_immediate","bits":f"{bits:08x}",
                    "value":value if value==value and abs(value)!=float("inf") else None}],
                    saturate=bool(w&(1<<55)),flush_mode_raw=(w>>53)&3)
+    elif k in (0x5c60000000000000,0x4c60000000000000):
+        row.update(mnemonic="fmnmx",operands=[a,b if k==0x5c60000000000000 else cb],
+                   negate_a=bool(w&(1<<48)),absolute_a=bool(w&(1<<46)),
+                   negate_b=bool(w&(1<<45)),absolute_b=bool(w&(1<<49)),
+                   selector_predicate_raw=(w>>39)&15,flush_to_zero=bool(w&(1<<44)))
+    elif k==0x5c90000000000000:
+        row.update(mnemonic="rro",function="ex2" if w&(1<<39) else "sincos",operands=[b],
+                   negate_a=bool(w&(1<<45)),absolute_a=bool(w&(1<<49)))
+    elif k==0x4c98000000000000:
+        row.update(mnemonic="mov",operands=[cb],component_mask_raw=(w>>39)&15)
+    elif w&0xfef8000000000000==0x3868000000000000:
+        bits=(((w>>20)&0x7ffff)|(((w>>56)&1)<<19))<<12
+        value=struct.unpack("<f",struct.pack("<I",bits))[0]
+        row.update(mnemonic="fmul_imm20",operands=[a,{"kind":"float_immediate","bits":f"{bits:08x}",
+                   "value":value if value==value and abs(value)!=float("inf") else None}],
+                   negate_b=bool(w&(1<<48)),scale_raw=(w>>41)&7,flush_mode_raw=(w>>44)&3)
     elif k==0x5080000000000000:
         op=(w>>20)&15
         names=("cos","sin","ex2","lg2","rcp","rsq","rcp64h","rsq64h","sqrt")
@@ -448,6 +464,12 @@ def local_register_interference(data,info,program):
     def classify(p,w):
         d=decode_selected_float(p,w)
         if d:return {"offset":p,"kind":"decoded_float","instruction":d,"writes":[d["destination"]] if d["destination"]!=255 else []}
+        if (w&0xff0000400000ff00==0xe00000000000ff00 or
+            w&0xff00004000000000==0xe000004000000000):
+            return {"offset":p,"kind":"ipa","writes":[w&255] if w&255!=255 else [],
+                    "guard_raw":(w>>16)&15,"indexed":bool(w&(1<<38)),
+                    "attribute_raw_fields":{"bits20_27":(w>>20)&255,"bits28_37":(w>>28)&1023,
+                                            "bits39_46":(w>>39)&255}}
         if w&0xfff8000000000000==0xf0f0000000000000:
             return {"offset":p,"kind":"depbar","writes":[]}
         if (w&0xfff0000000000000 in (0x5bb0000000000000,0x4bb0000000000000) or
@@ -479,6 +501,19 @@ def local_register_interference(data,info,program):
         result["r14_decoded_writers_before_ex2"]=[x for x in producers if 14 in x.get("writes",[])]
         result["r14_unknown_candidates_before_ex2"]=[x for x in producers if x["kind"]=="unknown" and x["low_byte"]==14]
         result["r14_window_start"]=7400
+        # Examine the newly decoded candidates and the final live ranges after
+        # the last possible R9 modification; do not equate RRO with identity.
+        selected=(7768,7864,7880,7928,7992,8024,8072,8088,8176,8376,8456,8520,8584,8600,8664,8680,8688)
+        result["emission_selected_chain"]=[classify(p,words[p]) for p in selected]
+        result["r9_final_intervals"]=[interval(8176,p,9) for p in (8376,8664,8680)]
+        result["r14_to_ex2_interval"]=interval(7864,7992,14)
+        result["r9_ex2_to_first_minmax_interval"]=interval(7992,8088,9)
+        result["r9_first_to_second_minmax_interval"]=interval(8088,8176,9)
+        material_control=[]
+        for p in (8024,8088):
+            d=decode_selected_float(p,words[p]);require(d and d["mnemonic"]=="fmnmx","expected minmax")
+            material_control.extend(x for x in d["operands"] if x["kind"]=="constant_buffer")
+        result["emission_minmax_constant_operands"]=material_control
     return result
 
 def compare_control_payloads(payloads):
