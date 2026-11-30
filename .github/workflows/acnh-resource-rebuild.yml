@@ -4,6 +4,7 @@ on:
     branches: [3.0.3_Unpack]
     paths:
       - 'Scripts/resource_upgrade_catalog.py'
+      - 'Scripts/resource_upgrade_full_metadata.py'
       - 'Scripts/resource_upgrade_villager_metadata.py'
       - 'metadata/villager-field-dictionary.json'
       - 'Scripts/resource_upgrade_item_metadata.py'
@@ -137,6 +138,42 @@ jobs:
               assert not db.execute("PRAGMA foreign_key_check").fetchall()
           print(m)
           PY
+      - name: Full-width bilingual metadata cross-format audit
+        run: |
+          python Scripts/resource_upgrade_full_metadata.py --item artifacts/item-metadata/item_metadata.sqlite3 --npc artifacts/villager-metadata/villager_metadata.sqlite3 --version 3.0.3 --out artifacts/metadata-full
+          python - <<'PY'
+          import csv,json,sqlite3
+          from pathlib import Path
+          p=Path("artifacts/metadata-full")
+          m=json.loads((p/"manifest.json").read_text())
+          assert m["raw_field_count"]==447
+          assert len(m["tables"])==16
+          assert m["tables"]["items_full"]=={"rows":11178,"columns":186}
+          assert m["tables"]["villagers_full"]=={"rows":417,"columns":115}
+          assert m["tables"]["special_npcs_full"]=={"rows":74,"columns":105}
+          with sqlite3.connect(p/"metadata_full.sqlite3") as db:
+              for table,meta in m["tables"].items():
+                  doc=json.loads((p/(table+".json")).read_text())
+                  cols=[f["column"] for f in doc["schema"]]
+                  assert all(f["description_zh"] for f in doc["schema"])
+                  assert len(doc["rows"])==meta["rows"] and len(cols)==meta["columns"]
+                  with (p/(table+".zh-CN.csv")).open(encoding="utf-8-sig") as f:
+                      reader=csv.reader(f)
+                      assert next(reader)==[x["column"]+"｜"+x["description_zh"] for x in doc["schema"]]
+                      for i,(r,s) in enumerate(zip(reader,db.execute('SELECT * FROM "'+table+'"'),strict=True)):
+                          j=doc["rows"][i]
+                          assert tuple(j[k] for k in cols)==s,(table,i)
+                          assert r==["" if v is None else str(v) for v in s],(table,i)
+              assert db.execute("SELECT count(*) FROM native_field").fetchone()[0]==447
+              assert db.execute("SELECT count(*) FROM raw_ItemParam_fields").fetchone()[0]==11178*107
+              assert db.execute("SELECT count(*) FROM raw_NmlNpcParam_fields").fetchone()[0]==417*41
+          print("All CSV JSON SQLite cells and Chinese columns verified")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-metadata-zh
+          path: artifacts/metadata-full/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

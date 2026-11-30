@@ -210,3 +210,7 @@ Windows 一键入口新增 item-metadata 阶段。输出 items.csv（完整原�
 ## 14. VillagerMetadataCore 中文村民元数据库
 
 新增 resource_upgrade_villager_metadata.py 和 metadata/villager-field-dictionary.{json,csv}。从六张原版表保留 192 个原始字段及全部行 bytes；普通 417、特殊 74（重复 ResName 不去重），14 地区语言来源 MSBT label/member/archive SHA。复用 R91 原版 Looks/Race CRC 关联与 R92 爱好候选、联动分组；中文译名并非官方本地化；未知特殊 NPC 名称、招募资格不编造。图片通过历史 audit 报告及实际源 SHA 精确连接，保留未连接素材。输出 villagers.csv/zh-CN.csv/json、npcs_all、14 locale shards、field_dictionary、columns_zh、npc_image_sources、villager_metadata.sqlite3 与 manifest；接入 Windows 入口。CI 目标 5838 普通村民原版名称，35 种族、8 Looks、6 hobby、1934 原图来源，待实际验收。
+
+## 15. MetadataCore 全字段双语导出
+
+上一轮 #46459375408 三项 CI 已通过，普通村民名称 5838，原图来源 1934、关联 1913 条；#46456354182 剩余 419 个源均实际 decoded。新增 resource_upgrade_full_metadata.py，读取已通过来源 SHA 和 SQLite integrity 的两套元数据库，生成独立 metadata-full/。13 张原版表的 447 个字段均独立成列；3 张全量宽表 items_full、villagers_full、special_npcs_full 分别 186/115/105 列，普通和特殊 NPC 不混合字段域。每张表均有机器 CSV、英文键｜中文说明 CSV、内嵌 schema 的 JSON、统一 metadata_full.sqlite3 物理表。每个 SQLite 表及视图所有列在 column_dictionary 逐一登记；native_field 与 native_row 保留原版字段字节视图 raw_<Table>_fields。未知字段仍用 hash 名称和中文未恢复说明；不会捏造语义。字段文本保留原始解析值而非猜测类型。JSON null/SQLite NULL 在 CSV 中显示空值，空文本与 null 需用 JSON/SQLite 区分。CI 逐单元格核对 JSON、双语 CSV 和 SQLite，新增专项尚待验收。
