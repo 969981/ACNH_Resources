@@ -3007,6 +3007,40 @@ def run(root,out):
         "limits":"Unsigned immediate byte-store scan is not exhaustive and does not bind receivers. Copy selector flag is not a successful copy or loaded map proof. No live reads, calls or writes."}
     (out/"arrival_backend_activation_copy_gate.json").write_text(json.dumps(activation_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_BACKEND_ACTIVATION_COPY_GATE",json.dumps({"controls":len(activation_controls),"store_candidates":len(activation_candidates)}))
+    # SaveDataMgr bit0 restoration: prove receiver roots, preserve
+    # distinct conditional cleanup paths, and avoid assigning table ownership
+    # from neighboring same-shaped records.
+    restoration_sites=(0x1c56760,0x1c5686c,0x1c61d18,0x1c951dc)
+    for a in restoration_sites:
+        actual=[i["instruction"].strip() for i in window(a-8,12)]
+        if actual!=["ldrb w9, [x8, #0x453]","and w9, w9, #0xfe","strb w9, [x8, #0x453]"]:
+            raise ValueError("backend restoration clear drift "+hex(a))
+    if ptr(0x4ab46b0)!=0x5474040:raise ValueError("restoration root drift")
+    restoration_controls=((0x1c566fc,"ldr x20, [x20, #0x6b0]"),
+        (0x1c56754,"ldr x8, [x20]"),(0x1c56858,"adrp x8, #0x5474000"),
+        (0x1c5685c,"add x8, x8, #0x40"),(0x1c56860,"ldr x8, [x8]"),
+        (0x1c61d08,"ldr x8, [x8, #0x6b0]"),(0x1c61d0c,"ldr x8, [x8]"),
+        (0x1c951c8,"adrp x8, #0x5474000"),(0x1c951cc,"add x8, x8, #0x40"),
+        (0x1c951d0,"ldr x8, [x8]"),(0x1c56764,"strb wzr, [x19, #0xab7]"),
+        (0x1c56870,"strb wzr, [x19, #0xab7]"),(0x1c951e0,"strb wzr, [x1, #0x12c]"))
+    for a,expected in restoration_controls:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"].strip()!=expected:raise ValueError("restoration root or flag drift "+hex(a))
+    restoration_slots=((0x4956b88,0x1c566e4),(0x4956b98,0x1c5678c),(0x4956ba8,0x1c61c38))
+    for a,t in restoration_slots:
+        if ptr(a)!=t:raise ValueError("restoration callback slot drift "+hex(a))
+    restoration_specs=(("conditional_release",0x1c566e4,0xa8),("release_poll",0x1c5678c,0x8c),
+        ("cleanup_release",0x1c56818,0x100),("broader_cleanup",0x1c61c38,0x188),
+        ("separate_context_clear",0x1c951bc,0x60))
+    restoration_report={"schema":"acnh303-backend-restoration-v1",
+        "root_rva":"0x5474040","clear_sites":[{"rva":hex(a),"window":window(a-0x20,0x40)} for a in restoration_sites],
+        "controls":[{"rva":hex(a),"instruction":s} for a,s in restoration_controls],
+        "callback_slots":[{"slot_rva":hex(a),"target_rva":hex(t)} for a,t in restoration_slots],
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in restoration_specs],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Exact original clear sequences, local receiver roots and three callback slots. Adjacent records do not identify an owning state or a normal return-home path. Clearing a backend selector is not loaded home-map proof. No live calls or writes."}
+    (out/"arrival_backend_restoration.json").write_text(json.dumps(restoration_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_BACKEND_RESTORATION",json.dumps({"clear_sites":len(restoration_sites),"controls":len(restoration_controls),"slots":len(restoration_slots),"windows":len(restoration_specs)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
