@@ -4523,6 +4523,94 @@ def run(root,out):
         "registrations":len(mode_registrations),"wrapper_bytes":len(mode_wrapper_bytes),
         "direct_edges":{k:len(v) for k,v in mode_callback_edges.items()},
         "relocation_references":{k:len(v) for k,v in mode_callback_refs.items()}}))
+    # Poll and bounded ring enqueue controls verified against artifact 15481737678.
+    callback_poll_checks=(
+        (0x1c597c4,"a87b01f0"),(0x1c597c8,"08e13891"),(0x1c597cc,"080140f9"),
+        (0x1c597d0,"081140f9"),(0x1c597d4,"680000b4"),(0x1c597d8,"e0031f2a"),
+        (0x1c597dc,"c0035fd6"),(0x1c597e8,"2a400194"),(0x1c597ec,"20008052"),
+        (0x1c5d7e8,"887b01f0"),(0x1c5d7ec,"08e13891"),(0x1c5d7f0,"080140f9"),
+        (0x1c5d7f4,"081140f9"),(0x1c5d7f8,"680000b4"),(0x1c5d7fc,"e0031f2a"),
+        (0x1c5d800,"c0035fd6"),(0x1c5d810,"943e0194"),(0x1c5d814,"20008052"),
+        (0x1c61dd8,"687b01f0"),(0x1c61ddc,"08e13891"),(0x1c61de0,"080140f9"),
+        (0x1c61de4,"081140f9"),(0x1c61de8,"680000b4"),(0x1c61dec,"e0031f2a"),
+        (0x1c61df0,"c0035fd6"),(0x1c61e1c,"49270194"),(0x1c61e34,"43270194"),
+        (0x1c61e40,"2db5ff97"),(0x1c61e48,"20008052"),
+        (0x3f03880,"f05e00b0"),(0x3f03884,"11fe41f9"),(0x3f03888,"10e20f91"),
+        (0x3f0388c,"20021fd6"),(0x3f038c0,"f05e00b0"),(0x3f038c4,"110e42f9"),
+        (0x3f038c8,"10621091"),(0x3f038cc,"20021fd6"))
+    # Three identical ring bodies and two additional observed enqueue branches.
+    callback_queue_specs=((0x1c5974c,0x1c597a0,0x1c597a4),
+        (0x1c5d780,0x1c5d7d4,0x1c5d7e4),(0x1c61d58,0x1c61dac,0x1c61dbc),
+        (0x1c94e88,0x1c94edc,0x1c94ee0),(0x1b728b4,0x1b72908,0x1b72918))
+    # Exact same instructions in the three completely observed bodies.
+    queue_body_controls=((0,"a95240b9"),(4,"a84a40b9"),(8,"3f01086b"),
+        (12,"4a020054"),(16,"2a050011"),(20,"ab2240f9"),(24,"aa5200b9"),
+        (28,"aa4e40b9"),(32,"4901090b"),(36,"0a078052"),(40,"3f01086b"),
+        (44,"e8b3881a"),(48,"2801084b"),(52,"29008052"),(56,"082d2a9b"),
+        (60,"090100b9"),(68,"29351e91"),(72,"091900f9"),(76,"14fd00a9"),(80,"1ffd01a9"))
+    callback_poll_checks+=tuple((a+o,h) for a,_,_ in callback_queue_specs[:3] for o,h in queue_body_controls)
+    for a,h in callback_poll_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("cache callback queue/poll opcode drift "+hex(a))
+    for a,t in ((0x4ab4ff0,0x4bd0e38),(0x4ab49d8,0x54a0ff0),
+                (0x4ab4fc0,0x722b90),(0x4ab4fc8,0x722c10),(0x4ab4fd0,0x722f90)):
+        if ptr(a)!=t:raise ValueError("cache callback root relocation drift "+hex(a))
+    for a,t in ((0x4955b48,0x1c58ff4),(0x4955b58,0x1c597c4),
+        (0x4955e48,0x1c58ff4),(0x4955e58,0x1c597c4),
+        (0x4958648,0x1c5d6a0),(0x4958658,0x1c5d7e8),
+        (0x4958828,0x1c5d6a0),(0x4958838,0x1c5d7e8),
+        (0x4956ba8,0x1c61c38),(0x4956bb8,0x1c61dd8)):
+        if ptr(a)!=t:raise ValueError("cache callback table binding drift "+hex(a))
+    queue_scan_targets={0x4bd0e38:"callback_root_direct",0x54a0ff0:"queue_root_direct",
+        0x4ab4ff0:"callback_root_got",0x4ab49d8:"queue_root_got",
+        0x4ab4fc0:"mode_prepare_got",0x4ab4fc8:"mode_wrapper_got"}
+    queue_pages={a&~0xfff for a in queue_scan_targets}
+    queue_root_candidates={name:[] for name in queue_scan_targets.values()}
+    # Bounded address formation only. No assumption of register liveness across branches.
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x9f000000!=0x90000000:continue
+        a=start+4*off;page=adrp_target(w,a)
+        if page not in queue_pages:continue
+        for delta in range(1,13):
+            pos=4*(off+delta)
+            if pos+4>len(code):break
+            lw=struct.unpack_from("<I",code,pos)[0]
+            ad=add_imm(lw);ld=ldr_uimm(lw);t=None;kind=None
+            if ad and ad["rn"]==(w&31):t=page+ad["imm"];kind="add"
+            elif ld and ld["rn"]==(w&31) and lw&0xffc00000==0xf9400000:
+                t=page+ld["imm"];kind="ldr"
+            if t not in queue_scan_targets:continue
+            b=a+4*delta
+            queue_root_candidates[queue_scan_targets[t]].append({"adrp_rva":hex(a),
+                "formation_rva":hex(b),"kind":kind,"window":window(a-0x20,4*delta+0x90)})
+    for a in (0x1c597c8,0x1c5d7ec,0x1c61ddc):
+        if not any(q["formation_rva"]==hex(a) for q in queue_root_candidates["callback_root_direct"]):
+            raise ValueError("callback root poll positive missing "+hex(a))
+    queue_scan_aliases={name:[] for name in queue_scan_targets.values()}
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in queue_scan_targets and ptr(a)==t:
+            queue_scan_aliases[queue_scan_targets[t]].append(hex(a))
+    queue_poll_report={"schema":"acnh303-cache-callback-queue-poll-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in callback_poll_checks],
+        "callback":{"root":"0x4bd0e38","got":"0x4ab4ff0","function_member":0x20,"mode_member":0x28},
+        "queue":{"root":"0x54a0ff0","got":"0x4ab49d8","synchronization_member":0x20,
+            "records":0x40,"capacity":0x48,"head":0x4c,"count":0x50,"stride":0x38,
+            "record_type":1,"record_type_member":0,"record_payload_member":8,
+            "record_label_member":0x30,"label_address":"0x3fd978d",
+            "enqueue_full_branch_skips_record":True,"callback_pointer_published_before_capacity_check":True},
+        "import_thunks":[{"rva":"0x3f03880","got":"0x4ae03f8","relocation":rel.get(0x4ae03f8)},
+            {"rva":"0x3f038c0","got":"0x4ae0418","relocation":rel.get(0x4ae0418)}],
+        "polls":[{"flow":f,"entry_rva":hex(a),"pending_return":0,"null_pointer_path_return":1,
+            "window":window(a,size)} for f,a,size in (
+            ("join",0x1c597c4,0x34),("rollback",0x1c5d7e8,0x38),("leave",0x1c61dd8,0x7c))],
+        "queue_windows":[{"entry_rva":hex(a),"unlock_branch":hex(b),"unlock_call":hex(c),
+            "window":window(a,c-a+4)} for a,b,c in callback_queue_specs],
+        "root_formation_candidates":queue_root_candidates,"root_aliases":queue_scan_aliases,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Poll observes callback-pointer nullity, not completion result or request epoch. Queue full branch skips enqueue after callback pointer publication; runtime recovery unknown. Import thunks are not proven consumer or original symbol names. Bounded root formations may contain false positives and omit indirect aliases; no callback-clear producer or active island identity proven."}
+    (out/"arrival_cache_callback_queue_poll.json").write_text(json.dumps(queue_poll_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_CALLBACK_QUEUE_POLL",json.dumps({"checks":len(callback_poll_checks),
+        "polls":3,"queue_windows":5,"root_candidates":{k:len(v) for k,v in queue_root_candidates.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
