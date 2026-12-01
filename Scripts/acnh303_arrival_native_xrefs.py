@@ -70,7 +70,7 @@ def run(root,out):
                            "entry_window":window(t,0x100) if t is not None and start<=t<end and t%4==0 else []})
         return result
     def idx(i,r):
-        n=i.reg_name(r)
+        n=i.reg_name(r) or ""
         return int(n[1:]) if n[:1] in ("x","w") and n[1:].isdigit() else None
     hashes=terms();factories=[];seen=set()
     for q,rr in sorted(rel.items()):
@@ -1685,7 +1685,7 @@ def run(root,out):
             if mn in ("str","strb","strh","stur","sturb","sturh","stp","stnp"):
                 mem=next((o for o in i.operands if o.type==ARM64_OP_MEM),None)
                 if mem is not None and idx(i,mem.mem.base) is not None:
-                    off=mem.mem.disp;index=idx(i,mem.mem.index);valid=True
+                    off=mem.mem.disp;index=idx(i,mem.mem.index) if mem.mem.index else None;valid=True
                     if mem.mem.index:
                         if index not in constants:valid=False
                         else:off+=constants[index]<<mem.shift.value
