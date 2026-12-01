@@ -1,0 +1,49 @@
+name: ACNH ItemResourceCore V1.4 historical integration
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_item_resource_v14.py'
+      - '.github/workflows/acnh303-item-resource-v14.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /Research/ItemMetadataReadable/ItemParam.field_dictionary_v11.json
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - name: Retrieve pinned historical CI artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for id in 15344377321 15349225816 15295378424 15294789599 15397284247 15398721059; do
+            mkdir -p inputs/$id
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+            unzip -q "$RUNNER_TEMP/$id.zip" -d inputs/$id
+          done
+      - run: python -m py_compile Scripts/acnh303_item_resource_v14.py
+      - run: python Scripts/acnh303_item_resource_v14.py --root . --inputs inputs --out artifacts/item-resource-v14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-item-resource-v14-${{ github.run_id }}
+          path: artifacts/item-resource-v14/
+          if-no-files-found: warn
