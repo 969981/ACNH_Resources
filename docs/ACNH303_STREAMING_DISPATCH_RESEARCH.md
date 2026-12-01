@@ -21,3 +21,10 @@ Evidence baseline c6e46f85c7df87b77c0106ecb07e3d3c47c42ccd. [CI 46581664488](htt
 
 ## Gates
 312/313 static dispatch recovered; 314/315 lower transport chunk accounting and success producer open; 316 partial; 317 target VillageIdentity unresolved; 318 research-only detector. Runtime verification false, production eligibility false. No CHS changes. Do not treat eight-bit tag, callback success or nonzero map as sufficient arrival. Require fresh session, verified target island, complete data, map load and player control as separate gates.
+
+## Reproducible artifact replay
+[Scripts/acnh303_verify_streaming_dispatch.py](../Scripts/acnh303_verify_streaming_dispatch.py) replays 45 exact instruction anchors and validates contiguous 532+609 instruction windows. Local run against the above SHA256-pinned ZIP passed 45/45, 1141 instructions. This is replay of archived native evidence, not a new ELF extraction or runtime test. New scanner integration and CI remain open.
+
+```sh
+python Scripts/acnh303_verify_streaming_dispatch.py github-actions-artifact-15455387534.zip --expected-sha256 5d88c2ecca68b5da8927c0a85e4d0e3ba660fcf9935590a9bbe2703754b90621 --out arrival_streaming_dispatch_replay.json
+```
