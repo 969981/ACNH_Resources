@@ -4450,6 +4450,79 @@ def run(root,out):
     (out/"arrival_landmaking_geometry_mode6.json").write_text(json.dumps(land_geometry_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_LANDMAKING_GEOMETRY_MODE6",json.dumps({"checks":len(land_geometry_checks),
         "slots":len(land_geometry_slots),"model_cases":len(land_indices),"got_load_candidates":len(mode6_got_refs)}))
+    # Full wrapper and five observed callback registrations from artifact 15479919851.
+    mode_wrapper_begin,mode_wrapper_end=0x722c10,0x722f88
+    mode_wrapper_hash="f3e6fe51e9a3f0d4d101ab13210f6c65b2a2f211c9a862f33d1b52171133f98b"
+    mode_wrapper_bytes=matched(mode_wrapper_begin,mode_wrapper_end-mode_wrapper_begin)
+    if mode_wrapper_bytes is None or sha(mode_wrapper_bytes)!=mode_wrapper_hash:
+        raise ValueError("cache mode wrapper full body drift")
+    mode_registrations=((0x1b72894,7,0x1b728a4,0x1b728a8,0x1b728b0),
+        (0x1c5972c,3,0x1c5973c,0x1c59740,0x1c59748),
+        (0x1c5d760,3,0x1c5d770,0x1c5d774,0x1c5d77c),
+        (0x1c61d34,4,0x1c61d48,0x1c61d4c,0x1c61d54),
+        (0x1c94e60,5,0x1c94e78,0x1c94e7c,0x1c94e84))
+    if tuple(int(q["load_rva"],16) for q in mode6_got_refs)!=tuple(q[0] for q in mode_registrations):
+        raise ValueError("mode callback GOT candidate inventory drift")
+    mode_registration_checks=((0x1b728a4,"8b2a00b9"),(0x1b728a8,"8a1200f9"),
+        (0x1c5973c,"8b2a00b9"),(0x1c59740,"8a1200f9"),
+        (0x1c5d770,"8b2a00b9"),(0x1c5d774,"8a1200f9"),
+        (0x1c61d48,"8b2a00b9"),(0x1c61d4c,"8a1200f9"),
+        (0x1c94e78,"882a00b9"),(0x1c94e7c,"8c1200f9"),
+        (0x722c10,"ff0301d1"),(0x722c20,"1f180071"),(0x722c24,"e00700b9"),
+        (0x722c28,"01010054"),(0x722c30,"08e943f9"),(0x722c38,"081540f9"),
+        (0x722c3c,"002940f9"),(0x722c40,"400000b4"),(0x722c44,"a5d65594"),
+        (0x722c48,"f30740b9"),(0x722c58,"ce000094"),(0x722f84,"c0035fd6"),
+        (0x722bd4,"1f180071"),(0x722bf0,"002940f9"),(0x722bfc,"61d35514"))
+    for a,h in mode_registration_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("mode callback opcode drift "+hex(a))
+    mode_callback_targets={0x722c10:"mode_wrapper",0x722b90:"adjacent_mode_prepare",
+        0x722f90:"cache_rebuild_parent",0x1c986d8:"mode6_player_data_restore",
+        0x1c97980:"mode6_player_data_capture",0x3f03880:"callback_schedule_helper"}
+    mode_callback_edges={v:[] for v in mode_callback_targets.values()}
+    mode_callback_refs={v:[] for v in mode_callback_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in mode_callback_targets:
+            mode_callback_edges[mode_callback_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in mode_callback_targets and ptr(a)==t:
+            mode_callback_refs[mode_callback_targets[t]].append({"slot_rva":hex(a),"target_rva":hex(t)})
+    mode_positive_edges=[(0x722c44,0x1c986d8),(0x722bfc,0x1c97980),(0x722c58,0x722f90)]
+    mode_positive_edges.extend((q[4],0x3f03880) for q in mode_registrations)
+    for a,t in mode_positive_edges:
+        if not any(q["rva"]==hex(a) for q in mode_callback_edges[mode_callback_targets[t]]):
+            raise ValueError("mode callback direct edge missing "+hex(a))
+    mode_root_slots=[]
+    for a in (0x4ab4ff0,0x4ab49d8,0x4ab27d0,0x4ab5008):
+        t=ptr(a)
+        if t is None:raise ValueError("mode callback root relocation missing "+hex(a))
+        mode_root_slots.append({"slot_rva":hex(a),"target_rva":hex(t)})
+    mode_callback_report={"schema":"acnh303-cache-mode-callback-provenance-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in mode_registration_checks],
+        "wrapper_body":{"entry_rva":hex(mode_wrapper_begin),"end_exclusive_rva":hex(mode_wrapper_end),
+            "size":len(mode_wrapper_bytes),"sha256":mode_wrapper_hash},
+        "wrapper_argument":{"input":"W0","stack_offset":4,"snapshot_mode":6,"skip_rebuild_mode":2,
+            "mode6_restore_call":"0x722c44","adjacent_mode6_capture_tail":"0x722bfc"},
+        "registrations":[{"load_rva":hex(a),"mode":m,"argument_store_rva":hex(b),
+            "callback_store_rva":hex(c),"schedule_call_rva":hex(e)}
+            for a,m,b,c,e in mode_registrations],
+        "known_registration_modes":[3,4,5,7],"mode6_registered_in_bounded_inventory":False,
+        "root_slots":mode_root_slots,"direct_edges":mode_callback_edges,"relocation_references":mode_callback_refs,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("adjacent_mode_prepare",0x722b90,0x7c),("mode_wrapper",0x722c10,0x378),
+            ("join_mode3_registration",0x1c596f0,0xd4),("rollback_mode3_registration",0x1c5d730,0xc0),
+            ("leave_mode4_registration",0x1c61cf0,0xe8),("other_mode5_registration",0x1c94e20,0xe0),
+            ("other_mode7_registration",0x1b72850,0xe0),("schedule_helper",0x3f03880,0xc0),
+            ("mode6_player_data_capture_entry",0x1c97980,0x180),("mode6_player_data_restore_entry",0x1c986d8,0x160))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Known registrations are exact GOT formation candidates with verified stores, not exhaustive indirect registration or invocation proof. Mode6 player-data capture/restore interpretation is grounded in C exports, not a map identity or arrival event. Root aliases and direct caller inventory await inspection; no proof of runtime session generation."}
+    (out/"arrival_cache_mode_callback_provenance.json").write_text(json.dumps(mode_callback_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_MODE_CALLBACK_PROVENANCE",json.dumps({"checks":len(mode_registration_checks),
+        "registrations":len(mode_registrations),"wrapper_bytes":len(mode_wrapper_bytes),
+        "direct_edges":{k:len(v) for k,v in mode_callback_edges.items()},
+        "relocation_references":{k:len(v) for k,v in mode_callback_refs.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
