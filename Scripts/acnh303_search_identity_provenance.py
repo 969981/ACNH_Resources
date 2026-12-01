@@ -9,7 +9,7 @@ ENDS=tuple(range(0x3c,0x101,0x1c))
 TARGETS={0x1cbebf0:"projection_dispatch",0x1cbe5e4:"ordinary_reader",0x1cbe988:"cloud_reader",
          0x1c51d98:"ordinary_projection_1",0x1c5204c:"ordinary_projection_2",0x1c5188c:"cloud_projection_1",
          0x1c19de0:"active_save_profile_export",0x1cd9ec4:"profile_constructor",0x2569430:"save_identity_compare",
-         0x3232528:"selection_status_writer",0x3359e80:"open_list_request",0x1c4c680:"join_submit"}
+         0x3292528:"selection_status_writer",0x3359e80:"open_list_request",0x1c4c680:"join_submit"}
 
 def verify_groups(start,b):
     words=struct.unpack("<"+"I"*(len(b)//4),b); hits=[]
