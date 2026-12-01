@@ -2301,6 +2301,59 @@ def run(root,out):
     print("ARRIVAL_MAINFIELD_LAYER_PRESET",json.dumps({"layers":len(layer_bindings),"view_tables":8,
         "view_relocations":24,"got_checks":3,"instruction_checks":len(layer_checks),
         "preset_windows":len(preset_windows),"runtime_verified":False}))
+    # MainField actual layer data descriptor, constructor provenance, and sibling bitmap.
+    grid_backend_checks=((0x1267360,"adrp x8, #0x5474000"),(0x1267364,"add x8, x8, #0x40"),
+        (0x1267378,"ldrb w9, [x8, #0x453]"),(0x1267384,"ldr x0, [x8]"),
+        (0x126738c,"ldr x8, [x8, #0x38]"),(0x1267394,"add x8, x0, #0x70"),
+        (0x12673b0,"ldr x0, [x8, #0x130]"),(0x12673bc,"ldr x8, [x8, #0x38]"),
+        (0x12673d0,"add x8, x0, #0xe7, lsl #12"),(0x12673d4,"add x0, x8, #0x690"),
+        (0x12673f8,"ldrb w9, [x8, #0x453]"),(0x1267414,"add x8, x0, #0x70"),
+        (0x1267430,"ldr x0, [x8, #0x130]"),(0x1267450,"add x8, x0, #0xe7, lsl #12"),
+        (0x1267454,"add x0, x8, #0x700"),(0x11cd9b0,"add x20, x8, #0x740"),
+        (0x11cd9f4,"ldp x10, x9, [x20]"),(0x11cda00,"ldr w9, [x9, w10, uxtw #2]"),
+        (0x11cdb8c,"mov w9, #0x1b00"),(0x11cdd1c,"add x0, x8, #0x738"),
+        (0x11ce16c,"add x20, x8, #0x1b0"),(0x11ce1b0,"ldp x10, x9, [x20]"),
+        (0x11ce1bc,"ldr w9, [x9, w10, uxtw #2]"),(0x11ce348,"mov w9, #0x1b00"),
+        (0x11ce4d8,"add x0, x8, #0x1a8"))
+    for a,expected in grid_backend_checks:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"]!=expected:raise ValueError("MainField grid backend drift "+hex(a))
+    grid_backend_tables=[]
+    # Only known exact historical RELR entries; +30/+38 not asserted as valid slots.
+    for n,ap,known in (("resolver_wrapper",0x488b870,((0,0x11ac1e8),(8,0x11ac1f8),(0x10,0x11ac290))),
+        ("grid_data_descriptor",0x498cbc0,((0,0x6e9b64),(8,0x261151c),(0x10,0x11c7e1c),
+        (0x18,0x261157c),(0x20,0x2611584),(0x28,0x261158c)))):
+        methods=[]
+        for off,t in known:
+            if ptr(ap+off)!=t:raise ValueError("MainField descriptor relocation drift "+hex(ap+off))
+            methods.append({"slot":hex(off),"target_rva":hex(t),"window":window(t,0x100)})
+        grid_backend_tables.append({"name":n,"address_point":hex(ap),"methods":methods})
+    grid_backend_ctor=[]
+    for n,a,size in (("replacement_common_descriptor",0x260c0d4,0x1000),
+        ("island_data_child",0x26108d0,0x600),("recursive_bind",0x2540070,0x70),
+        ("relative_offset_propagate",0x25400e0,0x50),("snapshot_consumer",0x11e4b00,0x458)):
+        rows=ins(a,size)
+        edges=[]
+        for i in rows:
+            if i.mnemonic in ("b","bl"):
+                t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+                if t is not None:edges.append({"site_rva":hex(i.address),"target_rva":hex(t)})
+        grid_backend_ctor.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"edges":edges})
+    if not any(e["target_rva"]=="0x26108d0" for e in grid_backend_ctor[0]["edges"]):
+        raise ValueError("replacement island child constructor call missing in bounded window")
+    grid_backend_report={"schema":"acnh303-mainfield-grid-backend-v1","tables":grid_backend_tables,
+        "constructor_windows":grid_backend_ctor,"checks":[{"rva":hex(a),"instruction":v} for a,v in grid_backend_checks],
+        "static_c_layout":{"island_child_descriptor":0xe7620,"island_child_raw_offset":0x22f3f0,
+            "layer0":{"descriptor":0xe7690,"raw_offset":0x22f3f0,"bitmap_descriptor":0xe7740},
+            "layer1":{"descriptor":0xe7700,"raw_offset":0x29b3f0,"bitmap_descriptor":0xff1b0},
+            "descriptor_base_member":8,"descriptor_offset_member":16,"protection_member":0x28,
+            "layer_bytes_candidate":0x6c000,"bitmap_bytes":0x1b00,"item_bytes":8},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Constructor-relative raw offsets refer to replacement descriptor creation; not a validated live pointer formula. Grid dimensions/index vmethods captured for next review, not assumed. Null root may return offset-only value. No network arrival or host identity proof."}
+    (out/"arrival_mainfield_grid_backend.json").write_text(json.dumps(grid_backend_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_MAINFIELD_GRID_BACKEND",json.dumps({"layers":2,"instruction_checks":len(grid_backend_checks),
+        "table_relocations":sum(len(v["methods"]) for v in grid_backend_tables),
+        "constructor_windows":len(grid_backend_ctor),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
