@@ -14,7 +14,7 @@ from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
 PINS={
  "FurniturePlacementCore.v1.sqlite3":"5bb749d9c7fc073d8faa498de9eefefa5c56fc8f7cf50c12193c321c490e9d27",
  "ItemHeightParameters.v1.sqlite3":"d34f3ff35a5332a750b94ed404ede2d34bd49bfb0120e21aa26ee782c9236427",
- "item_variant.sqlite3":"ef87330522fa03ee622cf8feb31d061c37a9238f9459358b129bd60f7025d6db",
+ "item_variant.sqlite3":"d2b31dabb9e447570619c2ae2044e33bafcb82e444dc65109c49f13084cd2a1d",
  "acnh_item_behavior.sqlite3":"38d858eca93b4c400259dc12211f3a5a1ff3e37a87c138ee1f33a30d68c507a3"}
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def locate(p,n):
