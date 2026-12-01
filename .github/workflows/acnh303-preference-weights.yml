@@ -1,0 +1,37 @@
+name: ACNH native preference weights and tag groups
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths: ['Scripts/acnh303_preference_weights.py','.github/workflows/acnh303-preference-weights.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  weights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /metadata/
+            /derived/3.0.3/ghidra12.2/c/0e/007b0ea4.c
+            /derived/3.0.3/ghidra12.2/c/11/007b1100.c
+            /derived/3.0.3/ghidra12.2/c/f7/021df720.c
+            /derived/3.0.3/ghidra12.2/c/01/021e0120.c
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/AITag.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r Scripts/requirements-media.txt lz4==4.4.4 capstone==5.0.6
+      - run: python Scripts/acnh303_preference_weights.py --root . --out artifacts/preference-weights
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preference-weights-zh
+          path: artifacts/preference-weights/
