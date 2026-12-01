@@ -5,7 +5,7 @@ from pathlib import Path
 from collections import Counter,defaultdict
 from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
 from acnh303_r100_nso_decode import decode
-from acnh303_itemparam_field_recovery import BASE
+from acnh303_itemparam_field_recovery import BASE,candidates
 from acnh303_round11_elf_xref import adrp_target,add_imm,ldr_uimm
 from resource_upgrade_item_metadata import load
 from resource_upgrade_full_metadata import export,field,compact
@@ -89,6 +89,36 @@ def build(root,out):
             lo=max(start,q-16);hi=min(end,q+80)
             ins=[dict(va=hex(i.address+BASE),bytes=i.bytes.hex(),instruction=i.mnemonic+" "+i.op_str) for i in cs.disasm(code[lo-start:hi-start],lo)]
             refs[(q,slot)]=dict(access_va=hex(q+BASE),adrp_va=hex(a+BASE),slot_va=hex(slot),descriptor_va=hex(t),cache=n,context_json=compact(ins),evidence="bounded_address_pair_candidate")
+    # Narrow windows around the three independent element-initializer GOT references.
+    # The nearest hash materialization is not automatically the field used by the store.
+    focus={0x01a6feb4:("gender_fallback",0x04bc0080),0x01a808d4:("gender_primary",0x04bc0198),0x01a81b14:("season",0x04bc01b0)}
+    focus_rows=[];hash_rows=[];writer_rows=[]
+    keys={int(k,16) for k in FIELDS}|{0x164a5f24,0x9ba040c2}
+    for va,(name,slot) in focus.items():
+        assert (va-BASE,slot) in refs,(hex(va),hex(slot))
+        # Verify nearby instructions, retain all STRH candidates instead of
+        # presuming the first store writes the target descriptor.
+        lo=va-BASE-0x100;hi=va-BASE+0x180
+        ins=list(cs.disasm(raw(lo,hi-lo),lo))
+        focus_rows.append(dict(cache=name,slot_va=hex(slot),descriptor_va=hex(ptr(slot)),access_va=hex(va),instructions_json=compact([dict(va=hex(i.address+BASE),bytes=i.bytes.hex(),instruction=i.mnemonic+" "+i.op_str) for i in ins]),status="original_opcode_window"))
+        for i in ins:
+            if i.address+BASE>=va and i.mnemonic=="strh":
+                writer_rows.append(dict(cache=name,got_access_va=hex(va),store_va=hex(i.address+BASE),instruction=i.mnemonic+" "+i.op_str,raw_hex=bytes(i.bytes).hex(),status="nearby_element_store_candidate"))
+        low=va-BASE-0x1800;high=va-BASE+0x100
+        for key,reg,a,b in candidates(raw(low,high-low),keys):
+            hash_rows.append(dict(cache=name,field_crc32=f"{key:08X}",field_name=FIELDS.get(f"{key:08X}","style_candidate"),movz_va=hex(low+a+BASE),movk_va=hex(low+b+BASE),distance_to_got=va-(low+b+BASE),register=reg,status="nearby_hash_materialization_candidate"))
+    # Inspect UTF-8 NUL-terminated strings too: ASCII-only scanning misses
+    # Japanese labels. Exact CRC matches remain candidates, not enum proof.
+    gender_hashes=set(values["F80E9FEE"])|set(values["8392798C"])
+    utf8_hits=defaultdict(set)
+    for seg,data in mapped[1:]:
+        for m in re.finditer(rb"(?<![\x80-\xff])[^\x00-\x1f\x7f]{1,96}\x00",data):
+            try:label=m.group()[:-1].decode("utf-8")
+            except UnicodeDecodeError:continue
+            if not label or not label.isprintable():continue
+            key=crc(label)
+            if key in gender_hashes:utf8_hits[key].add((label,hex(BASE+seg+m.start())))
+    unicode_rows=[dict(raw_crc32=f"{k:08X}",label=label,string_va=va,status="exact_crc_string_candidate") for k,entries in sorted(utf8_hits.items()) for label,va in sorted(entries)]
     paths={"aa/01acaac0.c":("0xa8eacf70","PTR_DAT_04bb43b8 + 8"),"11/007b1100.c":("DAT_04ca7a20","uVar3 < 4"),"01/021e0120.c":("DAT_053271b8","uVar2 < 5"),"58/01ae58b0.c":("DAT_05326d30","uVar4 < 3"),"39/01a63910.c":("PTR_DAT_04bc0198","malloc(uVar25 << 1)"),"7d/01a67df8.c":("PTR_DAT_04bc0198","free(pvVar4)")}
     ev=[]
     for p,need in paths.items():
@@ -106,6 +136,10 @@ def build(root,out):
         ("season_calendar_raw",defs(("source_index","原版行索引"),("unique_id","原版季节参数 ID"),("raw_values_json","原版完整字段值"),("source_row_sha256","原版行 SHA-256")),calendar,["source_index"]),
         ("descriptor_aliases",defs(("slot_va","GOT 重定位槽"),("descriptor_va","转换描述符地址"),("cache","研究用途")),aliases,["slot_va"]),
         ("initializer_reference_candidates",defs(("access_va","地址访问候选"),("adrp_va","ADRP 地址"),("slot_va","GOT 槽"),("descriptor_va","目标描述符"),("cache","研究用途"),("context_json","附近原版指令"),("evidence","证据等级")),list(refs.values()),["access_va","slot_va"]),
+        ("focused_initializer_windows",defs(("cache","缓存名称"),("slot_va","GOT 槽"),("descriptor_va","描述符地址"),("access_va","原版访问地址"),("instructions_json","原版指令窗口"),("status","证据状态")),focus_rows,["cache"]),
+        ("focused_store_candidates",defs(("cache","缓存名称"),("got_access_va","GOT 访问地址"),("store_va","STRH 地址"),("instruction","原版指令"),("raw_hex","原版指令字节"),("status","候选状态")),writer_rows,["cache","store_va"]),
+        ("focused_field_hash_candidates",defs(("cache","缓存名称"),("field_crc32","原版字段 CRC32"),("field_name","字段名称"),("movz_va","MOVZ 地址"),("movk_va","MOVK 地址"),("distance_to_got","距离 GOT 访问的字节数"),("register","寄存器"),("status","候选状态")),hash_rows,["cache","field_crc32","movz_va","movk_va"]),
+        ("gender_native_string_candidates",defs(("raw_crc32","原版枚举 CRC32"),("label","原版字符串候选"),("string_va","原版地址"),("status","证据状态")),unicode_rows,["raw_crc32","string_va"]),
         ("native_source_evidence",defs(("path","历史反编译路径"),("sha256","原版证据 SHA-256"),("anchors_json","逻辑锚点")),ev,["path"])]
         for n,d,r,k in specs:export(db,out,n,d,r,k)
         sys=defs(("table_name","表名"),("ordinal","字段顺序"),("column_name","字段名"),("description_zh","中文说明"),("definition_json","字段定义"))
@@ -116,6 +150,9 @@ def build(root,out):
     report=dict(schema="acnh-enum-conversion-v1",groups=group_rows,tag_rows=len(tag_rows),item_rows=len(item_rows),calendar_rows=len(calendar),field_domain_counts={FIELDS[h]:len(v) for h,v in values.items()},field_domains=[{k:v for k,v in x.items() if k!="native_string_hits_json"} for x in domain],aliases=aliases,primary_gender_descriptor=hex(primary_gender_descriptor),reference_counts=dict(Counter(r["cache"] for r in refs.values())),source_sha256={"ELF":hashlib.sha256(elf).hexdigest(),"NSO":hashlib.sha256(nso).hexdigest(),"AITag":hashlib.sha256(tb).hexdigest(),"ItemParam":hashlib.sha256(ib).hexdigest(),"ItemSeasonalityParam":hashlib.sha256(sb).hexdigest()},runtime_verified=False,notes_zh="AITag 分组由原版 CRC 字节链及写入静态复验。AITagCategory 字段名为 CRC 候选。季节/性别原始枚举与候选字符串单独保留，缓存写入语义未确认。",artifacts={p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()})
     (out/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("ENUM_CONVERSION",compact(report))
+    print("FOCUSED_INITIALIZER_HASHES",compact(hash_rows))
+    print("FOCUSED_INITIALIZER_STORES",compact(writer_rows))
+    print("GENDER_UTF8_LABELS",compact(unicode_rows))
     print("CACHE_REFERENCE_SITES",compact([{k:v for k,v in r.items() if k!="context_json"} for r in refs.values()]))
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--root",type=Path,required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args();build(a.root,a.out)
