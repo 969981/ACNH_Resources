@@ -2306,6 +2306,49 @@ def run(root,out):
         "limits":"Bounded static windows and exact original call/index/root assertions. Record schema interpretation from C exports; no live record contents, no credential or network data export; selected record not loaded map identity."}
     (out/"arrival_selected_search_record.json").write_text(json.dumps(selected_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_SELECTED_SEARCH_RECORD",json.dumps({"windows":len(selected_windows),"reader_edges":len(selected_calls),"verified_edges":len(selected_edges)}))
+    # Resolve per-format dispatch tables from independently identified C
+    # consumers and relocation-backed original data. Do not dump search
+    # payloads or infer island identity from size or opaque session fields.
+    format_specs=(
+        ("ordinary_reader_transform",0x495b1b0,(1,2,3,4)),
+        ("cloud_reader_transform",0x495b1d8,(1,2)),
+        ("cloud_common_projection",0x495b1f0,(1,2)),
+        ("ordinary_common_projection",0x495b208,(1,2,3,4)),
+        ("cloud_join_text_candidate",0x4959748,(1,2)),
+        ("cloud_join_validation",0x4959760,(1,2)),
+        ("cloud_join_classification",0x4959778,(1,2)),
+        ("ordinary_join_text_candidate",0x4959790,(1,2,3,4)),
+        ("ordinary_join_classification",0x49597b8,(1,2,3,4)))
+    format_formations=((0x1cbe954,0x1cbe958,0x495b1b0),
+        (0x1cbebb0,0x1cbebb4,0x495b1d8),(0x1c4c840,0x1c4c844,0x4959748),
+        (0x1c4c920,0x1c4c924,0x4959790),(0x1c4ca9c,0x1c4caa0,0x4959760),
+        (0x1c4cad0,0x1c4cad4,0x4959778),(0x1c4cbe4,0x1c4cbe8,0x49597b8))
+    for site,addsite,target in format_formations:
+        page_bytes=matched(site,4);add_bytes=matched(addsite,4)
+        if page_bytes is None or add_bytes is None:raise ValueError("format table instruction missing")
+        w=int.from_bytes(page_bytes,"little");ad=add_imm(int.from_bytes(add_bytes,"little"))
+        pg=adrp_target(w,site)
+        if pg is None or not ad or ad["rn"]!=(w&31) or pg+ad["imm"]!=target:
+            raise ValueError("format table address drift "+hex(site))
+    format_tables=[]
+    for name,address,indices in format_specs:
+        entries=[]
+        for index in indices:
+            q=address+index*8;t=ptr(q)
+            if matched(q,8) is None:raise ValueError("format table mirror mismatch "+hex(q))
+            resolved=t is not None and start<=t<end and t%4==0
+            entries.append({"index":index,"slot_rva":hex(q),"target_rva":hex(t) if t is not None else None,
+                "relocation":rel.get(q),"resolved":resolved,"window":window(t,0x180) if resolved else []})
+        format_tables.append({"name":name,"table_rva":hex(address),"entries":entries})
+    format_report={"schema":"acnh303-search-format-dispatch-v1","tables":format_tables,
+        "format_lengths":{"ordinary":[0x108,0x110,0x128,0x130],"cloud":[0x118,0x138]},
+        "verified_formations":[{"site_rva":hex(a),"add_rva":hex(b),"table_rva":hex(t)} for a,b,t in format_formations],
+        "common_projection":{"rva":"0x1cbebf0","window":window(0x1cbebf0,0xcc)},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Tables are static candidates with exact address-formation controls for seven of nine tables. Used format slots require relocation resolution; bounded target windows do not prove field semantics. No live record values, identity or network operations."}
+    (out/"arrival_search_format_dispatch.json").write_text(json.dumps(format_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SEARCH_FORMAT_DISPATCH",json.dumps({"tables":len(format_tables),"entries":sum(len(t["entries"]) for t in format_tables),
+        "resolved":sum(e["resolved"] for t in format_tables for e in t["entries"]),"formations":len(format_formations)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
