@@ -1543,53 +1543,36 @@ def run(root,out):
             terminal_callbacks=dict(behavior_callbacks);terminal_window=list(behavior_segment)
     if sorted(r["index"] for r in behavior_records)!=list(range(329)):
         raise ValueError("behavior state registration coverage drift")
-    # Stores belong to the PRECEDING registration, not the next name call.
-    # Preserve original call-site records; append post-registration descriptor windows.
-    for k,rec in enumerate(behavior_records):
-        following=behavior_records[k+1] if k+1<len(behavior_records) else None
-        rec["callback_store_candidates"]=dict(following["callback_store_candidates"] if following else behavior_callbacks)
-        rec["descriptor_window"]=list(following["window"][:-1] if following else behavior_segment)
-        for desc in rec["callback_store_candidates"].values():
-            if int(desc["store_rva"],16)<=int(rec["registration_rva"],16):
-                raise ValueError("descriptor precedes own registration")
-    # Cross-check all IDs, names and three addresses against independent C extraction.
-    import csv
-    with (root/"docs/Native-Pointer-Research-3.0.3/player_behavior_states_303.csv").open(encoding="utf-8",newline="") as f:
-        reference=list(csv.DictReader(f))
-    if len(reference)!=329:raise ValueError("behavior reference row count")
-    for rec,ref in zip(behavior_records,reference):
-        if rec["index"]!=int(ref["id"]) or rec["name"]!="State::"+ref["name"]:
-            raise ValueError("behavior reference identity drift")
-        for slot,col in (("0x10","slot1_va"),("0x20","slot2_va"),("0x30","slot3_va")):
-            observed=rec["callback_store_candidates"].get(slot,{}).get("target_rva")
-            if observed!=hex(int(ref[col],16)-BASE):
-                raise ValueError("behavior reference callback drift "+ref["name"]+" "+slot+" "+str(observed))
-    print("ARRIVAL_BEHAVIOR_CROSSCHECK",json.dumps({"states":len(reference),"callback_slots":3*len(reference),"binding":"post_registration"}))
-    # Name registration precedes the descriptor stores for that state.
-    # The old pre-call segment actually belonged to the previous state.
+    # Each registration call is followed by that state's three descriptor stores.
+    # Normalize the pre-registration capture exactly once, preserving raw evidence.
     if behavior_records[0]["callback_store_candidates"]:
         raise ValueError("unexpected descriptors before first registration")
     if len(terminal_callbacks)!=3:raise ValueError("terminal state descriptors absent")
-    for i,rec in enumerate(behavior_records):
-        nxt=behavior_records[i+1] if i+1<len(behavior_records) else None
-        rec["post_registration_window"]=nxt["window"][:-1] if nxt else terminal_window
-        rec["post_registration_callbacks"]=dict(nxt["callback_store_candidates"] if nxt else terminal_callbacks)
-        if len(rec["post_registration_callbacks"])!=3:raise ValueError("missing post-registration descriptors "+str(i))
-        if any(int(x["store_rva"],16)<=int(rec["registration_rva"],16) for x in rec["post_registration_callbacks"].values()):
-            raise ValueError("descriptor order drift "+str(i))
-    # Compare every name and all three addresses against independently
-    # extracted C registry, not a hand-selected subset.
+    raw_descriptors=[dict(rec["callback_store_candidates"]) for rec in behavior_records]
+    for k,rec in enumerate(behavior_records):
+        following=behavior_records[k+1] if k+1<len(behavior_records) else None
+        rec["pre_registration_callback_candidates"]=raw_descriptors[k]
+        rec["callback_store_candidates"]=raw_descriptors[k+1] if following else dict(terminal_callbacks)
+        rec["descriptor_window"]=list(following["window"][:-1] if following else terminal_window)
+        if len(rec["callback_store_candidates"])!=3:raise ValueError("descriptor coverage drift "+str(k))
+        for desc in rec["callback_store_candidates"].values():
+            if int(desc["store_rva"],16)<=int(rec["registration_rva"],16):
+                raise ValueError("descriptor precedes own registration")
+    # Validate both C-derived references against the SAME normalized raw records.
+    import csv
+    with (root/"docs/Native-Pointer-Research-3.0.3/player_behavior_states_303.csv").open(encoding="utf-8",newline="") as f:
+        reference=list(csv.DictReader(f))
     registry_path=root/"docs/Native-Pointer-Research-3.0.3/PlayerBehaviorStates.json"
     expected=json.loads(registry_path.read_text("utf-8"))
-    if len(expected["states"])!=329:raise ValueError("reference registry coverage drift")
-    for rec,ref in zip(behavior_records,expected["states"]):
-        if rec["index"]!=ref["id"] or rec["name"]!=ref["name"]:raise ValueError("name/index mismatch")
-        actual={slot:int(x["target_rva"],16) for slot,x in rec["post_registration_callbacks"].items()}
-        wanted={x["slot"]:int(x["main_rva"],16) for x in ref["callbacks"]}
-        if actual!=wanted:raise ValueError("callback cross-check mismatch "+rec["name"]+" "+str(actual)+" "+str(wanted))
-    for rec in behavior_records:
-        rec["pre_registration_callback_candidates"]=rec.pop("callback_store_candidates")
-        rec["callback_store_candidates"]=rec["post_registration_callbacks"]
+    if len(reference)!=329 or len(expected["states"])!=329:raise ValueError("behavior reference row count")
+    for rec,ref,jref in zip(behavior_records,reference,expected["states"]):
+        if rec["index"]!=int(ref["id"]) or rec["name"]!="State::"+ref["name"] or rec["index"]!=jref["id"] or rec["name"]!=jref["name"]:
+            raise ValueError("behavior reference identity drift")
+        actual={slot:int(x["target_rva"],16) for slot,x in rec["callback_store_candidates"].items()}
+        wanted={x["slot"]:int(x["main_rva"],16) for x in jref["callbacks"]}
+        csv_wanted={slot:int(ref[col],16)-BASE for slot,col in (("0x10","slot1_va"),("0x20","slot2_va"),("0x30","slot3_va"))}
+        if actual!=wanted or actual!=csv_wanted:raise ValueError("callback cross-check mismatch "+rec["name"]+" "+str(actual)+" "+str(wanted)+" "+str(csv_wanted))
+    print("ARRIVAL_BEHAVIOR_CROSSCHECK",json.dumps({"states":len(reference),"callback_slots":3*len(reference),"binding":"post_registration","references":["csv","json"]}))
     behavior_report={"schema":"acnh303-player-behavior-registry-v2","records":behavior_records,
         "runtime_verified":False,"production_eligible":False,
         "limits":"State registration arguments and nearby descriptor stores are static evidence; exact receiver/callback role and input permission are not inferred."}
