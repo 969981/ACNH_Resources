@@ -2696,6 +2696,28 @@ def run(root,out):
         "limits":"Original registration stores and bounded callback ranges, not runtime execution or full CFG proof. Search and friend publication do not establish loaded map ownership."}
     (out/"arrival_search_manager_state_registry.json").write_text(json.dumps(search_state_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_SEARCH_MANAGER_STATE_REGISTRY",json.dumps({"states":len(search_state_rows),"non_null_callbacks":70,"null_callbacks":35,"publication_edges":3}))
+    # Search completion is a shared request result, not proof of arrival.
+    search_completion_controls=((0x1b9f058,"str w8, [x19, #0x1cd0]"),
+        (0x1b9fa28,"str w1, [x19, #0x1cd0]"),(0x1b9fd54,"str w8, [x19, #0x1cd0]"),
+        (0x1b9ef44,"ldr x20, [x8, #0x3d8]"),(0x1b9efac,"ldr x1, [x20, #0x78]"),
+        (0x1b9fccc,"ldr x20, [x8, #0x3d8]"),(0x1b9fce4,"ldr x1, [x20, #0x78]"))
+    for a,expected in search_completion_controls:
+        rows=window(a,4)
+        if len(rows)!=1 or rows[0]["instruction"].strip()!=expected:
+            raise ValueError("search completion control drift "+hex(a))
+    completion_specs=(("shared_request_reset",0x1ba483c,0x38),
+        ("custom_request_reset",0x1ba4874,0x60),("custom_full_reset",0x1ba48d4,0x60),
+        ("shared_result_writer",0x1ba4fc0,0x60),("shared_result_consumer",0x1b9aed0,0x200),
+        ("find_update",0x1b9eee0,0x1a4),("friend_find_update",0x1b9fc60,0x13c),
+        ("friend_list_update",0x1b9f948,0x118))
+    completion_report={"schema":"acnh303-search-completion-lifecycle-v1",
+        "controls":[{"rva":hex(a),"instruction":s} for a,s in search_completion_controls],
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in completion_specs],
+        "upstream_root_rva":"0x59ec400","backend_offset":"0x3d8","source_context_offset":"0x78",
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Static request-result lifecycle and source pointer controls; not an authenticated island identity, not a loaded-map or input-ready predicate. No live records or network operations."}
+    (out/"arrival_search_completion_lifecycle.json").write_text(json.dumps(completion_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SEARCH_COMPLETION_LIFECYCLE",json.dumps({"controls":len(search_completion_controls),"windows":len(completion_specs)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
