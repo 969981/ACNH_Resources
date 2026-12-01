@@ -4296,6 +4296,85 @@ def run(root,out):
     print("ARRIVAL_TERRAIN_SOURCE_BINDING",json.dumps({"checks":len(terrain_source_checks),
         "dispatch_calls":len(expected_dispatch),"lookup_calls":len(expected_lookups),
         "decoder_calls_from_lookup":len(decode_calls),"resolver_store_candidates":len(terrain_resolver_candidates)}))
+    # MainField source constructor and the original landmaking descriptor getter.
+    # Opcode controls from artifact 15466469369; vtable targets are resolved on CI.
+    landmaking_checks=((0x11cc59c,"086d41f9"),(0x11cc5a0,"29ed42f9"),
+        (0x11cc5e8,"88c70190"),(0x11cc5ec,"080140f9"),(0x11cc5f4,"08410091"),
+        (0x11cc5f8,"888e03f8"),(0x11cc5fc,"996b0294"),(0x11cc604,"080d40f9"),
+        (0x11cc608,"00013fd6"),(0x11cc618,"080140f9"),(0x11cc61c,"00013fd6"),
+        (0x11cc624,"081140f9"),(0x11cc628,"00013fd6"),(0x11cc638,"69220329"),
+        (0x11cc654,"69220529"),(0x1267460,"681002b0"),(0x1267478,"094d5139"),
+        (0x1267480,"69010037"),(0x126748c,"081d40f9"),(0x1267494,"08c00191"),
+        (0x12674b0,"009940f9"),(0x12674bc,"081d40f9"),(0x12674d0,"08584491"),
+        (0x12674d4,"00413191"),(0x12674d8,"c0035fd6"),(0x723080,"28008052"),
+        (0x723084,"e80b00b9"),(0x723098,"080142b9"),(0x7230bc,"e0130091"),
+        (0x7230c0,"20862d94"))
+    for a,h in landmaking_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("landmaking source opcode drift "+hex(a))
+    if ptr(0x488c590)!=0x11cc524:raise ValueError("MainField source factory slot drift")
+    landmaking_wrapper_base=ptr(0x4abc000)
+    if landmaking_wrapper_base is None:raise ValueError("landmaking wrapper GOT unavailable")
+    landmaking_wrapper_point=landmaking_wrapper_base+0x10
+    # C export 027108d0 records the following raw descriptor address point.
+    landmaking_descriptor_point=0x488bde8
+    landmaking_slots=[]
+    landmaking_methods={}
+    for name,base,offsets in (("source_resolver",landmaking_wrapper_point,(0,8,0x10)),
+        ("raw_descriptor",landmaking_descriptor_point,(0,8,0x10,0x18,0x20,0x28))):
+        for offset in offsets:
+            a=base+offset;t=ptr(a)
+            is_code=bool(t is not None and start<=t<end and t%4==0)
+            landmaking_slots.append({"name":name,"slot_rva":hex(a),"offset":hex(offset),
+                "target_rva":hex(t) if t is not None else None,"executable":is_code})
+            if is_code:landmaking_methods.setdefault(t,[]).append({"name":name,"offset":hex(offset)})
+    for a in (landmaking_wrapper_point,landmaking_descriptor_point+0x18,
+        landmaking_descriptor_point+0x20,landmaking_descriptor_point+0x28):
+        t=ptr(a)
+        if t is None or not(start<=t<end and t%4==0):raise ValueError("landmaking virtual slot missing "+hex(a))
+    landmaking_targets={0x1267460:"landmaking_descriptor_resolve",0x11cc524:"landmaking_source_factory",
+        0x26108d0:"island_child_constructor",0x722f90:"cache_dispatch_dynamic_parent"}
+    landmaking_edges={v:[] for v in landmaking_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in landmaking_targets:landmaking_edges[landmaking_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    if not any(q["rva"]=="0x11cc5fc" for q in landmaking_edges["landmaking_descriptor_resolve"]):
+        raise ValueError("landmaking direct factory resolution missing")
+    landmaking_refs={v:[] for v in landmaking_targets.values()}
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in landmaking_targets and ptr(a)==t:
+            landmaking_refs[landmaking_targets[t]].append({"slot_rva":hex(a),"target_rva":hex(t)})
+    landmaking_range_start=0x22f3f0+0xdb600
+    landmaking_next_member=0x22f3f0+0x100200
+    if not (0<landmaking_range_start<landmaking_next_member<=0x5b3c40):
+        raise ValueError("landmaking C constructor offsets outside receive allocation")
+    if 0x1cec4*8+0x5ec6*8!=0x116c50:raise ValueError("landmaking descriptor member mismatch")
+    landmaking_report={"schema":"acnh303-landmaking-descriptor-binding-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in landmaking_checks],
+        "factory":{"slot_rva":"0x488c590","target_rva":"0x11cc524","source_size":0x60,
+            "source_resolver_member":0x38,"wrapper_got":"0x4abc000",
+            "wrapper_address_point":hex(landmaking_wrapper_point),"descriptor_resolver":"0x1267460"},
+        "descriptor_c_layout":{"common_child_member":0x1cec4*8,"child_descriptor_member":0x5ec6*8,
+            "common_descriptor_member":0x116c50,"raw_descriptor_address_point":hex(landmaking_descriptor_point),
+            "raw_child_base":0x22f3f0,"raw_child_offset":0xdb600,"raw_offset":landmaking_range_start,
+            "next_raw_member_offset":landmaking_next_member,"candidate_span":landmaking_next_member-landmaking_range_start,
+            "candidate_geometry":[112,96,14],"geometry_confirmed":False},
+        "slots":landmaking_slots,"resolved_method_windows":[{"rva":hex(a),"slots":v,"window":window(a,0x80)}
+            for a,v in sorted(landmaking_methods.items())],
+        "dynamic_dispatch_c_layout":{"entry_rva":"0x722f90","call_rva":"0x7230c0",
+            "byte0":0,"byte1":"input==6","classification":"0 or 1; scene classification conditions",
+            "excluded_input_values_for_classification":[7,8,9]},
+        "direct_edges":landmaking_edges,"relocation_references":landmaking_refs,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("dynamic_parent_context",0x722f90,0x2c0),("landmaking_source_factory",0x11cc524,0x140),
+            ("landmaking_descriptor_resolver",0x1267460,0x7c),("island_child_constructor_context",0x26108d0,0x1400))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Raw offset follows C constructor nesting and descriptor offset binding; candidate span ends at next initialized member and is not yet confirmed grid extent. Actual vtable method outputs must be inspected. Dynamic dispatch C argument mode 6 does not prove runtime network mapping or target identity."}
+    (out/"arrival_landmaking_descriptor_binding.json").write_text(json.dumps(landmaking_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_LANDMAKING_DESCRIPTOR_BINDING",json.dumps({"checks":len(landmaking_checks),
+        "slots":len(landmaking_slots),"methods":len(landmaking_methods),
+        "direct_edges":{k:len(v) for k,v in landmaking_edges.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
