@@ -87,3 +87,22 @@ Scanner eaa8ab0 adds arrival_player_handle_lifecycle.json: six strict GOT checks
 ### Deactivation and unregister
 [006faf20.c](../derived/3.0.3/ghidra12.2/c/af/006faf20.c) blob e781e70b5f825c10f0898fedebeb6bc1e677c045 clears bit4 first then component +88 and unlinks four calculation lists. [006fb3d0.c](../derived/3.0.3/ghidra12.2/c/b3/006fb3d0.c) blob b771a4eb31cb87d4c1be5a921d433184b1860c46 clears bits3/9 conditionally, sets bit1, clears bit16, calls component +A8. [00741460.c](../derived/3.0.3/ghidra12.2/c/14/00741460.c) then clears registry slot under manager+548 mutex, updates free slot and upper bound, queues ActorDelete. Bit1 is invalidation evidence even before slot disappears. [006fb5f0.c](../derived/3.0.3/ghidra12.2/c/b5/006fb5f0.c) blob 3ef86a9391762a4e78a7a2e432c0ec25b641b441 sets bit3 and request +238; conditional bits9/10 and component +B0/+B8; exact original names unresolved. A read-only observer must distinguish initialized candidate from invalidating/deactivated and treat changed handle, pointer, type or epoch as Unknown; no external calls or writes.
 Scanner commit 5de3fe0dd985964cde6ab98ebfe6279b1fa7bf42 adds arrival_actor_activation.json, 17 bounded windows and three direct edge assertions. New CI pending. The five LAB callback windows are candidates, not full CFG recovery. No input producer closure or runtime validation. Production unchanged.
+
+## V1.5 — Correct descriptor attribution and input writer inventory
+Run [46459722583](https://github.com/969981/ACNH_Resources/actions/runs/46459722583) emitted 17 activation windows and 3 edges, then failed due to shadowed repository Path (root). Commit ce380208b8a02be5005d8962230ec18ab341a1eb fixed Path shadowing. [Run 46460571113](https://github.com/969981/ACNH_Resources/actions/runs/46460571113) succeeded, but its behavior role audit is INCORRECT: scanner attaches descriptor stores occurring BEFORE registration to the next name. C source [02387054.c](../derived/3.0.3/ghidra12.2/c/70/02387054.c) registers state 5, then writes record index 5 (stride 0x40, offset 0x140) with callback VA 0238FA18 at +20. The CSV [player_behavior_states_303.csv](Native-Pointer-Research-3.0.3/player_behavior_states_303.csv) blob 53703a4bfbed048e8c99687563f8c44486704e00 is consistent with C. The previous CI's 328/329 three-slot candidates and missing cHide descriptor are symptoms of an off-by-one attribution bug, not game behavior. Do not use a7bcfd7's role labels.
+| State | ID | +20 callback Main RVA |
+|---|---:|---|
+| cHide | 0 | 228F188 |
+| cWaitNoController | 2 | 228F5B4 |
+| cWait | 5 | 228FA18 |
+| cWaitAfterWarp | 6 | 228FC4C |
+| cMove | 12 | 2290770 |
+| cTurn | 13 | 2290928 |
+| cRemoteMove | 14 | 2290AD0 |
+| cDemoWait | 21 | 2291854 |
+| cDemoMove | 22 | 22919CC |
+| cMenuWait | 25 | 2291F38 |
+| cTransceiverUse | 328 | 22B4788 |
+Commit fc8156f0c329ffcc52f85955bb75eb234d58fdf2 fixes post-registration binding including final record, asserts 329 identities and 987 slots against independent CSV, and restores the earlier verified cWait/cMove/cDemoWait focus labels. New CI required; no claims of full native crosscheck until it passes.
+### Input writer scan
+Existing input consumers cWait 0236AF00, 0241A6F4, 02418A58, 02323BF0, 02322950 and 02468110 select 2D vector at Actor+EEC when +12F8 !=0, otherwise fallback PTR_DAT_04BC3038; button words EC8/ED0 and +17AC participate in action-specific guards. Offset-only search in full C corpus produced unrelated class collisions and did not close producer. New bounded ARM64 scan (02200000..02400000 Main RVA) inventories scalar/SIMD immediate stores overlapping EC8, ED0, EEC, EF0, 12F8, 17AC, plus short straight-line ADD-derived bases; candidate offsets are NOT owner proof. No cross-call or memcpy completeness. Output arrival_player_input_writers.json, pending actual execution. No runtime validation or production change.
