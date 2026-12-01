@@ -278,6 +278,35 @@ def mix2_lifetime(data,info,words,sample):
     report["edge_terminal_products"]=terminal
     report["fragment_tail"]={"instructions":tail,"low_register_candidates":output_candidates,
                              "output_abi_verified":False}
+    # Verify the three final edge-dependent interpolations against the
+    # actual latest definitions of the two base-color inputs. Keep the
+    # final post-addition separate; no output ABI is assumed.
+    def reg(r):return {"kind":"register","register":r}
+    def cb(o):return {"kind":"constant_buffer","bank":6,"byte_offset":o}
+    final=[]
+    for base,delta,coeffblend,post,br,pr,dr,dst,edgeprod,edgeReg,coff,subtract in (
+        (10200,10264,10328,10384,1,8,0,0,9648,13,432,10136),
+        (10224,10288,10352,10392,2,11,11,1,9672,11,436,10160),
+        (10248,10312,10376,10408,7,10,10,2,9680,10,440,10184)):
+        b=words[base]["instruction"];d=words[delta]["instruction"];f=words[coeffblend]["instruction"];z=words[post]["instruction"]
+        require(b["mnemonic"]=="ffma" and b["destination"]==br and b["operands"][1]==cb(448),"tail uniform blend")
+        require(d["mnemonic"]=="fadd" and d["destination"]==dr and d["negate_a"] and not d["negate_b"] and d["operands"]==[reg(br),reg(pr)],"tail difference")
+        require(f["mnemonic"]=="ffma" and f["destination"]==dst and f["operands"]==[reg(dr),reg(13),reg(br)],"tail interpolate")
+        require(z["mnemonic"]=="ffma" and z["destination"]==dst and z["operands"]==[reg(3+dst),reg(6),reg(dst)],"tail post add")
+        sub=words[subtract]["instruction"]
+        require(sub["mnemonic"]=="fadd" and sub["negate_a"] and sub["operands"][1]==cb(coff),"tail constant color")
+        sr=sub["destination"];old=sub["operands"][0]["register"]
+        require(b["operands"]==[reg(sr),cb(448),reg(old)],"tail base interpolation identity")
+        checks=[interval(subtract,base,sr),interval(subtract,base,old),interval(base,delta,br),interval(base,coeffblend,br),interval(delta,coeffblend,dr),interval(coeffblend,post,dst)]
+        final.append({"base_subtract":sub,"base_interpolation":b,"difference":d,"interpolation":f,"post_add":z,
+            "intervals":checks,"edge_alternative_origin":backward(pr,delta),"coefficient_origin":backward(13,coeffblend),
+            "last_add_origins":[backward(3+dst,post),backward(6,post)],"local_candidate":all(x["straight_line_candidate"] for x in checks)})
+    alpha=words[10416]["instruction"]
+    require(alpha["mnemonic"]=="mov" and alpha["destination"]==3 and alpha["operands"]==[cb(464)],"final R3 constant")
+    report["fragment_tail"]["final_rgb_chains"]=final
+    report["fragment_tail"]["final_r3"]=alpha
+    print("BABYBED_FINAL_RGB "+json.dumps([{"base":x["base_interpolation"],"difference":x["difference"],"interpolation":x["interpolation"],"post_add":x["post_add"],"local_candidate":x["local_candidate"],"edge_alternative_writer":x["edge_alternative_origin"].get("writer"),"coefficient_writer":x["coefficient_origin"].get("writer"),"last_add_writers":[v.get("writer") for v in x["last_add_origins"]]} for x in final],separators=(",",":")))
+    print("BABYBED_FINAL_R3 "+json.dumps(alpha,separators=(",",":")))
     print("BABYBED_EDGE_TERMINAL "+json.dumps(compact(terminal),separators=(",",":")))
     print("BABYBED_FRAGMENT_TAIL "+json.dumps(tail,separators=(",",":")))
     print("BABYBED_MIX2_CONTROL "+json.dumps(controls,separators=(",",":")))
@@ -347,11 +376,12 @@ def run(native,evidence,out,material_links=None):
             raw=bytes.fromhex(x["raw_hex"])
             if len(raw)%4:continue
             for n,v in enumerate(struct.unpack("<"+"f"*(len(raw)//4),raw)):
-                if off+n*4 in (124,144,156,164,208,212,216,220,224,228,232):
+                if off+n*4 in (124,144,156,164,208,212,216,220,224,228,232,432,436,440,448,464):
                     params.append({"parameter":x["name"],"component":n,"offset":off+n*4,"value":v,"raw_hex":raw[n*4:n*4+4].hex()})
-        require(sorted(x["offset"] for x in params)==[124,144,156,164,208,212,216,220,224,228,232],"Mix2 uniform offset coverage")
-        report["mix2_uniform_candidates"]=[x for x in params if x["offset"] not in (156,164)]
+        require(sorted(x["offset"] for x in params)==[124,144,156,164,208,212,216,220,224,228,232,432,436,440,448,464],"Mix2 uniform offset coverage")
+        report["mix2_uniform_candidates"]=[x for x in params if x["offset"] in (124,144,208,212,216,220,224,228,232)]
         report["mix2_edge_uniform_candidates"]=[x for x in params if x["offset"] in (156,164)]
+        report["mix2_tail_uniform_candidates"]=[x for x in params if x["offset"] in (432,436,440,448,464)]
         print("BABYBED_MIX2_UNIFORMS "+json.dumps({"params":params,"hardware_bank_mapping_verified":False},separators=(",",":")))
     (out/"manifest.json").write_text(json.dumps(report,indent=2)+"\n")
     require(any(r["program"]==5712 and r["mix2_traces"] for r in results),"no direct TEXS Mix2 candidate")
