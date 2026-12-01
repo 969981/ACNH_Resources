@@ -3666,6 +3666,75 @@ def run(root,out):
     (out/"arrival_field_activation_callers.json").write_text(json.dumps(field_activation_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_FIELD_ACTIVATION_CALLERS",json.dumps({"checks":len(field_activation_checks),
         "pinned_edges":sum(len(v) for v in expected_field_edges.values()),"windows":len(field_activation_focus)}))
+    # Higher scene lifecycle entry candidates and exact cleanup boundary.
+    # All opcode positives come from artifact 15456806998, not inferred names.
+    scene_lifecycle_checks=((0x28074b0,"ff0302d1"),(0x28074b4,"fd7b02a9"),
+        (0x28074d4,"f40300aa"),(0x2807530,"083d40f9"),(0x2807534,"00013fd6"),
+        (0x280753c,"085943f9"),(0x2807544,"730000b4"),(0x280754c,"8ebbf797"),
+        (0x2807588,"00040037"),(0x2807604,"61000054"),(0x280761c,"596fa997"),
+        (0x2807624,"08f943f9"),(0x2807634,"08751212"),(0x2807638,"a83e04b9"),
+        (0x2807658,"ae0faa97"),(0x280767c,"e36ea797"),(0x28077dc,"08e10791"),
+        (0x28077e0,"080140f9"),(0x28077e8,"08214039"),(0x28077ec,"e8000037"),
+        (0x2807a58,"d16ea997"),(0x2807a8c,"c0030036"),(0x2807a90,"730000b4"),
+        (0x2807a98,"68baf797"),(0x28089c0,"ffc300d1"),(0x28089c4,"fd7b01a9"),
+        (0x28089d4,"085d40f9"),(0x28089d8,"00013fd6"),(0x2808a2c,"246ca997"),
+        (0x2808ad8,"5804aa97"),(0x2808ae0,"5604aa97"),(0x2808b58,"f44f42a9"),
+        (0x2808b5c,"fd7b41a9"),(0x2808b60,"ffc30091"),(0x2808b64,"c0035fd6"),
+        (0x2808600,"fd7bbda9"),(0x280864c,"083540f9"),(0x2808668,"025140f9"),
+        (0x2808674,"40001fd6"),(0x2808680,"fd7bbda9"),(0x28086cc,"083140f9"),
+        (0x28086e8,"025540f9"),(0x28086f4,"40001fd6"))
+    for a,h in scene_lifecycle_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("scene lifecycle opcode drift "+hex(a))
+    scene_targets={0x28074b0:"scene_init_entry",0x28089c0:"scene_cleanup_entry",
+        0x2808600:"scene_dispatch_a",0x2808680:"scene_dispatch_b",0x126359c:"field_post_init",
+        0x25f6384:"save_bit2_set",0x25f6438:"save_bit2_clear",0x128b510:"subsystem_init_a",
+        0x11e3208:"subsystem_init_b",0x1289c38:"subsystem_cleanup"}
+    scene_direct={v:[] for v in scene_targets.values()}
+    for i,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*i;t=branch_target(w,a)
+        if t in scene_targets:scene_direct[scene_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    for a,t in ((0x280754c,0x25f6384),(0x2807a98,0x25f6438),(0x2807a58,0x126359c),
+                (0x2807658,0x128b510),(0x280767c,0x11e3208),(0x2808ad8,0x1289c38),(0x2808ae0,0x1289c38)):
+        if not any(q["rva"]==hex(a) for q in scene_direct[scene_targets[t]]):
+            raise ValueError("scene lifecycle direct positive missing "+hex(a))
+    scene_references={v:[] for v in scene_targets.values()}
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t not in scene_targets or ptr(a)!=t:continue
+        nearby=[]
+        for off in range(-0x40,0x48,8):
+            q=a+off;u=ptr(q)
+            if u is not None:
+                nearby.append({"slot_rva":hex(q),"offset":off,"target_rva":hex(u),
+                    "executable":bool(start<=u<end and u%4==0)})
+        scene_references[scene_targets[t]].append({"slot_rva":hex(a),"target_rva":hex(t),"neighbors":nearby})
+    scene_got=[]
+    for a in (0x4ab2200,0x4ab27d0,0x4ab2720,0x4ab2640,0x4ab27a8,0x4ab46b0,0x4ab27f0,
+              0x4abe4b0,0x4abe208,0x4ac3a80,0x4ab2f58):
+        t=ptr(a)
+        scene_got.append({"slot_rva":hex(a),"target_rva":hex(t) if t is not None else None})
+    for a,t in ((0x4ab27a8,0x509d040),(0x4ab46b0,0x5474040),(0x4ab27f0,0x546aa70)):
+        if ptr(a)!=t:raise ValueError("scene rooted object drift "+hex(a))
+    scene_focus=[{"name":n,"rva":hex(a),"size":size,"window":window(a,size)} for n,a,size in (
+        ("scene_init_entry_and_tail_context",0x28074b0,0xf50),("scene_cleanup",0x28089c0,0x1a8),
+        ("adjacent_dispatch_a",0x2808600,0x78),("adjacent_dispatch_b",0x2808680,0x78),
+        ("adjacent_dispatch_context",0x2808700,0x2c0),("field_post_init",0x126359c,0x120),
+        ("save_bit2_set",0x25f6384,0xb4),("save_bit2_clear",0x25f6438,0xb4),
+        ("subsystem_cleanup",0x1289c38,0x1b0))]
+    scene_report={"schema":"acnh303-scene-lifecycle-dispatch-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in scene_lifecycle_checks],
+        "scene_init_entry_candidate":"0x28074b0","scene_cleanup":{"entry_rva":"0x28089c0","end_exclusive_rva":"0x2808b68"},
+        "field_edges":{"init_call":"0x280761c","post_init_call":"0x2807a58","cleanup_call":"0x2808a2c"},
+        "direct_edges":scene_direct,"relocation_references":scene_references,"got_candidates":scene_got,
+        "save_bit2_c_evidence":{"set_rva":"0x25f6384","clear_rva":"0x25f6438","member":0x453,"mask":4},
+        "focus":scene_focus,"runtime_verified":False,"production_eligible":False,
+        "limits":"Initializer tail context may include subsequent functions; neighbor relocations are candidate vtable evidence, not proven scene-state ownership. Save bit2 role is not the backend selector bit0. No live transition, current map identity or network state linkage is asserted."}
+    (out/"arrival_scene_lifecycle_dispatch.json").write_text(json.dumps(scene_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SCENE_LIFECYCLE_DISPATCH",json.dumps({"checks":len(scene_lifecycle_checks),
+        "direct_edges":{k:len(v) for k,v in scene_direct.items()},
+        "relocation_references":{k:len(v) for k,v in scene_references.items()},
+        "got_candidates":len(scene_got),"windows":len(scene_focus)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
