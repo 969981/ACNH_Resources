@@ -4216,6 +4216,86 @@ def run(root,out):
         "positive_edges":len(cache_terrain_positives),"bind_groups":{k:len(v) for k,v in bind_groups.items()},
         "direct_edges":{k:len(v) for k,v in cache_terrain_edges.items()},
         "relocation_references":{k:len(v) for k,v in cache_terrain_refs.items()}}))
+    # Verified source relationship in artifact 15465169668 and C exports.
+    terrain_source_checks=((0x1158c24,"282c40f9"),(0x1158c2c,"085400f9"),
+        (0x1158c30,"293040f9"),(0x1158c34,"092d00f9"),(0x1158c38,"283040f9"),
+        (0x1158c3c,"680000b4"),(0x1158c40,"085800f9"),(0x1158c44,"000900f9"),
+        (0x127dc24,"340040f9"),(0x127dc28,"4b30b037"),(0x127dc30,"805640f9"),
+        (0x127dc38,"0a1840b9"),(0x127dc40,"0b2840b9"),(0x127dc4c,"091c40b9"),
+        (0x127dc58,"092c40b9"),(0x127dc64,"a88301d1"),(0x127dc68,"e1430091"),
+        (0x127dc70,"9530fe97"),(0x127dc74,"a8c35a38"),(0x127dc88,"68420039"),
+        (0x720bd0,"ff6700b9"),(0x720bd4,"e8c30079"),(0x720dd8,"ff0f00b9"),
+        (0x720ddc,"e8130079"),(0x7210d8,"bf1f00b9"),(0x7210dc,"a8330079"),
+        (0x721544,"ff0f00b9"),(0x721548,"f3130079"),(0xbb21c4,"bf330079"),
+        (0xbb21c8,"bf1f00b9"),(0x25e32a8,"ff530079"),(0x25e32ac,"e82f00b9"),
+        (0x25e36e8,"ff230079"),(0x25e36f0,"e81700b9"),(0x25e5ec0,"ff130279"),
+        (0x25e5ec4,"e80f01b9"))
+    for a,h in terrain_source_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("terrain source opcode drift "+hex(a))
+    expected_dispatch=(0x720bd8,0x720de0,0x7210e0,0x72154c,0x7230c0,0xbb21cc,
+        0x25e32b0,0x25e36f4,0x25e5ec8)
+    expected_lookups=(0x846b40,0x11e08f0,0x1210034,0x1218130,0x1218434,0x1218704,
+        0x12189e8,0x1218b0c,0x1218dc8,0x1219514,0x1265c14,0x127a668,0x127dc70,
+        0x1288cdc,0x128a23c,0x21e5030,0x21eba18,0x21ec1cc,0x21ec9fc,0x21ecbe4,0x2a5811c)
+    for name,expected in (("field_cache_rebuild_dispatch",expected_dispatch),("terrain_field_lookup",expected_lookups)):
+        if tuple(int(q["rva"],16) for q in cache_terrain_edges[name])!=expected:
+            raise ValueError("terrain source direct inventory drift "+name)
+    terrain_source_targets={0x120d468:"terrain_record_decode",0x1211710:"terrain_aux_bind",
+        0x1158ab0:"field_bind",0x11cfbb0:"terrain_factory",0x1209ec4:"terrain_lookup"}
+    terrain_source_edges={v:[] for v in terrain_source_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in terrain_source_targets:
+            terrain_source_edges[terrain_source_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    for a,t in ((0x116eb98,0x1211710),(0x11ddcc8,0x1211710),(0x127dc70,0x1209ec4)):
+        if not any(q["rva"]==hex(a) for q in terrain_source_edges[terrain_source_targets[t]]):
+            raise ValueError("terrain source direct positive missing "+hex(a))
+    decode_calls=[q for q in terrain_source_edges["terrain_record_decode"]
+        if 0x1209ec4<=int(q["rva"],16)<0x1209fa8]
+    if not decode_calls:raise ValueError("terrain lookup decoder edge missing")
+    terrain_source_refs={v:[] for v in terrain_source_targets.values()}
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in terrain_source_targets and ptr(a)==t:
+            terrain_source_refs[terrain_source_targets[t]].append({"slot_rva":hex(a),"target_rva":hex(t)})
+    # Candidate field-side resolver stores in a bounded factory region:
+    # no receiver tracking is implied by a matching immediate offset.
+    terrain_resolver_candidates=[]
+    for a in range(0x11aa000,0x11de000,4):
+        w=struct.unpack_from("<I",code,a-start)[0]
+        if w&0xffc00000==0xf9000000 and ((w>>10)&0xfff)*8 in (0x10,0x38,0xa8,0xb0):
+            terrain_resolver_candidates.append({"rva":hex(a),"offset":((w>>10)&0xfff)*8,
+                "source_register":w&31,"receiver_register":(w>>5)&31})
+    terrain_source_report={"schema":"acnh303-terrain-source-binding-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in terrain_source_checks],
+        "dispatch_arguments":[{"rva":hex(a),"byte0":b,"byte1":c,"classification":d}
+            for a,b,c,d in ((0x720bd8,1,0,0),(0x720de0,1,0,0),(0x7210e0,1,0,0),
+                (0x72154c,1,0,0),(0x7230c0,None,None,None),(0xbb21cc,0,0,0),
+                (0x25e32b0,0,0,1),(0x25e36f4,0,0,1),(0x25e5ec8,0,0,1))],
+        "lookup_calls":[hex(a) for a in expected_lookups],
+        "field_bind_c_layout":{"input_terrain_member":0x60,"field_terrain_member":0xb0,
+            "terrain_field_backlink":0x10,"input_source_member":0x58,"field_source_member":0xa8,
+            "source_terrain_backlink":0x58},
+        "lookup_c_layout":{"source_resolver":0x38,"source_origin":[0x18,0x1c],
+            "source_bounds_max":[0x28,0x2c],"descriptor_base":8,"descriptor_protection":0x28,
+            "dimension_slots":[0x18,0x20],"record_address_slot":0x28,
+            "out_of_range_axis_fallback":0,"decode_rva":"0x120d468",
+            "copied_member_offsets":[0,2,4,6,8,10,12],"last_byte_clamp":{"greater_than":5,"replacement":4}},
+        "direct_edges":terrain_source_edges,"relocation_references":terrain_source_refs,
+        "lookup_decoder_edges":decode_calls,"bounded_resolver_store_candidates":terrain_resolver_candidates,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("terrain_source_lookup",0x1209ec4,0xe0),("terrain_record_decode",0x120d468,0x150),
+            ("terrain_aux_bind",0x1211710,0x200),("field_bind",0x1158ab0,0x1bc),
+            ("cache_dispatch_dynamic_argument",0x723000,0x180),
+            ("cache_dispatch_first_group",0x720a00,0x250),("cache_dispatch_save_context_a",0x25e3100,0x250),
+            ("cache_dispatch_save_context_b",0x25e3500,0x240),("cache_dispatch_save_context_c",0x25e5d00,0x240))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Field/Terrain backlink is statically bound, not a live ownership or generation observation. Lookup reads a resolved descriptor and decodes fields; actual resolver class and raw backing offset are not yet known. Candidate stores are not receiver-proven. No original map ID or runtime arrival assertion."}
+    (out/"arrival_terrain_source_binding.json").write_text(json.dumps(terrain_source_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_TERRAIN_SOURCE_BINDING",json.dumps({"checks":len(terrain_source_checks),
+        "dispatch_calls":len(expected_dispatch),"lookup_calls":len(expected_lookups),
+        "decoder_calls_from_lookup":len(decode_calls),"resolver_store_candidates":len(terrain_resolver_candidates)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
