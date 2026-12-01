@@ -1,0 +1,73 @@
+name: Publish verified ItemInstanceCore V1.0 database archive
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths: ['.github/workflows/archive-item-instance-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: item-instance-v1-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/workflows
+          filter: blob:none
+      - name: Verify and archive immutable database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/instance"
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/15453083233/zip" > "$RUNNER_TEMP/instance.zip"
+          echo "5750fc4eaa758e8662fb9bd2353f2e9b1d077a301ece7d61faa5b1b557514177  $RUNNER_TEMP/instance.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/instance.zip" -d "$RUNNER_TEMP/instance"
+          export SRC="$RUNNER_TEMP/instance"
+          python - <<'PY'
+          import os,sqlite3,json,hashlib
+          from pathlib import Path
+          p=Path(os.environ['SRC'])
+          db=p/'item_instance_core.sqlite3'
+          assert hashlib.sha256(db.read_bytes()).hexdigest()=='9213e7304a8eefb8db3b2cc17643bc867c98eb8e7649523b67686c2616b70323'
+          m=json.loads((p/'manifest.json').read_text())
+          assert m['schema']=='acnh-item-instance-core-v1.0' and m['catalog_rows']==11178
+          assert sum(m['tests'].values())==84835 and not m['runtime_verified']
+          with sqlite3.connect(db) as c:
+              assert c.execute('PRAGMA integrity_check').fetchone()[0]=='ok' and not c.execute('PRAGMA foreign_key_check').fetchall()
+          PY
+          zstd -10 -q "$SRC/item_instance_core.sqlite3" -o "$SRC/item_instance_core.sqlite3.zst"
+          test "$(stat -c %s "$SRC/item_instance_core.sqlite3.zst")" -lt 100000000
+          export COMPRESSED_SHA="$(sha256sum "$SRC/item_instance_core.sqlite3.zst" | cut -d' ' -f1)"
+          python - <<'PY'
+          import os,json
+          from pathlib import Path
+          p=Path(os.environ['SRC'])
+          d={'schema':'acnh-item-instance-archive-v1','source_run':46578000464,'source_artifact':15453083233,'source_commit':'9b98b51a4930b9bd86db119fac09c68210002baf','sqlite_sha256':'9213e7304a8eefb8db3b2cc17643bc867c98eb8e7649523b67686c2616b70323','compressed_sha256':os.environ['COMPRESSED_SHA'],'runtime_verified':False,'studio_integrated':False}
+          (p/'archive-manifest.json').write_text(json.dumps(d,indent=2)+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          ref=refs/heads/resource/item-instance-v1.0
+          existing="$(git ls-remote origin "$ref" | cut -f1)"
+          if test -n "$existing"; then
+            git fetch --depth=1 origin "$existing"
+            git show "$existing:archive-manifest.json" > "$RUNNER_TEMP/existing.json"
+            python - <<'PY'
+          import json,os
+          from pathlib import Path
+          assert json.loads((Path(os.environ['RUNNER_TEMP'])/'existing.json').read_text())['sqlite_sha256']=='9213e7304a8eefb8db3b2cc17643bc867c98eb8e7649523b67686c2616b70323'
+          PY
+            echo "Archive already exists: $existing"
+            exit 0
+          fi
+          tree="$(for f in archive-manifest.json manifest.json item_instance_core.sqlite3.zst; do printf '100644 blob %s\t%s\n' "$(git hash-object -w "$SRC/$f")" "$f"; done | git mktree)"
+          commit="$(printf '%s\n' 'Archive verified ItemInstanceCore V1.0 SQLite' | git commit-tree "$tree")"
+          git push origin "$commit:$ref"
+          echo "Archive commit: $commit"
