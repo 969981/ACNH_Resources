@@ -1,0 +1,6 @@
+# ItemResourceCore V2.9 — 十位状态位图 Setter 与动作来源
+[[ITEM_RESOURCE_CORE_V28]] · [[ITEM_RESOURCE_CORE_V27]] · [[ITEM_RESOURCE_CORE_V26]]
+
+V2.8 CI 46556587796 success, artifact 15443717301. 704 probability rows, 226 boundary, 8192 counter, 18432 coordinate checks. 
+V2.8 actual native window: 022C2918 TBZ W27 bit0 bypasses indexed update; 022C291C compares W23<=9; 022C2928..2938 OR (0x2000<<W23)&0x7FE000 into sp+9C. 022C2954 loads sp+14 nonzero gate then 022C295C passes sp+90 to 0124F928. Same wrapper free word sp+9C. Distinct slot OR idempotent, popcount increments only for unset bit. W23 identity, W27 gate and gold action flag source remain unresolved; do not name these visitor/watering before producer proof. 022C2988 calls 022BDBF0, which packages 8-byte input and coordinates into 022AB010; no original action name recovered. 022A6204 constructs action context with bounded 0..7 ID; 0122B534 packages separate bounded ID. Neither proves W23 identity mapping.
+V2.9 hard asserts indexed OR and gold gate, creates 10240 bitmap transitions and 20480 masked/idempotence vectors; scans bounded predecessor window and exact DAT_0514DA88 address xrefs, captures candidate consumers and calls. ADRP+ADD bounded references are not full dataflow proof. CI pending; tool durability, disk save and Studio integration remain incomplete.
