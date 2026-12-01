@@ -77,6 +77,27 @@ def argument_evidence(cfg,site,cs,reg=1):
             "values":sorted({x["value"] for x in result if x["value"] is not None}),
             "unknown":sum(x["value"] is None for x in result),"visited":len(seen)}
 
+def anchored_stack_argument(cfg,readcode):
+    """Exact binary-specific proof for the observed builder tail.
+    The local slot is assigned 22, reloaded into W1 after actor record
+    copies, then the frame is restored. Check no alternative CFG entry
+    bypasses the assignment. This is not a general stack alias analysis.
+    """
+    first,last,load=0x22baaac,0x22bab50,0x22bab30
+    addresses=list(range(first,last+4,4))
+    rows={i["rva"]:i for i in cfg["instructions"]}
+    require(all(a in rows for a in addresses),"builder stack proof coverage")
+    data=b"".join(bytes.fromhex(rows[a]["bytes"]) for a in addresses)
+    require(digest(data)=="fe12f7c264041f0b6526e1d6dc5d369e0bed774df41f60d73df27b405aea7b53","builder tail bytes changed")
+    require(readcode(first,len(data))==data,"builder tail dual-source mismatch")
+    pred={a:set() for a in addresses}
+    for a,b in cfg["edges"]:
+        if b in pred:pred[b].add(a)
+    require(all(pred[a]=={a-4} for a in addresses[1:]),"alternate predecessor in stack proof")
+    require([last,0x3dbb160] in cfg["edges"],"builder tail target changed")
+    require(rows[first]["op"].strip()=="mov w8, #0x16" and rows[first+4]["op"].strip()=="stur w8, [x29, #-4]" and rows[load]["op"].strip()=="ldur w1, [x29, #-4]","stack proof anchor mismatch")
+    return {"site_rva":last,"register":1,"definitions":[{"value":22,"reason":"exact_builder_stack_slot_proof","at":first,"instruction":rows[first],"store":rows[first+4],"load":rows[load],"tail_sha256":digest(data),"instructions":len(addresses)}],"values":[22],"unknown":0,"visited":len(addresses)}
+
 def run(root,baseline,out):
     out.mkdir(parents=True,exist_ok=False)
     prior=json.loads((baseline/"summary.json").read_text("utf-8"))
@@ -114,7 +135,12 @@ def run(root,baseline,out):
     require(edges,"builder-to-state-transition edge missing")
     # Use register operands and CFG predecessor dataflow rather than a
     # textual match in a fixed 64-byte address window.
-    arguments=[argument_evidence(builder,e["rva"],cs) for e in edges]
+    register_arguments=[argument_evidence(builder,e["rva"],cs) for e in edges]
+    arguments=[]
+    for a in register_arguments:
+        if a["site_rva"]==0x22bab50 and a["values"]==[] and a["unknown"]==1 and a["definitions"][0].get("instruction",{}).get("op","").strip()=="ldur w1, [x29, #-4]":
+            arguments.append(anchored_stack_argument(builder,readcode))
+        else:arguments.append(a)
     setters=[d["instruction"] for a in arguments for d in a["definitions"] if d["value"]==22 and "instruction" in d]
     # Record diagnostic evidence even if an assertion fails. The branch
     # into the known transition function is an intentional CFG boundary.
@@ -126,11 +152,12 @@ def run(root,baseline,out):
                          "direct_transition_edges":transition_edges,
                          "transition_arguments":[argument_evidence(f,i["rva"],cs) for i in transition_edges],
                          "direct_calls":f["calls"]}
+    lifecycle_helpers={name:walk(va-SLIDE,readcode,cs,known) for name,va in (("move_business",0x023bab68),("enter_common",0x02375730),("enter_tail",0x02377260),("leave_common",0x02377b20),("leave_tail",0x02377d00),("move_request6",0x023164ec),("move_request_index6",0x023752f4),("move_position_update",0x02416248))}
     diagnostic={"schema":"acnh303-eventflow-transition-diagnostic-v1","builder":builder,
-                "edges":edges,"arguments":arguments,"lifecycle":lifecycle,
+                "edges":edges,"arguments":arguments,"register_arguments":register_arguments,"lifecycle":lifecycle,"lifecycle_helpers":lifecycle_helpers,
                 "lifecycle_cfg":{k:cfg[k] for k in lifecycle}}
     (out/"transition_diagnostic.json").write_text(json.dumps(diagnostic,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({"arguments":arguments,"lifecycle":lifecycle},indent=2))
+    print(json.dumps({"arguments":arguments,"lifecycle":lifecycle,"lifecycle_helpers":{k:{"instructions":len(v["instructions"]),"gaps":v["gaps"],"calls":v["calls"]} for k,v in lifecycle_helpers.items()}},indent=2))
     require(all(a["values"]==[22] and a["unknown"]==0 for a in arguments),"cDemoMove argument not resolved; see transition_diagnostic.json")
     # The fallback object constructor C export reports vtable VA 049BCA08.
     # Verify the relocation-backed slot only; the dynamic object's type
@@ -165,7 +192,7 @@ def run(root,baseline,out):
         roots[name]={**x,"target_file_backed":matched(target,2 if name=="stage_index" else 8) is not None}
     report={"schema":"acnh303-eventflow-player-transition-v1","elf_sha256":digest(elf),"nso_sha256":digest(nso),
             "baseline_run":46578058586,"baseline_artifact":15453382790,
-            "request_anchors":expected,"cfg":cfg,"builder_transition_edges":edges,"state_argument_anchors":setters,"state_arguments":arguments,"lifecycle":lifecycle,
+            "request_anchors":expected,"cfg":cfg,"builder_transition_edges":edges,"state_argument_anchors":setters,"state_arguments":arguments,"register_arguments":register_arguments,"lifecycle":lifecycle,"lifecycle_helpers":lifecycle_helpers,
             "historical_state":{"id":22,"name":"State::cDemoMove","binding":"historical registry; static argument checked"},
             "fallback_vtable_slot":fallback,"candidate_counts":dict(counts),"snapshot_address_candidates":candidates,
             "scene_roots":roots,"runtime_verified":False,"production_eligible":False,"snapshot_publisher_verified":False,
