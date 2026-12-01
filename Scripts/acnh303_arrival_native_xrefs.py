@@ -1773,6 +1773,44 @@ def run(root,out):
     (out/"arrival_island_cache_provenance.json").write_text(json.dumps(cache_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_ISLAND_CACHE_PROVENANCE",json.dumps({"focus":len(cache_focus),
         "direct_calls":{n:len(v) for n,v in cache_calls.items()},"runtime_verified":False}))
+    # Join-flow save backend lifecycle: authenticated callback entry windows.
+    join_backend_specs=(("alternate_step4_start",0x1c635a0,0x98),
+        ("alternate_step4_poll",0x1c63638,0x164),("shared_step6_start",0x1c5886c,0x4c),
+        ("shared_step6_poll",0x1c588b8,0x38),("normal_step8_poll",0x1c5ec00,0x138),
+        ("alternate_step8_poll",0x1c63598,8),("shared_step10_start",0x1c589e4,0x4c),
+        ("shared_step10_poll",0x1c58a30,8),("normal12_alternate14_start",0x1c58ff4,0x7d0),
+        ("normal12_alternate14_poll",0x1c597c4,0x34),("backend_copy_activate",0x25f5030,0x190),
+        ("save_lock_begin",0x25f5ecc,0xf0),("save_lock_end",0x25f5fbc,0xe0),
+        ("backend_mask5",0x2602de4,0xb8),("backend_mask6",0x2602e9c,0xbc),
+        ("backend_request",0x2602f58,0x100),("backend_slot_select",0x2603058,0xb8),
+        ("backend_request_context",0x1b744c4,0x240))
+    join_backend_focus=[{"name":n,"rva":hex(a),"window":window(a,size)}
+        for n,a,size in join_backend_specs]
+    join_backend_calls=((0x1c636b8,0x2602de4),(0x1c636c8,0x2603058),
+        (0x1c63704,0x1b744c4),(0x1c63718,0x2602f58),(0x1c6374c,0x2602e9c),
+        (0x1c58888,0x25f5ecc),(0x1c58a08,0x25f5fbc),(0x1c59094,0x25f5030))
+    for a,t in join_backend_calls:
+        w=matched(a,4)
+        if w is None or branch_target(int.from_bytes(w,"little"),a)!=t:
+            raise ValueError("join backend edge drift "+hex(a))
+    join_backend_checks=((0x1c5907c,"ldr w8, [x19, #0xaa0]"),
+        (0x1c5909c,"strb w8, [x19, #0xab7]"),
+        (0x1c58898,"strb w8, [x19, #0xab6]"),
+        (0x1c58a14,"strb wzr, [x19, #0xab6]"),
+        (0x1c63598,"ldrb w0, [x0, #0x48d]"),
+        (0x1c5ec00,"ldrb w8, [x0, #0x40d]"))
+    for a,expected in join_backend_checks:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"]!=expected:
+            raise ValueError("join backend instruction drift "+hex(a))
+    join_backend_report={"schema":"acnh303-join-backend-lifecycle-v1","focus":join_backend_focus,
+        "verified_edges":[{"site_rva":hex(a),"target_rva":hex(t)} for a,t in join_backend_calls],
+        "verified_instructions":[{"rva":hex(a),"instruction":v} for a,v in join_backend_checks],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Zero-based join table positions. Save storage copy and selection do not prove live scene activation or host identity. Bounded helper windows are not full CFG. No game invocation or writes."}
+    (out/"arrival_join_backend_lifecycle.json").write_text(json.dumps(join_backend_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_JOIN_BACKEND_LIFECYCLE",json.dumps({"windows":len(join_backend_focus),
+        "edges":len(join_backend_calls),"instruction_checks":len(join_backend_checks),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
