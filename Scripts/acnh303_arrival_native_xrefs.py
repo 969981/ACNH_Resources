@@ -4628,7 +4628,7 @@ def run(root,out):
         if matched(a,4)!=bytes.fromhex(h):raise ValueError("queue consumer provenance opcode drift "+hex(a))
     consumer_targets={0x27335e0:"queue_consumer",0x2733454:"queue_constructor",
         0x37e1a84:"queue_base_destructor",0x37e18e4:"queue_base_constructor",
-        0x3f45184:"worker_submit",0x722b90:"mode_prepare",0x722c10:"mode_wrapper",
+        0x3e45184:"worker_submit",0x722b90:"mode_prepare",0x722c10:"mode_wrapper",
         0x1c950c0:"mode6_prepare_start",0x1c95170:"mode6_prepare_poll",
         0x1c95380:"mode6_restore_poll"}
     consumer_edges={v:[] for v in consumer_targets.values()}
@@ -4646,6 +4646,7 @@ def run(root,out):
             raise ValueError("queue consumer positive edge missing "+hex(a))
     worker_submit_edges=[q for q in consumer_edges["worker_submit"] if 0x27335e0<=int(q["rva"],16)<0x2733900]
     if not worker_submit_edges:raise ValueError("queue consumer worker submit missing")
+    # Ghidra VA 03f45184 minus BASE 0x100000 = Main RVA 03e45184.
     # C export task descriptor vtable; resolve executable slots independently.
     consumer_task_point=0x4817c40
     consumer_task_slots=[]
@@ -4687,7 +4688,7 @@ def run(root,out):
             ("callback_allocation_continuation",0x6bf07c,0x170),
             ("mode6_prepare_start_poll",0x1c950c0,0xfc),
             ("mode6_restore_start_poll",0x1c95240,0x270),
-            ("worker_submit_entry",0x3f45184,0x180))],
+            ("worker_submit_entry",0x3e45184,0x180))],
         "runtime_verified":False,"production_eligible":False,
         "limits":"C exports prove queue construction and worker submit/dequeue logic. Task descriptor slots are candidates until inspected. No callback actual BLR or receiver-proven clear yet. Mode6 has two concrete registrations and null gates, but original state names and complete invocation chronology are unknown. No target island identity or generation proof."}
     (out/"arrival_cache_queue_consumer.json").write_text(json.dumps(consumer_report,indent=2)+chr(10),encoding="utf-8")
