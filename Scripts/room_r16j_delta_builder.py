@@ -15,6 +15,21 @@ def main(req,trans,ready,raws,texdirs,color_dirs,out):
   save(out/'report.json',dict(rooms=[],instances=0,runtime_verified=False));return
  catalog={r['item_id']:r for r in read(trans/'FurniturePlacementCore.v1.json')};tr=collections.defaultdict(list)
  for r in read(trans/'FurnitureTransformCore.v1-conditional.json'):tr[r['npc']].append(r)
+ # Preflight distinguishes complete resource sets from transform-complete scene candidates.
+ blocked=[]
+ for npc in sorted(ids):
+  gaps=[]
+  for t in tr[npc]:
+   if t['marker']:continue
+   fields=['wall_local_uv'] if t['layer'] in (2,3,4,5) else ['grid_center_xz']+(['parent_support_offset'] if t['layer']==1 else []) if t['layer'] in (0,1) else ['anchor','rotation']
+   for field in fields:
+    if t.get(field) is None:gaps.append(dict(ordinal=t['ordinal'],item_id=t['item_id'],model=t['model'],layer=t['layer'],anchor=t['anchor'],missing_field=field))
+  if gaps:blocked.append(dict(npc=npc,missing_transforms=gaps))
+ ids-= {r['npc'] for r in blocked}
+ save(out/'blocked_rooms.json',blocked)
+ print('TRANSFORM_BLOCKERS',json.dumps(blocked),flush=True)
+ if not ids:
+  save(out/'report.json',dict(rooms=[],instances=0,blocked_rooms=blocked,runtime_verified=False));return
  needed={r['surfaces'][k]['model'] for r in rooms if r['npc'] in ids for k in ('floor','wall')};assert needed
  shellnames={'RoomMdlFloor6x6','RoomMdlWall','RoomMdlEntranceNml2m'}|{n for n in needed if n.startswith('RoomSp')};ss={};fms={};sourcehash={}
  for p in raws:
@@ -73,7 +88,7 @@ def main(req,trans,ready,raws,texdirs,color_dirs,out):
  assert {r['npc'] for r in reports}==ids and len(reports)==len(ids)
  assert sum(r['placed'] for r in reports)==sum(len(r['placements']) for r in rooms if r['npc'] in ids)
  assert sum(r['markers_omitted'] for r in reports)==sum(t['marker'] for npc in ids for t in tr[npc])
- save(out/'report.json',dict(rooms=reports,source_shells=sourcehash,surface_count=len(tex),instances=sum(r['placed'] for r in reports),runtime_verified=False,assumptions=['6x6 shell and centered entrance; no windows or ceiling','floor origin (160,160), floor base Y=0','wall axis candidates layer 2..5 with assumed origin and vertical minimum','rug footprint center candidate','no marker resolution; no shader/alpha parity; no game screenshot comparison']))
+ save(out/'report.json',dict(rooms=reports,blocked_rooms=blocked,source_shells=sourcehash,surface_count=len(tex),instances=sum(r['placed'] for r in reports),runtime_verified=False,assumptions=['6x6 shell and centered entrance; no windows or ceiling','floor origin (160,160), floor base Y=0','wall axis candidates layer 2..5 with assumed origin and vertical minimum','rug footprint center candidate','no marker resolution; no shader/alpha parity; no game screenshot comparison']))
 if __name__=='__main__':
  p=argparse.ArgumentParser()
  for a in ('req','trans','ready','out'):p.add_argument('--'+a,type=Path,required=True)
