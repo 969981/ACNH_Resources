@@ -1734,6 +1734,67 @@ def run(root,out):
     (out/"arrival_player_movement_candidates.json").write_text(json.dumps(movement_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_PLAYER_MOVEMENT_CANDIDATES",json.dumps({"focus":len(movement_focus),
         "writer_candidates":len(move_writes),"by_field":{name:sum(name in r["fields"] for r in move_writes) for name,_,_ in watched}}))
+    # State name pointer audit, independent of behavioral registry decoding.
+    # Session constructor registers 47 names into a separate 16-byte descriptor
+    # table. Resolve literal address formation before each registration call.
+    session_names=("cInvalid cStartup cCleanup cReady cSearchSession cBeginHost cEndHost cHost "
+        "cCloseSession cOpenSession cConnect cDisconnect cWaitEntry cEntry cCancelEntry cJoinGame "
+        "cVisitor cHostCheckAcceptVisitor cHostCancelAcceptVisitor cHostAcceptNewVisitor "
+        "cVisitorSetupAcceptVisitor cVisitorAcceptNewVisitor cVisitorRequestLeave cVisitorCancelLeave "
+        "cVisitorLeave cHostCheckLeaveVisitor cHostCancelLeaveVisitor cHostSeeOffLeaveVisitor "
+        "cStayVisitorSetupSeeOffVisitor cVisitorSeeOffLeaveVisitor cHostRequestPurge cHostCancelPurge "
+        "cHostPurgeSession cVisitorSetupPurge cVisitorPurgeSession cRollbackHost cRollbackVisitor "
+        "cSelfError cError cVisitorRequestGymnastics cVisitorCancelGymnastics cVisitorSetupGymnastics "
+        "cVisitorRadioGymnastics cHostCheckGymnastics cHostCancelGymnastics cHostRadioGymnastics "
+        "cHostReturnFromCloudIsland").split()
+    state_name_rows=[]
+    state_name_segment=[]
+    for state_ins in ins(0x1c41828,0x1a28):
+        state_word=int.from_bytes(state_ins.bytes,"little")
+        if state_ins.mnemonic=="bl" and branch_target(state_word,state_ins.address)==0x3dbaf40:
+            state_idx=len(state_name_rows)
+            if state_idx>=len(session_names):raise ValueError("extra online state name call")
+            state_literal="State::"+session_names[state_idx]
+            # Recover the stack descriptor's second word directly from its
+            # preceding ADR/ADRP+ADD sequence; require authenticated NUL bytes.
+            state_regmap={}
+            state_matches=[]
+            for si in state_name_segment:
+                sw=int.from_bytes(si.bytes,"little")
+                sa=adr_target(sw,si.address);spage=adrp_target(sw,si.address);sad=add_imm(sw)
+                state_new={}
+                if sa is not None:state_new[sw&31]=sa
+                elif spage is not None:state_new[sw&31]=spage
+                elif sad and sad["rn"] in state_regmap:
+                    state_new[sad["rd"]]=state_regmap[sad["rn"]]+sad["imm"]
+                if si.mnemonic=="stp" and si.op_str.endswith(", [sp, #8]") and len(si.operands)==3:
+                    sr=idx(si,si.operands[1].reg)
+                    target=state_regmap.get(sr)
+                    if target is not None and matched(target,len(state_literal)+1)==state_literal.encode("ascii")+bytes(1):
+                        state_matches.append({"literal_rva":hex(target),"descriptor_store_rva":hex(si.address)})
+                try:
+                    for sr in si.regs_access()[1]:state_regmap.pop(idx(si,sr),None)
+                except Exception:state_regmap={}
+                state_regmap.update(state_new)
+            if len(state_matches)!=1:raise ValueError("online name descriptor unresolved "+state_literal)
+            state_name_rows.append({"index":state_idx,"name":state_literal,
+                **state_matches[0],"register_call_rva":hex(state_ins.address)})
+            state_name_segment=[]
+        else:state_name_segment.append(state_ins)
+    if len(state_name_rows)!=47:raise ValueError("online state name count drift")
+    name_desc_vbase=ptr(0x4ab2020)
+    name_desc_ap=name_desc_vbase+0x10 if name_desc_vbase is not None else None
+    name_desc_setter=ptr(name_desc_ap+0x10) if name_desc_ap is not None else None
+    name_report={"schema":"acnh303-online-state-name-addresses-v1",
+        "online_names":state_name_rows,"state_name_descriptor_got_rva":"0x4ab2020",
+        "name_descriptor_address_point_rva":hex(name_desc_ap) if name_desc_ap is not None else None,
+        "name_descriptor_setter_rva":hex(name_desc_setter) if name_desc_setter is not None else None,
+        "setter_window":window(name_desc_setter,0x80) if name_desc_setter is not None and start<=name_desc_setter<end else [],
+        "init_window":window(0x3dbac90,0x200),"register_window":window(0x3dbaf40,0x220),
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Authenticated literal registration addresses; runtime descriptor contents require setter and device verification. No game calls or writes."}
+    (out/"arrival_online_state_names.json").write_text(json.dumps(name_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_ONLINE_STATE_NAMES",json.dumps({"names":len(state_name_rows),"setter":name_report["name_descriptor_setter_rva"]}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
