@@ -29,11 +29,11 @@ def build(catalog,out,version):
     index=defaultdict(list)
     for r in rows:
         if r["label"] is not None:index[(r["locale"],r["member"],r["label"])].append(r)
-    special_keys=Counter(r[2].removeprefix("NpcSp").lower() for r in npcs if r[0]=="special")
+    special_keys=Counter(r[3] for r in npcs if r[0]=="special")
     links=[]
     for typ,i,res,key in npcs:
         member=TEXT if typ=="normal" else SPECIAL
-        key=key if typ=="normal" else res.removeprefix("NpcSp").lower()
+        if not key:raise ValueError("missing original BCSV NPC Label")
         for l in locales:
             matches=index.get((l,member,key),[])
             status="missing_exact_label";match=None
@@ -43,10 +43,8 @@ def build(catalog,out,version):
                 r=matches[0]
                 if r["malformed_controls"]:status="malformed_controls"
                 else:match=r;status="exact_label"
-            links.append(dict(npc_type=typ,source_index=i,res_name=res,locale=l,text_role="default_catchphrase" if typ=="normal" else "special_name_candidate",text=match["text_plain"] if match else None,status=status,member=member,label=match["label"] if match else None,text_index=match["text_index"] if match else None))
-    # Special-name exact key is a candidate, not a proven runtime display selection.
-    for r in links:
-        if r["npc_type"]=="special" and r["status"]=="exact_label":r["status"]="exact_label_candidate"
+            links.append(dict(npc_type=typ,source_index=i,res_name=res,locale=l,text_role="default_catchphrase" if typ=="normal" else "special_name",text=match["text_plain"] if match else None,status=status,member=member,label=match["label"] if match else None,text_index=match["text_index"] if match else None))
+    # Exact native Label linkage does not establish runtime honorific/variant selection.
     out.mkdir(parents=True,exist_ok=False)
     defs=[field(k,z) for k,z in [("locale","原版地区语言"),("member","原版 MSBT 路径"),("text_index","原版文本索引"),("label","原版文本标签"),("text_raw","原版解析文本（含控制码）"),("text_plain","解析后的可读文本"),("malformed_controls","控制码解析异常计数"),("archive_path","原版语言包路径"),("archive_sha256","原版语言包 SHA-256")]]
     linkdefs=[field(k,z) for k,z in [("npc_type","NPC 类型"),("source_index","原版 NPC 行索引"),("res_name","原版资源名称"),("locale","地区语言"),("text_role","文本用途"),("text","原版关联文本"),("status","关联证据状态"),("member","原版 MSBT 路径"),("label","原版文本标签"),("text_index","原版文本索引")]]
@@ -59,7 +57,7 @@ def build(catalog,out,version):
         schema=[dict(table_name=t,ordinal=i,column_name=k,description_zh=z,definition=json.loads(j)) for t,i,k,z,j in db.execute("SELECT * FROM column_dictionary ORDER BY table_name,ordinal")]
     (out/"schema_zh.json").write_text(json.dumps(schema,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     counts=Counter(r["npc_type"]+"_"+r["status"] for r in links)
-    report=dict(schema="acnh-npc-localized-text-v1",version=version,counts=dict(counts),original_text_rows=a["rows"],link_slots=b["rows"],member_counts=dict(Counter(r["member"] for r in rows)),notes_zh="仅导出原版文本，不翻译字段值；普通口头禅精确标签关联；特殊 NPC 名称为候选，重复资源名不猜测。",artifacts={p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()})
+    report=dict(schema="acnh-npc-localized-text-v1",version=version,counts=dict(counts),original_text_rows=a["rows"],link_slots=b["rows"],member_counts=dict(Counter(r["member"] for r in rows)),notes_zh="仅导出原版文本，不翻译字段值；普通口头禅精确标签关联；特殊 NPC 以原版 BCSV Label 精确关联，不由 ResName 猜测；不证明运行时敬称选择。",artifacts={p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()})
     (out/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return report
 

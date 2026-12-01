@@ -90,16 +90,16 @@ def build(old,root,version,out):
             items[uid]={"id":uid,"res_name":r[RES],"original_kind":r[KIND],"base_kind":base,"kind_evidence":evidence}
         db.executemany("INSERT INTO item VALUES(?,?,?,?,?)",((r["id"],r["res_name"],r["original_kind"],r["base_kind"],r["kind_evidence"]) for r in items.values()))
         npcs={}
-        normal_keys=set()
+        npc_keys=set()
         for name,tp in (("NmlNpcParam","normal"),("SpNpcParam","special")):
             for i,r in enumerate(tables[name][1]):
                 res=r[NPC]
                 if tp=="normal" and not res.startswith("NpcNml"):
                     raise ValueError("unknown normal NPC ResName scheme")
-                key=res[6:].lower() if tp=="normal" else None
-                if key is not None:
-                    if key in normal_keys: raise ValueError("duplicate normal NPC key")
-                    normal_keys.add(key)
+                key=int(r["hash_2F1B930D"]).to_bytes(8,"little").split(b"\x00",1)[0].decode("ascii")
+                if not key or (tp,key) in npc_keys: raise ValueError("missing or duplicate original NPC Label")
+                if tp=="normal" and key!=res[6:].lower(): raise ValueError("normal Label/ResName mismatch")
+                npc_keys.add((tp,key))
                 npcs[(tp,i)]={"res_name":res,"npc_type":tp,"source_index":i,"npc_key":key}
         db.executemany("INSERT INTO npc VALUES(?,?,?,?)",((r["res_name"],r["npc_type"],r["source_index"],r["npc_key"]) for r in npcs.values()))
         byname=defaultdict(set); reps=defaultdict(set)
@@ -143,8 +143,8 @@ def build(old,root,version,out):
                             direct[int(m.group(1))].append((member,label,plain))
                     elif member.startswith("Outfit/GroupName/STR_OutfitGroupName_") and label.isdecimal():
                         groups[(member,int(label))].append((member,label,plain))
-                    elif member=="Npc/STR_NNpcName.msbt":
-                        names[label].append(plain)
+                    elif member in ("Npc/STR_NNpcName.msbt","Npc/STR_SNpcName.msbt"):
+                        names[(member,label)].append(plain)
                 db.executemany("INSERT INTO msbt VALUES(?,?,?,?,?,?,?)",rows)
                 counts["msbt_entries"]+=len(rows)
             il=[];nl=[]
@@ -164,7 +164,8 @@ def build(old,root,version,out):
                 il.append({"id":uid,"name":n,"status":status,"member":m,"label":l})
                 counts["item_locale_"+status]+=1
             for (tp,idx),r in npcs.items():
-                c=names.get(r["npc_key"],[]) if r["npc_type"]=="normal" else []
+                member="Npc/STR_NNpcName.msbt" if tp=="normal" else "Npc/STR_SNpcName.msbt"
+                c=names.get((member,r["npc_key"]),[])
                 nl.append({"npc_type":tp,"source_index":idx,"res_name":r["res_name"],"name":c[0] if len(c)==1 else None,"status":"exact_label" if len(c)==1 else "ambiguous" if c else "missing"})
                 counts["npc_locale_"+nl[-1]["status"]]+=1
             db.executemany("INSERT INTO item_locale VALUES(?,?,?,?,?,?)",((x["id"],locale,x["name"],x["status"],x["member"],x["label"]) for x in il))
@@ -178,7 +179,7 @@ def build(old,root,version,out):
         assert db.execute("SELECT count(*) FROM npc_locale").fetchone()[0]==len(npcs)*len(LOCALES)
     finally:
         db.close()
-    manifest={"schema":"acnh-native-upgrade-catalog-v2","version":version,"locales":list(LOCALES),
+    manifest={"schema":"acnh-native-upgrade-catalog-v3","version":version,"locales":list(LOCALES),
               "counts":dict(counts),"artifacts":{p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()},
               "sqlite_integrity":"ok","publication_ready":False,
               "warning":"New schema, not legacy Web14/R82 parity; group names are candidates, raw field types and runtime behaviour not inferred."}

@@ -127,6 +127,7 @@ jobs:
           m=json.loads((p/"manifest.json").read_text())
           assert (m["normal"],m["special"],m["name_slots"])==(417,74,6874)
           assert m["counts"]["normal_names_nonnull"]==5838
+          assert m["counts"]["special_names_nonnull"]==1036
           assert sum(k.startswith("race_") for k in m["counts"])==35
           assert sum(k.startswith("looks_") for k in m["counts"])==8
           assert sum(k.startswith("hobby_") for k in m["counts"])==6
@@ -183,7 +184,8 @@ jobs:
           assert m["link_slots"]==6874
           with sqlite3.connect(p/"npc_localized_text.sqlite3") as db:
               assert db.execute("SELECT count(*) FROM npc_text_links WHERE npc_type='normal'").fetchone()[0]==5838
-              assert db.execute("SELECT count(*) FROM npc_text_links WHERE status='duplicate_resource_key_review'").fetchone()[0]==56
+              assert db.execute("SELECT count(*) FROM npc_text_links WHERE status='duplicate_resource_key_review'").fetchone()[0]==0
+              assert db.execute("SELECT count(*) FROM npc_text_links WHERE npc_type='special' AND status='exact_label'").fetchone()[0]==1036
           print(m["counts"])
           PY
       - uses: actions/upload-artifact@v4

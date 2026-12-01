@@ -38,7 +38,7 @@ def build(old,root,catalog,out,version,history=None):
         for f in m["columns"]:
             key=(n,f["crc32"]);d=expected[key];seen.add(key)
             if (d["offset"],d["width_hint"])!=(f["offset"],f["width_hint"]):raise ValueError("schema drift")
-            if d["original_name"] and crc(d["original_name"]+" "+d["original_type"])!=int(f["crc32"],16):raise ValueError("field CRC drift")
+            if d["original_name"] and crc(d.get("hashed_string") or d["original_name"]+" "+d["original_type"])!=int(f["crc32"],16):raise ValueError("field CRC drift")
     if seen!=set(expected):raise ValueError("field dictionary coverage")
     looks={}
     for r in tables["NpcLooksParam"][1]:
@@ -102,7 +102,7 @@ def build(old,root,catalog,out,version,history=None):
             lang={}
             for l in locales:
                 n,s=names[(t,i,l)];d["name_"+l]=n;d["name_status_"+l]=s
-                member="Npc/STR_NNpcName.msbt" if t=="normal" and s=="exact_label" else None
+                member=("Npc/STR_NNpcName.msbt" if t=="normal" else "Npc/STR_SNpcName.msbt") if s=="exact_label" else None
                 label=key if member else None
                 archive="Message/String_"+l+".sarc.zs"
                 lang[l]={"name":n,"status":s,"member":member,"label":label,"source_path":archive,"source_sha256":sources[archive]}
@@ -153,7 +153,7 @@ def build(old,root,catalog,out,version,history=None):
         db.executemany("INSERT INTO npc_image_source VALUES(?,?,?,?,?)",((x["source"],x["family"],x["native_name"],x["token"],json.dumps(x,ensure_ascii=False)) for x in image_rows))
         db.executemany("INSERT INTO npc_image_link VALUES(?,?,?)",((r["npc_type"],r["source_index"],x["source"]) for r,obj in zip(rows,objects) for x in obj["images"]))
         if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok" or db.execute("PRAGMA foreign_key_check").fetchone():raise ValueError("SQLite integrity")
-    report={"schema":"acnh-villager-metadata-zh-v1","version":version,"normal":len(normal),"special":len(rows)-len(normal),"fields":len(fields),"locales":locales,"name_slots":len(name_rows),"counts":dict(counts),"image_sources":len(image_rows),"image_links":sum(len(x["images"]) for x in objects),"publication_ready":False,"notes_zh":"普通村民名称来自原版 MSBT；特殊 NPC 名称映射未恢复的保持空值。性格种族为原版静态关联，中文说明是译名，爱好为候选。招募能力未知。图片为历史审核证据，非新解码器运行结果。","artifacts":{p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()}}
+    report={"schema":"acnh-villager-metadata-zh-v1","version":version,"normal":len(normal),"special":len(rows)-len(normal),"fields":len(fields),"locales":locales,"name_slots":len(name_rows),"counts":dict(counts),"image_sources":len(image_rows),"image_links":sum(len(x["images"]) for x in objects),"publication_ready":False,"notes_zh":"普通和特殊 NPC 名称使用原版 BCSV Label 精确关联 MSBT；未匹配保持空值。性格种族为原版静态关联，中文说明是译名，爱好为候选。招募能力未知。图片为历史审核证据，非新解码器运行结果。","artifacts":{p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()}}
     dump(out/"manifest.json",report);return report
 
 def main():

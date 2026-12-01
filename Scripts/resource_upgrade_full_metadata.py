@@ -21,7 +21,7 @@ def field(name,zh,**extra):
 AUX=[field("row_index","原版行索引"),field("row_offset","原版记录字节偏移"),field("row_sha256","原版整行 SHA-256"),field("raw_row_hex","原版整行十六进制")]
 
 def raw_defs(fields):
-    return [field(f["raw_field"],f["description_zh"]+"（"+f["crc32"]+"）",crc32=f["crc32"],offset=f["offset"],width_hint=f["width_hint"],evidence=f["evidence"],original_name=f.get("original_name"),source_table=f["source_table"],storage="decoded_raw_text") for f in fields]
+    return [field(f["raw_field"],f["description_zh"]+"（"+f["crc32"]+"）",crc32=f["crc32"],offset=f["offset"],width_hint=f["width_hint"],evidence=f["evidence"],original_name=f.get("original_name"),original_type=f.get("original_type"),hashed_string=f.get("hashed_string"),name_source=f.get("name_source"),span_status=f.get("span_status"),source_table=f["source_table"],storage="decoded_raw_text") for f in fields]
 
 def export(db,out,name,defs,records,pk):
     names=[d["column"] for d in defs]

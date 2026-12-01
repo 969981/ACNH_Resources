@@ -220,3 +220,7 @@ Windows 一键入口新增 item-metadata 阶段。输出 items.csv（完整原�
 用户确认：稳定英文键/原版字段名只需中文说明，不必翻译成 14 种语言；游戏原版有本地化文本才保留全部地区语言，不人工生成伪原版名称。V1.1 全字段 CI #46460248877 3/3，全局 #46460249016 6/6 通过，完整产物 artifact 15398311311。
 
 新增 resource_upgrade_npc_text.py，直接使用已验证 catalog.sqlite3 中原版 Npc/*.msbt 文本。R76 已记录 STR_NNpcPhrase 每语言 417 条和 STR_SNpcName 每语言 74 条；新增导出全部原版 label、文本、控制码解析状态及语言包 SHA，并尝试普通村民口头禅精确 label 关联；特殊 NPC 仅唯一资源 key 精确 label 候选，重复资源名留待研究，不使用行号猜测。输出 npc_original_text 和 npc_text_links 的 CSV/双语 CSV/内嵌中文 schema JSON、SQLite 与 column_dictionary，接入 Windows 入口。具体关联成功率待本轮 CI，不能把原版文本条数当作已关联人数。
+
+## 17. 原版字段实名证据与 NPC Label 修复
+
+V1.2：复用 Research/ItemMetadataReadable/ItemParam.field_dictionary_v11.json（CRCPedia 1.6.0，CC BY 4.0，https://alexislours.github.io/crcpedia/tables/ItemParam.html），逐字段 CRC32、offset/span 匹配后把 91 个名称及中文说明写回正式字典，16 未命名，5 个声明宽度与区段不一致仍保留完整 span。稳定导出键不改名。NPC 旧版字段候选来自 https://wuffs.org/acnh/bcsv_140/html/NmlNpcParam.html 的历史字段表头，仅用候选名称复算当前原版 CRC32；新增匹配包括 Color1/2、Social、Hobby、NpcLooks、WallType/FloorType、RainHat/RainWare、Label 等，不证明运行时含义。原版 SpNpcParam 的 Label (string8, 2F1B930D) 有 74 个唯一值，ResName 只有 72 个。例 tkkA/tkkB 对应相同 ResName、rct/rcm 对应相同 ResName。catalog-v3 使用真实字节的 Label 匹配原版 NNpc/SNpcName MSBT；普通和特殊角色都按原版 Label 关联，仍不推断运行时敬称。CI 要求普通 5838、特殊 1036 条精确关联，尚待真实验收。
