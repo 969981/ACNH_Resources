@@ -310,3 +310,19 @@ Wait 228FA18→226AF00、Move 2290770→2318A58、DemoWait 2291854 均以 Actor+
 纠正第十二阶段临时名称：原先标作Wait/Move/DemoWait的三个更新入口实际是cWaitAfterWarp/cTurn/cDemoMove；其共同门禁只能视为行为更新条件，不能认作输入许可。完整329名称中没有Airport、Airplane、Flight、Fly、Arrive、Depart、Visitor子串；cLanding的名称不能单独证明机场降落，cNetWait/cNetSwing/cNetGetDemo/cNetRelease也不能仅凭Net子串解释为网络流程。需以具体回调和EventFlow执行链为准。
 
 实际CI日志还记录6个handle根、4条边、16窗口；CurrentField局部路径扫描1193个seed、890个load候选、0 store、1个seed预算截断，正向对照通过。零store不证明无发布者。新增 [a7bcfd7](https://github.com/969981/ACNH_Resources/commit/a7bcfd77d6b99503050264a5537fc1b4a66ce923)：根据注册表修正三个旧窗口标签、selected名称筛选，新增14项关键状态和39个显式回调描述符的有界指令窗口、注册helper窗口及名称/编号/+20槽位断言，输出arrival_behavior_role_audit.json。CI尚待回读。仅静态分析，未修改生产机器人、未进行实机观察，runtime_verified=false、production_eligible=false。
+
+## 第十四阶段：抵达判定阶段性结论与行为回调复核
+
+[Run 46460571113](https://github.com/969981/ACNH_Resources/actions/runs/46460571113) success，head a7bcfd77d6b99503050264a5537fc1b4a66ce923；artifact 15398092805 实际下载3168577 bytes，容器独立计算SHA256 b8f10c82ba612452cc769f089fa3cedc5012c928e70394b8697a2b5fd0500b24 一致，31 JSON。实际读取arrival_behavior_role_audit.json、arrival_player_behavior_registry.json及arrival_join_completion.json：14个关键状态、39个显式回调窗口；329名称/编号、328组三描述符。以认证原始注册表为准，纠正其他文档中按邻接回调推定的名称。
+
+JoinGame正常完成原始指令再次确认：1C454D4清session+3C8；1C454D8清+3D8；1C45544 MOV W8,#1；1C45548 ADD X0,X19,#378；1C4554C STRB W8,[X19,#AB1]；1C45550 MOV W8,#10；1C45558 LDR W1,[X29,#1C]；1C4555C BL 3DBB160。异常poll=2从1C454C8设置26走状态切换。故同一主动跨岛事务观察0F→10为网络加入完成的首选证据；AB1=1、3C8清零为该正常路径辅助证据，AB1生命周期未闭合、空表也可能发生在错误清理路径，不独立判成功。OnlineOwner root RVA527D558指针槽→owner+10 session→session+380当前状态。要求版本匹配、对象有效与一致采样，拒绝用错误、回滚、断线、未知值或旧会话满足条件。网络完成不保证目标岛身份或控制权。
+
+新增实读行为回调：
+- cWait(5) +20=228F894，函数至228F908 RET；只检查更新门禁、状态值并在符合条件时递增+1C04。无直接输入许可检查。
+- cWaitNoController(2) +20=228F3A8，至228F4AC RET；在更新门禁允许、Actor+178==0、BehaviorObject+288==0x7A(cDoorIn注册编号，字段语义尚未确认)时调用15E026C并写附属对象+2EC/+2E5；未见直接向cWait切换。
+- cWaitAfterWarp(6) +20=228FA18，228FA70调用226AF00；实际读取 [0236af00.c](../derived/3.0.3/ghidra12.2/c/af/0236af00.c) blob bf4b7aad136b825f82c9ca9eb90f9d0b7acd9d1d：Actor+178非零时返回，包含摇杆向量长度、阈值、玩家身份检查及向状态12(cMove)转换路径，另有状态2及246(cSwimWait)相关分支。不是纯输入谓词。
+- cMove(12) +20=22905BC，2290614调用2341368；实际读取 [02441368.c](../derived/3.0.3/ghidra12.2/c/13/02441368.c) blob f1261abd50ce83904fb66873df33e46d2d7dcf8b：包含原版字符串PlayerSharePlayWarpSceneIn、+17D4掩码、+1C04计数阈值及场景/行为请求。名称cMove不能直接等价于已获得自由移动权限。
+- cDemoWait(21) +20=2291684，22916DC调用22BA778；实际读取 [023ba778.c](../derived/3.0.3/ghidra12.2/c/a7/023ba778.c) blob 42db0b83579ba1c1d5e9a77e3160f6ed1ae1c4c3，涉及角度/位置插值及组件虚调用，非只读查询。
+以上仅为有界原始指令与已读C导出交叉核对；不调用这些函数，不修改游戏或机器人。
+
+阶段性判定分层：NetworkJoined=本次访问事务内观察cJoinGame→cVisitor；TargetFieldVerified=独立确认实际加载地图属于目标岛（未闭合）；ControlReady=有效SelfActor、正确活动地图及已证实的输入许可/演出完成谓词（未闭合）。AutosaveCoordinator+10==9及+43C bit3清除只作普通访客保存空闲的辅助证据，不当作输入锁。IsMyVillage的原版玩家与保存身份比较也不独立证明活动地图；不得把MainField类别、Mode3存在、cWait或cMove单独视为目标岛或控制权。当前可进入只读实机观测阶段，记录自有设备正常操作中的状态时序与已知目标岛，对照加入成功/取消/断线/其他访客进入/存档/过场等负例。未实际执行真机测试，runtime_verified=false，production_eligible=false。
