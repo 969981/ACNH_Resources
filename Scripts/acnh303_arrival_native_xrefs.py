@@ -3446,6 +3446,58 @@ def run(root,out):
     (out/"arrival_rollback_visitor_lifecycle.json").write_text(json.dumps(rollback_lifecycle_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_ROLLBACK_VISITOR_LIFECYCLE",json.dumps({"pinned_slots":64,"checks":len(rollback_lifecycle_checks),
         "ab0_candidates":len(ab0_sites),"got_candidates":len(rollback_got)}))
+    # Normal leave and rollback diverge at their terminal state transitions.
+    # The common state record's vtable is bound by the Ghidra constructor;
+    # resolve the actual wrapper slots before assigning their semantic roles.
+    leave_transition_checks=((0x1c4757c,"blr x8"),(0x1c4759c,"cmp w0, #1"),
+        (0x1c475f0,"cmp w0, #2"),(0x1c47600,"mov w8, #0x26"),
+        (0x1c47610,"bl #0x3dbb160"),(0x1c4761c,"mov w8, #3"),
+        (0x1c47620,"str xzr, [x19, #0x3c8]"),(0x1c47628,"str wzr, [x19, #0x3d8]"),
+        (0x1c47634,"bl #0x3dbb160"),(0x1c4763c,"ldr w9, [x19, #0x3e0]"),
+        (0x1c47678,"stp w11, w9, [x8, #8]"),(0x1c4768c,"str xzr, [x19, #0x3f0]"),
+        (0x3dbb194,"add x0, x10, x9, lsl #6"),(0x3dbb1a0,"ldr x8, [x9, #0x10]"),
+        (0x3dbb1a4,"mov w1, w19"),(0x3dbb1a8,"blr x8"),
+        (0x3dbb218,"stp w19, wzr, [x20, #8]"),(0x3dbb240,"add x0, x9, x8, lsl #6"),
+        (0x3dbb24c,"ldr x1, [x8]"),(0x3dbb258,"br x1"),
+        (0x1c56014,"ldr w8, [x0, #0x380]"),(0x1c56018,"sub w8, w8, #0x23"),
+        (0x1c56020,"b.hi #0x1c56038"),(0x1c56030,"bl #0x1c52c00"),
+        (0x1c52c60,"tbnz w2, #0, #0x1c52f24"),(0x1c52c68,"add x21, x21, #0x6b0"),
+        (0x1c52d30,"add x21, x21, #0x6e0"),(0x1c52dfc,"add x21, x21, #0x710"),
+        (0x281e11c,"bl #0x2818580"))
+    for a,v in leave_transition_checks:
+        q=window(a,4)
+        if len(q)!=1 or q[0]["instruction"].strip()!=v:raise ValueError("leave transition drift "+hex(a))
+    session_state_vtable=0x4959b98
+    state_wrappers=[]
+    for k in range(3):
+        a=session_state_vtable+k*8
+        t=ptr(a)
+        if t is None or not(start<=t<end and t%4==0):
+            raise ValueError("session state wrapper relocation missing "+hex(a))
+        state_wrappers.append({"slot_offset":hex(k*8),"slot_rva":hex(a),
+            "target_rva":hex(t),"window":window(t,0x90)})
+    dispatch_focus=[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+        ("leave_update",0x1c4752c,0x170),("state_transition",0x3dbb160,0x104),
+        ("descriptor_select",0x1c52c00,0x460),("descriptor_category",0x1c53060,0x1e0),
+        ("descriptor_publish",0x1c53240,0x380),("descriptor_cleanup",0x1c535c0,0x130),
+        ("mode3_predicate",0x281e020,0x110),("mode3_request",0x2818580,0x550),
+        ("normal_leave_penultimate",0x1c55bd0,0x3dc),("rollback_final",0x1c55fb0,0xb4),
+        ("rollback_host_third",0x1c49298,0x18),("rollback_visitor_third",0x1c4983c,0x18))]
+    dispatch_got=[]
+    for a in (0x4ab2020,0x4ab38d0,0x4ab4860,0x4ab50e8):
+        t=ptr(a)
+        dispatch_got.append({"slot_rva":hex(a),"target_rva":hex(t) if t is not None else None})
+    leave_dispatch_report={"schema":"acnh303-leave-transition-dispatch-v1",
+        "checks":[{"rva":hex(a),"instruction":v} for a,v in leave_transition_checks],
+        "normal_leave":{"success_target":3,"error_target":0x26},
+        "rollback_visitor":{"success_target":0x10,"error_target":0x26},
+        "state_record_stride":0x40,"state_record_vtable_rva":hex(session_state_vtable),
+        "state_wrappers":state_wrappers,"got_candidates":dispatch_got,"focus":dispatch_focus,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Original transition paths and state vtable relocations. Wrapper roles and descriptor names need independent analysis. Ready state and successful descriptor/request processing do not prove home map identity or player control."}
+    (out/"arrival_leave_transition_dispatch.json").write_text(json.dumps(leave_dispatch_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_LEAVE_TRANSITION_DISPATCH",json.dumps({"checks":len(leave_transition_checks),
+        "state_wrappers":len(state_wrappers),"windows":len(dispatch_focus),"got_candidates":len(dispatch_got)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
