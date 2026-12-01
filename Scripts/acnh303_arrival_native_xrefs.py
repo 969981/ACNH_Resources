@@ -1822,6 +1822,53 @@ def run(root,out):
     (out/"arrival_join_backend_lifecycle.json").write_text(json.dumps(join_backend_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_JOIN_BACKEND_LIFECYCLE",json.dumps({"windows":len(join_backend_focus),
         "edges":len(join_backend_calls),"instruction_checks":len(join_backend_checks),"runtime_verified":False}))
+    # Reuse authenticated R100 historical backend vtables, then extend copy descriptor.
+    storage_tables=(("ordinary",0x4989728,0x260bca8,0x260bcb8,0x260bd28),
+        ("replacement",0x498a730,0x2625b98,0x2625ba8,0x2625c18))
+    storage_evidence=[]
+    for n,ap,dtor,delete,getter in storage_tables:
+        targets=[dtor,delete]+[getter+i*8 for i in range(8)]
+        rows=[]
+        for k,t in enumerate(targets):
+            a=ap+k*8
+            if ptr(a)!=t:raise ValueError("storage vtable drift "+n+" "+hex(k*8))
+            q={"offset":hex(k*8),"target_rva":hex(t)}
+            if k>=2:
+                off=(0x10,0x18,0x20,0x38)[(k-2)//2]
+                expected=struct.pack("<II",0xf9400000|((off//8)<<10),0xd65f03c0)
+                if matched(t,8)!=expected:raise ValueError("storage getter drift "+n+" "+hex(k*8))
+                q.update({"return_member_offset":hex(off),"window":window(t,8)})
+            rows.append(q)
+        storage_evidence.append({"name":n,"vtable_rva":hex(ap),"slots":rows})
+    descriptor_ap=0x498a790
+    descriptor_targets=(0x2625d7c,0x2625ed4,0x2625f30,0x2625f50,0x26b7d08,0x2625fd0,0x2625fdc,0x2625fe4)
+    descriptor_slots=[]
+    for k,t in enumerate(descriptor_targets):
+        if ptr(descriptor_ap+k*8)!=t:raise ValueError("copy descriptor vtable drift "+hex(k*8))
+        descriptor_slots.append({"offset":hex(k*8),"target_rva":hex(t),
+            "window":window(t,12 if k in (5,6,7) else 0x80)})
+    descriptor_checks=((0x25fda30,"adrp x9, #0x498a000"),(0x25fda34,"add x9, x9, #0x790"),
+        (0x25fda3c,"str x9, [x0]"),(0x25fda94,"ldp x8, x9, [x20, #0x10]"),
+        (0x25fda98,"str x0, [x20, #0x38]"),(0x25fda9c,"stp x8, x9, [x0, #8]"))
+    for a,expected in descriptor_checks:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"]!=expected:raise ValueError("descriptor construction drift "+hex(a))
+    storage_report={"schema":"acnh303-save-backend-vtables-v1","backends":storage_evidence,
+        "replacement_copy_descriptor":{"vtable_rva":hex(descriptor_ap),"slots":descriptor_slots,
+            "construction_checks":[{"rva":hex(a),"instruction":v} for a,v in descriptor_checks],
+            "source_member_offset":"0x8","destination_member_offset":"0x10",
+            "owner_member_offset":"0x38","size_slot":"0x28","list_slot":"0x30"},
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("replacement_ctor",0x25fd710,0x460),("replacement_ctor_copy_descriptor",0x25fda00,0x150),
+            ("replacement_copy",0x25f5030,0x190),("replacement_dtor",0x2625b98,0x80),
+            ("replacement_cleanup",0x2625c58,0x124),("descriptor_cleanup",0x2625d7c,0x158),
+            ("common_descriptor_init",0x260c0d4,0x280),("descriptor_bind_buffer",0x2540070,0x90))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Vtable and getter parity are static. Descriptor size/list target windows not full CFG; no claim of target host identity or live map."}
+    (out/"arrival_save_backend_vtables.json").write_text(json.dumps(storage_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SAVE_BACKEND_VTABLES",json.dumps({"backends":len(storage_evidence),"storage_slots":20,
+        "getter_checks":16,"descriptor_slots":len(descriptor_slots),"constructor_checks":len(descriptor_checks),
+        "runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
