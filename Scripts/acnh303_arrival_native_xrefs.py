@@ -1922,6 +1922,35 @@ def run(root,out):
     (out/"arrival_controller_slot_publication.json").write_text(json.dumps(controller_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_CONTROLLER_SLOT_PUBLICATION",json.dumps({"windows":len(controller_windows),
         "direct_edges":len(controller_calls),"roots":controller_roots}))
+    # Village identity provenance: independent records and copy/compare
+    # sites, not a claim that any record is the currently loaded island.
+    identity_specs=(("player_vs_backend",0x2569430,0x290),
+        ("backend_to_player_copy",0x275f270,0x300),
+        ("backend_reset_then_sync",0x275ec20,0x650),
+        ("post_save_change_sync",0x721350,0x180),
+        ("raw_data_identity_compare",0x1c9669c,0x140),
+        ("raw_data_identity_descriptors",0x260c0d4,0x600),
+        ("session_identity_compare",0x1c4e1b0,0x570),
+        ("raw_data_identity_packet",0x1c19de0,0x600),
+        ("backend_identity_compare",0x25692d0,0x160))
+    identity_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in identity_specs]
+    if ptr(0x4ab46b0)!=0x5474040 or ptr(0x4ab4f78)!=0x54021a0:
+        raise ValueError("village identity root drift")
+    identity_targets={a:n for n,a,_ in identity_specs}
+    identity_calls=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+k*4;t=branch_target(w,a)
+        if t in identity_targets:
+            identity_calls.append({"site_rva":hex(a),"target_rva":hex(t),"name":identity_targets[t],
+                "context":window(a-0x18,0x38)})
+    identity_report={"schema":"acnh303-village-identity-provenance-v1",
+        "roots":{"save_data_manager_rva":"0x5474040","player_data_root_rva":"0x54021a0"},
+        "focus":identity_windows,"direct_edges":identity_calls,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Bounded raw windows and direct calls; C-derived copy/compare interpretations require separate review. Do not treat a player snapshot or backend identity as current map ownership. No game calls or writes."}
+    (out/"arrival_village_identity_provenance.json").write_text(json.dumps(identity_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_VILLAGE_IDENTITY_PROVENANCE",json.dumps({"windows":len(identity_windows),
+        "direct_edges":len(identity_calls)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
