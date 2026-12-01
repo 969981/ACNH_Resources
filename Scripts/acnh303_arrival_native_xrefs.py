@@ -2243,6 +2243,64 @@ def run(root,out):
     (out/"arrival_mainfield_factory_backend.json").write_text(json.dumps(main_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_MAINFIELD_FACTORY_BACKEND",json.dumps({"factory_index":main_row["factory_index"],
         "methods":len(main_windows),"instruction_checks":len(main_checks),"runtime_verified":False}))
+    # MainField two item-layer bindings and preset/terrain descriptor consumers.
+    layer_bindings=[]
+    layer_specs=((0,0x4ab4cc0,0x1267360,(0x488c5c0,0x488c5e8,0x488c610,0x488c638),
+                  ((0x11cd940,0x11cda3c,0x11ac5e0),(0x11cdac0,0x11cdc20,0x11ac8e4),
+                   (0x11cdca4,0x11cdd28,0x11accfc),(0x11cdf30,0x11ce078,0x5cafb8))),
+                 (1,0x4ab4cc8,0x12673e0,(0x488c660,0x488c688,0x488c6b0,0x488c6d8),
+                  ((0x11ce0fc,0x11ce1f8,0x11ac5e0),(0x11ce27c,0x11ce3dc,0x11ac8e4),
+                   (0x11ce460,0x11ce4e4,0x11accfc),(0x11ce570,0x11ce6b8,0x5cafb8))))
+    if ptr(0x4abbff8)!=0x488b860:raise ValueError("MainField layer common wrapper relocation drift")
+    for layer,got,resolver,tables,targets in layer_specs:
+        if ptr(got)!=resolver:raise ValueError("MainField layer resolver GOT drift")
+        views=[]
+        for member,ap,methods in zip((0x50,0x70,0x90,0xb0),tables,targets):
+            slots=[]
+            for i,t in enumerate(methods):
+                if ptr(ap+8*i)!=t:raise ValueError("MainField layer view relocation drift "+hex(ap+8*i))
+                slots.append({"offset":hex(i*8),"target_rva":hex(t),"window":window(t,0x100)})
+            views.append({"member":hex(member),"address_point":hex(ap),"slots":slots})
+        layer_bindings.append({"layer":layer,"resolver_got":hex(got),"resolver_rva":hex(resolver),
+            "resolver_window":window(resolver,0x80),"views":views})
+    layer_checks=((0x11cc45c,"cbz w21, #0x11cc494"),(0x11cc460,"cmp w21, #1"),
+        (0x11cc474,"ldr x12, [x12, #0xcc8]"),(0x11cc4a0,"ldr x12, [x12, #0xcc0]"),
+        (0x11cc4bc,"str x13, [x20, #0x50]"),(0x11cc4c8,"str x11, [x20, #0x70]"),
+        (0x11cc4d0,"str x10, [x20, #0x90]"),(0x11cc4d4,"str x9, [x20, #0xb0]"),
+        (0x11cc4d8,"stp x13, x12, [x20, #0x28]"),(0x11cc508,"bl #0x11e4640"),
+        (0x11cd65c,"add x8, x0, #0x116, lsl #12"),(0x11cd660,"add x22, x8, #0xd00"),
+        (0x11cd68c,"ldp x11, x15, [x22]"),(0x11cd6b0,"add x11, x15, x11"),
+        (0x11cd704,"cmp w13, #0x48"),(0x11cd710,"ldrh w15, [x11, x15, lsl #1]"),
+        (0x11cd718,"stp w14, w10, [x13, #0xc]"),(0x11cd71c,"strh w15, [x13, #8]"))
+    for a,expected in layer_checks:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"]!=expected:raise ValueError("MainField binding instruction drift "+hex(a))
+    preset_windows=[]
+    for n,a,size in (("preset_dispatch",0x1266410,0x1040),("landmaking_descriptor_getter",0x1267460,0x80),
+        ("outside_parts_preset",0x123bcb0,0x180),("landmaking_preset",0x1238160,0xa48),
+        ("event_plaza_preset",0x1238ba8,0x37c),("landmaking_finalizer",0x1238f24,0x1bc),
+        ("indexed_structure_init",0x1260270,0x220),("indexed_structure_decode",0x1260490,0x220),
+        ("indexed_structure_map",0x12606b0,0x490)):
+        rows=ins(a,size)
+        edges=[]
+        for i in rows:
+            if i.mnemonic in ("b","bl"):
+                t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+                if t is not None:edges.append({"site_rva":hex(i.address),"target_rva":hex(t)})
+        preset_windows.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"edges":edges})
+    layer_report={"schema":"acnh303-mainfield-layer-preset-v1","layer_bindings":layer_bindings,
+        "common_wrapper":{"got":"0x4abbff8","vtable_address_point":"0x488b870"},
+        "instruction_checks":[{"rva":hex(a),"instruction":v} for a,v in layer_checks],
+        "outside_parts":{"common_descriptor_offset":"0x116d00","base_components":[0,8],
+            "guard_offset":"0x20","rows":8,"columns":9,"record_bytes":2,
+            "runtime_record_bytes":24,"runtime_record_base":"0x10"},
+        "landmaking_descriptor_offset":"0x116c50","preset_windows":preset_windows,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Exact layer bindings and outside-parts load loop; resolver bodies not yet decoded semantically. Preset processing is not a network-receive proof. Bounded windows may include adjacent functions; no live map owner or host identity."}
+    (out/"arrival_mainfield_layer_preset.json").write_text(json.dumps(layer_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_MAINFIELD_LAYER_PRESET",json.dumps({"layers":len(layer_bindings),"view_tables":8,
+        "view_relocations":24,"got_checks":3,"instruction_checks":len(layer_checks),
+        "preset_windows":len(preset_windows),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
