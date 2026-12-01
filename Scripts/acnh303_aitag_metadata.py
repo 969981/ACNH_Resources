@@ -52,8 +52,8 @@ def build(root,out,style):
     for label,h,off in RANKS:assert layout[h]==(off,7) and crc("AITagBitRank"+label+" u8")==int(h,16)
     # R128 getter order; keep full physical seven-byte spans and overlap evidence.
     src=root/"derived/3.0.3/ghidra12.2/c/0e/007b0ea4.c"
-    b=src.read_bytes()
-    assert all(x in b for x in (b"uVar2 < 0x33",b"puVar3 + 7",b"puVar3 + 0xe",b"puVar3 + 0x15",b"return 4;"))
+    getter_source=src.read_bytes()
+    assert all(x in getter_source for x in (b"uVar2 < 0x33",b"puVar3 + 7",b"puVar3 + 0xe",b"puVar3 + 0x15",b"return 4;"))
     for t in range(51):
         for k in range(4):
             ms=[0]*4;ms[k]=1<<t;assert rank(ms,t)==k
@@ -109,7 +109,7 @@ def build(root,out,style):
         db.commit();assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
         schema=[dict(table_name=t,ordinal=i,column_name=k,description_zh=z,definition=json.loads(d)) for t,i,k,z,d in db.execute("SELECT * FROM column_dictionary ORDER BY table_name,ordinal")]
     (out/"schema_zh.json").write_text(json.dumps(schema,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    report=dict(schema="acnh-aitag-metadata-v1",tables=tables,rank_distribution=dict(counts),overlapping_rank_cells=overlap,padding_nonzero_rows=dict(padding),npc_tag1_values=dict(Counter(r["tag1_raw"] for r in nr)),npc_tag2_values=dict(Counter(r["tag2_raw"] for r in nr)),logical_pairs=417*11178,source_sha256={"AITag":hashlib.sha256(tb).hexdigest(),"ItemParam":hashlib.sha256(ib).hexdigest(),"NmlNpcParam":hashlib.sha256(nb).hexdigest(),"NSO":hashlib.sha256(nso).hexdigest(),"ELF":hashlib.sha256(elf).hexdigest(),"rank_getter_c":hashlib.sha256(b).hexdigest(),"style_database":sha256(style)},runtime_verified=False,notes_zh="R108 标签原版指针表及 R128 位图模型独立复验。保留四级全部位图和重叠位；None 表示未命中，不等于原版 None 标签。NPC 两字段的真实枚举绑定及实际偏好未证。",artifacts={p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()})
+    report=dict(schema="acnh-aitag-metadata-v1",tables=tables,rank_distribution=dict(counts),overlapping_rank_cells=overlap,padding_nonzero_rows=dict(padding),npc_tag1_values=dict(Counter(r["tag1_raw"] for r in nr)),npc_tag2_values=dict(Counter(r["tag2_raw"] for r in nr)),logical_pairs=417*11178,source_sha256={"AITag":hashlib.sha256(tb).hexdigest(),"ItemParam":hashlib.sha256(ib).hexdigest(),"NmlNpcParam":hashlib.sha256(nb).hexdigest(),"NSO":hashlib.sha256(nso).hexdigest(),"ELF":hashlib.sha256(elf).hexdigest(),"rank_getter_c":hashlib.sha256(getter_source).hexdigest(),"style_database":sha256(style)},runtime_verified=False,notes_zh="R108 标签原版指针表及 R128 位图模型独立复验。保留四级全部位图和重叠位；None 表示未命中，不等于原版 None 标签。NPC 两字段的真实枚举绑定及实际偏好未证。",artifacts={p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()})
     (out/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8");print(compact(report))
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--root",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--style",type=Path,required=True);a=p.parse_args();build(a.root,a.out,a.style)
