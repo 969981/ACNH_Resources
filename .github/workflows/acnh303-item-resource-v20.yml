@@ -1,0 +1,46 @@
+name: ACNH ItemResourceCore V2.0 gene consumers
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_item_resource_v20.py'
+      - '.github/workflows/acnh303-item-resource-v20.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - name: Restore verified V1.9 input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/15440810342/zip" > "$RUNNER_TEMP/v19.zip"
+          echo "5988f90a199c9b8304f18408e46e0ace5bd86466decd8f429b24d9cbad32abc8  $RUNNER_TEMP/v19.zip" | sha256sum -c -
+          mkdir inputs
+          unzip -q "$RUNNER_TEMP/v19.zip" -d inputs
+      - run: python -m py_compile Scripts/acnh303_item_resource_v20.py
+      - run: python Scripts/acnh303_item_resource_v20.py --root . --inputs inputs --out artifacts/item-resource-v20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-item-resource-v20-${{ github.run_id }}
+          path: artifacts/item-resource-v20/
+          if-no-files-found: warn
