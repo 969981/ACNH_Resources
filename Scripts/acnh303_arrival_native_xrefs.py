@@ -71,7 +71,7 @@ def run(root,out):
         return result
     def idx(i,r):
         n=i.reg_name(r) or ""
-        return int(n[1:]) if n[:1] in ("x","w") and n[1:].isdigit() else None
+        return int(n[1:]) if n and n[:1] in ("x","w") and n[1:].isdigit() else None
     hashes=terms();factories=[];seen=set()
     for q,rr in sorted(rel.items()):
         t=ptr(q)
@@ -1666,6 +1666,38 @@ def run(root,out):
     (out/"arrival_player_input_writers.json").write_text(json.dumps(input_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_PLAYER_INPUT_WRITERS",json.dumps({"sites":len(input_sites),
         "by_field":{n:sum(n in x["fields"] for x in input_sites) for n in input_fields},"runtime_verified":False}))
+    # Warp wait: exact wrapper call from audited state 6; full business windows.
+    warp_call=0x228fca4
+    warp_word=matched(warp_call,4)
+    if warp_word is None or branch_target(int.from_bytes(warp_word,"little"),warp_call)!=0x233eb9c:
+        raise ValueError("warp wait update target drift")
+    warp_specs=(("warp_wait_entry",0x228fc10,0x3c),("warp_wait_update",0x228fc4c,0x9c),
+        ("warp_wait_exit",0x228fce8,0xdc),("warp_wait_business",0x233eb9c,0x54c),
+        ("warp_wait_enter_business",0x233e824,0x378),("warp_wait_exit_business",0x233f0e8,0x200),
+        ("warp_transition_router",0x2274564,0x910),("post_warp_behavior_router",0x2274e74,0x420),
+        ("normal_wait_transition",0x226a88c,0x674),("animation_track_predicate",0x3750368,0x1d0),
+        ("animation_event_predicate",0x3750890,0x340),("animation_fallback",0x160a6d0,0x10))
+    warp_windows=[]
+    for n,a,size in warp_specs:
+        rows=ins(a,size);edges=[]
+        for i in rows:
+            if i.mnemonic not in ("b","bl"):continue
+            t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if t is not None:edges.append({**row(i),"target_rva":hex(t)})
+        warp_windows.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"edges":edges})
+    warp_by_name={x["name"]:x for x in warp_windows}
+    warp_edges=(("warp_wait_update",0x233eb9c),("warp_wait_entry",0x233e824),
+                ("warp_wait_exit",0x233f0e8),("warp_wait_business",0x2274564),
+                ("post_warp_behavior_router",0x226a88c),("normal_wait_transition",0x3dbb160))
+    for n,t in warp_edges:
+        if not any(int(e["target_rva"],16)==t for e in warp_by_name[n]["edges"]):
+            raise ValueError("warp wait edge missing "+n)
+    warp_report={"schema":"acnh303-warp-wait-transition-v1","focus":warp_windows,
+        "verified_edges":[{"source":n,"target_rva":hex(t)} for n,t in warp_edges],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Bounded static windows and direct edges, not full CFG or universal arrival predicate. Counter threshold is update count, not elapsed time; other paths exist."}
+    (out/"arrival_warp_wait_transition.json").write_text(json.dumps(warp_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_WARP_WAIT_TRANSITION",json.dumps({"windows":len(warp_windows),"edges":len(warp_edges),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
