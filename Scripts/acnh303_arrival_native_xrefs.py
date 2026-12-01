@@ -4611,6 +4611,89 @@ def run(root,out):
     (out/"arrival_cache_callback_queue_poll.json").write_text(json.dumps(queue_poll_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_CACHE_CALLBACK_QUEUE_POLL",json.dumps({"checks":len(callback_poll_checks),
         "polls":3,"queue_windows":5,"root_candidates":{k:len(v) for k,v in queue_root_candidates.items()}}))
+    # Exact positive controls from downloaded artifact 15484615444.
+    queue_consumer_checks=((0x1c950e4,"cb008052"),(0x1c950e8,"4ae147f9"),
+        (0x1c950f8,"8b2a00b9"),(0x1c950fc,"8a1200f9"),(0x1c95104,"dfb98994"),
+        (0x1c952dc,"8ce547f9"),(0x1c952e4,"c8008052"),(0x1c952f4,"882a00b9"),
+        (0x1c952f8,"8c1200f9"),(0x1c95300,"60b98994"),(0x1c9517c,"081140f9"),
+        (0x1c95180,"480000b4"),(0x1c951a8,"ee978494"),(0x1c9538c,"081140f9"),
+        (0x1c95390,"480000b4"),(0x1c953b0,"28630094"),(0x6b9fe0,"08ed44f9"),
+        (0x6b9fe4,"000140f9"),(0x6b9fe8,"7ee58194"),(0x273334c,"80fa47f9"),
+        (0x2733350,"cdb94294"),(0x2733354,"9ffa07f9"),(0x2733468,"d3fa47f9"),
+        (0x27334bc,"01478052"),(0xbe9a18,"9f2a00b9"),(0xbe9a1c,"8a1200f9"),
+        (0x1b72030,"68058b1a"),(0x1b72038,"882a00b9"),(0x1b7203c,"8a1200f9"),
+        (0x1b7278c,"88058c1a"),(0x1b72794,"882a00b9"),(0x1b72798,"8a1200f9"),
+        (0x1c5696c,"a806951a"),(0x1c56974,"882a00b9"),(0x1c56978,"8a1200f9"))
+    for a,h in queue_consumer_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("queue consumer provenance opcode drift "+hex(a))
+    consumer_targets={0x27335e0:"queue_consumer",0x2733454:"queue_constructor",
+        0x37e1a84:"queue_base_destructor",0x37e18e4:"queue_base_constructor",
+        0x3f45184:"worker_submit",0x722b90:"mode_prepare",0x722c10:"mode_wrapper",
+        0x1c950c0:"mode6_prepare_start",0x1c95170:"mode6_prepare_poll",
+        0x1c95380:"mode6_restore_poll"}
+    consumer_edges={v:[] for v in consumer_targets.values()}
+    consumer_refs={v:[] for v in consumer_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in consumer_targets:consumer_edges[consumer_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in consumer_targets and ptr(a)==t:
+            consumer_refs[consumer_targets[t]].append({"slot_rva":hex(a),"target_rva":hex(t)})
+    for a,t in ((0x6b9fe8,0x27335e0),(0x2733350,0x37e1a84)):
+        if not any(q["rva"]==hex(a) for q in consumer_edges[consumer_targets[t]]):
+            raise ValueError("queue consumer positive edge missing "+hex(a))
+    worker_submit_edges=[q for q in consumer_edges["worker_submit"] if 0x27335e0<=int(q["rva"],16)<0x2733900]
+    if not worker_submit_edges:raise ValueError("queue consumer worker submit missing")
+    # C export task descriptor vtable; resolve executable slots independently.
+    consumer_task_point=0x4817c40
+    consumer_task_slots=[]
+    for offset in range(0,0x60,8):
+        a=consumer_task_point+offset;t=ptr(a)
+        consumer_task_slots.append({"slot_rva":hex(a),"offset":hex(offset),
+            "target_rva":hex(t) if t is not None else None,
+            "window":window(t,0x180) if t is not None and start<=t<end and t%4==0 else []})
+    # All additional observed registrations, beyond the previous five raw parent registrations.
+    additional_mode_registrations=[
+        {"mode":0,"target":"0x722c10","store":"0xbe9a1c"},
+        {"mode":"8 if owner+0xb0 == 1 else 9","target":"0x722b90","store":"0x1b7203c"},
+        {"mode":"8 if owner+0xb0 == 1 else 9","target":"0x722c10","store":"0x1b72798"},
+        {"mode":"1 if owner+0x3e4 == 1 else 2","target":"0x722c10","store":"0x1c56978"},
+        {"mode":6,"target":"0x722b90","store":"0x1c950fc"},
+        {"mode":6,"target":"0x722c10","store":"0x1c952f8"}]
+    # A known queue callback receiver is allocated as 0x50 bytes; capture
+    # its constructor continuation for a later receiver-proven clear audit.
+    consumer_report={"schema":"acnh303-cache-queue-consumer-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in queue_consumer_checks],
+        "constructor_c_layout":{"entry_rva":"0x2733454","root":"0x54a0ff0",
+            "object_size":0x238,"capacity":8,"inline_records":0x58,"record_stride":0x38,
+            "owner_subobject":0x218,"head_member":0x4c,"count_member":0x50,
+            "mutex_member":0x20},
+        "consumer_c_layout":{"entry_rva":"0x27335e0","caller":"0x6b9fe8",
+            "worker_group_root":"0x54a1bb0","worker_context_member":8,"executor_member":0x20,
+            "requires_nonempty_queue_and_worker_group":True,"checks_queue_count_and_worker_bit7":True,
+            "dequeue_even_if_executor_null":True,"max_records_dequeued_per_call":1,
+            "submit_is_not_callback_completion":True},
+        "mode6_registrations":additional_mode_registrations[-2:],
+        "additional_registrations":additional_mode_registrations,
+        "known_registration_sites_total":11,
+        "mode6_polls":[{"entry":"0x1c95170","null_transition_target":14},{"entry":"0x1c95380","null_postprocess":"0x1cae050"}],
+        "direct_edges":consumer_edges,"relocation_references":consumer_refs,
+        "worker_submit_edges":worker_submit_edges,"task_descriptor_slots":consumer_task_slots,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("queue_constructor",0x2733454,0x18c),("queue_consumer",0x27335e0,0x320),
+            ("queue_consumer_caller_context",0x6b9e00,0x280),
+            ("callback_allocation_continuation",0x6bf07c,0x170),
+            ("mode6_prepare_start_poll",0x1c950c0,0xfc),
+            ("mode6_restore_start_poll",0x1c95240,0x270),
+            ("worker_submit_entry",0x3f45184,0x180))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"C exports prove queue construction and worker submit/dequeue logic. Task descriptor slots are candidates until inspected. No callback actual BLR or receiver-proven clear yet. Mode6 has two concrete registrations and null gates, but original state names and complete invocation chronology are unknown. No target island identity or generation proof."}
+    (out/"arrival_cache_queue_consumer.json").write_text(json.dumps(consumer_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_QUEUE_CONSUMER",json.dumps({"checks":len(queue_consumer_checks),
+        "registration_sites":11,"task_slots":len(consumer_task_slots),
+        "worker_submit_edges":len(worker_submit_edges),"direct_edges":{k:len(v) for k,v in consumer_edges.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
