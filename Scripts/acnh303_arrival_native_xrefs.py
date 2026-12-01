@@ -3735,6 +3735,104 @@ def run(root,out):
         "direct_edges":{k:len(v) for k,v in scene_direct.items()},
         "relocation_references":{k:len(v) for k,v in scene_references.items()},
         "got_candidates":len(scene_got),"windows":len(scene_focus)}))
+    # Byte-complete boundaries and contiguous method group observed in CI artifact 15457452675.
+    scene_method_expected=(0x28074b0,0x2807cd0,0x2807ee0,0x2807fb0,0x2808600,0x2808680,0x2808700,0x28089c0)
+    scene_method_rows=[]
+    for j,t in enumerate(scene_method_expected):
+        a=0x4992a40+j*8
+        if ptr(a)!=t:raise ValueError("scene method relocation drift "+hex(a))
+        scene_method_rows.append({"slot_rva":hex(a),"target_rva":hex(t),"group_index":j})
+    scene_body_specs=(
+        (0x28074b0,0x2807cd0,"118fe824a32080ae198b6a74af181a60c4dbd9afff20ed4c6d58d1d940799eb7"),
+        (0x2807cd0,0x2807edc,"c4d16be7926770411c6999e33b57e82fdbde73f486a29c429bb62cd01eb7804b"),
+        (0x2807ee0,0x2807fb0,"d54c71d90246b44b240eb2d306be5adb37fcd26184042f22eaaeb52e9771169d"),
+        (0x2808600,0x2808678,"bf4f8b1274339f92737507003d4235d63aaa9c1f2ee182ce7d9322bfc8e959ed"),
+        (0x2808680,0x28086f8,"9a3ddbfbd968b7eada3e6b5a381d863831148c3ab2aadc1e4120581be025708b"),
+        (0x2808700,0x28089c0,"ad64f501043c5033916a0a08738b74fc5716ba36028cad12327dfd07d1334296"),
+        (0x28089c0,0x2808b68,"a675f0b51ff7dae48e155001c9c08c7da38b6ed8dbaeb58d4cd3312765a25598"))
+    scene_bodies=[]
+    for a,b,h in scene_body_specs:
+        data=matched(a,b-a)
+        if data is None or sha(data)!=h:raise ValueError("scene method body mirror/hash drift "+hex(a))
+        scene_bodies.append({"entry_rva":hex(a),"end_exclusive_rva":hex(b),"bytes":b-a,
+            "sha256":h,"instruction_words":(b-a)//4})
+    scene_extra_checks=((0x2807a88,"a2e95894"),(0x2807a8c,"c0030036"),(0x2807b44,"dfee5b94"),
+        (0x2807b48,"22f45b94"),(0x2807b58,"6ee95894"),(0x2807b60,"80f90737"),
+        (0x2807b70,"28feff35"),(0x2807b74,"88ee45b9"),(0x2807b7c,"88ee05b9"),
+        (0x2807b80,"edffff17"),(0x2807cc8,"ff030291"),(0x2807ccc,"c0035fd6"),
+        (0x2807cf4,"a5d4d297"),(0x2807d3c,"082140f9"),(0x2807d40,"00013fd6"),
+        (0x2807ea4,"084540f9"),(0x2807ed8,"c111b717"),(0x2807f04,"9f5201b9"),
+        (0x2807f28,"082540f9"),(0x2807fa4,"014940f9"),(0x2807fac,"20001fd6"),
+        (0x2808178,"566da997"),(0x28081ac,"084d40f9"),(0x28083f8,"081d40f9"),
+        (0x2808720,"085940f9"),(0x2808914,"0f6ca997"),(0x2808968,"082940f9"),
+        (0x2808990,"44d1d297"),(0x28089bc,"c0035fd6"))
+    for a,h in scene_extra_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("scene method control drift "+hex(a))
+    if ptr(0x4ab27d0)!=0x527d558:raise ValueError("scene related root alias drift")
+    # Search for address-point formation near the group, without assuming the vtable base.
+    # ADRP/ADD candidates are intentionally bounded, not whole-program register dataflow.
+    group_lo,group_hi=0x4992800,0x4992b80
+    group_aliases=[]
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if isinstance(t,int) and group_lo<=t<group_hi and ptr(a)==t:
+            group_aliases.append({"slot_rva":hex(a),"target_rva":hex(t)})
+    group_address_forms=[]
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+4*off
+        if w&0x9f000000==0x10000000:
+            t=adr_target(w,a)
+            if t is not None and group_lo<=t<group_hi:
+                group_address_forms.append({"form":"adr","rva":hex(a),"target_rva":hex(t),"window":window(a-0x10,0x38)})
+        if w&0x9f000000!=0x90000000:continue
+        page=adrp_target(w,a)
+        if page!=group_lo&~0xfff:continue
+        for delta in range(1,9):
+            pos=4*(off+delta)
+            if pos+4>len(code):break
+            aw=struct.unpack_from("<I",code,pos)[0]
+            add=add_imm(aw)
+            if add and add["rn"]==(w&31):
+                t=page+add["imm"]
+                if group_lo<=t<group_hi:
+                    group_address_forms.append({"form":"adrp_add_candidate","rva":hex(a),"add_rva":hex(a+4*delta),
+                        "target_rva":hex(t),"window":window(a-0x10,4*delta+0x34)})
+    group_slots=[]
+    for a in range(group_lo,group_hi,8):
+        b=matched(a,8);t=ptr(a)
+        if b is not None:
+            group_slots.append({"slot_rva":hex(a),"raw":b.hex(),"target_rva":hex(t) if t is not None else None,
+                "executable_target":bool(t is not None and start<=t<end and t%4==0)})
+    scene_connection_targets={0x1cbcf88:"related_scene_enter",0x1cbcea0:"related_scene_leave",
+        0x12636d0:"field_middle_stage",0x1263950:"field_pre_cleanup",0x3e42110:"init_wait_predicate",
+        0x15cc5dc:"post_enter_tail"}
+    scene_connection_edges={v:[] for v in scene_connection_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in scene_connection_targets:
+            scene_connection_edges[scene_connection_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    for a,t in ((0x2807cf4,0x1cbcf88),(0x2808990,0x1cbcea0),(0x2808178,0x12636d0),
+        (0x2808914,0x1263950),(0x2807a88,0x3e42110),(0x2807b58,0x3e42110),(0x2807ed8,0x15cc5dc)):
+        if not any(q["rva"]==hex(a) for q in scene_connection_edges[scene_connection_targets[t]]):
+            raise ValueError("scene connection control missing "+hex(a))
+    scene_method_report={"schema":"acnh303-scene-method-group-v1","methods":scene_method_rows,
+        "verified_bodies":scene_bodies,"checks":[{"rva":hex(a),"bytes":h} for a,h in scene_extra_checks],
+        "address_point_candidates":group_address_forms,"data_aliases":group_aliases,"neighbor_slots":group_slots,
+        "direct_edges":scene_connection_edges,
+        "related_root_rva":"0x527d558",
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("scene_middle_method_context",0x2807fb0,0x650),("related_enter",0x1cbcf88,0x260),
+            ("related_leave",0x1cbcea0,0xe8),("field_middle_stage",0x12636d0,0x280),
+            ("field_pre_cleanup",0x1263950,0x170),("init_wait_predicate",0x3e42110,0x100),
+            ("adjacent_preceding_method_a",0x281e720,0x158),("adjacent_preceding_method_b",0x281e878,0x100),
+            ("adjacent_following_method",0x96cc64,0x10))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Eight adjacent relocated method addresses, not yet a proven vtable address point or class name. Seven body ranges pinned to mirrored original bytes; middle method remains a bounded context. ADRP/ADD candidates may cross register writes. Related scene object's state machine is not proven identical to online Session; no live island identity or activation assertion."}
+    (out/"arrival_scene_method_group.json").write_text(json.dumps(scene_method_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SCENE_METHOD_GROUP",json.dumps({"slots":len(scene_method_rows),"body_hashes":len(scene_bodies),
+        "checks":len(scene_extra_checks),"address_forms":len(group_address_forms),"data_aliases":len(group_aliases),
+        "direct_edges":{k:len(v) for k,v in scene_connection_edges.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
