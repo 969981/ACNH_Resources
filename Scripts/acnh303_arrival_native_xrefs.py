@@ -2130,6 +2130,40 @@ def run(root,out):
         "limits":"Static call and writer windows only. Opaque comparison block is derived from a session parameter; no raw values or derivation algorithm exported. Not target island or loaded-map identity."}
     (out/"arrival_session_comparison_block.json").write_text(json.dumps(session_block_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_SESSION_COMPARISON_BLOCK",json.dumps({"windows":len(session_block_windows),"direct_edges":len(session_edges),"verified_edges":len(required_edges)}))
+    # Verify the eight constructor vptr stores and selected vtable slots
+    # against exact addresses recovered by the preceding factory audit.
+    join_specs=(
+        ("EventFlowActionNetJoinSessionVillage",0x103b570,0x4852730,((0x40,0xc76a04),(0x48,0xc76bf4))),
+        ("EventFlowActionNetFindSessionVillage",0x101dd24,0x4852340,((0x40,0xc73428),(0x48,0xc737e8))),
+        ("EventFlowActionNetFindSessionCloudIsland",0x1018b60,0x4852280,((0x40,0xc72884),(0x48,0xc72bd4))),
+        ("EventFlowActionOpenVillageList",0x1024c60,0x48542d8,((0x40,0xcf44c4),(0x48,0xcf4508))),
+        ("EventFlowActionUICloudIslandDialogSelectIsland",0x1008ee0,0x485a168,((0x40,0xcf44c4),(0x48,0xcf4508))),
+        ("EventFlowQueryNetIsDecidedVillage",0x106e2b8,0x4875390,((0x30,0xf6fd98),)),
+        ("EventFlowQueryNetFoundVillageNum",0x105b8ac,0x4874f98,((0x30,0xf6cd38),)),
+        ("EventFlowActionNetDemoLock",0x103cca4,0x4851e58,((0x40,0xc6f698),(0x48,0xc6f894))))
+    join_methods=[]
+    for name,site,ap,methods in join_specs:
+        fs=[f for f in join_factories if f["name"]==name]
+        if len(fs)!=1:raise ValueError("join factory ambiguity "+name)
+        vs=[v for v in fs[0]["vtable_store_candidates"] if int(v["rva"],16)==site and int(v["address_point_candidate_va"],16)==ap+BASE]
+        if len(vs)!=1:raise ValueError("join vptr drift "+name)
+        for slot,target in methods:
+            if ptr(ap+slot)!=target:raise ValueError("join slot drift "+name)
+        join_methods.append({"name":name,"vptr_store_rva":hex(site),"vptr_rva":hex(ap),
+            "methods":[{"slot":hex(slot),"rva":hex(target),"window":window(target,0x400 if name.startswith("EventFlowAction") else 0x70)} for slot,target in methods]})
+    if not any(x["instruction"]=="ldrsb w0, [x20, #0x12]" for x in window(0xf6fd98,0x6c)):
+        raise ValueError("selection query return drift")
+    if not any(x["instruction"]=="ldr w8, [x8, #0x20]" for x in window(0xf6cd38,0x2c)):
+        raise ValueError("found count query drift")
+    join_roots=[{"got_rva":hex(a),"target_rva":hex(ptr(a)) if ptr(a) is not None else None} for a in (0x4ab21d0,0x4ab2230,0x4ab27d0,0x4ab32e0)]
+    join_consumers=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in (
+        ("selection_status_writer",0x3292528,0x90),("selected_record_consumer",0x1c95994,0x180),
+        ("search_completion",0x1c543e4,0xc0),("search_result_transition",0x1c544a8,0xc0))]
+    join_method_report={"schema":"acnh303-join-selection-methods-v1","methods":join_methods,
+        "roots":join_roots,"consumers":join_consumers,"runtime_verified":False,"production_eligible":False,
+        "limits":"Static vtable slots and bounded windows only. Shared wrapper slots do not prove identical subclass methods. Selection and join actions may mutate state. No target identity or loaded field proof."}
+    (out/"arrival_join_selection_methods.json").write_text(json.dumps(join_method_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_JOIN_SELECTION_METHODS",json.dumps({"factories":len(join_methods),"slots":sum(len(x["methods"]) for x in join_methods),"roots":join_roots}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
