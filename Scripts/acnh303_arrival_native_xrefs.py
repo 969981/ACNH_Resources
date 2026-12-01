@@ -2854,6 +2854,30 @@ def run(root,out):
         "limits":"Static bounded windows and byte-store candidates. The two known C consumers annotate friend/favorite metadata; other formats require independent verification. No account identifier values or friend records. No loaded island identity claim."}
     (out/"arrival_search_record_annotation.json").write_text(json.dumps(annotation_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_SEARCH_RECORD_ANNOTATION",json.dumps({"windows":len(annotation_windows),"candidate_stores":sum(len(x["candidate_stores"]) for x in annotation_fields)}))
+    # CurrentField is an active scene selector, not an island identity.
+    # Independently pin the selected-backend structure initialization path.
+    structure_controls=((0x12633a0,"add x0, x0, #0x28"),
+        (0x1263454,"bl #0x263f0a0"),(0x1263458,"tbnz w0, #0, #0x1263564"),
+        (0x12634a0,"ldrb w9, [x8, #0x453]"),(0x12634bc,"add x8, x0, #0x70"),
+        (0x12634d0,"ldr x0, [x8, #0x130]"),(0x12634f0,"add x22, x8, #0x628"),
+        (0x126351c,"ldp x9, x10, [x22]"),(0x126352c,"ldrh w21, [x9, x10]"),
+        (0x121dc08,"str x8, [x19, #0x1d0]"),(0x121dc30,"str x8, [x19, #0x1d0]"),
+        (0x121de08,"str x0, [x19, #0x1d0]"),(0x121e10c,"str xzr, [x19, #0x1d0]"))
+    for a,expected in structure_controls:
+        rows=window(a,4)
+        if len(rows)!=1 or rows[0]["instruction"].strip()!=expected:
+            raise ValueError("field structure provenance drift "+hex(a))
+    structure_specs=(("field_initialization",0x1263380,0x354),("selector_publish",0x121daa0,0x388),
+        ("selector_clear",0x121de28,0x2f8),("structure_params",0x116afe0,0x300),
+        ("structure_index_write",0x11df8d8,0x200),("structure_aux_getter",0x1267280,0x104),
+        ("backend_copy_activate",0x25f5030,0x180))
+    structure_report={"schema":"acnh303-field-structure-index-provenance-v1",
+        "controls":[{"rva":hex(a),"instruction":s} for a,s in structure_controls],
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in structure_specs],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Selected save backend structure index and scene selector reuse, not unique island ID or loaded-map ownership. Bounded windows only; no live reads or game calls."}
+    (out/"arrival_field_structure_index_provenance.json").write_text(json.dumps(structure_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_FIELD_STRUCTURE_INDEX_PROVENANCE",json.dumps({"controls":len(structure_controls),"windows":len(structure_specs)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
