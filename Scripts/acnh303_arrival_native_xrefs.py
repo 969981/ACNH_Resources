@@ -3334,6 +3334,74 @@ def run(root,out):
     print("ARRIVAL_ROLLBACK_VISITOR_TABLES",json.dumps({"steps":[t["step_count"] for t in rollback_tables],
         "slots":2*sum(t["step_count"] for t in rollback_tables),"controls":len(rollback_controls),
         "shared_pairs":[sum(bool(r["same_mode_leave_steps"]) for r in t["records"]) for t in rollback_tables]}))
+    # Pin all targets independently obtained from artifact 15447979622.
+    rollback_normal_expected=((0x1c5cf88,0x1c5cfc8),(0x1c5d000,0x1c5d004),
+        (0x1c552cc,0x1c55390),(0x1c559b4,0x1c559b8),(0x1c56818,0x1c568dc),
+        (0x1c56930,0x1c569e8),(0x1c5d2a4,0x1c5d2d0),(0x1c5d5a4,0x1c5d668),
+        (0x1c5f434,0x1c5f704),(0x1c5ebfc,0x1c5ec00),(0x1c5fac4,0x1c5fac8),
+        (0x1c589e4,0x1c58a30),(0x1c61178,0x1c6120c),(0x1c5d6a0,0x1c5d7e8),
+        (0x1c5dae0,0x1c5db0c),(0x1c56064,0x1c56068),(0x1c55fac,0x1c55fb0))
+    rollback_mode3_expected=(rollback_normal_expected[0],(0x1c63db8,0x1c63e64),
+        *rollback_normal_expected[2:4],*rollback_normal_expected[6:9],(0x1c63594,0x1c63598),
+        *rollback_normal_expected[10:15],(0x1c56470,0x1c56474),rollback_normal_expected[16])
+    for table,expected in zip(rollback_tables,(rollback_normal_expected,rollback_mode3_expected)):
+        actual=tuple((int(r["start_rva"],16),int(r["poll_rva"],16)) for r in table["records"])
+        if actual!=expected:raise ValueError("rollback table target drift "+table["name"])
+        if sum(bool(r["same_mode_leave_steps"]) for r in table["records"])!=2:
+            raise ValueError("rollback/leave exact pair comparison drift")
+    rollback_lifecycle_checks=((0x1c4932c,"strb wzr, [x19, #0xab0]"),
+        (0x1c49370,"ldrb w8, [x0, #0xab0]"),(0x1c49378,"cbz w8, #0x1c493c8"),
+        (0x1c494d4,"mov w8, #0x26"),(0x1c494dc,"b #0x1c49550"),
+        (0x1c494e0,"mov w8, #0x10"),(0x1c494e4,"str xzr, [x19, #0x3c8]"),
+        (0x1c494ec,"str wzr, [x19, #0x3d8]"),(0x1c494f0,"b #0x1c49550"),
+        (0x1c49540,"mov w8, #0xb"),(0x1c49548,"str x8, [x19, #0x3e8]"),
+        (0x1c4954c,"mov w8, #0x26"),(0x1c49558,"bl #0x3dbb160"),
+        (0x1c49560,"ldr w9, [x19, #0x3e0]"),(0x1c49564,"cmp w8, w9"),
+        (0x1c495e0,"stp w11, w9, [x8, #8]"),(0x1c495f4,"str xzr, [x19, #0x3f0]"),
+        (0x1c4983c,"mov w8, #1"),(0x1c49840,"strb w8, [x0, #0xab0]"),
+        (0x1c49844,"adrp x8, #0x5272000"),(0x1c49848,"add x8, x8, #0x5b0"),
+        (0x1c4984c,"strb wzr, [x8]"),(0x1c49850,"ret"),
+        (0x1c5683c,"bl #0x25f5fbc"),(0x1c5686c,"strb w9, [x8, #0x453]"),
+        (0x1c568bc,"bl #0x273e2d0"),(0x1c568cc,"str w8, [x19, #0x9c4]"),
+        (0x1c568f0,"bl #0x1c4fdc8"),(0x1c56910,"str x8, [x19, #0x3e8]"),
+        (0x1c55fac,"ret"),(0x1c56008,"tbz w8, #0, #0x1c56014"),
+        (0x1c56014,"ldr w8, [x0, #0x380]"),(0x1c56030,"bl #0x1c52c00"),
+        (0x1c56050,"str w9, [x8, #0x43c]"),(0x1c56054,"mov w0, #1"),
+        (0x1c56064,"ret"),(0x1c56470,"ret"),(0x1c56488,"bl #0x281e020"),
+        (0x1c564a8,"str w9, [x8, #0x43c]"))
+    for a,expected in rollback_lifecycle_checks:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"].strip()!=expected:
+            raise ValueError("rollback lifecycle instruction drift "+hex(a))
+    rollback_got=[]
+    for a in (0x4ab27d0,0x4ac1220,0x4ac12c8,0x4ac12d8,0x4ac12e0,
+              0x4ab39b0,0x4ab32e0,0x4ab4718,0x4ab7ab0,0x4ab50e8,0x4ac39f8):
+        t=ptr(a)
+        rollback_got.append({"slot":hex(a),"target":hex(t) if t is not None else None,
+            "target_window":window(t,0x80) if t is not None and start<=t<end else []})
+    # Unsigned immediate LDRB/STRB +AB0 scan is a candidate census only.
+    ab0_sites=[]
+    for off in range(0,len(code),4):
+        word=struct.unpack_from("<I",code,off)[0]
+        if (word&0xffc00000) in (0x39000000,0x39400000) and ((word>>10)&0xfff)==0xab0:
+            a=start+off
+            ab0_sites.append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    rollback_lifecycle_report={"schema":"acnh303-rollback-visitor-lifecycle-v1",
+        "pinned_slots":64,"exact_shared_leave_pairs":[2,2],
+        "transition_requests":{"all_steps_positive":0x10,"poll_two":0x26,"gate_failure":0x26},
+        "checks":[{"rva":hex(a),"instruction":v} for a,v in rollback_lifecycle_checks],
+        "got_candidates":rollback_got,"ab0_unsigned_byte_access_candidates":ab0_sites,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("ordinary_rollback_save",0x1c56818,0x118),("ordinary_penultimate_poll",0x1c56068,0x408),
+            ("mode3_penultimate_poll",0x1c56474,0x50),("shared_final_poll",0x1c55fb0,0xb4),
+            ("rollback_mode3_gate_start",0x1c63db8,0xac),("rollback_mode3_gate_poll",0x1c63e64,0x180),
+            ("shared_final_event_helper",0x1c52c00,0x200),("mode3_predicate",0x281e020,0x100),
+            ("state_transition_helper",0x3dbb160,0x100),("rollback_third_callback",0x1c4983c,0x18))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"State transition request is not an observed live transition. AB0 scan lacks receiver proof and excludes other encodings. GOT targets and extended windows are candidates. No home-map identity or live operations."}
+    (out/"arrival_rollback_visitor_lifecycle.json").write_text(json.dumps(rollback_lifecycle_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_ROLLBACK_VISITOR_LIFECYCLE",json.dumps({"pinned_slots":64,"checks":len(rollback_lifecycle_checks),
+        "ab0_candidates":len(ab0_sites),"got_candidates":len(rollback_got)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
