@@ -1683,6 +1683,57 @@ def run(root,out):
     (out/"arrival_player_input_writers.json").write_text(json.dumps(input_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_PLAYER_INPUT_WRITERS",json.dumps({"sites":len(input_sites),
         "by_field":{n:sum(n in x["fields"] for x in input_sites) for n in input_fields},"runtime_verified":False}))
+    # Movement source and update gate candidates. Restrict to a documented
+    # player-method region, not a claim about all receivers or all writes.
+    movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
+        ("local_handle_getter",0x242cb54,0x100),("local_handle_compare",0x2224acc,0x200),
+        ("handle_owner_init",0x2414a24,0x800),("bit4_consumer",0x221bde0,0x180))
+    movement_focus=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in movement_specs]
+    if not any(x["instruction"]=="ldr w8, [x0, #0x178]" for x in movement_focus[0]["window"][:1]):
+        raise ValueError("movement gate positive control drift")
+    watched=(("business_gate",0x178,4),("behavior_flags",0x17cc,4),
+             ("movement_source",0x12f8,1),("movement_vector",0xeec,8),
+             ("player_index",0x1ee8,1))
+    move_writes=[]
+    for block_start in range(0x2200000,0x2400000,0x4000):
+        constants={}
+        for i in ins(block_start,0x4000):
+            mn=i.mnemonic
+            if mn in ("str","strb","strh","stur","sturb","sturh","stp","stnp"):
+                mem=next((o for o in i.operands if o.type==ARM64_OP_MEM),None)
+                if mem is not None and idx(i,mem.mem.base) is not None:
+                    off=mem.mem.disp;index=idx(i,mem.mem.index);valid=True
+                    if mem.mem.index:
+                        if index not in constants:valid=False
+                        else:off+=constants[index]<<mem.shift.value
+                    regs=[o for o in i.operands if o.type==ARM64_OP_REG]
+                    if valid and regs:
+                        n=i.reg_name(regs[0].reg);width={"w":4,"x":8,"s":4,"d":8,"q":16,"h":2,"b":1}.get(n[:1],0)
+                        if mn in ("strb","sturb"):width=1
+                        if mn in ("strh","sturh"):width=2
+                        if mn in ("stp","stnp"):width*=2
+                        fields=[name for name,base,length in watched if width and off<base+length and off+width>base]
+                        if fields:
+                            move_writes.append({**row(i),"fields":fields,"base_register":i.reg_name(mem.mem.base),
+                                "resolved_offset":hex(off),"width":width,"address_form":"local_index_hint" if mem.mem.index else "immediate",
+                                "receiver_verified":False,"context":window(i.address-0x18,0x30)})
+            if mn in ("b","bl","blr","br","ret","cbz","cbnz","tbz","tbnz") or mn.startswith("b."):
+                constants.clear();continue
+            new={}
+            if mn in ("mov","movz") and len(i.operands)==2 and i.operands[0].type==ARM64_OP_REG:
+                d=idx(i,i.operands[0].reg)
+                if d is not None and i.operands[1].type==2:new[d]=i.operands[1].imm
+            try:
+                for rr in i.regs_access()[1]:constants.pop(idx(i,rr),None)
+            except Exception:constants.clear()
+            constants.update(new)
+    movement_report={"schema":"acnh303-player-movement-candidates-v1","focus":movement_focus,
+        "region_rva":["0x2200000","0x2400000"],"writer_candidates":move_writes,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Offsets and local index hints do not prove receiver type. Chunked decode and branch-local hints omit derived bases, calls, other code regions, atomics, and indirect stores. No game calls or writes."}
+    (out/"arrival_player_movement_candidates.json").write_text(json.dumps(movement_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_PLAYER_MOVEMENT_CANDIDATES",json.dumps({"focus":len(movement_focus),
+        "writer_candidates":len(move_writes),"by_field":{name:sum(name in r["fields"] for r in move_writes) for name,_,_ in watched}}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
