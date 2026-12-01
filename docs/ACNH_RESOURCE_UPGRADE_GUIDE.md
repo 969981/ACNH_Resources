@@ -234,3 +234,5 @@ V1.2：复用 Research/ItemMetadataReadable/ItemParam.field_dictionary_v11.json�
 ## 19. 改造有效静态槽与原版名称候选
 
 V1.3 枚举 CI #46544849925 3/3，全局 #46544850014 6/6。145314/145314 限定 CRC 关联，1785 改造 ID 精确关联、9393 负数哨兵。V1.4 复用原版 01AD7260 / 01AFCFA0 成功路径读取 B0304B0D / 0CB402A3 有符号低字节：小于 8 时加一（FF -> 0），否则 0。原版 1306 条数据重算 Body 6579、Fabric 1578，恰等于原版对应 MSBT 单语文本数，但不证明一一对应。新增 resource_upgrade_remake_preference.py 将有效槽、父 Item ID / reverse item ID 后缀候选、14 地区原版名称、双颜色 ID/行序映射、417 个六值域字段记录全部输出 CSV/JSON/SQLite 与中文说明。保留所有歧义，不推断运行时合法性；计数公式仅有历史 3.0.3 静态证据，新版本需验证。接入 Windows 一键入口，专项待 CI。
+
+原版消费者专项 acnh303_preference_native_evidence.py：使用历史已锁定 NSO/ELF SHA、逐页原版代码匹配，扫描 16+10 未知字段、Color1/2、改造计数字段及 RemakeID 的 MOVZ/MOVK 候选，保留指令字节、寄存器中间写入、附近比较/调用；扫描原版字符串候选并复算 CRC；重定位 ItemColor 15 标签表分别对照 BCSV 行序和 ID 序。候选不是完整 CFG 或 NPC 消费者语义证明。独立 CI 导出 CSV/JSON/SQLite 中文字段说明；3.0.3 专项证据不自动用于新版 ELF。颜色/服装文本允许地区标签差异，仅改造两文本域要求已知标签一致性。

@@ -46,7 +46,7 @@ def build(old,root,catalog,out,version):
             text[m,k][l]=(i,p,e)
     lookup=defaultdict(list)
     for m,k in text:
-        if set(text[m,k])!=set(locales):raise ValueError("original locale key parity drift")
+        if m in (BODY,FABRIC) and set(text[m,k])!=set(locales):raise ValueError("remake locale key parity drift")
         match=re.fullmatch(r"(.+)_(\d{5})_(\d+)",k)
         if match and m in (BODY,FABRIC):
             lookup[m,int(match[2]),int(match[3])].append(k)
@@ -93,6 +93,7 @@ def build(old,root,catalog,out,version):
                 if k.isdecimal() and int(k)==row:bases.append("numeric_row_candidate")
                 if not bases:continue
                 for l in locales:
+                    if l not in values:continue
                     i,p,e=values[l]
                     color_text.append(dict(color_id=ident,source_row=row,color_label=label,member=m,label=k,locale=l,text_index=i,text=p if not e else None,basis="+".join(bases),status="candidate_only"))
     out.mkdir(parents=True,exist_ok=False);tables={}
