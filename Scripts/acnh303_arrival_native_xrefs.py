@@ -2512,6 +2512,67 @@ def run(root,out):
     print("ARRIVAL_NETWORK_PAYLOAD_CANDIDATES",json.dumps({"copy_sites":len(payload_copy_sites),
         "direct_calls":{k:len(v) for k,v in payload_calls.items()},
         "size_candidates":{k:len(v) for k,v in size_hits.items()},"windows":len(payload_focus),"runtime_verified":False}))
+    # Common-map transfer callback tables registered by the network-session constructor.
+    map_callback_specs=((0x4959618,0x3f8,8,(0x1c80574,0x1c50c38,0x1b84eb8,0x1c807cc,
+        0x1b84ec8,0x1c80838,0x1c8086c,0x1c808b8,0x1c808bc,0x1c808ec,
+        0x1c50308,0x1c50cdc,0x1c5033c,0x1c5036c,0x1c50378,0x1c503a0,0x1c50ce8,0x1c50cec)),
+        (0x49596b8,0x478,0xa8,(0x1c80574,0x1c50cf0,0x1b84eb8,0x1c807cc,
+        0x1b84ec8,0x1c80838,0x1c8086c,0x1c808b8,0x1c808bc,0x1c808ec,
+        0x1c5042c,0x1c50cdc,0x1c50468,0x1c504a8,0x1c5052c,0x1c50554,0x1c50ce8,0x1c50cec)))
+    callback_tables=[]
+    for ap,member,regslot,targets in map_callback_specs:
+        entries=[]
+        for i,t in enumerate(targets):
+            if ptr(ap+8*i)!=t:raise ValueError("map callback relocation drift "+hex(ap+8*i))
+            entries.append({"offset":hex(i*8),"target_rva":hex(t),"window":window(t,0x100)})
+        callback_tables.append({"address_point":hex(ap),"session_member":hex(member),"registry_member":hex(regslot),"entries":entries})
+    if ptr(0x4ac1060)!=0x5253640:raise ValueError("transfer registry GOT drift")
+    if matched(0x1c5036c,12)!=bytes.fromhex("00888752600ba072c0035fd6"):
+        raise ValueError("common map size callback opcode drift")
+    map_candidate_groups={
+        "descriptor_range_notifications":[0x990964,0xbb59d4,0xcc3dd0,0x1c61f2c,0x271a05c,0x271a4cc,0x29dd4f0],
+        "network_context_needs_argument_trace":[0x1c45ca0],
+        "size_getters":[0x1c5036c,0x260cd18,0x2625fd0],
+        "copy_calls":[0x1c8ea64,0x1c91928,0x2635b38],
+        "allocation_candidates":[0x25be8a8,0x25bebbc,0x25fd7c8],
+        "hash_or_init_context_candidates":[0x25bea38,0x25bed48],
+        "initialization_candidates":[0x25f8a20,0x25f8b18,0x25f9f70,0x25fa094,0x2737ba8,0x2737fc8],
+        "murmur3_hash_calls":[0x266b2e0,0x266b990,0x2735590,0x27359b4],
+        "loop_context_candidates":[0x271a4f4,0x271b92c]}
+    classified=[a for group in map_candidate_groups.values() for a in group]
+    actual_candidates={int(q["start_rva"],16) for q in size_hits["common_map"]}
+    if len(classified)!=31 or set(classified)!=actual_candidates:raise ValueError("map candidate classification drift")
+    map_copy_checks=((0x1c8ea74,"7fd68994"),(0x1c91934,"cfca8994"),(0x2635b54,"473a6394"),
+        (0x1c61f40,"00013fd6"),(0x1c50390,"60a201a9"))
+    for a,h in map_copy_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("map transfer anchor drift "+hex(a))
+    map_callback_focus=[]
+    for n,a,size in (("session_constructor",0x1c41828,0x1100),
+        ("network_manager_constructor",0x1cbc4e8,0x230),
+        ("ordinary_callback_methods",0x1c50308,0x124),
+        ("alternate_callback_methods",0x1c5042c,0x224),
+        ("registry_unregister",0x1b82cb0,0x200),
+        ("callback_size_check",0x1c807cc,0x6c),
+        ("callback_buffer_dispatch",0x1c80838,0x34),
+        ("callback_finish_dispatch",0x1c8086c,0x4c),
+        ("network_size_candidate",0x1c45c60,0x260),
+        ("join_range_notification",0x1c61e80,0x240),
+        ("full_copy_candidate_a",0x1c8e9e0,0x180),
+        ("full_copy_candidate_b",0x1c91880,0x200),
+        ("full_copy_candidate_c",0x2635a80,0x240),
+        ("hash_function",0x5f6900,0x180)):
+        map_callback_focus.append({"name":n,"rva":hex(a),"window":window(a,size)})
+    map_callback_report={"schema":"acnh303-map-transfer-callback-v1","tables":callback_tables,
+        "registry_got":"0x4ac1060","registry_root":"0x5253640",
+        "map_size_callback":{"rva":"0x1c5036c","size":0x5b3c40},
+        "size_candidate_groups":{k:[hex(a) for a in v] for k,v in map_candidate_groups.items()},
+        "anchor_checks":[{"rva":hex(a),"bytes":h} for a,h in map_copy_checks],
+        "focus":map_callback_focus,"runtime_verified":False,"production_eligible":False,
+        "limits":"Classifications are window-local candidates, not distinct functions. Constructor C proves registry membership; full callback dataflow and peer/epoch binding remain unproven. Do not interpret a completion byte as arrival by itself."}
+    (out/"arrival_map_transfer_callback.json").write_text(json.dumps(map_callback_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_MAP_TRANSFER_CALLBACK",json.dumps({"tables":len(callback_tables),
+        "relocations":sum(len(v["entries"]) for v in callback_tables),"size_candidates":len(classified),
+        "anchor_checks":len(map_copy_checks),"windows":len(map_callback_focus),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
