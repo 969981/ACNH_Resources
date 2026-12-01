@@ -119,6 +119,64 @@ def build(root,out):
             key=crc(label)
             if key in gender_hashes:utf8_hits[key].add((label,hex(BASE+seg+m.start())))
     unicode_rows=[dict(raw_crc32=f"{k:08X}",label=label,string_va=va,status="exact_crc_string_candidate") for k,entries in sorted(utf8_hits.items()) for label,va in sorted(entries)]
+    # Pin the three independently observed element stores, and capture the
+    # full field-hash -> cache-write interval rather than merely nearby hashes.
+    chains=[]
+    chain_specs=[
+        ("gender_fallback","F80E9FEE",0x01a6fd14,0x01a6fed4,0x04bc0080),
+        ("gender_primary","8392798C",0x01a80734,0x01a808f4,0x04bc0198),
+        ("season","0E6CA0D4",0x01a81974,0x01a81b34,0x04bc01b0)]
+    for cache,key,start_va,store_va,slot in chain_specs:
+        assert any(x["cache"]==cache and x["field_crc32"]==key and int(x["movz_va"],16)==start_va for x in hash_rows)
+        assert raw(store_va-BASE,4).hex()=="48d92978"
+        assert any(x["cache"]==cache and int(x["store_va"],16)==store_va for x in writer_rows)
+        ins=list(cs.disasm(raw(start_va-BASE,store_va-start_va+4),start_va))
+        assert ins[-1].address==store_va
+        chains.append(dict(cache=cache,field_crc32=key,field_name=FIELDS[key],field_hash_va=hex(start_va),store_va=hex(store_va),descriptor_va=hex(ptr(slot)),opcode_sha256=hashlib.sha256(raw(start_va-BASE,store_va-start_va+4)).hexdigest(),instructions_json=compact([dict(va=hex(i.address),bytes=i.bytes.hex(),instruction=i.mnemonic+" "+i.op_str) for i in ins]),status="verified_opcode_interval_not_full_dataflow"))
+        print("ENUM_CHAIN",cache,compact([[hex(i.address),i.mnemonic+" "+i.op_str] for i in ins]))
+    # Recover literal CRC32B byte-construction candidates. Track only known
+    # constants and explicit CRC seed through a straight-line instruction
+    # interval; invalidate on writes/calls/branches to avoid stale registers.
+    cs.detail=True
+    crc_rows={}
+    wanted_crc={k for f in ("F80E9FEE","8392798C","0E6CA0D4") for k in values[f] if k}
+    for cache,key,start_va,store_va,slot in chain_specs:
+        ints={};seqs={}
+        ins=cs.disasm(raw(start_va-BASE-0x2400,0x2400),start_va-0x2400)
+        for i in ins:
+            mn=i.mnemonic
+            if mn in ("b","bl","br","blr","ret","cbz","cbnz","tbz","tbnz") or mn.startswith("b."):
+                ints.clear();seqs.clear();continue
+            op=i.operands
+            nxt={};seqnext={}
+            if mn=="mov" and len(op)==2 and op[0].type==1:
+                d=i.reg_name(op[0].reg)
+                if op[1].type==2:nxt[d]=op[1].imm&0xffffffff
+                elif op[1].type==1:
+                    src=i.reg_name(op[1].reg)
+                    if src in ints:nxt[d]=ints[src]
+                    if src in seqs:seqnext[d]=seqs[src]
+            if mn=="crc32b" and len(op)==3 and all(o.type==1 for o in op):
+                d,a,b=(i.reg_name(o.reg) for o in op)
+                if b in ints and (a in seqs or ints.get(a)==0xffffffff):
+                    seq=(seqs.get(a,b"")+bytes([ints[b]&255]))
+                    if len(seq)<=64:
+                        seqnext[d]=seq
+                        digest=zlib.crc32(seq)&0xffffffff
+                        if digest in wanted_crc:
+                            try:label=seq.decode("utf-8")
+                            except UnicodeDecodeError:label=None
+                            if label is not None and label.isprintable():
+                                row=dict(cache=cache,raw_crc32=f"{digest:08X}",label=label,crc_instruction_va=hex(i.address),source_bytes_hex=seq.hex(),status="native_crc_byte_chain_candidate")
+                                crc_rows[(cache,digest,i.address)]=row
+            try:_,writes=i.regs_access()
+            except Exception:ints.clear();seqs.clear();continue
+            for r in writes:
+                n=i.reg_name(r);ints.pop(n,None);seqs.pop(n,None)
+                if n.startswith("x"):ints.pop("w"+n[1:],None);seqs.pop("w"+n[1:],None)
+                if n.startswith("w"):ints.pop("x"+n[1:],None);seqs.pop("x"+n[1:],None)
+            ints.update(nxt);seqs.update(seqnext)
+    print("ENUM_CRC_CHAIN_LABELS",compact(list(crc_rows.values())))
     paths={"aa/01acaac0.c":("0xa8eacf70","PTR_DAT_04bb43b8 + 8"),"11/007b1100.c":("DAT_04ca7a20","uVar3 < 4"),"01/021e0120.c":("DAT_053271b8","uVar2 < 5"),"58/01ae58b0.c":("DAT_05326d30","uVar4 < 3"),"39/01a63910.c":("PTR_DAT_04bc0198","malloc(uVar25 << 1)"),"7d/01a67df8.c":("PTR_DAT_04bc0198","free(pvVar4)")}
     ev=[]
     for p,need in paths.items():
@@ -140,6 +198,8 @@ def build(root,out):
         ("focused_store_candidates",defs(("cache","缓存名称"),("got_access_va","GOT 访问地址"),("store_va","STRH 地址"),("instruction","原版指令"),("raw_hex","原版指令字节"),("status","候选状态")),writer_rows,["cache","store_va"]),
         ("focused_field_hash_candidates",defs(("cache","缓存名称"),("field_crc32","原版字段 CRC32"),("field_name","字段名称"),("movz_va","MOVZ 地址"),("movk_va","MOVK 地址"),("distance_to_got","距离 GOT 访问的字节数"),("register","寄存器"),("status","候选状态")),hash_rows,["cache","field_crc32","movz_va","movk_va"]),
         ("gender_native_string_candidates",defs(("raw_crc32","原版枚举 CRC32"),("label","原版字符串候选"),("string_va","原版地址"),("status","证据状态")),unicode_rows,["raw_crc32","string_va"]),
+        ("verified_writer_intervals",defs(("cache","缓存名称"),("field_crc32","字段 CRC32"),("field_name","原版字段名"),("field_hash_va","字段哈希指令地址"),("store_va","写入指令地址"),("descriptor_va","原版描述符"),("opcode_sha256","原版指令区段 SHA-256"),("instructions_json","完整区段反汇编"),("status","静态证据状态")),chains,["cache"]),
+        ("native_crc_chain_labels",defs(("cache","附近缓存"),("raw_crc32","枚举 CRC32"),("label","原版字节链字符串候选"),("crc_instruction_va","CRC32B 指令地址"),("source_bytes_hex","原版字节序列"),("status","证据状态")),list(crc_rows.values()),["cache","raw_crc32","crc_instruction_va"]),
         ("native_source_evidence",defs(("path","历史反编译路径"),("sha256","原版证据 SHA-256"),("anchors_json","逻辑锚点")),ev,["path"])]
         for n,d,r,k in specs:export(db,out,n,d,r,k)
         sys=defs(("table_name","表名"),("ordinal","字段顺序"),("column_name","字段名"),("description_zh","中文说明"),("definition_json","字段定义"))
