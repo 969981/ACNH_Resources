@@ -1,0 +1,43 @@
+name: ACNH reference instance evidence
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths: ['Scripts/acnh303_reference_instance_evidence.py','Scripts/acnh303_calendar_dispatch.py','.github/workflows/acnh303-reference-instance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /metadata/item-field-dictionary.json
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/SeasonCalendar.bcsv
+            /derived/3.0.3/ghidra12.2/c/d6/0277d6c4.c
+            /derived/3.0.3/ghidra12.2/c/36/01b03610.c
+            /derived/3.0.3/ghidra12.2/c/d7/0277d7b4.c
+            /derived/3.0.3/ghidra12.2/c/ca/01afca60.c
+            /derived/3.0.3/ghidra12.2/c/00/01af0020.c
+            /derived/3.0.3/ghidra12.2/c/32/01b032d0.c
+            /derived/3.0.3/ghidra12.2/c/a5/01aea570.c
+            /derived/3.0.3/ghidra12.2/c/58/01b058c8.c
+            /derived/3.0.3/ghidra12.2/c/f2/0277f248.c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python Scripts/acnh303_reference_instance_evidence.py
+      - run: python Scripts/acnh303_reference_instance_evidence.py --root . --out artifacts/reference-instance
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-instance-evidence
+          path: artifacts/reference-instance/
