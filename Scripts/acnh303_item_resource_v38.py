@@ -24,7 +24,8 @@ def run(root,inputs,out):
     o,oc,orr,_=table(root,"ItemOutfitInfo");ip,ic,ir,_=table(root,"ItemParam")
     assert blob(o)=="ab90177cc3a8f7431ac5fe3af662759dfea0d6aa"
     assert sha(ip)=="9f31230158ab9ace881fe6e5c64579e206f5318646d8d77d8ac7c197abed3609"
-    assert oc["90466AFD"]==(4,4) and oc["68DB76C2"]==(40,2) and oc["C89FB7AF"]==(143,2)
+    assert oc["90466AFD"]==(4,4) and oc["68DB76C2"]==(40,2) and oc["C89FB7AF"]==(143,5)
+    assert all(field(r,oc,"C89FB7AF")[2:]==b"\0\0\0" for r in orr)
     dest=out/"item_instance_v38.sqlite3"
     with sqlite3.connect(src) as old,sqlite3.connect(dest) as db:
         old.backup(db);db.execute("PRAGMA foreign_keys=ON")
@@ -35,7 +36,7 @@ def run(root,inputs,out):
             h=u(r,oc,"90466AFD");i,n,special=domain[h];label=s(r,oc,"87BF00E8");oh=crc(label)
             limit=int.from_bytes(field(r,oc,"68DB76C2"),"little",signed=True)
             effective=effective_limit(limit,i);elig=int(bool(special or effective!=0))
-            links.append((oh,h,i,u(r,oc,"C89FB7AF"),limit,effective,elig,sha(r)));outfits[oh]=(i,elig,effective)
+            links.append((oh,h,i,int.from_bytes(field(r,oc,"C89FB7AF")[:2],"little"),limit,effective,elig,sha(r)));outfits[oh]=(i,elig,effective)
         assert len(links)==162 and len({r[2] for r in links})==116 and sum(r[4]!=0 for r in links)==22
         assert sum(r[6] for r in links)==27
         assert {r[2] for r in links if r[4]==0 and r[6]}=={38,58,90,99,100}
