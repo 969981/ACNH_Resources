@@ -1,0 +1,34 @@
+name: ACNH calendar field dispatch evidence
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths: ['Scripts/acnh303_calendar_dispatch.py','.github/workflows/acnh303-calendar-dispatch.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /metadata/
+            /derived/3.0.3/ghidra12.2/c/ae/00a8ae20.c
+            /derived/3.0.3/ghidra12.2/c/c0/00a8c014.c
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/SeasonCalendar.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r Scripts/requirements-media.txt
+      - run: python Scripts/acnh303_calendar_dispatch.py
+      - run: python Scripts/acnh303_calendar_dispatch.py --root . --out artifacts/calendar-dispatch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calendar-dispatch-evidence
+          path: artifacts/calendar-dispatch/
