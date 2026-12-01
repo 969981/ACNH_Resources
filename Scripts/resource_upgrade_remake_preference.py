@@ -25,7 +25,7 @@ def build(old,root,catalog,out,version):
     if any(out.is_relative_to(p) or p.is_relative_to(out) for p in (old,root,catalog)):
         raise ValueError("output overlap")
     assert [count(n)[2] for n in (255,0,1,7,8)]==[0,1,2,8,0]
-    loaded={n:load(old,root,n) for n in ("ItemParam","ItemRemake","ItemColor","NmlNpcParam")}
+    loaded={n:load(old,root,n) for n in ("ItemParam","ItemRemake","ItemColor","NmlNpcParam","ItemRemakeCommonPattern","ItemRemakeCommonPatternCategory")}
     items=loaded["ItemParam"][1];rr=loaded["ItemRemake"][1];cr=loaded["ItemColor"][1];np=loaded["NmlNpcParam"][1]
     parents=defaultdict(list)
     for r in items:
@@ -96,6 +96,26 @@ def build(old,root,catalog,out,version):
                     if l not in values:continue
                     i,p,e=values[l]
                     color_text.append(dict(color_id=ident,source_row=row,color_label=label,member=m,label=k,locale=l,text_index=i,text=p if not e else None,basis="+".join(bases),status="candidate_only"))
+    # Reuse ADB-130/132/133 exact common-pattern joins; do not expand legal SKU combinations.
+    import zlib
+    crc=lambda s:zlib.crc32(s.encode("utf-8"))&0xffffffff
+    colors_crc={crc(r["hash_87BF00E8"]):r for r in cr}
+    category_rows=loaded["ItemRemakeCommonPatternCategory"][1]
+    categories={crc(r["hash_87BF00E8"]):r for r in category_rows}
+    if len(categories)!=len(category_rows) or len(colors_crc)!=len(cr):raise ValueError("domain collision")
+    pattern_rows=[];category_out=[];pattern_text=[]
+    for r in category_rows:
+        category_out.append(dict(category_id=int(r[ID]),label=r["hash_87BF00E8"],label_crc32=crc(r["hash_87BF00E8"]),source_row=int(r["_row_index"]),raw_values_json=compact(r),source_row_sha256=r["_row_sha256"]))
+    for r in loaded["ItemRemakeCommonPattern"][1]:
+        i=int(r[ID])
+        if i!=int(r["_row_index"]) or i!=int(r["hash_8FB1ED85"]):raise ValueError("pattern index drift")
+        cat=categories[int(r["hash_90466AFD"])]
+        a=colors_crc[int(r["hash_A6B1A7FD"])];b=colors_crc[int(r["hash_B7CCCD84"])]
+        pattern_rows.append(dict(pattern_id=i,category_id=int(cat[ID]),category_label=cat["hash_87BF00E8"],resource_name=r["hash_5AEBBFB5"],color1_id=int(a[ID]),color1_label=a["hash_87BF00E8"],color2_id=int(b[ID]),color2_label=b["hash_87BF00E8"],source_row_sha256=r["_row_sha256"],raw_values_json=compact(r),runtime_verified=0))
+    if len({r["resource_name"] for r in pattern_rows})!=len(pattern_rows):raise ValueError("duplicate pattern resource")
+    with sqlite3.connect(catalog.as_uri()+"?mode=ro",uri=True) as cat:
+        for l,m,k,i,v,e in cat.execute("SELECT locale,member,label,text_index,text_plain,malformed_controls FROM msbt WHERE member IN ('Remake/STR_Remake_CmnFabricCategory.msbt','Remake/STR_Remake_FabricColorCommon.msbt','Remake/STR_Remake_PartsCommon.msbt','Remake/STR_Remake_BodyColorCommon.msbt') ORDER BY locale,member,text_index"):
+            pattern_text.append(dict(locale=l,member=m,label=k,text_index=i,text=v,malformed_controls=e))
     out.mkdir(parents=True,exist_ok=False);tables={}
     with sqlite3.connect(out/"remake_preference.sqlite3") as db:
         db.execute("CREATE TABLE column_dictionary(table_name TEXT,ordinal INTEGER,column_name TEXT,description_zh TEXT NOT NULL,definition_json TEXT NOT NULL,PRIMARY KEY(table_name,column_name))")
@@ -108,6 +128,10 @@ def build(old,root,catalog,out,version):
         ("npc_color_mapping_candidates",fields(("source_index","村民原版行"),("res_name","原版资源名"),("field_crc32","原版字段 CRC32"),("raw_value","颜色原始值"),("mapping_basis","候选编号域"),("color_id","原版颜色 ID"),("label","原版颜色标签候选"),("label_zh","中文译名候选"),("status","关联状态"),sha),npc,["source_index","field_crc32","mapping_basis"]),
         ("npc_six_value_fields",fields(("source_index","村民原版行"),("res_name","原版资源名"),("field_5EF86F1F","未知字段 5EF86F1F 原值"),("field_195815CF","未知字段 195815CF 原值"),sha,("status","语义待恢复")),style,["source_index"]),
         ("color_localized_candidates",fields(("color_id","原版颜色 ID"),("source_row","颜色原版行"),("color_label","原版颜色标签"),("member","原版 MSBT 路径"),("label","文本标签"),("locale","地区语言"),("text_index","原版文本索引"),("text","游戏内颜色文本候选"),("basis","候选匹配依据"),("status","关联状态")),color_text,["color_id","member","label","locale"])]
+        specs.extend([
+        ("common_pattern_categories",fields(("category_id","原版图案分类 ID"),("label","原版分类标签"),("label_crc32","标签 CRC32"),("source_row","原版行索引"),("raw_values_json","原版解析字段值"),("source_row_sha256","原版行 SHA-256")),category_out,["category_id"]),
+        ("common_patterns",fields(("pattern_id","原版通用布料图案 ID"),("category_id","原版分类 ID"),("category_label","原版分类标签"),("resource_name","原版模型资源名"),("color1_id","颜色一原版 ID"),("color1_label","颜色一原版标签"),("color2_id","颜色二原版 ID"),("color2_label","颜色二原版标签"),("source_row_sha256","原版行 SHA-256"),("raw_values_json","原版解析字段值"),("runtime_verified","实机可选性是否验证")),pattern_rows,["pattern_id"]),
+        ("common_pattern_original_text",fields(("locale","地区语言"),("member","原版 MSBT 路径"),("label","原版文本标签"),("text_index","原版文本索引"),("text","原版显示文本"),("malformed_controls","控制码异常数量")),pattern_text,["locale","member","text_index"])])
         for name,defs,rows,pk in specs:
             x=export(db,out,name,defs,rows,pk);tables[name]={"rows":x["rows"],"columns":x["columns"]}
         system=fields(("table_name","数据表名称"),("ordinal","字段顺序"),("column_name","字段名称"),("description_zh","中文说明"),("definition_json","字段定义"))
