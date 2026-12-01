@@ -12,7 +12,8 @@ def main(root,out):
  out.mkdir(parents=True,exist_ok=True);selftest()
  elf,nso,mapped,segments,raw,tags,rel=decode(root)
  es=parse_elf(elf);eb=min(s['vaddr'] for s in es)&~0xfff;start,code=mapped[0]
- assert eb==BASE
+ # Ghidra uses a rebased image; ELF PT_LOAD base is independent.
+ assert eb%4096==0
  for i in range(0,len(code),4096):
   chunk=code[i:i+4096];assert get_bytes_va(elf,[s for s in es if s['flags']&1],eb+start+i,len(chunk))==chunk
  targets={x-BASE for x in TARGETS};assert all(start<=x<start+len(code) for x in targets)
@@ -34,7 +35,7 @@ def main(root,out):
  for dest,r in rel.items():
   if r.get('symbol')==0 and r.get('addend') in targets:
    refs.append(dict(destination_rva=hex(dest),destination_va=hex(dest+BASE),target_va=hex(r['addend']+BASE),relocation=r))
- report=dict(elf_sha256=hashlib.sha256(elf).hexdigest(),nso_sha256=hashlib.sha256(nso).hexdigest(),text_bytes=len(code),words_scanned=len(code)//4,export_candidates=len(entries),targets=[hex(v) for v in TARGETS],direct_branch_candidates=len(hits),by_target=dict(collections.Counter(h['target_va'] for h in hits)),relative_relocation_candidates=len(refs),runtime_verified=False,constructor_input_verified=False)
+ report=dict(elf_sha256=hashlib.sha256(elf).hexdigest(),nso_sha256=hashlib.sha256(nso).hexdigest(),elf_image_base=hex(eb),ghidra_image_base=hex(BASE),text_bytes=len(code),words_scanned=len(code)//4,export_candidates=len(entries),targets=[hex(v) for v in TARGETS],direct_branch_candidates=len(hits),by_target=dict(collections.Counter(h['target_va'] for h in hits)),relative_relocation_candidates=len(refs),runtime_verified=False,constructor_input_verified=False)
  (out/'DisplayConstructorXrefCore.v1.json').write_text(json.dumps(dict(report=report,direct=hits,relative_relocations=refs),indent=2)+'\n')
  (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
  print(json.dumps(report));print('CONSTRUCTOR_XREFS',json.dumps([h for h in hits if int(h['target_va'],16)==0x0152744c]));print('RELOCATION_TARGETS',json.dumps(refs))
