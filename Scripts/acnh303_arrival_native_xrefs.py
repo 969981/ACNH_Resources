@@ -1894,6 +1894,34 @@ def run(root,out):
         "limits":"Bounded instruction windows and exact argument/call/root assertions only. C-derived field meanings and runtime owner/physical HID semantics require separate validation; no game calls or writes."}
     (out/"arrival_input_cache_subobject.json").write_text(json.dumps(cache_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_INPUT_CACHE_SUBOBJECT",json.dumps({"edges":len(cache_edges),"windows":len(cache_windows),"root":cache_report["input_root_rva"]}))
+    # Physical controller association layer. The publisher and support
+    # windows are static evidence; no controller input or game execution.
+    controller_specs=(("root_allocate",0x8b1bb0,0xe4),("root_init",0x8b1c94,0xfc),
+        ("root_destroy",0x8b1a68,0x100),("slot_publisher",0x8b3db0,0x3ec),
+        ("connection_mask",0x8b3624,0x3dc),("controller_support_state",0x8b3a00,0x3b0),
+        ("controller_support_applet",0x8b1d90,0x2c0),("assignment",0x8b5ec0,0x580),
+        ("activity_counter",0x8b419c,0x1f4),("slot_context",0x8b56e8,0x100))
+    controller_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in controller_specs]
+    controller_targets={a:n for n,a,_ in controller_specs}
+    controller_calls=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+k*4
+        t=branch_target(w,a)
+        if t in controller_targets:
+            controller_calls.append({"site_rva":hex(a),"target_rva":hex(t),"name":controller_targets[t],
+                "context":window(a-0x14,0x30)})
+    controller_roots=[]
+    for a in (0x4ab3960,0x4ab2648,0x4ac95e0,0x4ab4f30,0x4ab4f38,0x4ab4f40):
+        t=ptr(a)
+        controller_roots.append({"got_rva":hex(a),"target_rva":hex(t) if t is not None else None})
+    if ptr(0x4ab3960)!=0x4c02f58:raise ValueError("input source root drift")
+    controller_report={"schema":"acnh303-controller-slot-publication-v1","roots":controller_roots,
+        "focus":controller_windows,"direct_edges":controller_calls,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Bounded instruction windows and direct branches only; exact source type, virtual dispatch, original HID state sampling and action semantics not established by the scan. No game calls or writes."}
+    (out/"arrival_controller_slot_publication.json").write_text(json.dumps(controller_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CONTROLLER_SLOT_PUBLICATION",json.dumps({"windows":len(controller_windows),
+        "direct_edges":len(controller_calls),"roots":controller_roots}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
