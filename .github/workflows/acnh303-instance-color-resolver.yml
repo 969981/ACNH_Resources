@@ -1,0 +1,48 @@
+name: ACNH instance color resolver
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths: ['Scripts/acnh303_instance_color.py','Scripts/acnh303_instance_color_resolver.py','.github/workflows/acnh303-instance-color-resolver.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /derived/3.0.3/ghidra12.2/c/56/01a85690.c
+            /derived/3.0.3/ghidra12.2/c/5c/01a85c60.c
+            /derived/3.0.3/ghidra12.2/c/02/01ab0230.c
+            /metadata/
+            /derived/3.0.3/ghidra12.2/c/32/01ae3210.c
+            /derived/3.0.3/ghidra12.2/c/3b/01ae3bc0.c
+            /derived/3.0.3/ghidra12.2/c/ee/01afee38.c
+            /derived/3.0.3/ghidra12.2/c/3a/01ae3a80.c
+            /derived/3.0.3/ghidra12.2/c/72/01ad7260.c
+            /derived/3.0.3/ghidra12.2/c/cf/01afcfa0.c
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemColor.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemRemake.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemRemakeCommonPattern.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/NmlNpcParam.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r Scripts/requirements-media.txt lz4==4.4.4 capstone==5.0.6
+      - run: python Scripts/acnh303_instance_color.py --root . --out artifacts/instance-color
+      - run: python Scripts/acnh303_instance_color_resolver.py --root . --source artifacts/instance-color/instance_color_metadata.sqlite3 --out artifacts/resolver
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: instance-color-resolver-zh
+          path: artifacts/resolver/
