@@ -6,6 +6,7 @@ on:
       - 'Scripts/resource_upgrade_catalog.py'
       - 'Scripts/resource_upgrade_full_metadata.py'
       - 'Scripts/resource_upgrade_npc_text.py'
+      - 'Scripts/resource_upgrade_named_metadata.py'
       - 'Scripts/resource_upgrade_villager_metadata.py'
       - 'metadata/villager-field-dictionary.json'
       - 'Scripts/resource_upgrade_item_metadata.py'
@@ -188,6 +189,28 @@ jobs:
               assert db.execute("SELECT count(*) FROM npc_text_links WHERE npc_type='special' AND status='exact_label'").fetchone()[0]==1036
           print(m["counts"])
           PY
+      - name: Verify named typed fields and native DIY material relations
+        run: |
+          python Scripts/resource_upgrade_named_metadata.py --item artifacts/item-metadata/item_metadata.sqlite3 --npc artifacts/villager-metadata/villager_metadata.sqlite3 --version 3.0.3 --out artifacts/named-metadata
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          p=Path("artifacts/named-metadata")
+          m=json.loads((p/"manifest.json").read_text())
+          for k,v in {"ItemParam_named_fields":91,"ItemParam_unknown_fields":16,"NmlNpcParam_named_fields":31,"RecipeCraftParam_named_fields":14,"recipes":924,"material_slots":1809,"empty_slots":3735}.items():
+              assert m["counts"][k]==v,(k,m["counts"][k])
+          with sqlite3.connect(p/"named_metadata.sqlite3") as db:
+              assert db.execute("SELECT count(*) FROM recipe_slots").fetchone()[0]==5544
+              assert db.execute("SELECT count(*) FROM recipe_ingredients").fetchone()[0]==1809
+              assert db.execute("SELECT count(DISTINCT Label) FROM SpNpcParam_named").fetchone()[0]==74
+              assert db.execute("SELECT count(*) FROM ItemParam_named WHERE length(AITagBitRankA)=14").fetchone()[0]==11178
+          print(m["counts"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: named-metadata-zh
+          path: artifacts/named-metadata/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
