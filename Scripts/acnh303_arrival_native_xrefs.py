@@ -1704,7 +1704,7 @@ def run(root,out):
     identity_aliases=[]
     for n,got,expected in identity_alias_specs:
         observed=ptr(got)
-        if n!="player_record_owner" and observed!=expected:raise ValueError("identity root drift "+n)
+        if observed!=expected:raise ValueError("identity root drift "+n)
         identity_aliases.append({"name":n,"got_rva":hex(got),"target_rva":hex(observed) if observed is not None else None,
             "expected_rva":hex(expected),"match":observed==expected})
     identity_specs=(("is_my_village",0xf417e8,0x134),("player_village_compare",0x2569430,0x160),
@@ -1744,6 +1744,35 @@ def run(root,out):
     (out/"arrival_island_identity_lifecycle.json").write_text(json.dumps(identity_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_ISLAND_IDENTITY_LIFECYCLE",json.dumps({"windows":len(identity_focus),
         "edges":len(identity_edges),"aliases":identity_aliases,"runtime_verified":False}))
+    # Separate account-associated slot selection from island identity and audit cache provenance.
+    cache_targets={0x6f3cd8:"cache_reset",0x6f43c0:"cache_conditional_refresh",0x6f44d0:"cache_refresh",
+        0x275ec20:"identity_init",0x275f270:"identity_copy",0x2569430:"player_village_compare",
+        0x25692d0:"explicit_village_compare"}
+    cache_calls={n:[] for n in cache_targets.values()}
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        pc=start+k*4;t=branch_target(w,pc)
+        if t in cache_targets:
+            cache_calls[cache_targets[t]].append({"rva":hex(pc),"opcode":struct.pack("<I",w).hex(),
+                "kind":"bl" if w&0x80000000 else "b","context":window(pc-0x10,0x24)})
+    cache_provenance_specs=(("calendar_refresh",0x266aab0,0x2200),
+        ("field_lifecycle_enter",0x1263380,0x200),("field_lifecycle_exit",0x1263950,0x1c0),
+        ("field_flag_consumer_a",0x115c8c0,0x400),("field_flag_consumer_b",0x120c3e0,0x250),
+        ("slot_identity_compare",0x2569a80,0x160),("contextual_slot_resolve",0x242d29c,0x220),
+        ("account_nickname_consumer",0x1cc5a68,0xa0),("save_slot_check_a",0x720f90,0xac),
+        ("save_slot_check_b",0x72103c,0xb4),("field_config_writeback",0x11df8d8,0x200))
+    cache_focus=[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in cache_provenance_specs]
+    cache_edge_checks=(("cache_conditional_refresh",0x266aab0,0x2200),
+        ("cache_refresh",0x275ec20,0x430),("identity_copy",0x721350,0x23c))
+    for n,a,size in cache_edge_checks:
+        if not any(a<=int(q["rva"],16)<a+size for q in cache_calls[n]):
+            raise ValueError("cache provenance direct call absent "+n)
+    cache_report={"schema":"acnh303-island-cache-provenance-v1","direct_calls":cache_calls,
+        "focus":cache_focus,"runtime_verified":False,"production_eligible":False,
+        "limits":"Direct B/BL only, not indirect calls or all memory writers; static account-associated slot checks are not target island identity. No account or island identifier values recorded."}
+    (out/"arrival_island_cache_provenance.json").write_text(json.dumps(cache_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_ISLAND_CACHE_PROVENANCE",json.dumps({"focus":len(cache_focus),
+        "direct_calls":{n:len(v) for n,v in cache_calls.items()},"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
