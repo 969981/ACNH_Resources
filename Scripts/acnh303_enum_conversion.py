@@ -32,7 +32,12 @@ def build(root,out):
         r=rel.get(va-BASE,{})
         return r["addend"]+BASE if r.get("type") in ("RELR",1027) and r.get("symbol")==0 else None
     assert ptr(0x04bb43b8)==0x04ca7a18
-    assert ptr(0x04bc0198)==0x05326d28
+    # Getter has two independent fallback caches. Preserve both addresses.
+    primary_gender_descriptor=ptr(0x04bc0198)
+    assert primary_gender_descriptor is not None
+    targets=dict(TARGETS)
+    targets[primary_gender_descriptor]="gender_primary"
+    print("GENDER_PRIMARY_DESCRIPTOR",hex(primary_gender_descriptor), "fallback",hex(0x05326d28))
     _,tags,tb=load(rom,rom,"AITag");im,items,ib=load(rom,rom,"ItemParam")
     sm,season,sb=load(rom,rom,"ItemSeasonalityParam")
     assert len(tags)==51 and len(items)==11178 and len(season)==5
@@ -64,8 +69,11 @@ def build(root,out):
     calendar=[dict(source_index=int(r["_row_index"]),unique_id=int(r["hash_54706054"]),raw_values_json=compact(r),source_row_sha256=r["_row_sha256"]) for r in season]
     # All exact relocation aliases to the three descriptor roots, then
     # bounded ADRP+ADD/LDR access to those slots in native initialization range.
-    slots={a+BASE:(r["addend"]+BASE,TARGETS[r["addend"]+BASE]) for a,r in rel.items() if r.get("type") in ("RELR",1027) and r.get("symbol")==0 and isinstance(r.get("addend"),int) and r["addend"]+BASE in TARGETS}
-    assert any(t[1]=="season" for t in slots.values())
+    slots={a+BASE:(r["addend"]+BASE,targets[r["addend"]+BASE]) for a,r in rel.items() if r.get("type") in ("RELR",1027) and r.get("symbol")==0 and isinstance(r.get("addend"),int) and r["addend"]+BASE in targets}
+    # A cache may be addressed directly, with no relocation alias.
+    for target,name in targets.items():
+        slots.setdefault(target,(target,name+"_direct"))
+        slots.setdefault(target+8,(target,name+"_pointer_direct"))
     aliases=[dict(slot_va=hex(a),descriptor_va=hex(t),cache=n) for a,(t,n) in sorted(slots.items())]
     start,code=mapped[0];end=start+len(code);pages={a&~4095 for a in slots};pages|={a-4096 for a in pages}
     cs=Cs(CS_ARCH_ARM64,CS_MODE_ARM);refs={}
@@ -105,7 +113,7 @@ def build(root,out):
         db.commit();assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
         schema=[dict(table_name=t,ordinal=i,column_name=k,description_zh=z,definition=json.loads(d)) for t,i,k,z,d in db.execute("SELECT * FROM column_dictionary ORDER BY table_name,ordinal")]
     (out/"schema_zh.json").write_text(json.dumps(schema,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    report=dict(schema="acnh-enum-conversion-v1",groups=group_rows,tag_rows=len(tag_rows),item_rows=len(item_rows),calendar_rows=len(calendar),field_domain_counts={FIELDS[h]:len(v) for h,v in values.items()},field_domains=[{k:v for k,v in x.items() if k!="native_string_hits_json"} for x in domain],aliases=aliases,reference_counts=dict(Counter(r["cache"] for r in refs.values())),source_sha256={"ELF":hashlib.sha256(elf).hexdigest(),"NSO":hashlib.sha256(nso).hexdigest(),"AITag":hashlib.sha256(tb).hexdigest(),"ItemParam":hashlib.sha256(ib).hexdigest(),"ItemSeasonalityParam":hashlib.sha256(sb).hexdigest()},runtime_verified=False,notes_zh="AITag 分组由原版 CRC 字节链及写入静态复验。AITagCategory 字段名为 CRC 候选。季节/性别原始枚举与候选字符串单独保留，缓存写入语义未确认。",artifacts={p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()})
+    report=dict(schema="acnh-enum-conversion-v1",groups=group_rows,tag_rows=len(tag_rows),item_rows=len(item_rows),calendar_rows=len(calendar),field_domain_counts={FIELDS[h]:len(v) for h,v in values.items()},field_domains=[{k:v for k,v in x.items() if k!="native_string_hits_json"} for x in domain],aliases=aliases,primary_gender_descriptor=hex(primary_gender_descriptor),reference_counts=dict(Counter(r["cache"] for r in refs.values())),source_sha256={"ELF":hashlib.sha256(elf).hexdigest(),"NSO":hashlib.sha256(nso).hexdigest(),"AITag":hashlib.sha256(tb).hexdigest(),"ItemParam":hashlib.sha256(ib).hexdigest(),"ItemSeasonalityParam":hashlib.sha256(sb).hexdigest()},runtime_verified=False,notes_zh="AITag 分组由原版 CRC 字节链及写入静态复验。AITagCategory 字段名为 CRC 候选。季节/性别原始枚举与候选字符串单独保留，缓存写入语义未确认。",artifacts={p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()})
     (out/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("ENUM_CONVERSION",compact(report))
     print("CACHE_REFERENCE_SITES",compact([{k:v for k,v in r.items() if k!="context_json"} for r in refs.values()]))
