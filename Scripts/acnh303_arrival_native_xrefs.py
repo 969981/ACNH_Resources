@@ -2144,6 +2144,65 @@ def run(root,out):
     print("ARRIVAL_FIELD_FACTORY",json.dumps({"objects":len(factory_rows),"object_relocations":28,
         "method_relocations":sum(len(v["methods"]) for v in factory_rows),"anchor_checks":len(factory_anchor_checks),
         "runtime_verified":False}))
+    # FieldCreateParam enum-to-factory mapping from the two actual CRC32 name tables.
+    import csv
+    from acnh303_r95_native_eventflags import murmur3
+    field_enum_tables=[]
+    for table,expected_targets in ((0x488ab20,(0x488aa58,0x488aa60,0x488aa6a,0x488aa76,0x488aa7f,0x488aa91,0x488aaa3,0x488aab4,0x488aac8,0x488aadb,0x488aae9,0x488aaf1,0x488aafb,0x488ab07)),
+            (0x488a9e8,(0x488a920,0x488a928,0x488a932,0x488a93e,0x488a947,0x488a959,0x488a96b,0x488a97c,0x488a990,0x488a9a3,0x488a9b1,0x488a9b9,0x488a9c3,0x488a9cf))):
+        names=[]
+        for i,t in enumerate(expected_targets):
+            slot=table+8*i
+            if ptr(slot)!=t:raise ValueError("field enum relocation drift "+hex(slot))
+            data=bytearray()
+            for k in range(256):
+                v=matched(t+k,1)
+                if v is None:raise ValueError("field enum unmapped byte "+hex(t+k))
+                if v==b"\\x00":break
+                data.extend(v)
+            else:raise ValueError("field enum unterminated string "+hex(t))
+            name=data.decode("ascii")
+            if not name:raise ValueError("empty field enum")
+            names.append({"index":i,"slot_rva":hex(slot),"string_rva":hex(t),"name":name,
+                "crc32":zlib.crc32(data)&0xffffffff})
+        if len({v["crc32"] for v in names})!=14:raise ValueError("field enum hash collision")
+        field_enum_tables.append({"rva":hex(table),"entries":names})
+    if [(v["name"],v["crc32"]) for v in field_enum_tables[0]["entries"]]!=[(v["name"],v["crc32"]) for v in field_enum_tables[1]["entries"]]:
+        raise ValueError("field create enum table mismatch")
+    enum_by_hash={v["crc32"]:v for v in field_enum_tables[0]["entries"]}
+    resource_path=root/"UnPack/1/Bcsv/FieldCreateParam.csv"
+    resource_bytes=resource_path.read_bytes()
+    if sha(resource_bytes)!="9a2aca415ed88c4c2e596d013b908f3cfd46fa96daf617cdcb54ec01bc5972bd":
+        raise ValueError("FieldCreateParam CSV provenance drift")
+    stage_rows=[]
+    for r in csv.DictReader(resource_bytes.decode("utf-8-sig").splitlines()):
+        h=int(r["hash_6654378D"]);e=enum_by_hash.get(h)
+        if e is None:raise ValueError("unmapped field factory hash "+hex(h))
+        name=r["hash_D069F90C"]
+        stage_rows.append({"ordinal":int(r["_row_index"]),"raw_row_offset":int(r["_row_offset_raw"]),
+            "stage":name,"stage_hash_murmur3":hex(murmur3(name)),"factory_type_crc32":hex(h),
+            "factory_index":e["index"],"factory_type":e["name"],
+            "factory_object":factory_rows[e["index"]]["object_rva"],"factory_vtable":factory_rows[e["index"]]["vtable_address_point_rva"],
+            "layer_mask":int(r["hash_AF3BECA5"]),"raw_other_columns":{"65D009E1":int(r["hash_65D009E1"]),
+            "897261E3":int(r["hash_897261E3"]),"46E8C73E":r["hash_46E8C73E"]}})
+    if len(stage_rows)!=139 or {r["factory_index"] for r in stage_rows}!=set(range(14)):
+        raise ValueError("field create rows or coverage drift")
+    if len({r["stage"] for r in stage_rows})!=139:raise ValueError("duplicate stage names")
+    by_stage={r["stage"]:r for r in stage_rows}
+    for name,h in (("MainField",0x6622bd46),("CloudIsland",0xdb5d97b8)):
+        if int(by_stage[name]["stage_hash_murmur3"],16)!=h:
+            raise ValueError("original stage hash mismatch "+name)
+    loader_window=window(0x1196e50,0xb00)
+    field_resource_report={"schema":"acnh303-field-resource-factory-v1","source":str(resource_path.relative_to(root)),
+        "csv_sha256":sha(resource_bytes),"enum_tables":field_enum_tables,"stages":stage_rows,
+        "loader_rva":"0x1196e50","loader_window":loader_window,
+        "selected_stages":{n:by_stage[n] for n in ("MainField","CloudIsland","IdrAirPort","MysteryTourIsland","KappeiIsland","WherearenMainIsland")},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Original string dictionary and converted CSV mapping; loader C semantics are static. No live resource ordinal or network owner binding. Unnamed columns kept hashed; layer mask is candidate based on factory consumer."}
+    (out/"arrival_field_resource_factory.json").write_text(json.dumps(field_resource_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_FIELD_RESOURCE_FACTORY",json.dumps({"enum_tables":2,"string_relocations":28,
+        "rows":len(stage_rows),"factory_types":14,"selected":{n:{"index":v["factory_index"],"type":v["factory_type"]} for n,v in field_resource_report["selected_stages"].items()},
+        "runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
