@@ -1,0 +1,25 @@
+# ACNH 3.0.3 — AirportTargetIdentityCore V4.2
+Related [[ACNH303_AIRPORT_TARGET_IDENTITY_RESEARCH]], [[ACNH303_MAP_RECEIVE_IDENTITY_BINDING_RESEARCH]], [[Native-Pointer-Research-3.0.3/跨岛飞行与远方岛屿抵达判定]] sections 35–42. This round reconciles existing parallel research rather than claiming previously recovered native methods as new discoveries.
+
+## Actual CI and archive verification
+[46586738144](https://github.com/969981/ACNH_Resources/actions/runs/46586738144) job142434363554 completed success, artifact15458160138 8823 bytes, SHA256 5c479645e8e7a5f6070e02faec92001fb5b244c54c031b75109e6a8f62988a62 independently recomputed; read airport_native.json and airport_graph.json: 281 nodes, 11 entrypoints, 16 asserted nodes, seven unique registrations. [46583770233](https://github.com/969981/ACNH_Resources/actions/runs/46583770233) job142424515310 success, artifact15456595299 25475 bytes SHA256 1369161f29bb8761896cc79853c1cab68cb5a899840ac656085f7d27bcfc36cb independently recomputed; 32 anchors, 114 bounded scalar-store candidates (43 state,25 length,23 progress,20 D0,6 BC; overlapping counts), 2 helper calls, 0 helper relocations. No adjacent state6 MOVZ hint; not proof of absent writer, since C source producer 002B6D6C uses merged assignment. Scanner did not separately track +C0 and is not exhaustive.
+Re-read historical artifact15455387534 SHA256 5d88c2ecca68b5da8927c0a85e4d0e3ba660fcf9935590a9bbe2703754b90621. Six common factory records matched byte-for-byte, VA/RVA conversion and constructor RVA matched, six final vptr store sites present in new constructor windows; older methods JSON establishes slots. NetEnterVillage is positive control outside that eight-factory comparison. 
+|Operation|Registration RVA|Constructor RVA|Vptr RVA|Methods RVA|
+|---|---|---|---|---|
+|NetFindSessionVillage|487CFB0|101DC30|4852340|C73428/C737E8|
+|OpenVillageList|487D740|1024BA0|48542D8|CF44C4/CF4508|
+|NetJoinSessionVillage|487EFD0|103B4A0|4852730|C76A04/C76BF4|
+|NetDemoLock|487F140|103CBAC|4851E58|C6F698/C6F894|
+|NetFoundVillageNum|4881390|105B7F8|4874F98|F6CD38|
+|NetIsDecidedVillage|48829A0|106E204|4875390|F6FD98|
+|NetEnterVillage|487C330|1011FA0|historical 48521A0|historical C72184/C721B4|
+Action slots +40/+48, query +30. No new claim of complete callback CFG.
+
+## Selection context and submission
+Historical artifact arrival_selected_search_record.json and arrival_join_selection_methods.json independently reviewed. SearchManager and UI manager are separate roots; ordinary list wrapper delegates to subclass method. New direct C read [03459e80.c](../derived/3.0.3/ghidra12.2/c/9e/03459e80.c) blob 70431d9fa3465f74c1d57a597cc5d476a34b5dd7: UI root+80 object receives normalized player index at +1F8 and +165=1, checks type/idle and writes request selector +21C, clears +224, stores player index at +220. This opens a UI request; it does NOT publish the selected result index or target identity. [03392528.c](../derived/3.0.3/ghidra12.2/c/25/03392528.c) blob 104e52c3427ec8587b2bf84fb6c93307f3056ede writes selection context+12 status byte, not island ID. Historical Join action uses +90C index on explicit multi-result branch and default0 on other paths, submits via C76B7C->1C4C680. [01d4c680.c](../derived/3.0.3/ghidra12.2/c/c6/01d4c680.c) blob a093c0d7ad3ad21bb43a3864e3e86b5820bc9675 confirms +1D8 index, +1DC local player count, +1D0 request flag, Session+380==3 precondition and state transition to cConnect. Reader failure may fall through to ordinary submission path; success return does not prove selected record valid. Selection context status, selected index, submitted index, and session completion are distinct. No actual session data collected.
+
+## Identity serialization exclusion
+[01d19de0.c](../derived/3.0.3/ghidra12.2/c/9d/01d19de0.c) blob f5523ef87ab3fbfc6ae2c95f4923494ce54aaae5 builds 0x1182F0-byte object from current ordinary/replacement common descriptor, reads common data+1E3828 into output DWORD+10, reads identity+18 byte and clamps >=4 to2 into output+14, passes 10-unit text at common+1E382C to conversion, writes encoded text at output+15 with capacity0x1F and terminator at +33. This is a field-wise export, not 28-byte raw identity copy. [01dd9ec4.c](../derived/3.0.3/ghidra12.2/c/9e/01dd9ec4.c) blob f80d8690de38fed590f1bdae42b93ec0a144adcb allocates 0x230F0 and 0x1182F0, calls 01D19420 and 01D19DE0 and allocates NetProfileWorkHeap. This supports profile construction from active save, not independent airport advertisement. Do not claim target provenance or original field names.
+
+## Remaining gates
+ARRIVAL-334 static registry and methods reconciled; ARRIVAL-335 selected-index consumer and request binding already recovered in parallel research, actual UI +90C writer/invalidation remains open; ARRIVAL-330/336 advertised host identity independent of current save remains open; ARRIVAL-332 scene binding open. Need trace selected index publication and mode-specific search record identity field construction (not mere 28-byte stride), compare only independently proven current-attempt provenance. No runtime tests or production changes. 
