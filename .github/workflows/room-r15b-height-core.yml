@@ -1,0 +1,50 @@
+name: R15B full ItemParam height catalog
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r15b_full_height_core.py'
+      - '.github/workflows/room-r15b-height-core.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Scripts
+            UnPack/1/Bcsv
+            e10617820db06889e1638499478da0de_NCA/1/Bcsv
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14q-native-height
+          run-id: 46343845684
+          github-token: ${{ github.token }}
+          path: artifacts/r14q
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14t-placement-core
+          run-id: 46346846007
+          github-token: ${{ github.token }}
+          path: artifacts/r14t
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14v-parent-wall
+          run-id: 46349679589
+          github-token: ${{ github.token }}
+          path: artifacts/r14v
+      - run: python Scripts/room_r15b_full_height_core.py --catalog artifacts/r14t/FurniturePlacementCore.v1.json --rooms artifacts/r14v/VillagerRoomCore.v2-static.json --identity artifacts/r14q/support_item_identity.json --out artifacts/r15b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r15b-height-core
+          path: artifacts/r15b/
+          if-no-files-found: error

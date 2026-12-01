@@ -1,0 +1,37 @@
+name: R16O special furniture alias evidence
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16o_alias_candidates.py'
+      - '.github/workflows/room-r16o-alias.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16m-residual-resources
+          run-id: 46583849825
+          github-token: ${{ github.token }}
+          path: artifacts/residual
+      - run: python Scripts/room_r16o_alias_candidates.py --residual artifacts/residual --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16o-special-alias-candidates
+          path: artifacts/result/
+          if-no-files-found: error

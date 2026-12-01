@@ -1,0 +1,55 @@
+name: R16V photo placement transform gate
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16v_photo_transform_gate.py'
+      - '.github/workflows/room-r16v-photo-transform-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16t-photo-display-components
+          run-id: 46589506831
+          github-token: ${{ github.token }}
+          path: artifacts/photo
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15d-transform-core
+          run-id: 46358958437
+          github-token: ${{ github.token }}
+          path: artifacts/trans
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14t-placement-core
+          run-id: 46346846007
+          github-token: ${{ github.token }}
+          path: artifacts/catalog
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16u-music-readiness
+          run-id: 46601449249
+          github-token: ${{ github.token }}
+          path: artifacts/ready
+      - run: python Scripts/room_r16v_photo_transform_gate.py --photo artifacts/photo --trans artifacts/trans --catalog artifacts/catalog --ready artifacts/ready --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16v-photo-transform-gate
+          path: artifacts/result/
+          if-no-files-found: error

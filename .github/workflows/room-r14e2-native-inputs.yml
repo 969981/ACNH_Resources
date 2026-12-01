@@ -1,0 +1,45 @@
+name: Room R14E2 native pilot inputs
+on:
+  pull_request:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/room_r14e_metadata_geometry.py'
+      - '.github/workflows/room-r14e2-native-inputs.yml'
+permissions:
+  contents: read
+jobs:
+  raw-native-inputs:
+    if: github.head_ref == 'room-r14d-native-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install zstandard
+      - name: Select original paths
+        run: |
+          python Scripts/room_r14e_metadata_geometry.py prepare > /tmp/r14e-paths.txt
+          git sparse-checkout add --stdin < /tmp/r14e-paths.txt
+      - name: Read actual compressed source and BFRES bytes without converter
+        run: python Scripts/room_r14e_metadata_geometry.py raw --out room-r14e2-output
+      - name: Reaudit bounded dictionaries including zero-magic dictionary headers
+        run: python Scripts/room_r14e_metadata_geometry.py audit --out room-r14e2-output
+      - name: Hash outputs
+        if: always()
+        run: |
+          cd room-r14e2-output
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-r14e2-native-inputs
+          path: room-r14e2-output/
+          if-no-files-found: error
