@@ -3187,6 +3187,45 @@ def run(root,out):
         "limits":"Static C and original instruction windows, not an authenticated save result or loaded-map proof. State values are research interpretations, not recovered original names. No live requests or personal data."}
     (out/"arrival_session_save_context.json").write_text(json.dumps(save_context_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_SESSION_SAVE_CONTEXT",json.dumps({"verified_edges":len(save_context_edges),"windows":len(save_context_focus),"direct_calls":len(save_context_calls)}))
+    # cVisitorLeave registration binds the entry at 01C474A0.
+    # Its mode-specific array bases/counts delimit two previously merged
+    # shape candidates; do not infer a completed home-map identity.
+    leave_normal=((0x1c5a980,0x1c5a9b4),(0x1c54eec,0x1c54ef0),
+        (0x1c54f04,0x1c54f10),(0x1c559b4,0x1c559b8),(0x1c5aa8c,0x1c5aabc),
+        (0x1c60d30,0x1c60dc0),(0x1c5ab84,0x1c5abb0),(0x1c54e80,0x1c54e98),
+        (0x1c5ac78,0x1c5aca4),(0x1c5461c,0x1c546f4),(0x1c618ec,0x1c61a44),
+        (0x1c566e4,0x1c5678c),(0x1c61c38,0x1c61dd8),(0x1c55bc0,0x1c55bd0),
+        (0x1c55fac,0x1c55fb0))
+    leave_alt=leave_normal[:7]+leave_normal[8:10]+((0x1c63a04,0x1c63a08),
+        (0x1c63a64,0x1c63a68))+leave_normal[13:]
+    leave_controls=((0x1c474ac,"ldr w9, [x0, #0xaa0]"),
+        (0x1c474b0,"adrp x8, #0x4956000"),(0x1c474b4,"add x8, x8, #0xa28"),
+        (0x1c474b8,"adrp x10, #0x4956000"),(0x1c474bc,"add x10, x10, #0xc08"),
+        (0x1c474cc,"cmp w9, #3"),(0x1c474d0,"mov w9, #0xd"),
+        (0x1c474d4,"csel x8, x10, x8, eq"),(0x1c474d8,"str x8, [x0, #0x3c8]"),
+        (0x1c474dc,"mov w8, #0xf"),(0x1c474e0,"csel w8, w9, w8, eq"),
+        (0x1c474e4,"str w8, [x0, #0x3d4]"))
+    for a,expected in leave_controls:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"].strip()!=expected:raise ValueError("visitor leave table control drift "+hex(a))
+    leave_tables=[]
+    for name,base,pairs in (("ordinary",0x4956a28,leave_normal),("mode3",0x4956c08,leave_alt)):
+        records=[]
+        for j,pair in enumerate(pairs):
+            for k,t in enumerate(pair):
+                a=base+j*32+k*16
+                if ptr(a)!=t or matched(a+8,8)!=bytes(8):raise ValueError("visitor leave descriptor drift "+hex(a))
+            records.append({"step":j,"start_rva":hex(pair[0]),"poll_rva":hex(pair[1])})
+        leave_tables.append({"name":name,"base_rva":hex(base),"step_count":len(pairs),"records":records})
+    leave_focus=[{"rva":hex(a),"window":window(a,s)} for a,s in ((0x1c474a0,0x8c),
+        (0x1c4752c,0x170),(0x1c61dd8,0x7c),(0x1c63a08,0x5c),(0x1c63a68,0xc8),
+        (0x1c492b0,0xa0),(0x1c49350,0x180))]
+    leave_report={"schema":"acnh303-visitor-leave-tables-v1","tables":leave_tables,
+        "controls":[{"rva":hex(a),"instruction":s} for a,s in leave_controls],"focus":leave_focus,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"C registry name binding and exact original array selection/descriptor checks. Rollback visitor windows are candidates only; no verified home map ownership or runtime calls."}
+    (out/"arrival_visitor_leave_tables.json").write_text(json.dumps(leave_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_VISITOR_LEAVE_TABLES",json.dumps({"steps":[len(leave_normal),len(leave_alt)],"slots":2*(len(leave_normal)+len(leave_alt)),"controls":len(leave_controls)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
