@@ -2007,12 +2007,13 @@ def run(root,out):
         if not any(int(e["target_rva"],16)==t for e in grid_by_name[n]["edges"]):
             raise ValueError("item grid edge drift "+n+" "+hex(t))
     # Sparse R100 historical RELR entries: assert only observed relocations.
-    grid_table_specs=(("medium_wrapper",0x498c160,5,((0x10,0x262ba2c),(0x18,0x262ba30),(0x20,0x25402c8))),
-        ("small_wrapper",0x498c470,5,((0,0x6e9b64),(8,0x260e5ec),(0x10,0x25402c8),(0x18,0x260e64c))),
-        ("large_wrapper",0x498c8e8,5,((8,0x6e9b64),(0x10,0x26103c4),(0x18,0x25402c8),(0x20,0x2610424))),
-        ("medium_descriptor",0x498c020,6,((0,0x25402c8),(8,0x262b794),(0x20,0x262b730),(0x28,0x262b7a0))),
-        ("small_descriptor",0x498c330,6,((0,0x25402c8),(8,0x260d0d8),(0x20,0x260d690),(0x28,0x260d694))),
-        ("large_descriptor",0x498c7a8,6,((0,0x260fe60),(8,0x25402c8),(0x10,0x260fe58),(0x28,0x260fec0))))
+    # Ghidra VA 0498xxxx uses ELF RVA 0488xxxx, not 0498xxxx.
+    grid_table_specs=(("medium_wrapper",0x488c160,3,((0,0x11c8008),(8,0x11c8018),(0x10,0x11ac290))),
+        ("small_wrapper",0x488c470,3,((0,0x11caf84),(8,0x11caf90),(0x10,0x11ac290))),
+        ("large_wrapper",0x488c8e8,3,((0,0x11d05a4),(8,0x11d05b4),(0x10,0x11ac290))),
+        ("medium_descriptor",0x488c020,4,((0,0x11c7d50),(8,0x11c7d54),(0x10,0x25402c8),(0x18,0x11c7db4))),
+        ("small_descriptor",0x488c330,4,((0,0x11ca910),(8,0x11ca914),(0x10,0x25402c8),(0x18,0x11ca974))),
+        ("large_descriptor",0x488c7a8,4,((0,0x11d02e8),(8,0x11d02ec),(0x10,0x25402c8),(0x18,0x11d034c))))
     grid_tables=[]
     for n,ap,count,known in grid_table_specs:
         for off,t in known:
@@ -2080,7 +2081,7 @@ def run(root,out):
     if len(selector_stores)<1 or len(selector_clears)<1:raise ValueError("field selector store/clear missing")
     terrain_vtable_candidates=[]
     for k in range(14):
-        a=0x498df78+8*k;t=ptr(a);raw_slot=matched(a,8)
+        a=0x488df78+8*k;t=ptr(a);raw_slot=matched(a,8)
         terrain_vtable_candidates.append({"index":k,"rva":hex(a),"target":hex(t) if t is not None else None,
             "raw":raw_slot.hex() if raw_slot is not None else None,"relocation":rel.get(a)})
     terrain_report={"schema":"acnh303-terrain-field-lifecycle-v1","focus":terrain_focus,
@@ -2098,6 +2099,51 @@ def run(root,out):
     print("ARRIVAL_TERRAIN_FIELD_LIFECYCLE",json.dumps({"windows":len(terrain_focus),"edges":len(terrain_edges),
         "selector_stores":len(selector_stores),"selector_clears":len(selector_clears),
         "factory_entries":len(terrain_vtable_candidates),"runtime_verified":False}))
+    # Actual field descriptor objects, authenticated by R100 relocations and original init.
+    field_factory_specs=(
+        (0x508bd30,0x4abc090,0x488bfa0,(0x11c70a8,0x11c70ac,0x11c710c,0x11c7148,0x11c7184,0x11aaacc,0x11aaad4,0x11aaadc,0x11aaae4,0x11aaaec)),
+        (0x508bd38,0x4abc0c0,0x488c560,(0x11cc1f8,0x11cc1fc,0x11cc25c,0x11cc298,0x11cc2d4,0x11cc670,0x11cc524,0x11cd550,0x11cd768,0x11cd844)),
+        (0x508bd40,0x4abc118,0x488cf68,(0x11d6a40,0x11d6a44,0x11d6aa4,0x11d6ae0,0x11d6b1c,0x11aaacc,0x11aaad4,0x11aaadc,0x11aaae4,0x11aaaec)),
+        (0x508bd60,0x4abc0e8,0x488c9d8,(0x11d1850,0x11d1854,0x11d18b4,0x11d18f0,0x11d192c,0x11aaacc,0x11aaad4,0x11aaadc,0x11aaae4,0x11aaaec)),
+        (0x508bd48,0x4abc0d8,0x488c728,(0x11cf3ac,0x11cf3b0,0x11cf410,0x11cf44c,0x11cf488,0x11cfbb0,0x11cf9f4,0x11cfcc4,0x11aaae4,0x11aaaec)),
+        (0x508bd50,0x4abc108,0x488cc28,(0x11d43b8,0x11d43bc,0x11d441c,0x11d44e0,0x11d45b0,0x11d4afc,0x11d4c70,0x11d5030,0x11aaae4,0x11d50f0)),
+        (0x508bd58,0x4abc0f8,0x488cad8,(0x11d2bcc,0x11d2bd0,0x11d2c30,0x11d2c6c,0x11d2ca8,0x11aaacc,0x11aaad4,0x11aaadc,0x11aaae4,0x11aaaec)),
+        (0x508bd68,0x4abc138,0x488d118,(0x11d9250,0x11d9254,0x11d92b4,0x11d92f0,0x11d932c,0x11d97a8,0x11d9570,0x11d98c0,0x11aaae4,0x11d9980)),
+        (0x508bd70,0x4abc148,0x488d3c0,(0x11db8a0,0x11db8a4,0x11db904,0x11db940,0x11db97c,0x11dbbdc,0x11dba20,0x11dbcf0,0x11dbdb0,0x11dbf60)),
+        (0x508bd78,0x4abc160,0x488d420,(0x11dcbe0,0x11dcbe4,0x11dcc44,0x11dcc80,0x11dccbc,0x11aaacc,0x11aaad4,0x11aaadc,0x11aaae4,0x11aaaec)),
+        (0x508bd80,0x4abc128,0x488d0b8,(0x11d8398,0x11d839c,0x11d83fc,0x11d8438,0x11aaac4,0x11d8474,0x11aaad4,0x11d8590,0x11aaae4,0x11aaaec)),
+        (0x508bd88,0x4abc0a8,0x488c2b0,(0x11aa330,0x11ca628,0x11ca1a8,0x11ca1e4,0x11ca220,0x11aaacc,0x11aaad4,0x11aaadc,0x11aaae4,0x11aaaec)),
+        (0x508bd90,0x4abbff0,0x488b810,(0x11aa330,0x11ac188,0x11ab634,0x11ab638,0x11ab63c,0x11abaa0,0x11ab8f8,0x11abcf0,0x11abf0c,0x11ac08c)),
+        (0x508bd98,0x4abc080,0x488be50,(0x11c4eb8,0x11c4ebc,0x11c4f1c,0x11c4f58,0x11c4f94,0x11aaacc,0x11aaad4,0x11aaadc,0x11aaae4,0x11aaaec)))
+    factory_rows=[]
+    for k,(obj,got,ap,targets) in enumerate(field_factory_specs):
+        slot=0x488df78+k*8
+        if ptr(slot)!=obj or ptr(got)!=ap-0x10:
+            raise ValueError("field factory object relocation drift "+str(k))
+        methods=[]
+        for i,t in enumerate(targets):
+            if ptr(ap+i*8)!=t:raise ValueError("field factory method relocation drift "+str(k)+" "+hex(i*8))
+            methods.append({"offset":hex(i*8),"target_rva":hex(t),"window":window(t,0x100)})
+        factory_rows.append({"index":k,"table_slot_rva":hex(slot),"object_rva":hex(obj),
+            "init_got_rva":hex(got),"vtable_address_point_rva":hex(ap),"methods":methods})
+    factory_anchor_checks=((0x121dddc,"adrp x9, #0x488d000"),(0x121dde0,"add x9, x9, #0xf78"),
+        (0x121ddf8,"ldr x0, [x9, w8, sxtw #3]"),(0x12633a0,"add x0, x0, #0x28"),
+        (0x1263b28,"add x0, x19, #0x28"),(0x121dc08,"str x8, [x19, #0x1d0]"),
+        (0x121dc30,"str x8, [x19, #0x1d0]"),(0x121de08,"str x0, [x19, #0x1d0]"),
+        (0x121e10c,"str xzr, [x19, #0x1d0]"))
+    for a,expected in factory_anchor_checks:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"]!=expected:raise ValueError("field factory anchor drift "+hex(a))
+    factory_report={"schema":"acnh303-field-factory-v1","table_rva":"0x488df78",
+        "factories":factory_rows,"anchors":[{"rva":hex(a),"instruction":t} for a,t in factory_anchor_checks],
+        "initializer":{"rva":"0x121e2f0","evidence":"Ghidra _INIT_4465 assigns static object vtable from GOT plus 0x10",
+            "window":window(0x121e2f0,0x100)},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"14 descriptor objects, 140 method relocations; windows may cross function boundaries. Init linkage from C plus relocations, not runtime observation. Stage type mapping and target host binding unresolved."}
+    (out/"arrival_field_factory.json").write_text(json.dumps(factory_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_FIELD_FACTORY",json.dumps({"objects":len(factory_rows),"object_relocations":28,
+        "method_relocations":sum(len(v["methods"]) for v in factory_rows),"anchor_checks":len(factory_anchor_checks),
+        "runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
