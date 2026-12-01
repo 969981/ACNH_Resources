@@ -3833,6 +3833,87 @@ def run(root,out):
     print("ARRIVAL_SCENE_METHOD_GROUP",json.dumps({"slots":len(scene_method_rows),"body_hashes":len(scene_bodies),
         "checks":len(scene_extra_checks),"address_forms":len(group_address_forms),"data_aliases":len(group_aliases),
         "direct_edges":{k:len(v) for k,v in scene_connection_edges.items()}}))
+    # The main vptr is written by the constructor and cleanup thunks, not merely adjacent slots.
+    scene_primary_point=0x4992a30
+    scene_secondary_point=0x4992b00
+    scene_primary_targets=(0x281e720,0x281e878,0x28074b0,0x2807cd0,0x2807ee0,0x2807fb0,
+        0x2808600,0x2808680,0x2808700,0x28089c0,0x96cc64,0x96cc68,0x280cc40,0x280cd20,
+        0x280de10,0x280ce80,0x2811440,0x2812030,0x2808b68,0x281463c,0x2808b6c,0x2808b70,
+        0x2814750,0x2815770)
+    scene_primary_rows=[]
+    for i,t in enumerate(scene_primary_targets):
+        a=scene_primary_point+8*i
+        if ptr(a)!=t or not(start<=t<end and t%4==0):
+            raise ValueError("scene primary vtable drift "+hex(a))
+        scene_primary_rows.append({"slot_rva":hex(a),"offset":hex(8*i),"target_rva":hex(t)})
+    for a,t in ((0x4992b00,0x280ccb0),(0x4992b08,0x280cdd0)):
+        if ptr(a)!=t:raise ValueError("scene secondary vtable drift "+hex(a))
+    if matched(0x4992af0,8)!=struct.pack("<q",-0x230) or matched(0x4992af8,8)!=bytes(8):
+        raise ValueError("scene secondary header drift")
+    scene_vptr_checks=((0x280c61c,"280c01d0"),(0x280c620,"08c12891"),(0x280c62c,"680200f9"),
+        (0x280c638,"08410391"),(0x280cc4c,"280c01d0"),(0x280cc50,"08c12891"),
+        (0x280cc54,"080000f9"),(0x280cc58,"08410391"),(0x280cc60,"081801f9"),
+        (0x280ccbc,"2a0c01d0"),(0x280ccc0,"4ac12891"),(0x280ccd0,"280502f8"),
+        (0x280ccd4,"08c008d1"),(0x280ccd8,"0a0100f9"),(0x280cd2c,"280c01d0"),
+        (0x280cd30,"08c12891"),(0x280cd34,"080000f9"),(0x280cd40,"081801f9"),
+        (0x280cddc,"290c01d0"),(0x280cde0,"29c12891"),(0x280cdf0,"690200f9"),
+        (0x280cdf4,"0a0502f8"),(0x2807a74,"481501f0"),(0x2807a78,"08e143f9"),
+        (0x2807a7c,"140140f9"),(0x2807a80,"883a42f9"),(0x2807a84,"000540f9"),
+        (0x2807a88,"a2e95894"),(0x2807a8c,"c0030036"))
+    for a,h in scene_vptr_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("scene vptr/wait source drift "+hex(a))
+    scene_wait_body_specs=((0x3e42110,0x3e421d8,"33118beb445c990e64ab7612145f46d1da0c82a4418ca2027d367514804c07d9"),
+        (0x2807fb0,0x28085f8,"d30c6f3e293b027223bcf48ea7e65fd806b00cc5d3d8a97d3ed09ae03625e36b"))
+    scene_wait_bodies=[]
+    for a,b,h in scene_wait_body_specs:
+        data=matched(a,b-a)
+        if data is None or sha(data)!=h:raise ValueError("scene wait/middle body drift "+hex(a))
+        scene_wait_bodies.append({"entry_rva":hex(a),"end_exclusive_rva":hex(b),"bytes":b-a,"sha256":h})
+    scene_wait_expected=(0x5cb580,0x14665a0,0x1468388,0x14dd8d0,0x14dd8f8,0x2807a88,0x2807b58,0x280a468,0x280a504)
+    if tuple(int(q["rva"],16) for q in scene_connection_edges["init_wait_predicate"])!=scene_wait_expected:
+        raise ValueError("scene wait direct call inventory drift")
+    if ptr(0x4ab27c0)!=0x4b93e08:raise ValueError("scene wait actor registry alias drift")
+    # Bounded scheduler-neighborhood inventory of record flag writes; not receiver-proven.
+    wait_record_stores=[]
+    for a in range(0x3e40000,0x3e45000,4):
+        w=struct.unpack_from("<I",code,a-start)[0]
+        if w&0xffc00000==0x39000000 and ((w>>10)&0xfff)==0x104:
+            wait_record_stores.append({"rva":hex(a),"source_register":w&31,"base_register":(w>>5)&31,
+                "window":window(a-0x20,0x50)})
+    wait_related_targets={0x280c5f0:"scene_constructor",0x3b3c8f0:"scene_base_constructor",
+        0x3e421e0:"adjacent_wait_method",0x3f036c0:"wait_loop_helper_a",0x3f04bd0:"wait_loop_helper_b"}
+    wait_related_calls={v:[] for v in wait_related_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in wait_related_targets:
+            wait_related_calls[wait_related_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    if not any(q["rva"]=="0x280c614" for q in wait_related_calls["scene_base_constructor"]):
+        raise ValueError("scene constructor base call missing")
+    scene_wait_report={"schema":"acnh303-scene-wait-predicate-v1",
+        "primary_address_point":hex(scene_primary_point),"primary_slots":scene_primary_rows,
+        "secondary_address_point":hex(scene_secondary_point),"secondary_receiver_offset":0x230,
+        "secondary_slots":[{"slot_rva":hex(a),"target_rva":hex(ptr(a))} for a in (0x4992b00,0x4992b08)],
+        "vptr_source_checks":[{"rva":hex(a),"bytes":h} for a,h in scene_vptr_checks],
+        "bodies":scene_wait_bodies,"wait_direct_calls":scene_connection_edges["init_wait_predicate"],
+        "wait_source":{"actor_registry_got":"0x4ab27c0","actor_registry_root":"0x4b93e08",
+            "pointer_members":[0x470,8]},
+        "predicate_layout":{"counter_member":0x20,"conditional_virtual_call_flag":8,
+            "count_member":0x68,"array_member":0x70,"record_signed_flag_member":0x104,
+            "empty_array_passes":True,"negative_record_fails":True,"virtual_slots":[0x20,0x28]},
+        "bounded_record_store_candidates":wait_record_stores,"related_direct_calls":wait_related_calls,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("scene_constructor",0x280c5f0,0x640),("scene_base_constructor",0x3b3c8f0,0x240),
+            ("wait_predicate",0x3e42110,0xc8),("adjacent_wait_method",0x3e421e0,0x180),
+            ("actor_registry_init_wait_context",0x2807a74,0x110),
+            ("actor_registry_second_wait_context",0x280a450,0xd0),
+            ("scene_primary_method_zero",0x281e720,0x158),("scene_primary_method_one",0x281e878,0x68))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Primary vptr and secondary offset bound by original writes, no original class name yet. Predicate semantics for valid initialized count/array and paired virtual calls, not a side-effect-free live memory probe. Same-offset stores only bounded candidates; no proof of map identity, epoch, or runtime control."}
+    (out/"arrival_scene_wait_predicate.json").write_text(json.dumps(scene_wait_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SCENE_WAIT_PREDICATE",json.dumps({"primary_slots":len(scene_primary_rows),"secondary_slots":2,
+        "checks":len(scene_vptr_checks),"body_hashes":len(scene_wait_bodies),
+        "wait_direct_calls":len(scene_wait_expected),"bounded_record_stores":len(wait_record_stores)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
