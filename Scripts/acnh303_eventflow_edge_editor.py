@@ -9,7 +9,7 @@ from acnh303_eventflow_raw_types import Reader,ROM,require
 from acnh303_eventflow_layout_ir import extract,encode,decode,digest
 from acnh303_eventflow_pointer_semantics import audit
 from acnh303_eventflow_metadata_audit import metadata
-from acnh303_eventflow_tailcall_diagnostic import reach
+from acnh303_eventflow_parallel_audit import reachable_subflows
 from acnh303_eventflow_literal_edit import groups_for
 from acnh303_eventflow_node_builder import append_nodes,index16
 from acnh303_eventflow_container_edit import undo
@@ -20,7 +20,7 @@ def dependency_union(old,reachable):
     return list(old)+sorted(set(reachable)-set(old))
 
 def subflows(g,start):
-    return {i for i in reach(g,start) if g["events"][i]["type"]=="SubFlowEvent"}
+    return reachable_subflows(g["events"],start)
 
 def rewire(data,plan):
     require(plan.get("schema")=="acnh-eventflow-edge-plan-v1" and plan["source_sha256"]==digest(data),"stale plan")
