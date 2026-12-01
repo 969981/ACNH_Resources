@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Authenticated NSO/ELF leads for unknown fields, NPC colors, and remake counts."""
-import argparse,hashlib,json,re,sqlite3,zlib
+import argparse,hashlib,json,re,sqlite3,zlib,bisect,subprocess
 from collections import defaultdict,Counter
 from pathlib import Path
 from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
@@ -17,7 +17,7 @@ def build(root,out):
     if out==root or root.is_relative_to(out):raise ValueError("output overlaps repository")
     cfgs=[json.loads((root/"metadata"/p).read_text("utf-8")) for p in ("item-field-dictionary.json","villager-field-dictionary.json")]
     fs=[f for conf in cfgs for f in conf["fields"] if f["source_table"] in ("ItemParam","NmlNpcParam") and not f.get("original_name")]
-    keys={int(f["crc32"],16) for f in fs}|{0x34EB5DC3,0x265EF22D,0xB0304B0D,0x0CB402A3,0xCB5EB33F}
+    keys={int(f["crc32"],16) for f in fs}|{0x34EB5DC3,0x265EF22D,0xB0304B0D,0x0CB402A3,0xCB5EB33F,0xFD9AF1E1}
     elf,nso,mapped,segments,raw,tags,rel=decode(root)
     es=parse_elf(elf);base=min(s["vaddr"] for s in es)&~0xfff
     start,code=mapped[0];ex=[s for s in es if s["flags"]&1]
@@ -75,6 +75,30 @@ def build(root,out):
             labels=[slots.get(slot+i*8) for i in range(len(colors))]
             if set(labels)!=wanted:continue
             color_tables.append(dict(language=language,table_va=hex(slot+BASE),labels_json=compact(labels),matches_bcsv_row_order=int(labels==[r[language] for r in colors]),matches_bcsv_id_order=int(labels==[r[language] for r in sorted(colors,key=lambda x:x["id"])]),npc_consumer_binding_verified=0))
+    # Resolve nearest preceding Ghidra function export from the Git tree. Verify
+    # exact signed/unsigned hash tokens in that C export independently of the hit.
+    # Nearest-start ownership remains a candidate, not a proven function extent.
+    paths=subprocess.check_output(["git","-C",str(root),"ls-tree","-r","--name-only","HEAD","derived/3.0.3/ghidra12.2/c/"],text=True).splitlines()
+    byaddr={int(Path(p).stem,16):p for p in paths if re.fullmatch(r"[0-9a-fA-F]{8}\.c",Path(p).name)}
+    starts=sorted(byaddr)
+    focus=[];ccache={}
+    for hit in hits:
+        if hit["field_crc32"] not in {"5EF86F1F","195815CF","34EB5DC3","265EF22D","FD9AF1E1"}:continue
+        addr=int(hit["movk_va"],16);pos=bisect.bisect_right(starts,addr)-1
+        if pos<0:continue
+        entry=starts[pos];path=byaddr[entry]
+        if path not in ccache:
+            result=subprocess.run(["git","-C",str(root),"show","HEAD:"+path],capture_output=True,check=True)
+            ccache[path]=result.stdout
+        b=ccache[path];lines=b.decode("utf-8",errors="replace").splitlines()
+        val=int(hit["field_crc32"],16)
+        tokens={f"0x{val:x}"}
+        if val>=2**31:tokens.add(f"-0x{2**32-val:x}")
+        matched=[]
+        for j,line in enumerate(lines):
+            if any(re.search(r"(?<![0-9a-fA-F])"+re.escape(t)+r"(?![0-9a-fA-F])",line,re.I) for t in tokens):
+                matched.append(dict(line=j+1,context="\n".join(lines[max(0,j-3):j+5])))
+        focus.append(dict(field_crc32=hit["field_crc32"],movk_va=hit["movk_va"],nearest_entry_va=hex(entry),next_entry_va=hex(starts[pos+1]) if pos+1<len(starts) else None,source_path=path,decompile_sha256=hashlib.sha256(b).hexdigest(),exact_literal_lines=len(matched),literal_context_json=compact(matched),ownership_status="nearest_start_candidate"))
     out.mkdir(parents=True,exist_ok=False)
     def defs(*pairs):return [field(k,z) for k,z in pairs]
     with sqlite3.connect(out/"native_field_evidence.sqlite3") as db:
@@ -82,6 +106,7 @@ def build(root,out):
         export(db,out,"field_hash_materializations",defs(("field_crc32","原版字段 CRC32"),("movz_va","MOVZ 地址"),("movk_va","MOVK 地址"),("register","寄存器编号"),("intervening_write","中间寄存器写入标记"),("nearby_cmp_json","未发现写入前的附近比较指令"),("nearby_call_json","附近调用地址"),("instruction_context_json","原版指令字节与反汇编"),("status","证据状态")),hits,["field_crc32","movz_va","movk_va"])
         export(db,out,"native_name_candidates",defs(("field_crc32","原版字段 CRC32"),("name_candidate","原版字符串名称候选"),("declared_type_candidate","声明类型候选"),("hashed_string","CRC 输入"),("string_va","原版字符串地址"),("status","候选证据")),names,["field_crc32","hashed_string"])
         export(db,out,"native_color_tables",defs(("language","原版标签语言"),("table_va","重定位指针表地址"),("labels_json","原版标签顺序"),("matches_bcsv_row_order","是否匹配 BCSV 行序"),("matches_bcsv_id_order","是否匹配 UniqueID 顺序"),("npc_consumer_binding_verified","NPC 消费者绑定是否证明")),color_tables,["language","table_va"])
+        export(db,out,"focused_consumer_candidates",defs(("field_crc32","字段 CRC32"),("movk_va","常量形成指令地址"),("nearest_entry_va","最近前置函数入口候选"),("next_entry_va","下一已导出入口"),("source_path","历史反编译文件"),("decompile_sha256","反编译文件 SHA-256"),("exact_literal_lines","精确常量匹配行数"),("literal_context_json","反编译常量上下文"),("ownership_status","函数归属证据状态")),focus,["field_crc32","movk_va"])
         system=defs(("table_name","数据表名称"),("ordinal","字段顺序"),("column_name","字段名称"),("description_zh","中文说明"),("definition_json","字段定义"))
         db.executemany("INSERT INTO column_dictionary VALUES(?,?,?,?,?)",(("column_dictionary",i,d["column"],d["description_zh"],compact(d)) for i,d in enumerate(system)))
         db.commit()
@@ -89,6 +114,8 @@ def build(root,out):
     report=dict(schema="acnh-native-preference-field-evidence-v1",elf_sha256=hashlib.sha256(elf).hexdigest(),nso_sha256=hashlib.sha256(nso).hexdigest(),field_hit_counts={f"{k:08X}":counts[f"{k:08X}"] for k in sorted(keys)},name_candidates=names,color_tables=color_tables,npc_consumer_binding_verified=False,limits="Bounded MOVZ/MOVK candidates and nearby comparisons/calls, not complete control flow; relocated label order is not proof of NPC indexing.",artifacts={p.name:sha256(p) for p in sorted(out.iterdir()) if p.is_file()})
     (out/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(compact({k:v for k,v in report.items() if k!="artifacts"}))
+    print("FOCUS_CONSUMERS",compact([{k:v for k,v in x.items() if k!="literal_context_json"} for x in focus]))
+    print("FOCUS_SIX_VALUE_CONTEXT",compact([x for x in focus if x["field_crc32"] in ("5EF86F1F","195815CF")]))
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args();build(a.root,a.out)
