@@ -1,0 +1,280 @@
+flow AddFollow():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cWherearenFollowNameD', Value=-2)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1206')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    else:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:1211')
+        EventFlowSystemActor.NetWherearenAddFollowList(Type='cUI')
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.MessageUnlockNext()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            switch EventFlowSystemActor.NetWherearenAddFollowFailReason():
+                case 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1210')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                case 1:
+                    run Sub_Event119()
+                case 2:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1216')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            run Sub_Event119()
+
+flow DownloadOpusData():
+    if EventFlowSystemActor.UIWherearenInspectBeforeList() in (0, 1, 2, 3, 4):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:1212')
+    else:
+        EventFlowSystemActor.UINetConnectWaitAppear()
+    EventFlowSystemActor.NetWherearenDownloadOpusData()
+    if EventFlowSystemActor.UIWherearenInspectBeforeList() in (0, 1, 2, 3, 4):
+        EventFlowSystemActor.MessageSuspend()
+    else:
+        EventFlowSystemActor.UINetConnectWaitDisappear()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1208')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow FollowList():
+    EventFlowSystemActor.UINetConnectWaitAppear()
+    EventFlowSystemActor.NetWherearenGetFollowList()
+    EventFlowSystemActor.UINetConnectWaitDisappear()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.UIWherearenInspectCommunicateResultSet(IsSuccess=false)
+        run FollowList_NotGetList()
+    else:
+        EventFlowSystemActor.UIWherearenInspectCommunicateResultSet(IsSuccess=true)
+        run FollowList_NotGetList()
+
+flow FollowList_NotGetList():
+    EventFlowSystemActor.UIWherearenInspectFollowListHandling()
+    switch EventFlowSystemActor.UIWherearenInspectFollowListResult():
+        case 0:
+            run WherearenInspectList()
+        case 1:
+            run GetUserOpusList()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                run WherearenInspectUserPage()
+            else:
+                run FollowList()
+        case 2:
+            run StopFollow()
+            run FollowList_NotGetList()
+
+flow GetOpusList():
+    EventFlowSystemActor.NetWherearenGetFollowList()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.NetWherearenSearchOpusList(Type='cPickUp')
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.NetWherearenSearchOpusList(Type='cTimeline')
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow GetUserOpusList():
+    EventFlowSystemActor.UINetConnectWaitAppear()
+    EventFlowSystemActor.NetWherearenSearchOpusList(Type='cUser')
+    EventFlowSystemActor.UINetConnectWaitDisappear()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow InspectHouse():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_ResortPlanner_InspectHouse')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_ManTalkReserve_Inspect')
+    EventFlowSystemActor.MiniGameSilentCancel()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromSmartphone')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:EquipLicenseHelmet')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_NeedsInspectReply')
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearenInspectGo', FadeInSpeed=1.0, FadeOutKindString='cWherearenInspectGo', FadeOutSpeed=1.0, TargetStage='cWherearenInspect')
+
+flow ReSelectionWherearenInspectList():
+    EventFlowSystemActor.UIWherearenInspectListReSelection()
+    run Event3()
+
+flow ReSelectionWherearenInspectUserPage():
+    EventFlowSystemActor.UIWherearenInspectUserReSelection()
+    run Event51()
+
+flow Root():
+    if EventFlowSystemActor.IsWherearenAocAvailable() != 0:
+        EventFlowSystemActor.UIVersionGuideAppear(InType='cNormal', Mount='cOn')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:4006')
+        EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+        run System_WherearenResortPlanner::ConstructionPortfolioApp()
+    elif (EventFlowSystemActor.IsWherearenOrderStaySequence() == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:IsParty') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcInteriorCoordinate') == 0) or (EventFlowSystemActor.HotelOrderProgress() != 0):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:4009')
+        run System_WherearenResortPlanner::ConstructionPortfolioApp()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHREAREN_ResrotPlanner_GetPickUp') == 0) and (EventFlowSystemActor.NetMode() not in (0, 1)):
+        run WherearenInspectList()
+    else:
+        run System_WherearenResortPlanner_Net::SignIn_ResortPlannerRoot(GetRAID=false)
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            EventFlowSystemActor.UIPortfolioInspectLoadAppear()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_NeedSaveAfterUserRegist') == 0:
+                EventFlowSystemActor.UISaveIconAppear()
+                EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+                EventFlowSystemActor.UISaveIconDisappear()
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_NeedSaveAfterUserRegist')
+            run GetOpusList()
+            EventFlowSystemActor.UIPortfolioInspectLoadDisappear()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHREAREN_ResrotPlanner_GetPickUp')
+                run WherearenInspectList()
+            else:
+                run System_WherearenResortPlanner::ConstructionPortfolioApp()
+        else:
+            run System_WherearenResortPlanner::ConstructionPortfolioApp()
+
+flow StopFollow():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cWherearenRemoveFollowNameD', Value=-2)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1204')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    else:
+        EventFlowSystemActor.UINetConnectWaitAppear()
+        EventFlowSystemActor.NetWherearenRemoveFollowList(Type='cUI')
+        EventFlowSystemActor.UINetConnectWaitDisappear()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_ResortPlanner_IsFollowUpdated')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+local flow Sub_Event119():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_ResortPlanner_IsFollowUpdated')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+local flow Sub_Event30():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cWherearenSwkbdPlannerID')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1203')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run WherearenInspectList()
+    else:
+        run WherearenInspectSearchID()
+
+flow UpdateTimeLine():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_ResortPlanner_IsFollowUpdated') == 0:
+        EventFlowSystemActor.NetWherearenSearchOpusList(Type='cTimeline')
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_ResortPlanner_IsFollowUpdated')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow WherearenInspectList():
+    run UpdateTimeLine()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        EventFlowSystemActor.UIWherearenInspectCommunicateResultSet(IsSuccess=true)
+    else:
+        EventFlowSystemActor.UIWherearenInspectCommunicateResultSet(IsSuccess=false)
+    EventFlowSystemActor.UIWherearenInspectListAppear()
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.UIWherearenInspectListWaitManipulate()
+entrypoint Event3:
+    switch EventFlowSystemActor.UIWherearenInspectListResult():
+        case 0:
+            EventFlowSystemActor.UIWherearenInspectListDisappear()
+            run System_WherearenResortPlanner::SequenceEndApp()
+        case 1:
+            run DownloadOpusData()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                run InspectHouse()
+            else:
+                run ReSelectionWherearenInspectList()
+        case 2:
+            EventFlowSystemActor.UIWherearenInspectListDisappear()
+            run System_WherearenResortPlanner::ConstructionPortfolioApp()
+        case 3:
+            EventFlowSystemActor.UIWherearenInspectListDisappear()
+            run GetUserOpusList()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                run WherearenInspectUserPage()
+            else:
+                run WherearenInspectList()
+        case 4:
+            EventFlowSystemActor.UIWherearenInspectListDisappear()
+            run WherearenInspectSearchID()
+        case 5:
+            EventFlowSystemActor.UIWherearenInspectListDisappear()
+            run FollowList()
+        case 6:
+            run AddFollow()
+            run ReSelectionWherearenInspectList()
+        case 7:
+            EventFlowSystemActor.NetWherearenSearchOpusList(Type='cTimeline')
+            switch EventFlowSystemActor.CheckErrorType(ErrorType=2):
+                case 0, 1:
+                    run UpdateTimeLine()
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                        EventFlowSystemActor.UIWherearenInspectCommunicateResultSet(IsSuccess=true)
+                    else:
+                        EventFlowSystemActor.UIWherearenInspectCommunicateResultSet(IsSuccess=false)
+                    run ReSelectionWherearenInspectList()
+        case 8:
+            EventFlowSystemActor.UIWherearenInspectListDisappear()
+            run System_WherearenResortPlannerMyPage::MyPromotion()
+
+flow WherearenInspectSearchID():
+    EventFlowSystemActor.UISoftwareKeyboardHandling(FormType='cWherearenInspect', IsClearString=true)
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:1201')
+        if EventFlowSystemActor.NetIsValidID(Kind='cPlannerID') == 0:
+            EventFlowSystemActor.NetWherearenSearchOpusList(Type='cAuthorID')
+            EventFlowSystemActor.MessageSuspend()
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                run Sub_Event30()
+            else:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cWherearenUserPageNameD', Value=0)
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1202')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run WherearenInspectSearchID()
+                else:
+                    EventFlowSystemActor.UIWherearenInspectFootPrintMake(InspectUIRecord='cIDSearch')
+                    run WherearenInspectUserPage()
+        else:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            EventFlowSystemActor.MessageSuspend()
+            run Sub_Event30()
+    else:
+        run WherearenInspectList()
+
+flow WherearenInspectUserPage():
+    EventFlowSystemActor.UIWherearenInspectUserAppear()
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.UIWherearenInspectUserWaitManipulate()
+entrypoint Event51:
+    switch EventFlowSystemActor.UIWherearenInspectUserPageResult():
+        case 0:
+            EventFlowSystemActor.UIWherearenInspectUserDisappear()
+            switch EventFlowSystemActor.UIWherearenInspectBeforeList():
+                case 0, 1, 4, 5:
+                    run WherearenInspectList()
+                case 2:
+                    run FollowList()
+                case 3:
+                    run WherearenInspectSearchID()
+        case 1:
+            run DownloadOpusData()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                run InspectHouse()
+            else:
+                run ReSelectionWherearenInspectUserPage()
+        case 2:
+            run AddFollow()
+            run ReSelectionWherearenInspectUserPage()
+        case 3:
+            run StopFollow()
+            run ReSelectionWherearenInspectUserPage()
+

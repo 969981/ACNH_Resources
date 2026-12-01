@@ -1,0 +1,281 @@
+flow Approach():
+    run OrderStateChk()
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+        case 1:
+            MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:HasAcquaintanceship')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            if MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:ApproachRefuse') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:313')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:309')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:310')
+                    run NPCOrder()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:311')
+                    run PlayerProposal()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:312')
+                    MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:ApproachRefuse')
+        case 2, 3:
+            run OrderStop()
+        case 4:
+            run LookforHouseMate()
+        default:
+            return
+
+flow ClosePhotoUI():
+    fork:
+        branch:
+            EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+        branch:
+            MainNpc.MessageSuspend()
+
+flow FromApproach():
+    run Event110()
+
+flow LookforHouseMate():
+    if (MainNpc.WherearenIsBuiltNpc() == 0) and (MainNpc.WherearenIsNpcLiveTogether() == 0):
+        run NNPC_Spot_WherearenMainField::SeaNPC_Chk()
+        if (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 0) and (MainNpc.WherearenNpcIsLocatedSea() != 0):
+            fork:
+                branch:
+                    EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+                branch:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:205')
+            run ClosePhotoUI()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:205')
+            run ClosePhotoUI()
+    else:
+        EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=2, IsHousemate=false)
+        if MainNpc.WherearenIsBuiltNpc() == 0:
+            run NNPC_Spot_WherearenMainField::SeaNPC_Chk()
+            if (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 0) and (MainNpc.WherearenNpcIsLocatedSea() != 0):
+                fork:
+                    branch:
+                        EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+                    branch:
+                        if (MainNpc.IsVillagerNpc() == 0) and (EventFlowSystemActor@sub.WherearenIsShareHouseOrderNpcVillagerNpc() == 0):
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:204_01')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:204')
+                run Sub_grp_Event9()
+            else:
+                if (MainNpc.IsVillagerNpc() == 0) and (EventFlowSystemActor.WherearenIsShareHouseOrderNpcVillagerNpc() == 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:204_01')
+                    run Sub_grp_Event9()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:204')
+                    run Sub_grp_Event9()
+        else:
+            if (MainNpc.IsVillagerNpc() == 0) and (EventFlowSystemActor.WherearenIsShareHouseOrderNpcVillagerNpc() == 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:201_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:201')
+            run Sub_grp_Event9()
+
+flow NPCOrder():
+    run Event110()
+
+flow NPC_Emotion():
+    switch MainNpc.CheckNpcLook():
+        case 0, 3, 4:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Clapping')
+        case 1, 5:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='HappyDance')
+        case 2, 6, 7:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+
+flow NewBuild():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    run Demo_Common_Wherearen::KKFesCheck()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:ProposeNPCHouse')
+    if MainNpc.IsChocolateWherearenNpc() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:306')
+    else:
+        if MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:HasAcquaintanceship') == 0:
+            if EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:101')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:108')
+        else:
+            if EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:100')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:107')
+            MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:HasAcquaintanceship')
+entrypoint Event18:
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_ThemeFreeEdit') == 0:
+        if MainNpc.IsChocolateWherearenNpc() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:308')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:105')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:104')
+                run NPCOrder()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:106')
+entrypoint Event32:
+                EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=0.800000011920929)
+                EventFlowSystemActor.SoundDuckingOn(Id=54)
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                    MainNpc.WherearenTakeOnNpcOrder(MovingType='', NewType='', OrderType='cNewHouse', ReformType='', ThemeIndex='')
+                else:
+                    MainNpc.WherearenTakeOnNpcOrder(MovingType='', NewType='cApproach', OrderType='cNewHouse', ReformType='', ThemeIndex='')
+                EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cStart')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:ProposeNPCHouse')
+                run Sub_grp_Event88()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:103')
+    else:
+        if MainNpc.IsChocolateWherearenNpc() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:307')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:102')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:104')
+entrypoint Event110:
+            EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=0.800000011920929)
+            EventFlowSystemActor.SoundDuckingOn(Id=54)
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                MainNpc.WherearenTakeOnNpcOrder(MovingType='', NewType='', OrderType='cNewHouse', ReformType='', ThemeIndex='')
+            else:
+                MainNpc.WherearenTakeOnNpcOrder(MovingType='', NewType='cApproach', OrderType='cNewHouse', ReformType='', ThemeIndex='')
+            EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cStart')
+            run Sub_grp_Event88()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:103')
+
+flow NewBuildInFacility():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:ProposeNPCHouse')
+    if MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:HasAcquaintanceship') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:108')
+        run Event18()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:107')
+        MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:HasAcquaintanceship')
+        run Event18()
+
+flow OrderStateChk():
+    switch EventFlowSystemActor.WherearenOrderStatus():
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Prohibit_NewOrder') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        case 1:
+            if (EventFlowSystemActor.WherearenNpcOrderType() == 1) and (EventFlowSystemActor.WherearenLookForHousemateState() == 0):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+        case 4:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+        default:
+            return
+
+flow OrderStop():
+    if MainNpc.IsChocolateWherearenNpc() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:306')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:314')
+    else:
+        if MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:HasAcquaintanceship') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:101')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:100')
+            MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:HasAcquaintanceship')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:116')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:117')
+
+flow PlayerProposal():
+    run Event32()
+
+flow PrivateMode():
+    switch EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false):
+        case 0, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:118')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:119')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:120')
+    MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:HasAcquaintanceship')
+
+flow Root():
+    if (MainNpc.IsChocolateWherearenNpc() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:Chocolate1stTalkDone') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:305')
+        MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:Chocolate1stTalkDone')
+        MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:HasAcquaintanceship')
+    elif EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        run OrderStateChk()
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+            case 1:
+                run NewBuild()
+            case 2, 3:
+                run OrderStop()
+            case 4:
+                run LookforHouseMate()
+            default:
+                return
+    else:
+        run PrivateMode()
+
+flow Root_Init():
+    if ((MainNpc.IsChocolateWherearenNpc() != 0) or (MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:Chocolate1stTalkDone') == 0)) and (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 2) and (EventFlowSystemActor.IsWherearenWorkMode() == 0) and (EventFlowSystemActor.WherearenOrderStatus() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Prohibit_NewOrder') == 1):
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+
+flow SetOrderCamera():
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:OrderCut0', DemoTarget='', UseNearCulling=true)
+    EventFlowSystemActor.RequestWaterFallDucking(OrderDemoType=0)
+
+local flow Sub_grp_Event88():
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Assent')
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Demo_Oshigoto_Wipe', FadeHandleId=-1)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=14)
+            run NPC_Emotion()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=126)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenMainIsland') == 0:
+        EventFlowSystemActor.SoundFadeOutDuckingOn(Id=12)
+        EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cOrderWherearen', FadeInSpeed=1.0, FadeOutKindString='cOrderWherearen', FadeOutSpeed=1.0, IsUseDucking=false)
+        MainNpc.ArrangeCharacterForOrder()
+        EventFlowSystemActor.SetWherearenPlayerRemoveBinderSeq(IsRemove=true, IsRequest=false)
+        EventFlowSystemActor.WaitToRequestOrderDemo()
+    else:
+        run SetOrderCamera()
+        EventFlowSystemActor.NextLPFadeTime(FadeSec=0.7300000190734863)
+        EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=10)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cOrderWherearen', FadeInSpeed=1.0, FadeOutKindString='cOrderWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenOrderDemo')
+
+local flow Sub_grp_Event9():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        if (MainNpc.IsVillagerNpc() == 0) and (EventFlowSystemActor.WherearenIsShareHouseOrderNpcVillagerNpc() == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:202_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:202')
+        run ClosePhotoUI()
+        if MainNpc.WherearenNpcOrderRelationKind() == 3:
+            MainNpc.WherearenSetHousemate()
+            EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cFinishLookForHousemate')
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenMainIsland') == 0:
+                EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+                MainNpc.ArrangeCharacterForOrder()
+                EventFlowSystemActor.SetWherearenPlayerRemoveBinderSeq(IsRemove=true, IsRequest=false)
+                EventFlowSystemActor.WaitFrame(WaitFrame=3)
+            else:
+                if MainNpc.WherearenIsBuiltNpc() == 0:
+                    run ClosePhotoUI()
+                EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:OrderCut0', DemoTarget='', UseNearCulling=true)
+                EventFlowSystemActor.RequestWaterFallDucking(OrderDemoType=2)
+                EventFlowSystemActor.ReserveSkipSceneStartDemo()
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cWherearenOrderDemo')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:203')
+        run ClosePhotoUI()
+

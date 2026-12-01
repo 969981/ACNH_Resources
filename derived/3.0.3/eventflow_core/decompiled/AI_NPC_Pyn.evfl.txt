@@ -1,0 +1,14 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PynVisitToday') == 1:
+        MainNpc.NpcAISetting(Flag=true, SettingType=8)
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PynVisitToday') != 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPynWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_pyn')
+    elif MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPynDance', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_pyn')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPynWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_pyn')
+

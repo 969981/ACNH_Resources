@@ -1,0 +1,48 @@
+flow Root():
+    if (EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=0) == 0) or (EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=1) == 0) or (EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=2) == 0):
+        MainNpc.NpcSetReactionType(ReactionType='cRun')
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcTemp:ContinuousReactionTalkCount', Border=1, FlagCheckType=5) == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.EventFlagNpcSet(AccessKey='cNpcTemp:ReactionTalkLabel', SetNum=0)
+                case 1:
+                    MainNpc.EventFlagNpcSet(AccessKey='cNpcTemp:ReactionTalkLabel', SetNum=1)
+                case 2:
+                    MainNpc.EventFlagNpcSet(AccessKey='cNpcTemp:ReactionTalkLabel', SetNum=2)
+        MainNpc.SetItemName(ID=0, ItemTarget=15, TagType=2)
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcTemp:ReactionTalkLabel', Border=0, FlagCheckType=0) == 0:
+            run Run_01()
+        else:
+            if MainNpc.EventFlagNpcInt(AccessKey='cNpcTemp:ReactionTalkLabel', Border=1, FlagCheckType=0) == 0:
+                run Run_02()
+            else:
+                run Run_03()
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:AcquaintanceshipFlagOff')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ReserveWarningBee')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Run_01():
+    if EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:001')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:004')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:007')
+
+flow Run_02():
+    if EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:002')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:005')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:008')
+
+flow Run_03():
+    if EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:003')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:006')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:009')
+

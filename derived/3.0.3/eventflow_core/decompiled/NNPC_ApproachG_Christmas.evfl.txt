@@ -1,0 +1,14 @@
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Christmas:001')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13357, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Christmas:002')
+        EventFlowSystemActor.SetChristmasWreathGetYear()
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Christmas:003')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ChristmasCannotGetNnpcItemFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChristmasWreathNoGetFlag')
+        EventFlowSystemActor.ExitFlowchart()
+

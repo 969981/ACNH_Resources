@@ -1,0 +1,46 @@
+flow MainUI():
+    EventFlowSystemActor.UINetConnectWaitDisappear()
+    EventFlowSystemActor.UIMyDesignExchangeMenuHandling()
+    switch EventFlowSystemActor.MyDesignExchangeMenuResult():
+        case 0:
+            run Seq_Close()
+        case 1:
+            EventFlowSystemActor.MyDesignExchangeResetError()
+            run Obj_WorldMyDesignGallery_04_Search::SearchByMyDesignID()
+        case 2:
+            run Obj_WorldMyDesignGallery_04_Search::SearchByAuthorID()
+        case 3:
+            run Obj_WorldMyDesignGallery_03_Upload::Root()
+        case 4:
+            run Obj_WorldMyDesignGallery_05_MyOpus::Root()
+        case 5:
+            run Obj_WorldMyDesignGallery_06_Search2::SearchByCondition()
+        case 6:
+            run Obj_WorldMyDesignGallery_06_Search2::SearchByFavoriteAuthor()
+
+flow Root():
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        run Obj_WorldMyDesignGallery_20_Wherearen::SearchByAuthorID()
+    elif EventFlowSystemActor.NetIsDreaming() != 0:
+        run MainUI()
+    elif (EventFlowSystemActor.NetHasDesignerID() == 0) and (EventFlowSystemActor.NetDreamDesignerIsMe() == 0):
+        run Obj_WorldMyDesignGallery_10_InDream::SearchByMyOpus()
+    else:
+        run Obj_WorldMyDesignGallery_10_InDream::SearchByAuthorID()
+
+flow Seq_Close():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        EventFlowSystemActor.ReturnStage(FadeColorString='cBlack', FadeInKindString='cMyDesignAppBack', FadeInSpeed=0.5, FadeOutKindString='cMyDesignBack', FadeOutSpeed=0.5, NextInfoKey='')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:EnterSceneByMydesignShowcaseApp') == 0:
+        EventFlowSystemActor.ReturnStage(FadeColorString='cBlack', FadeInKindString='cMyDesignAppBack', FadeInSpeed=0.5, FadeOutKindString='cMyDesignBack', FadeOutSpeed=0.5, NextInfoKey='')
+    else:
+        if EventFlowSystemActor.NetIsDreaming() == 0:
+            EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:MyDesignExchangeInDream', DemoTarget='', UseNearCulling=false)
+        else:
+            EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:MyDesignExchange', DemoTarget='', UseNearCulling=false)
+        EventFlowSystemActor.ReturnStage(FadeColorString='cBlack', FadeInKindString='cMyDesignBack', FadeInSpeed=0.5, FadeOutKindString='cMyDesignBack', FadeOutSpeed=0.5, NextInfoKey='')
+

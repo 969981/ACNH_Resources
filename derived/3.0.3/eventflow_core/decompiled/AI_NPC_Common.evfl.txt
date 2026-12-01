@@ -1,0 +1,19 @@
+flow ContinueSpeak(FlowName: any, EntryName: any):
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cContinueSpeak', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    MainNpc.SetNpcSpeakFlow(EntryName=EntryName, FlowName=FlowName)
+
+flow Speak(FlowName: any, EntryName: any):
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cSpeak', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    MainNpc.SetNpcSpeakFlow(EntryName=EntryName, FlowName=FlowName)
+
+flow VisitSpeak(FlowName: any, EntryName: any):
+    if MainNpc.NpcBlackBoard(Border=1, Key='isSpeak') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    else:
+        MainNpc.NpcSetAIBlackBoard(Key='isSpeak', Value=1)
+        MainNpc.NpcAISetting(Flag=false, SettingType=7)
+        run ContinueSpeak(FlowName=FlowName, EntryName=EntryName)
+
+flow VisitSpeakInit():
+    MainNpc.NpcRegistAIBlackBoard(Key='isSpeak', Value=0)
+

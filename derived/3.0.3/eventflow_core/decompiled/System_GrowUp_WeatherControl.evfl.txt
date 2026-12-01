@@ -1,0 +1,33 @@
+flow Always():
+    switch EventFlowSystemActor.EventBranch(AddDay=0, CheckNowTime=true):
+        case 5:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:GrowUpAfterPatch1_4') == 1:
+                EventFlowSystemActor.SetWeatherPattern(PatternName='EventDay00')
+        case 7:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:GrowUpAfterPatch1_6') == 1:
+                EventFlowSystemActor.SetWeatherPattern(PatternName='EventDay00')
+        default:
+            return
+
+flow ChristmasDay():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        EventFlowSystemActor.SetWeatherPattern(PatternName='EventDay03')
+    else:
+        EventFlowSystemActor.SetWeatherPattern(PatternName='EventDay00')
+
+flow ChristmasEve():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        EventFlowSystemActor.SetWeatherPattern(PatternName='EventDay02')
+    else:
+        EventFlowSystemActor.SetWeatherPattern(PatternName='EventDay00')
+
+flow FirstDay():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        EventFlowSystemActor.SetWeatherPattern(PatternName='EventDay00')
+    elif EventFlowSystemActor.EnvSameDate(CheckDateType='cWeatherEventDay', TimeType='cLastGrowUpTime') == 1:
+        EventFlowSystemActor.SetWeatherPattern(PatternName='EventDay00')
+
+flow FirstLive():
+    if (EventFlowSystemActor.EventBranch(AddDay=0, CheckNowTime=true) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandEvaluationClearTkkLive') == 0):
+        EventFlowSystemActor.SetWeatherPattern(PatternName='EventDay00')
+

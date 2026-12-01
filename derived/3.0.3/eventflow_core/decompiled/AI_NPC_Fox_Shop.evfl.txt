@@ -1,0 +1,39 @@
+flow Check_fox():
+    if MainNpc.NpcBlackBoard(Border=0, Key='CheckItemIndex') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=9)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.SetNpcSpeakFlow(EntryName='Root_ItemCheck', FlowName='SNPC_fox')
+
+flow Enter_fox():
+    MainNpc.NpcAISetting(Flag=true, SettingType=13)
+    MainNpc.NpcAISetting(Flag=true, SettingType=18)
+    run AI_NPC_Common::Speak(FlowName='SNPC_fox', EntryName='Root_EnterShop')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:FoxEnterBalloon')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ShopEnterMessageFlag')
+
+flow Init():
+    MainNpc.SetSightRange(Angle=0, Distance=64)
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckItemIndex', Value=-1)
+    MainNpc.NpcRegistAIBlackBoard(Key='ItemPrice', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='EnterMessage', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='LeaveMessage', Value=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cItemCheck')
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=false)
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cEnterBalloon')
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cLeaveBalloon')
+        MainNpc.NpcAISetting(Flag=true, SettingType=8)
+        MainNpc.NpcAISetPosByRail(IsSetAngle=true, PointIdx=0, RailID=1, SetAngle=270.0)
+    else:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cEnterFox')
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cLeaveFox')
+        MainNpc.NpcAISetting(Flag=false, SettingType=8)
+
+flow Leave_fox():
+    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_fox', EntryName='Root_LeaveShop')
+
+flow Root():
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cFox', SubEntryName='', TalkEntryPointName='Root_Talk', TalkEventFlowName='SNPC_fox')
+

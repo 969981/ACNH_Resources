@@ -1,0 +1,56 @@
+flow KpsTalk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcKpsFirstTalk') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpsFirstTalk')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:001')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:003')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:002')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:004')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelEditTutorialDone') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:005')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelUnlockDIYTrade') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:011')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:010')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:012')
+    else:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:010')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:012')
+
+flow NotClearHotelTutorial():
+    if not ((EventFlowSystemActor.NetIsConnected() == 0) and (EventFlowSystemActor.NetHasVisitor() == 0)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:150')
+    elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:150')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:151')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelIntroductionDone') != 0:
+        run NotClearHotelTutorial()
+    elif EventFlowSystemActor.NetIsConnected() != 0:
+        if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:200')
+        else:
+            run KpsTalk()
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        if EventFlowSystemActor.NetIsInviteFriend() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:201')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:151')
+    elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kps/SP_kps:202')
+    else:
+        run KpsTalk()
+
+flow Root_Sit():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) != 0:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='KpsSitDownTalk', CameraTargetKey='Player', UseNearCulling=false)
+    run Root()
+

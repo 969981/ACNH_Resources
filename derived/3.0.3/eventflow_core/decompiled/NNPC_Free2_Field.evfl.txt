@@ -1,0 +1,171 @@
+flow BestFriend():
+    if EventFlowSystemActor.PercentChoice(Percent=5) == 0:
+        run NNPC_FreeB::Spot_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=11) == 0:
+        run NNPC_FreeB::Seasons_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=13) == 0:
+        run NNPC_FreeA::Week_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=21) == 0:
+        run NNPC_FreeB::Weather_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=27) == 0:
+        run NNPC_FreeA::ClothesN2_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeA::AlwaysAB_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=75) == 0:
+        run NNPC_FreeA::Always_Chk()
+    run NNPC_FreeA::FieldQuestions_Chk()
+
+flow `Fireworks_1.`():
+    run NNPC_FreeEF::FreeF_Chk()
+    run NNPC_FreeEF::Event_Chk()
+    run NNPC_FreeEF::Snpc_Chk()
+    run NNPC_FreeEF::HHA_Chk()
+    run Free_Field2()
+
+flow Free_Always():
+    switch MainNpc.CheckNpcFavorLevel():
+        case 0, 1:
+            if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+                run NNPC_FreeA::AlwaysAB_Chk()
+            else:
+                run NNPC_FreeA::Always_Chk()
+        case 2, 3, 4:
+            run NNPC_FreeA::Always_Chk()
+        case 5:
+            run NNPC_FreeA::Week_Chk()
+
+flow Free_Field1():
+    run NNPC_FreeD::Moving_Chk()
+    run NNPC_FreeH::Progress_Chk()
+    run `Fireworks_1.`()
+
+flow Free_Field2():
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::Rumor_Action_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::RumorN_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::RumorO_Favorite_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::RumorP_Favorite_Chk()
+    run Free_Field3()
+
+flow Free_Field3():
+    if EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+        run NNPC_FreeA::ClothesN1_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+        run NNPC_FreeA::ClothesP_Chk()
+    run Free_Field4()
+
+flow Free_Field4():
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::KeywordB()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::KeywordA()
+    if MainNpc.NpcIsSitting() not in (0, 1, 2, 3, 5):
+        if EventFlowSystemActor.PercentChoice(Percent=20) == 0:
+            run NNPC_FreeA::Want_Chk()
+        if (MainNpc.NpcIsSitting() not in (0, 1, 2, 3, 5)) and (EventFlowSystemActor.PercentChoice(Percent=20) == 0):
+            run NNPC_FreeI::Present_Chk()
+    run Free_Filed5()
+
+flow Free_Field6():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:NnpcTalkSelectCount', SetNum=0)
+    run ReSelection()
+
+flow Free_Filed5():
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeB::WeatherSP_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+        run NNPC_FreeB::SpotSP_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeB::ItemN_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeB::Furniture_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeB::ItemP_Chk()
+    run Free_Field6()
+
+flow Friend():
+    if EventFlowSystemActor.PercentChoice(Percent=13) == 0:
+        run NNPC_FreeB::Spot_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=19) == 0:
+        run NNPC_FreeB::Seasons_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=24) == 0:
+        run NNPC_FreeA::Week_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=39) == 0:
+        run NNPC_FreeB::Weather_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=63) == 0:
+        run NNPC_FreeA::ClothesN2_Chk()
+    run NNPC_FreeA::FieldQuestions_Chk()
+
+flow GoodFriend():
+    if EventFlowSystemActor.PercentChoice(Percent=9) == 0:
+        run NNPC_FreeB::Spot_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=15) == 0:
+        run NNPC_FreeB::Seasons_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=18) == 0:
+        run NNPC_FreeA::Week_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=29) == 0:
+        run NNPC_FreeB::Weather_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=40) == 0:
+        run NNPC_FreeA::ClothesN2_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=67) == 0:
+        run NNPC_FreeA::Always_Chk()
+    run NNPC_FreeA::FieldQuestions_Chk()
+
+flow ReSelect1():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkReSelectLast', Border=1, FlagCheckType=0) == 0:
+                run ReSelect2()
+            else:
+                run NNPC_FreeB::Reselection_Seasons()
+        case 1:
+            if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkReSelectLast', Border=2, FlagCheckType=0) == 0:
+                run ReSelect2()
+            else:
+                run NNPC_FreeA::ReSelection_Week()
+        case 2:
+            if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkReSelectLast', Border=3, FlagCheckType=0) == 0:
+                run ReSelect2()
+            else:
+                run NNPC_FreeB::Reselection_Weather()
+
+flow ReSelect2():
+    run ReSelect1()
+
+flow ReSelection():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:NnpcTalkSelectCount', Border=10, FlagCheckType=3) == 0:
+        run ReSelect1()
+    else:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:NnpcTalkSelectCount', AddNum=1)
+        switch MainNpc.CheckNpcFavorLevel():
+            case 0, 1:
+                run BestFriend()
+            case 2, 3, 4:
+                run GoodFriend()
+            case 5:
+                run Friend()
+
+flow Rnd_Chk():
+    if EventFlowSystemActor.PercentChoice(Percent=15) == 1:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious6(ChoiceNumber=6, IsSetSpeakerChoiceResult=true):
+            case 1:
+                run Free_Field3()
+            case 2:
+                run Free_Field4()
+            case 3:
+                run Free_Filed5()
+            case 4:
+                run Free_Field6()
+            case 5:
+                run Free_Always()
+            default:
+                return
+
+flow Root():
+    run NNPC_FreeA::First_Chk()
+    run Rnd_Chk()
+    run Free_Field1()
+

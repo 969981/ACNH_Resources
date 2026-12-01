@@ -1,0 +1,16 @@
+flow Check_kpg():
+    if MainNpc.NpcBlackBoard(Border=0, Key='CheckItemIndex') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=9)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.SetNpcSpeakFlow(EntryName='Check_Display', FlowName='SNPC_kpg')
+
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckItemIndex', Value=-1)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cItemCheck')
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_kpg')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWherearenOfficerWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_kpg')
+

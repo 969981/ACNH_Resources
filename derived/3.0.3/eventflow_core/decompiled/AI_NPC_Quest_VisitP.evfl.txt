@@ -1,0 +1,62 @@
+flow ExitStrc():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cExitReaction', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow Init():
+    run AI_NPC_Indoor::BBRegist()
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cVisitPHouse') == 0:
+        MainNpc.NpcRegistAIBlackBoard(Key='VisitPHide', Value=0)
+        MainNpc.NpcRegistAIBlackBoard(Key='VisitPGreet', Value=0)
+        MainNpc.NpcRegistAIBlackBoard(Key='VisitPMove', Value=0)
+        if MainNpc.SystemIsInviteQuestNpcEntered() == 0:
+            if EventFlowSystemActor.DuringTransitionByUIStage() == 1:
+                MainNpc.NpcSetAIBlackBoard(Key='VisitPMove', Value=1)
+        elif MainNpc.SystemVisitQuestKind(VisitType='cPlayer') == 0:
+            MainNpc.SystemSetInviteQuestEnterTime()
+            MainNpc.SystemSetInviteQuestNpcEnterFlag()
+            MainNpc.NpcSetAIBlackBoard(Key='VisitPGreet', Value=1)
+        else:
+            MainNpc.NpcSetAIBlackBoard(Key='VisitPHide', Value=1)
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cVisitPHouse') != 0:
+        MainNpc.SetIsStartNeedActivity(UpdateRequest='cOn')
+    elif MainNpc.NpcBlackBoard(Border=1, Key='VisitPHide') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cVisitPHide', SubEntryName='', TalkEntryPointName='Home_In', TalkEventFlowName='NNPC_Quest_VisitP_Home')
+    elif MainNpc.NpcBlackBoard(Border=1, Key='VisitPGreet') == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='VisitPGreet', Value=0)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cVisitPGreet', SubEntryName='', TalkEntryPointName='Home_Talk', TalkEventFlowName='NNPC_Quest_VisitP_Home')
+    elif MainNpc.NpcBlackBoard(Border=1, Key='VisitPMove') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cVisitPMove', SubEntryName='', TalkEntryPointName='Home_Talk', TalkEventFlowName='NNPC_Quest_VisitP_Home')
+        MainNpc.NpcSetAIBlackBoard(Key='VisitPMove', Value=0)
+    elif (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:TalkEndWait') == 0):
+        MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Home_Talk', TalkEventFlowName='NNPC_Quest_VisitP_Home')
+        MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:TalkEndWait')
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:AtHomeAI') == 0:
+        if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0) and (EventFlowSystemActor.DuringTransitionByUIStage() == 0):
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cVisitWander', SubEntryName='', TalkEntryPointName='Home_Talk', TalkEventFlowName='NNPC_Quest_VisitP_Home')
+        MainNpc.SetNpcTalkFlowName(EntryPointName='Home_Talk', EventFlowName='NNPC_Quest_VisitP_Home')
+        MainNpc.SetIsStartNeedActivity(UpdateRequest='cOnKeepTalkFlow')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cVisitWander', SubEntryName='', TalkEntryPointName='Home_Talk', TalkEventFlowName='NNPC_Quest_VisitP_Home')
+
+flow TouchedFurniture():
+    run AI_NPC_Indoor::TouchedFurniture()
+
+flow VisitPCall():
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    run AI_NPC_Common::ContinueSpeak(EntryName='Home_In', FlowName='NNPC_Quest_VisitP_Home')
+
+flow VisitPGoHome():
+    run AI_NPC_Common::ContinueSpeak(EntryName='End', FlowName='NNPC_Quest_VisitP_End')
+
+flow VisitPGreet():
+    run AI_NPC_Common::ContinueSpeak(EntryName='Home_In', FlowName='NNPC_Quest_VisitP_Home')
+

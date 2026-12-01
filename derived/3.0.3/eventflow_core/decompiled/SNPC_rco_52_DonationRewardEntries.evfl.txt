@@ -1,0 +1,158 @@
+flow RcoDonationReward1():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuEncyclopedia') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:111')
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=4549, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:112')
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+        EventFlowSystemActor.SetItemToPocket(ItemUniqueId=4549, SetNum=5)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:011_01')
+        MainNpc.SmartPhone(ActionType=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:011_01_01')
+        run Demo_Common_PhoneCall::SendingDataWithP()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuEncyclopedia')
+        EventFlowSystemActor.UIMenuDeviceAppear(Application='cEncyclopedia', EventType='cInstall')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:011_02_01')
+        run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:011_03')
+
+flow RcoDonationReward2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:012_01')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoDoneDIYmeselfNow') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:012_03')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoDoneDIYmyself') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:012_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:012_04')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:012_05')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:012_06')
+    MainNpc.SmartPhone(ActionType=0)
+    run Demo_Common_PhoneCall::SendingDataWithP()
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='RcoDonationRewardA') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ShopUnlockAxe')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:121')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:122')
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=3068, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:123')
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+    else:
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='RcoDonationRewardA')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ShopUnlockAxe')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:012_07')
+
+flow RcoDonationReward3():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:013_01')
+    run RcoTent_GiveSeeds()
+    MainNpc.SetItemName(ID=0, ItemTarget=14, TagType=0)
+    MainNpc.NpcDelivery(Command=1, Option='Keep')
+    if EventFlowSystemActor.ShopLevel() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:013_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:013_03')
+    MainNpc.NpcDelivery(Command=2, Option='Default')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoGotDonationRewardFlower')
+
+flow RcoDonationReward4():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGotDonationRewardFlower') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:014_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:014_02')
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=3083, UnlockType='') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:141')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:142')
+                run RcoTent_GiveSeeds_Again()
+                MainNpc.SetItemName(ID=0, ItemTarget=14, TagType=0)
+                MainNpc.NpcDelivery(Command=1, Option='Keep')
+                if EventFlowSystemActor.ShopLevel() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:143')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:143_01')
+                MainNpc.NpcDelivery(Command=2, Option='Default')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:014_03')
+        run Demo_Common_PhoneCall::SendingDataOneWay()
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3083, UnlockType='None')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:014_04')
+        MainNpc.SmartPhone(ActionType=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:014_05')
+
+flow RcoDonationReward5():
+    run Demo_Common_PhoneCall::CallIn()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:015_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:015_03')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:015_04')
+    run Demo_Common_PhoneCall::FinishCall()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:015_05')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:015_06')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:015_07')
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2755, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=1, Option='Keep')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Prologue4OwlGetTent')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:015_08')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:015_09')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:015_10')
+    MainNpc.NpcDelivery(Command=2, Option='Default')
+
+flow RcoTent_GiveSeeds():
+    switch EventFlowSystemActor.VillageFlower(VillageFlowerType='cVillageCreate'):
+        case 0:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=3769, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=3769, RemakePatternIndex=0)
+        case 1:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2984, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2984, RemakePatternIndex=0)
+        case 2:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2626, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2626, RemakePatternIndex=0)
+        case 3:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=3745, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=3745, RemakePatternIndex=0)
+        case 4:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2936, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2936, RemakePatternIndex=0)
+        case 5:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=3724, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=3724, RemakePatternIndex=0)
+        case 6:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2884, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2884, RemakePatternIndex=0)
+        case 7:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2912, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2912, RemakePatternIndex=0)
+
+flow RcoTent_GiveSeeds_Again():
+    switch EventFlowSystemActor.VillageFlower(VillageFlowerType='cBirthday'):
+        case 0:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=3755, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=3755, RemakePatternIndex=0)
+        case 1:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2980, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2980, RemakePatternIndex=0)
+        case 2:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2629, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2629, RemakePatternIndex=0)
+        case 3:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=3731, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=3731, RemakePatternIndex=0)
+        case 4:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2932, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2932, RemakePatternIndex=0)
+        case 5:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=3710, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=3710, RemakePatternIndex=0)
+        case 6:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2880, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2880, RemakePatternIndex=0)
+        case 7:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2908, SetNum=5)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2908, RemakePatternIndex=0)
+

@@ -1,0 +1,73 @@
+flow FunitureN_Chk():
+    if (MainNpc.IsNnpcTent() != 0) and (EventFlowSystemActor.NowRoomFtrNum(Count=1) == 0):
+        MainNpc.SelectFreeCFurnitureFurniture(SelectType=0)
+        MainNpc.SetItemName(ID=0, ItemTarget=13, TagType=0)
+        if MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeCFurniture') == 0:
+            MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeCFurniture')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            run RoomN_Chk()
+    else:
+        run RoomN_Chk()
+
+flow FunitureP_Chk():
+    if EventFlowSystemActor.ExistAnyItemInNowRoom() == 0:
+        MainNpc.SelectFreeCFurnitureFurniture(SelectType=1)
+        MainNpc.SetItemName(ID=0, ItemTarget=13, TagType=0)
+        if MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeCFurniture') == 0:
+            MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeCFurniture')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            run RoomP()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomG:101')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Furniture_Chk():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingNpcHouse') == 0:
+        run FunitureN_Chk()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerHouse') == 0:
+        run FunitureP_Chk()
+
+flow RoomN_Chk():
+    if EventFlowSystemActor.SystemCountPlayerNum(Border=2) == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomH:011')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomH:010')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomH:009')
+    else:
+        if MainNpc.NpcIsExistOtherNpc() == 0:
+entrypoint Event4:
+            MainNpc.SetNpcName(ID=1, NpcNameType=16)
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomH:006')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomH:007')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomH:008')
+        else:
+            MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomH', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow RoomN_withG():
+    run Event4()
+
+flow RoomP():
+    MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomG', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:TalkReSelectLast', SetNum=4)
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Room_Chk():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingNpcHouse') == 0:
+        run RoomN_Chk()
+        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:TalkReSelectLast', SetNum=4)
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerHouse') == 0:
+        run RoomP()
+    else:
+        run NNPC_FreeA::HouseQuestions_Chk()
+

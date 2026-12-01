@@ -1,0 +1,102 @@
+flow NewYearEveHurry():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:007_02')
+
+flow Rco_EndMess():
+    if EventFlowSystemActor.SubflowResultChoice4(SetIndex=4) in (1, 2, 3):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:901')
+
+flow Root():
+    run Demo_PublicAnnouncement_20_CmnGreetChk::Root()
+    run Demo_PublicAnnouncement_25_CmnNewsGreet::Root()
+    run Demo_PublicAnnouncement_26_CmnNewsBday::Root()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=23) == 0:
+        run Demo_PublicAnnouncement_27_CmnNews_PreEvent::Root()
+    if EventFlowSystemActor.SubflowResultChoice4(SetIndex=4) == 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=13):
+                case 0:
+                    run Demo_PublicAnnouncement_40_CmnNoNews::Root()
+                case 1:
+                    run Demo_PublicAnnouncement_40_CmnNoNews::Root()
+                    run Demo_PublicAnnouncement_03_Rco_Once::TownNews_Rco_HouseBuild()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:210_01')
+                    run Demo_PublicAnnouncement_03_Rco_Once::TownNews_Rco_RemakeWorkshop()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:161_02')
+                    run Demo_PublicAnnouncement_03_Rco_Once::TownNews_Rco_OfficeRenual()
+                case 4:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_00_01')
+                    run Demo_PublicAnnouncement_03_Rco_Once::TownNews_Rco_OfficeOpen()
+                case 5:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:003_03')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLiveReserved') != 0:
+            run Demo_PublicAnnouncement_40_CmnNoNews::Root()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkFirstLiveJoined') == 0:
+            run Demo_PublicAnnouncement_40_CmnNoNews::Root()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:301_02')
+            run Demo_PublicAnnouncement_13_Sza_Once::TownNews_KK1stLive()
+    else:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:021')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:021')
+        else:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:022')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:022')
+        run Demo_PublicAnnouncement_31_CmnNewsRegulation::Root()
+        run Demo_PublicAnnouncement_13_Sza_Once::TownNews_StartKppTour()
+        run Demo_PublicAnnouncement_35_CmnNewsVisit::VisitDan()
+        run Demo_PublicAnnouncement_32_CmnNewsMoveIn::Root()
+        run Demo_PublicAnnouncement_33_CmnNewsFacilities::Root()
+        run Demo_PublicAnnouncement_34_CmnNewsMoveOut::Root()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=13):
+                case 0:
+                    if EventFlowSystemActor.SubflowResultChoice4(SetIndex=16) == 0:
+                        run Rco_EndMess()
+                    else:
+                        run Demo_PublicAnnouncement_35_CmnNewsEventNotice::Root()
+                        run Rco_EndMess()
+                case 1:
+                    run Demo_PublicAnnouncement_03_Rco_Once::TownNews_Rco_HouseBuild()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:210')
+                    run Demo_PublicAnnouncement_03_Rco_Once::TownNews_Rco_RemakeWorkshop()
+                    run Rco_EndMess()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:161_01')
+                    run Demo_PublicAnnouncement_03_Rco_Once::TownNews_Rco_OfficeRenual()
+                    run Rco_EndMess()
+                case 4:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:161_01')
+                    run Demo_PublicAnnouncement_03_Rco_Once::TownNews_Rco_OfficeOpen()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLiveReserved') != 0:
+            run Skip_TkkFirstLive()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkFirstLiveJoined') == 0:
+            run Skip_TkkFirstLive()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:301_01')
+            run Demo_PublicAnnouncement_13_Sza_Once::TownNews_KK1stLive()
+
+flow Skip_TkkFirstLive():
+    if EventFlowSystemActor.SubflowResultChoice8(SetIndex=21) not in (0, 1, 2, 3, 4, 5, 6):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:902')
+    elif EventFlowSystemActor.EnvSameDate(CheckDateType='cEndOfTheYear', TimeType='cGrowUpTime') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:007_05')
+        if EventFlowSystemActor.EnvHourCompare(Hour=2, IsMidNight=true, IsOverGrowUpTime=false, Minute=-1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:007_03')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:007_04')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:902')
+    elif EventFlowSystemActor.SubflowResultChoice9(SetIndex=16) == 0:
+        if EventFlowSystemActor.SubflowResultChoice4(SetIndex=4) in (1, 2, 3):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:901')
+    else:
+        run Demo_PublicAnnouncement_35_CmnNewsEventNotice::Root()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:901')
+

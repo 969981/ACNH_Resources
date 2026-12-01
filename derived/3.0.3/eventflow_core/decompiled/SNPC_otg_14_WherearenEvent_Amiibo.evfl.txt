@@ -1,0 +1,42 @@
+flow AmiiboDeviceCamera():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='AmiiboDevice', CameraTargetKey='CameraTag:AmiiboDevice', UseNearCulling=false)
+
+flow AmiiboDeviceCamera_Direct():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='AmiiboDevice_Direct', CameraTargetKey='CameraTag:AmiiboDevice', UseNearCulling=false)
+
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:281')
+    EventFlowSystemActor.SetLookAtTargetObject(LookAtTargetObject='cWherearenAmiiboDevice')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+    run AmiiboDeviceCamera()
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:281_01')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=13)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:283')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:284')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+entrypoint Event12:
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:285')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:286')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqAvailableAmiiboDone')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_Amiibo')
+
+flow Root_AmiiboDevice():
+    run AmiiboDeviceCamera_Direct()
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:282')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:283')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:284')
+    run Event12()
+

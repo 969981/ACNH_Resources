@@ -1,0 +1,56 @@
+flow Check_Goods():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.SetNpcSpeakFlow(EntryName='Root', FlowName='SNPC_rcm_00_Groceries')
+
+flow Check_rct():
+    if MainNpc.NpcBlackBoard(Border=0, Key='CheckItemIndex') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=9)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.SetNpcSpeakFlow(EntryName='Check', FlowName='SNPC_rcm')
+
+flow Init():
+    MainNpc.SetSightRange(Angle=0, Distance=64)
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckItemIndex', Value=-1)
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    if EventFlowSystemActor.ShopLevel() in (1, 2):
+        MainNpc.NpcRegistAIBlackBoard(Key='GoodsRail', Value=2)
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cEnterRct')
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cLeaveRct')
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cItemCheck')
+        if EventFlowSystemActor.NetIsConnected() == 0:
+            MainNpc.NpcAISetting(Flag=true, SettingType=8)
+            MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=false)
+            switch EventFlowSystemActor.ShopLevel():
+                case 1:
+                    MainNpc.NpcAISetPosByRail(IsSetAngle=false, PointIdx=1, RailID=6, SetAngle=0.0)
+                    run Sub_grp_Event24()
+                case 2:
+                    MainNpc.NpcAISetPosByRail(IsSetAngle=true, PointIdx=1, RailID=3, SetAngle=-100.0)
+                    run Sub_grp_Event24()
+                default:
+                    return
+        else:
+            MainNpc.NpcAISetting(Flag=false, SettingType=8)
+            run Sub_grp_Event24()
+
+flow Rct_Wait():
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cRct', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rcm')
+    MainNpc.NpcAISetting(Flag=true, SettingType=3)
+    MainNpc.NpcAISetting(Flag=true, SettingType=2)
+    MainNpc.NpcAISetting(Flag=true, SettingType=19)
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=false)
+
+flow Root():
+    if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0) and (MainNpc.HghFreeQuery2(HghQueryType='cHghQueryType_HghStayMarket') == 0):
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='hgh', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rcm')
+    else:
+        run Rct_Wait()
+
+local flow Sub_grp_Event24():
+    if MainNpc.HghFreeQuery2(HghQueryType='cHghQueryType_HghStayMarket') == 0:
+        MainNpc.NpcAISetPosByRail(IsSetAngle=false, PointIdx=1, RailID=5, SetAngle=0.0)
+

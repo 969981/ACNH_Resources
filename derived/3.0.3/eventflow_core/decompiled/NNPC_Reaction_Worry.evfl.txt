@@ -1,0 +1,27 @@
+flow Root():
+    if MainNpc.NpcFeelSource() in (0, 2):
+        run NNPC_Talk_Sequence::Root()
+    else:
+        run SharingCheck()
+
+flow SharingCheck():
+    if MainNpc.IsFeelSourcePlayer() == 0:
+        run Worry_Message()
+    else:
+        MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Shocked')
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:AcquaintanceshipFlagOff')
+
+flow Worry_Message():
+    MainNpc.NpcSetReactionType(ReactionType='cWorry')
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Worry:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Worry:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Worry:003')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:AcquaintanceshipFlagOff')
+    EventFlowSystemActor.ExitFlowchart()
+

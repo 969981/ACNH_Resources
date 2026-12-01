@@ -1,0 +1,19 @@
+flow CheckRob():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') != 0:
+        MainNpc.NpcSetAIBlackBoard(Key='CheckRobResult', Value=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoFinishMakingAxe') == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='CheckRobResult', Value=0)
+    else:
+        MainNpc.NpcSetAIBlackBoard(Key='CheckRobResult', Value=1)
+
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckRobResult', Value=0)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') == 0:
+        MainNpc.NpcAISetCheckRobFunc(AIEntryPointName='CheckRob', CheckRobType='cTanukichiTent', IsUnregist=false, RobContinue=false, TalkEntryPointName='Root_Tutorial', TalkEventFlowName='Ftr_Working')
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+
+flow Root():
+    MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=true, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rco')
+

@@ -1,0 +1,80 @@
+flow CloseUI():
+    fork:
+        branch:
+            EventFlowSystemActor.UISonkatsuPointDisappear()
+        branch:
+            EventFlowSystemActor@UI.UIShopBuyDisappear()
+
+flow DocCmnCancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:008')
+
+flow ExchangeCancel():
+    run CloseUI()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:013')
+
+flow FaintEntry():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:021')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:DodTalkSceneFlag')
+
+flow Root():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMachineExplainAboutPlaneTicket')
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol01') == 0:
+        run SNPC_doc_54_MayDayTour::Root()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:DodTalkSceneFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:002')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:003')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:004')
+                    EventFlowSystemActor.BGMPropertyControl(BGMProperty=76)
+                    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Airplane_Takeoff_Short', FadeHandleId=-1)
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:DocReturnFromIsland')
+                    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cDALWithLoadWait', FadeOutSpeed=1.0, TargetStage='cFromOutlierToHomeland')
+                else:
+                    run DocCmnCancel()
+            case 1:
+                if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:011')
+                    fork:
+                        branch:
+                            EventFlowSystemActor.UISonkatsuPointAppear()
+                        branch:
+                            EventFlowSystemActor@UI.UIShopBuyAppear(ItemBitType='cRodly')
+                    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+                        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=100)
+                        if EventFlowSystemActor.HasLifeSupportPoint(LifeSupportPointCheckType='Now', Point=100) == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:015')
+                            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                                EventFlowSystemActor.LifeSupportPointCountDown(Point=-100, Reverse=false)
+                                run CloseUI()
+                                MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:016')
+                                MainNpc.NpcDelivery(Command=1, Option='Default')
+                                EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+                                MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=false, UseTailorTicket=false)
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:017')
+                            else:
+                                run ExchangeCancel()
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:014')
+                            run CloseUI()
+                    else:
+                        run ExchangeCancel()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:012')
+            case 2:
+                run DocCmnCancel()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:DodTalkSceneFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:001_01')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DocMysterytourExplain1st') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:001_02')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DocMysterytourExplain1st')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_51_MysteryTour:001_03')
+
+flow Root_Init():
+    if MainNpc.NpcBlackBoard(Border=1, Key='SceneReenter') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:DodTalkSceneFlag')
+

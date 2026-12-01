@@ -1,0 +1,55 @@
+flow PrologueStep2(TalkEventFlowName: any, OffsetX: any, OffsetZ: any, WaitFrame: any, WaitAngle: any, Type: any):
+    if (MainNpc.NpcBlackBoard(Border=1, Key='HasTent') != 0) and (MainNpc.NpcBlackBoard(Border=1, Key='IsForceLife') != 0) and (MainNpc.NpcBlackBoard(Border=1, Key='IsMove') == 0):
+        MainNpc.NpcAISetting(Flag=false, SettingType=8)
+        if (MainNpc.CheckCurrentNpcAIState(StateName='cGoToDestination') == 0) and (MainNpc.NpcAIIsArriveDestination() == 0):
+            MainNpc.NpcSetAIBlackBoard(Key='IsMove', Value=0)
+            MainNpc.NpcAISetting(Flag=true, SettingType=8)
+            MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=WaitAngle, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+        else:
+            MainNpc.NpcChangeGoToDestinationState(ArgInt0=1, ArgInt1=OffsetX, ArgInt2=OffsetZ, IsChangePreState=true, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+    else:
+        MainNpc.NpcAISetting(Flag=true, SettingType=8)
+        MainNpc.NpcAISetting(Flag=false, SettingType=6)
+        if MainNpc.NpcBlackBoard(Border=0, Key='BuildingSiteIndex') == 0:
+            MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=180.0, ArgInt0=1, ArgStr1='Thinking', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+        else:
+            if MainNpc.NpcBlackBoard(Border=1, Key='IsForceLife') == 0:
+                MainNpc.SetNpcTalkFlowName(EntryPointName='', EventFlowName=TalkEventFlowName)
+                if EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=0, Value=Type) == 0:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:PrologueStartedCampfire') == 0:
+                        MainNpc.NpcChangeAIStateCstm(CstmType=1, ExtendParam='State:cWait', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+                    elif MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0:
+                        MainNpc.NpcChangeTurnDefaultState(ArgFlag0=false, ArgFloat0=180.0, ArgInt0=1, ArgStr1='', IsChangePreState=false, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+                    else:
+                        MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=0, ArgStr0='NpcSpArrange', IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+                elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:PrologueStartedCampfire') != 0:
+                    MainNpc.NpcAISetting(Flag=false, SettingType=8)
+                    MainNpc.NpcChangeAIStateCstm(CstmType=0, ExtendParam='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+                elif MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0:
+                    MainNpc.NpcChangeTurnDefaultState(ArgFlag0=false, ArgFloat0=-45.0, ArgInt0=1, ArgStr1='', IsChangePreState=false, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+                else:
+                    MainNpc.NpcChangeAIStateCstm(CstmType=3, ExtendParam='Angle:315', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+            else:
+                MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=WaitAngle, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+
+flow Root_Common(TalkEventFlowName: any, OffsetX: any, OffsetZ: any, WaitFrame: any, WaitAngle: any, Type: any):
+    if MainNpc.NpcBlackBoard(Border=1, Key='PrologueStep') != 0:
+        MainNpc.NpcAddBlackBoard(AddValue=1, Key='PrologueStep')
+        MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=0, ArgStr0='', IsChangePreState=true, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+    elif MainNpc.NpcBlackBoard(Border=2, Key='PrologueStep') == 0:
+        run PrologueStep2(TalkEventFlowName=TalkEventFlowName, OffsetX=OffsetX, OffsetZ=OffsetZ, WaitFrame=WaitFrame, WaitAngle=WaitAngle, Type=Type)
+    else:
+        MainNpc.NpcAISetting(Flag=false, SettingType=6)
+        if MainNpc.NpcBlackBoard(Border=1, Key='IsMove') != 0:
+            MainNpc.NpcSetAIBlackBoard(Key='IsMove', Value=1)
+            MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=WaitFrame, ArgStr0='', IsChangePreState=true, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueDone1stTalkAtPlaza') == 0:
+            MainNpc.NpcAddBlackBoard(AddValue=1, Key='PrologueStep')
+            run PrologueStep2(TalkEventFlowName=TalkEventFlowName, OffsetX=OffsetX, OffsetZ=OffsetZ, WaitFrame=WaitFrame, WaitAngle=WaitAngle, Type=Type)
+        elif MainNpc.NpcAIIsArriveDestination() == 0:
+            MainNpc.NpcAddBlackBoard(AddValue=1, Key='ArrivePlaza')
+            MainNpc.NpcAISetting(Flag=true, SettingType=8)
+            MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=180.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+        else:
+            MainNpc.NpcChangeGoToDestinationState(ArgInt0=1, ArgInt1=OffsetX, ArgInt2=OffsetZ, IsChangePreState=true, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName=TalkEventFlowName)
+

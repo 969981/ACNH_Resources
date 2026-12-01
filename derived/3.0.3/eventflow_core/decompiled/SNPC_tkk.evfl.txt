@@ -1,0 +1,312 @@
+flow Root():
+    run Tkk_JudgeNew()
+    if MainNpc.TkkFreeQuery2(TkkQueryType='cTkkQueryType_PlayReady') != 0:
+        run Tkk_BdayMsg()
+        if (MainNpc.TkkFreeQuery2(TkkQueryType='cTkkQueryType_BirthdayLive') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkFirstLiveToday') != 0):
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                run Tkk_BirthdayLive()
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:TkkVisitorLive') == 0:
+                    run Sub_grp_Event2()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:052')
+        else:
+            run Sub_grp_Event2()
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        if MainNpc.TkkFreeQuery2(TkkQueryType='cTkkQueryType_RequestPlayer') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:003')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:004')
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:002')
+    elif MainNpc.TkkFreeQuery2(TkkQueryType='cTkkQueryType_RequestPlayer') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:005')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:006')
+
+local flow Sub_Event62():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:007')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Tkk_Request()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:010')
+
+local flow Sub_grp_Event0():
+    if EventFlowSystemActor.ExistPlayerAcceptingBirthDayMessage() == 0:
+        EventFlowSystemActor.SetBirthDayTag()
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkTalkToday') != 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TkkTalkToday')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:TkkVisitorTalk') != 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:TkkVisitorTalk')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:060')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:061')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:062')
+            EventFlowSystemActor.UIMsgCardEditTextHandling(TempFormType='cBirthday')
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                EventFlowSystemActor.EntryBirthDayMessage()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:065')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:063')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:063')
+        if MainNpc.TkkFreeQuery2(TkkQueryType='cTkkQueryType_BirthdayLive') == 0:
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkFirstLiveToday') == 0:
+                    run Sub_grp_Event123()
+            else:
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            run Sub_grp_Event123()
+
+local flow Sub_grp_Event123():
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) != 0:
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkLiveToday') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:067')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:066')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:TkkVisitorLive') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:067')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:066')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Tkk_Request()
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            run Tkk_Refuse()
+            EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event145():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:080')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:081')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:082')
+
+local flow Sub_grp_Event173():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TotakekeTalkBeforeFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:084')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TotakekeTalkBeforeFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:083')
+
+local flow Sub_grp_Event2():
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:001')
+    elif EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) != 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TotakekeTalkBeforeFlag')
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:TotakekeLiveCount', Border=1, FlagCheckType=3) != 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TkkFirstLiveToday')
+                run Tkk_FirstLive()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkLiveToday') == 0:
+                run Tkk_LiveAgainToday()
+            else:
+                run Tkk_FirstLiveToday()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:TkkVisitorLive') == 0:
+            run Tkk_LiveAgainToday()
+        else:
+            run Tkk_FirstLiveToday()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkTalkToday') == 0:
+            run Sub_grp_Event145()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TkkTalkToday')
+            run Sub_grp_Event173()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:TkkVisitorTalk') == 0:
+            run Sub_grp_Event145()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:TkkVisitorTalk')
+            run Sub_grp_Event173()
+
+local flow Sub_grp_Event68():
+    if EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=50) == 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:TotakekeLiveCount', Border=2, FlagCheckType=3) != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:013')
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:TotakekeLiveCount', Border=10, FlagCheckType=3) == 0:
+                switch EventFlowSystemActor.RandomChoice5(ChoiceNumber=5):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:017')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:018')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:019')
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:020')
+                    case 4:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:021')
+            else:
+                switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:014')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:015')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:016')
+        else:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:TotakekeLiveCount', Border=4, FlagCheckType=3) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:023')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:022')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Tkk_Request()
+        else:
+            run Tkk_Refuse()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:011')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Tkk_Request()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:012')
+
+local flow Sub_grp_Event99():
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:009')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:008')
+        run Tkk_Request_Share()
+    MainNpc.TkkRequestSongSet(SelectFeelType='cTkkSelectFeelType_Birthday', SelectSongMethod='cTkkSelectSongMethod_Feeling')
+    MainNpc.TkkFreeAction(TkkActionType='cTkkActionType_ToReady')
+
+flow Tkk_BdayMsg():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:TotakekeLiveCount', Border=1, FlagCheckType=3) == 0:
+        if not ((MainNpc.TkkFreeQuery2(TkkQueryType='cTkkQueryType_BirthdayLive') == 0) and (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkLiveToday') != 0)):
+            run Sub_grp_Event0()
+    else:
+        if EventFlowSystemActor.IsMyVillage() == 1:
+            run Sub_grp_Event0()
+
+flow Tkk_BirthdayLive():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkLiveToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:053')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_grp_Event99()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:054')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:050')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_grp_Event99()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:051')
+
+flow Tkk_FirstLive():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:042')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        if EventFlowSystemActor.NetIsConnected() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:009')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:008')
+            run Tkk_Request_Share()
+        MainNpc.TkkRequestSongSet(SelectFeelType='cTkkSelectFeelType_First', SelectSongMethod='cTkkSelectSongMethod_Feeling')
+        MainNpc.TkkFreeAction(TkkActionType='cTkkActionType_ToReady')
+    else:
+        run Tkk_Refuse()
+
+flow Tkk_FirstLiveToday():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TkkTalkToday') == 0:
+            run Sub_Event62()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TkkTalkToday')
+            run Sub_grp_Event68()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:TkkVisitorTalk') == 0:
+            run Sub_Event62()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:TkkVisitorTalk')
+            run Sub_grp_Event68()
+
+flow Tkk_JudgeNew():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TotakekeTalkBeforeFlag') != 0) or (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:TotakekeLiveCount', Border=2, FlagCheckType=3) == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TotakekeLive2_0Flag')
+
+flow Tkk_LiveAgainToday():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:025')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event27:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:026')
+        run Tkk_SelectMusic()
+    else:
+        run Tkk_Refuse()
+
+flow Tkk_Refuse():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:010')
+
+flow Tkk_Request():
+    run Event27()
+
+flow Tkk_Request_Share():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:005')
+
+flow Tkk_SelectMusic():
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            if EventFlowSystemActor.NetIsConnected() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:037')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:036')
+                run Tkk_Request_Share()
+            MainNpc.TkkRequestSongSet(SelectFeelType='cTkkSelectFeelType_None', SelectSongMethod='cTkkSelectSongMethod_Random')
+            MainNpc.TkkFreeAction(TkkActionType='cTkkActionType_ToReady')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:032')
+            switch EventFlowSystemActor.GeneralTalkChoice5():
+                case 0:
+                    MainNpc.TkkRequestSongSet(SelectFeelType='cTkkSelectFeelType_SoGood', SelectSongMethod='cTkkSelectSongMethod_Feeling')
+                case 1:
+                    MainNpc.TkkRequestSongSet(SelectFeelType='cTkkSelectFeelType_SoBad', SelectSongMethod='cTkkSelectSongMethod_Feeling')
+                case 2:
+                    MainNpc.TkkRequestSongSet(SelectFeelType='cTkkSelectFeelType_Clement', SelectSongMethod='cTkkSelectSongMethod_Feeling')
+                case 3:
+                    MainNpc.TkkRequestSongSet(SelectFeelType='cTkkSelectFeelType_Blue', SelectSongMethod='cTkkSelectSongMethod_Feeling')
+                case 4:
+                    MainNpc.TkkRequestSongSet(SelectFeelType='cTkkSelectFeelType_Unsure', SelectSongMethod='cTkkSelectSongMethod_Feeling')
+            if EventFlowSystemActor.NetIsConnected() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:034')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:033')
+                run Tkk_Request_Share()
+            MainNpc.TkkFreeAction(TkkActionType='cTkkActionType_ToReady')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:027')
+            EventFlowSystemActor.UISoftwareKeyboardHandling(FormType='cTotakekeRequest', IsClearString=true)
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                MainNpc.TkkRequestSongSet(SelectFeelType='cTkkSelectFeelType_None', SelectSongMethod='cTkkSelectSongMethod_SongName')
+                if EventFlowSystemActor.MultiFromItemSelectInclude(ItemFromType1='TkkBirthday', ItemFromType2='', ItemFromType3='', ItemFromType4='', ItemFromType5='', ItemFromType6='', ItemFromType7='', ItemFromType8='', JudgeTarget='cPresetItem') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:029')
+                    run Tkk_SelectMusic()
+                else:
+                    if EventFlowSystemActor.MultiFromItemSelectInclude(ItemFromType1='TkkHidden', ItemFromType2='', ItemFromType3='', ItemFromType4='', ItemFromType5='', ItemFromType6='', ItemFromType7='', ItemFromType8='', JudgeTarget='cPresetItem') == 0:
+                        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cTkkLiveRequest', Value=0)
+                        if EventFlowSystemActor.NetIsConnected() == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:031')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:030')
+                            run Tkk_Request_Share()
+                    else:
+                        if EventFlowSystemActor.NetIsConnected() == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:009')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:008')
+                            run Tkk_Request_Share()
+                    MainNpc.TkkFreeAction(TkkActionType='cTkkActionType_ToReady')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk:028')
+                run Tkk_SelectMusic()
+        case 3:
+            run Tkk_Refuse()
+

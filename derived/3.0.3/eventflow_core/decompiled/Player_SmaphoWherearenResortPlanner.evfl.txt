@@ -1,0 +1,26 @@
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:416')
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        if EventFlowSystemActor.NetHasVisitor() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:414')
+        elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:413')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:415')
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:417')
+    elif (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cKappeiIsland') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMysteryTourIsland') != 0):
+        switch EventFlowSystemActor.UICheckSceneChangable(UIType=2):
+            case 0:
+                run System_WherearenResortPlanner::Setting_PlannerApp()
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearenPlannerGo', FadeInSpeed=1.0, FadeOutKindString='cWherearenPlannerGo', FadeOutSpeed=1.0, TargetStage='cWherearenPlannerApp')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:415')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:417')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:345')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:346')
+

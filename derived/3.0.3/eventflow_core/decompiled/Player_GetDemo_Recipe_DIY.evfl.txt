@@ -1,0 +1,58 @@
+flow ChumDIY_Chk():
+    if (EventFlowSystemActor.NetIsDreaming() == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4549, UnlockType='') == 1) and (Player.PlayerGetDemoCheckItem(CheckItem='cGatheringShellfish') == 0):
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Demo_GetDiyRecipe_Fishfeed', EventFileName='Player_GetDemo_Recipe_DIY', IsResistNpcCast=true, MutterStartTiming='cNextDemoEnd_Simple')
+
+flow Demo_GetDiyRecipe_Fishfeed():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:508')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4549, UnlockType='')
+
+flow GetDemo_Normal():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:520')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5607, UnlockType='')
+
+flow GetDiyRecipe_TrashBag():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:514')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=1823, UnlockType='')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5229, UnlockType='')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5236, UnlockType='')
+
+flow GetDiyRecipe_Trash_Boot():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:513')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=12326, UnlockType='')
+
+flow GetDiyRecipe_Trash_Can1():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:506')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=132, UnlockType='')
+
+flow GetDiyRecipe_Trash_Can2():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:506')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=7045, UnlockType='')
+
+flow GetDiyRecipe_Trash_Tire1():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:505')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=2329, UnlockType='')
+
+flow GetDiyRecipe_Trash_Tire2():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:505')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=1189, UnlockType='')
+
+flow GetRecipe_GoldenAxe():
+    Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Thinking')
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:512')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=9617, UnlockType='None')
+
+flow GetRecipe_PitFallSeed():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:511')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=2578, UnlockType='None')
+
+flow PitFallDIY_Chk():
+    if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_ScoopFullItem') == 0:
+        run Player_GetDemo::GetRecipe_PitFallSeed_FullItem()
+    else:
+        run PitFallDIY_Chk_AfterReplace()
+
+flow PitFallDIY_Chk_AfterReplace():
+    if (EventFlowSystemActor.NetIsDreaming() == 1) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIslandAll') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=2578, UnlockType='None') == 1):
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='GetRecipe_PitFallSeed', EventFileName='Player_GetDemo_Recipe_DIY', IsResistNpcCast=true, MutterStartTiming='cNextDemoEnd_SimpleWithGetCamera')
+

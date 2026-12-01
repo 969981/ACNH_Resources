@@ -1,0 +1,436 @@
+flow Chat_Inside():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:150')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:151')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:152')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:153')
+
+flow GetItem():
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.MessageSuspend()
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:004_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:004_02')
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenGiveCandyCount', Border=1, FlagCheckType=3) == 0:
+        run Npc_TerrifyReaction()
+
+flow Halloween_Inside():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HaloweenGetCandyThisSceneFalg') == 0:
+        run Chat_Inside()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HaloweenTalkThisSceneFalg') != 0:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HaloweenTalkThisSceneFalg')
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HalloweenGetCandyFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:101')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:100')
+        if MainNpc.CheckGetCandyMinute(PassedTime=5) == 0:
+            if (EventFlowSystemActor.IsPlayerDisguise() != 0) and (EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAny', ItemUniqueID1=4395, ItemUniqueID2=8283, ItemUniqueID3=14269, ItemUniqueID4=519, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=false, ReferenceLook=true) != 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:102')
+                if (EventFlowSystemActor.HasKindItem(CheckItemKindType='', ItemFilterType='', ItemKindType='Candy') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcHalloweenCandyHelpFlag') == 1):
+                    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13197, RemakePatternIndex=0, SetNum=3)
+                    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+                    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:108')
+                        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+                        MainNpc.NpcDelivery(Command=1, Option='Default')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:109')
+                        run Sub_Event118()
+            else:
+                run Sub_grp_Event42()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:103')
+    elif MainNpc.CheckGetCandyMinute(PassedTime=5) == 0:
+        if (EventFlowSystemActor.IsPlayerDisguise() != 0) and (EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAny', ItemUniqueID1=4395, ItemUniqueID2=8283, ItemUniqueID3=14269, ItemUniqueID4=519, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=false, ReferenceLook=true) != 0):
+            run Chat_Inside()
+        else:
+            run Sub_grp_Event42()
+    else:
+        run Chat_Inside()
+
+flow Halloween_Outside():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HaloweenTalkThisSceneFalg') == 0:
+entrypoint Event2:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:050')
+                return
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:051')
+                return
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:052')
+                return
+            case 3:
+                if EventFlowSystemActor.EnvHourCompare(Hour=19, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) == 0:
+                    run Event2()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:053')
+                    return
+    else:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HaloweenTalkThisSceneFalg')
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTalkLastNotGetFlag') != 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcTalkLastNotGetFlag')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:000')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_NpcTalkHalloweenFlag') != 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_NpcTalkHalloweenFlag')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:000')
+        if EventFlowSystemActor.HasKindItem(CheckItemKindType='', ItemFilterType='', ItemKindType='Candy') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:001')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemKind', IsSingleSelect=false, ItemFilterType='', ItemKindType='Candy', ItemUniqueID=65534, Mode='')
+                if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13197, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+                    else:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                    MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+                    EventFlowSystemActor.MessageSuspend()
+                    MainNpc.NpcDelivery(Command=0, Option='Keep')
+                    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+                    MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:HalloweenGiveCandyCount', AddNum=1)
+                    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:002_01')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:002_02')
+                    MainNpc.NpcDelivery(Command=3, Option='Default')
+                    run SetItem()
+                    run ItemMsg()
+                    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                        run GetItem()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:006')
+                        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HalloweenLastNotGetFlag')
+                else:
+                    run Sub_grp_Event10()
+            else:
+                run Sub_grp_Event10()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:001_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcHalloweenCandyHelpFlag') == 0:
+                run Sub_grp_Event27()
+            else:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13197, RemakePatternIndex=0, SetNum=3)
+                MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+                if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:018')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcHalloweenCandyHelpFlag')
+                    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+                    MainNpc.NpcDelivery(Command=1, Option='Default')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:019')
+                else:
+                    run Sub_grp_Event27()
+        return
+
+flow ItemMsg():
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+    if (MainNpc.EventRewardItem(ItemUniqueID=13223) == 0) or (MainNpc.EventRewardItem(ItemUniqueID=13222) == 0) or (MainNpc.EventRewardItem(ItemUniqueID=7545) == 0) or (MainNpc.EventRewardItem(ItemUniqueID=13224) == 0) or (MainNpc.EventRewardItem(ItemUniqueID=13225) == 0) or (MainNpc.EventRewardItem(ItemUniqueID=12951) == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:003_01')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:NpcGiveCandyCount', AddNum=1)
+    elif MainNpc.EventRewardItem(ItemUniqueID=13196) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:003_02')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:NpcGiveCandyCount', SetNum=0)
+    elif MainNpc.EventRewardItem(ItemUniqueID=5794) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:003_03')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:NpcGiveCandyCount', AddNum=1)
+    else:
+        if MainNpc.EventRewardItem(ItemUniqueID=4525) == 0:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=10)
+        else:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=5)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:003_04')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:NpcGiveCandyCount', AddNum=1)
+
+flow ItemTest():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    run SetItem()
+    run ItemMsg()
+
+flow Later_SetItem():
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenLastNotGetItem', Border=9, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=7545, RemakePatternIndex=0, SetNum=1)
+    elif MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenLastNotGetItem', Border=10, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13224, RemakePatternIndex=0, SetNum=1)
+    elif MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenLastNotGetItem', Border=11, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13225, RemakePatternIndex=0, SetNum=1)
+    elif MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenLastNotGetItem', Border=12, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12951, RemakePatternIndex=0, SetNum=1)
+    else:
+        switch MainNpc.FlagNpcIntValue9(AccessKey='cNpcMemory:HalloweenLastNotGetItem', ChoiceNumber=9):
+            case 0:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13196, RemakePatternIndex=0, SetNum=1)
+            case 1:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13223, RemakePatternIndex=0, SetNum=1)
+            case 2:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13222, RemakePatternIndex=0, SetNum=1)
+            case 3:
+                EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13223)
+            case 4:
+                EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13222)
+            case 5:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4525, RemakePatternIndex=0, SetNum=10)
+            case 6:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4527, RemakePatternIndex=0, SetNum=5)
+            case 7:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4526, RemakePatternIndex=0, SetNum=5)
+            case 8:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4528, RemakePatternIndex=0, SetNum=5)
+
+flow Npc_TerrifyReaction():
+    if Player.PlayerHaveNewReaction(Reaction='cPrank') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:016')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableEmoticonUI') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnableEmoticonUI')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnabledEmoticonIrregular')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:017')
+        MainNpc.GetAddEmoticon(Reaction='AddPrank')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_Emoticon', EventFileName='Player_GetDemo_Emoticons', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+
+flow Root():
+    if EventFlowSystemActor.EventCheck(EventLabelString='Halloween') == 1:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HalloweenLastNotGetFlag') == 0:
+            run Later_SetItem()
+            MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+            if (MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenLastNotGetItem', Border=3, FlagCheckType=0) != 0) and (MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenLastNotGetItem', Border=4, FlagCheckType=0) != 0):
+                if (MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenLastNotGetItem', Border=5, FlagCheckType=3) == 0) and (MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenLastNotGetItem', Border=8, FlagCheckType=5) == 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:007_pl')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:007')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:007_01')
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                run GetItem()
+                MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:HalloweenLastNotGetFlag')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:005')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+                run Halloween_Outside()
+            else:
+                run Halloween_Inside()
+            EventFlowSystemActor.ExitFlowchart()
+
+flow SetItem():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12951, RemakePatternIndex=0, SetNum=1)
+        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=12)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:NpcGiveCandyCount', Border=4, FlagCheckType=3) == 0:
+        run Sub_Event131()
+    else:
+        switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cPlayer:NpcGiveCandyCount', ChoiceNumber=4):
+            case 0:
+                run SetItem_NotRollipop()
+            case 1:
+                if EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+                    run Sub_Event131()
+                else:
+                    run SetItem_NotRollipop()
+            case 2:
+                if EventFlowSystemActor.PercentChoice(Percent=40) == 0:
+                    run Sub_Event131()
+                else:
+                    run SetItem_NotRollipop()
+            case 3:
+                if EventFlowSystemActor.PercentChoice(Percent=60) == 0:
+                    run Sub_Event131()
+                else:
+                    run SetItem_NotRollipop()
+
+flow SetItem_NotRollipop():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenGarland') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenTableSetting') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenRag') != 0:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=7545, RemakePatternIndex=0, SetNum=1)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenRag')
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=9)
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenWallPaper') == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenFloor') == 0:
+                    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenGarlandRecipe') != 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=13222, UnlockType='None') != 0):
+                        EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13222)
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenGarlandRecipe')
+                        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=4)
+                    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenTableSettingRecipe') != 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=13223, UnlockType='None') != 0):
+                        EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13223)
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenTableSettingRecipe')
+                        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=3)
+                    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='SeasonPumpkin') == 0:
+                            if EventFlowSystemActor.PlayerHasCookingRecipe(ItemUniqueId=65534, UnlockType='SeasonPumpkin') == 0:
+                                run Sub_grp_Event207()
+                            else:
+                                EventFlowSystemActor.DecideEventRewardCookingRecipe(UnlockType='SeasonPumpkin')
+                        else:
+                            EventFlowSystemActor.DecideEventRewardDIYRecipe(UnlockType='SeasonPumpkin')
+                    else:
+                        run Sub_grp_Event207()
+                else:
+                    run Sub_Event258()
+            else:
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenFloor') != 0) and (EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0):
+                    run Sub_Event258()
+                else:
+                    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13224, RemakePatternIndex=0, SetNum=1)
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenWallPaper')
+                    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=10)
+        else:
+            run Sub_Event97()
+    else:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenTableSetting') != 0) and (EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0):
+            run Sub_Event97()
+        else:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13222, RemakePatternIndex=0, SetNum=1)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenGarland')
+            MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=2)
+
+local flow Sub_Event118():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HalloweenGetCandyFlag')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HaloweenGetCandyThisSceneFalg')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcHalloweenCandyHelpFlag')
+    MainNpc.SetGetCandyTime()
+
+local flow Sub_Event126():
+    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4525, RemakePatternIndex=0, SetNum=10)
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=5)
+
+local flow Sub_Event131():
+    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13196, RemakePatternIndex=0, SetNum=1)
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=0)
+
+local flow Sub_Event219():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:012')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcHalloweenGetMirrorFlag')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:013')
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:014')
+
+local flow Sub_Event258():
+    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13225, RemakePatternIndex=0, SetNum=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenFloor')
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=11)
+
+local flow Sub_Event97():
+    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13223, RemakePatternIndex=0, SetNum=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenTableSetting')
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=1)
+
+local flow Sub_grp_Event10():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:010')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:011')
+    fork:
+        branch:
+            Player.PlayerHalloweenTricked()
+        branch:
+            MainNpc.NpcStartAS(ASType='NpcPrank', IsContinueEmot=true, IsWaitEnd=true)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcHalloweenTrickFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcHalloweenTrickFlag')
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=8826, RemakePatternIndex=0, SetNum=1)
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+            run Sub_Event219()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:012')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:014')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcHalloweenGetMirrorFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:015')
+    else:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=8826, RemakePatternIndex=0, SetNum=1)
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+            run Sub_Event219()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:015')
+
+local flow Sub_grp_Event207():
+    switch EventFlowSystemActor.PercentChoice3(PercentA=35, PercentB=20, PercentC=45):
+        case 0:
+            if (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=13222, UnlockType='None') != 0) and (EventFlowSystemActor.PercentChoice(Percent=70) != 0):
+                EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13222)
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=4)
+            elif (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=13223, UnlockType='None') != 0) and (EventFlowSystemActor.PercentChoice(Percent=70) != 0):
+                EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13223)
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=3)
+            else:
+                switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                    case 0:
+                        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12951, RemakePatternIndex=0, SetNum=1)
+                        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=12)
+                    case 1:
+                        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13223, RemakePatternIndex=0, SetNum=1)
+                        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=1)
+                    case 2:
+                        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13222, RemakePatternIndex=0, SetNum=1)
+                        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=2)
+        case 1:
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13225, RemakePatternIndex=0, SetNum=1)
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenFloor')
+                    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=11)
+                case 1:
+                    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13224, RemakePatternIndex=0, SetNum=1)
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenWallPaper')
+                    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=10)
+                case 2:
+                    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=7545, RemakePatternIndex=0, SetNum=1)
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenRag')
+                    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=9)
+        case 2:
+            if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                    case 0:
+                        if Player.PlayerHaveGetColorSquash(ScuashColor='cGreen') == 0:
+                            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4527, RemakePatternIndex=0, SetNum=5)
+                            MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=6)
+                        else:
+                            run Sub_Event126()
+                    case 1:
+                        if Player.PlayerHaveGetColorSquash(ScuashColor='cYellow') == 0:
+                            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4526, RemakePatternIndex=0, SetNum=5)
+                            MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=7)
+                        else:
+                            run Sub_Event126()
+                    case 2:
+                        if Player.PlayerHaveGetColorSquash(ScuashColor='cWhite') == 0:
+                            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4528, RemakePatternIndex=0, SetNum=5)
+                            MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenLastNotGetItem', SetNum=8)
+                        else:
+                            run Sub_Event126()
+            else:
+                run Sub_Event126()
+
+local flow Sub_grp_Event27():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:008')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:009')
+
+local flow Sub_grp_Event42():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HalloweenGetCandyFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:105')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:104')
+    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13197, RemakePatternIndex=0, SetNum=1)
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+        MainNpc.MessageSuspend()
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:106_01')
+            run Sub_Event118()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:106_02')
+            run Sub_Event118()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:107')
+

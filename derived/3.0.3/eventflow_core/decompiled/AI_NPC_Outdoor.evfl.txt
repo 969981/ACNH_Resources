@@ -1,0 +1,630 @@
+flow ApproachBeforeChristmas():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:ChristmasApproachTalk') == 0:
+        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+            run ToActiveApproachNotice(TalkEntryName='Root', TalkFlowName='NNPC_ApproachG_Christmas')
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ApproachBuildMarket():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:MarketBuildingTalk') == 0:
+        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+            run ToActiveApproachNotice(TalkFlowName='NNPC_ApproachE', TalkEntryName='ForMarketBuilding')
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ApproachEaster():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:EasterRecipeTalk') == 0:
+        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+            run ToActiveApproachNotice(TalkEntryName='Root', TalkFlowName='NNPC_ApproachG_Easter')
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ApproachEmoticons():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableEmoticonUI') != 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnabledEmoticonIrregular') == 0) or ((MainNpc.EmoticonCanGet() == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetEmoticonTodayFlag') == 1) and ((EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:NnpcApproachNoEmoticonCount', Border=3, FlagCheckType=3) == 0) or (EventFlowSystemActor.PercentChoice(Percent=50) == 0))):
+        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+            run ToActiveApproachNotice(TalkFlowName='NNPC_ApproachA_Emoticons', TalkEntryName='Root')
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ApproachFireworks():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:FireworksItemTalk') == 0:
+        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+            run ToActiveApproachNotice(TalkEntryName='Root', TalkFlowName='NNPC_ApproachE_FireWorks')
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ApproachFortune():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:FortuneApproach') == 0:
+        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+            switch EventFlowSystemActor.FortuneBranchPost():
+                case 3:
+                    run ToActiveApproachNotice(TalkEntryName='Root', TalkFlowName='NNPC_ApproachH_FortuneFriendship')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 5:
+                    run ToActiveApproachNotice(TalkEntryName='Root', TalkFlowName='NNPC_ApproachH_FortuneItem')
+                    EventFlowSystemActor.ExitFlowchart()
+                default:
+                    return
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow ApproachIslandRep():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:IslandRepTalk') == 0) and ((EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:CountAppE_RepTalk', Border=0, FlagCheckType=0) == 0) or (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:NnpcApproachNoIslandRepCount', Border=2, FlagCheckType=3) == 0) or (EventFlowSystemActor.PercentChoice(Percent=33) == 0)):
+        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+            run ToActiveApproachNotice(TalkEntryName='Root', TalkFlowName='NNPC_ApproachE_IslandReputation')
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ApproachMileTourTicketSupport():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:MileTourTicketSupportTalk') == 0:
+        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+            run ToActiveApproachNotice(TalkFlowName='NNPC_ApproachE', TalkEntryName='ForMileTourTicketSupport')
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ApproachMoveinGift():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:AppFirstTalk') == 0:
+        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+            run ToActiveApproachNotice(TalkEntryName='Root', TalkFlowName='NNPC_ApproachF_MoveinGift')
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ApproachMoving():
+    switch MainNpc.NpcMoveOutState():
+        case 1:
+            if MainNpc.CheckNpcTool() in (0, 1, 2, 3, 4):
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cPassiveApproach', SubEntryName='', TalkEntryPointName='Moving', TalkEventFlowName='NNPC_ApproachD')
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPassiveApproach', SubEntryName='', TalkEntryPointName='Moving', TalkEventFlowName='NNPC_ApproachD')
+            run PassiveBln()
+            EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:NextMoveOutTalk') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:MoveCancelTalk') == 1):
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                EventFlowSystemActor.ExitFlowchart()
+        case 3:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:NextMoveOutTalk') == 1:
+                if MainNpc.CheckNpcTool() in (0, 1, 2, 3, 4):
+                    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cPassiveApproach', SubEntryName='', TalkEntryPointName='Moving', TalkEventFlowName='NNPC_ApproachD')
+                else:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPassiveApproach', SubEntryName='', TalkEntryPointName='Moving', TalkEventFlowName='NNPC_ApproachD')
+                run PassiveBln()
+                EventFlowSystemActor.ExitFlowchart()
+        default:
+            return
+
+flow ApproachNormal():
+    if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+        run ToActiveApproachNotice(TalkFlowName='NNPC_Approach', TalkEntryName='Root')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            if MainNpc.CheckNpcTool() in (0, 1, 2, 3, 4):
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cPassiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Approach')
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPassiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Approach')
+            run PassiveBln()
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ApproachWelcomeMigrant():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:AppWelcomeMigrantsTalk') == 0:
+        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') == 0:
+            run ToActiveApproachNotice(TalkFlowName='NNPC_ApproachE_WelcomeMigrants', TalkEntryName='Root')
+        else:
+            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Carnival():
+    switch MainNpc.DevideCarnivalEventState():
+        case 0:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cCarnivalWanderWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+            EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            MainNpc.SetNpcFeel(Feel='cHappy', Force=true, Second=-1)
+            MainNpc.NpcChangeGoToDestinationState(ArgInt0=4, ArgInt1=-1, ArgInt2=-1, IsChangePreState=true, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+            EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CarnivalEventPlazaNpcWander') == 0:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cCarnivalWanderWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.SetNpcFeel(Feel='cNormal', Force=true, Second=-1)
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cCarnivalPlazaWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                EventFlowSystemActor.ExitFlowchart()
+        case 3:
+            MainNpc.SetNpcFeel(Feel='cHappy', Force=true, Second=-1)
+            MainNpc.NpcChangeGoToDestinationState(ArgInt0=2, ArgInt1=-1, ArgInt2=-1, IsChangePreState=true, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+            EventFlowSystemActor.ExitFlowchart()
+        case 4:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cCarnivalWanderWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow CheckHarvestResetFeel():
+    if (EventFlowSystemActor.EventCheck(EventLabelString='HarvestFestival') == 2) and ((MainNpc.CheckCurrentNpcAIState(StateName='cHarvestWander') == 0) or (MainNpc.CheckCurrentNpcAIState(StateName='cHarvestWanderWait') == 0) or (MainNpc.CheckCurrentNpcAIState(StateName='cHarvestMoveToWatchPoint') == 0) or (MainNpc.CheckCurrentNpcAIState(StateName='cHarvestPlazaAction') == 0)):
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=true, Second=-1)
+
+flow ChkHarvestDemo():
+    switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cLandTemp:HarvestDemoNpcStep', ChoiceNumber=4):
+        case 0:
+            MainNpc.EventFlagNpcOff(AccessKey='cNpcSave:HarvestDemoStateNow')
+            if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cOther') != 0:
+                MainNpc.EventFlagNpcOff(AccessKey='cNpcSave:HarvestDemoEndWait')
+            elif MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:HarvestDemoEndWait') == 0:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHarvestDemoEnd', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                run Sub_Event280()
+        case 1:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cHarvestDemoMoveTable', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+            run Sub_Event280()
+        case 2:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cHarvestDemoWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+            run Sub_Event280()
+        case 3:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cHarvestDemoAction', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+            run Sub_Event280()
+
+flow Countdown():
+    if MainNpc.NpcNowPosture() == 0:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:WearNewYearHat') == 0:
+            MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:WearNewYearHat')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWearNewYearHat', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+            EventFlowSystemActor.ExitFlowchart()
+        elif MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:CountdownFieldNpc') == 0:
+            switch MainNpc.DevideCountDownState():
+                case 1:
+                    MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 2:
+                    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:GotoEventPlazaForCountdown') == 0:
+                        if MainNpc.IsInEventPlazaArea(CountdownBoard=false) != 0:
+                            MainNpc.NpcChangeGoToDestinationState(ArgInt0=2, ArgInt1=-1, ArgInt2=-1, IsChangePreState=false, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                            EventFlowSystemActor.ExitFlowchart()
+                        elif (MainNpc.CheckCurrentNpcAIState(StateName='cEventPlazaWanderWait') != 0) and (MainNpc.CheckCurrentNpcAIState(StateName='cEventPlazaWander') != 0):
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cEventPlazaWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                            EventFlowSystemActor.ExitFlowchart()
+                        else:
+                            EventFlowSystemActor.ExitFlowchart()
+                    elif MainNpc.IsInEventPlazaArea(CountdownBoard=false) == 0:
+                        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:GotoEventPlazaForCountdown')
+                        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cEventPlazaWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                        EventFlowSystemActor.ExitFlowchart()
+                    else:
+                        MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                        EventFlowSystemActor.ExitFlowchart()
+                case 3:
+                    if MainNpc.IsInEventPlazaArea(CountdownBoard=false) != 0:
+                        MainNpc.NpcChangeGoToDestinationState(ArgInt0=2, ArgInt1=-1, ArgInt2=-1, IsChangePreState=false, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                        EventFlowSystemActor.ExitFlowchart()
+                    elif (MainNpc.CheckCurrentNpcAIState(StateName='cEventPlazaWanderWait') != 0) and (MainNpc.CheckCurrentNpcAIState(StateName='cEventPlazaWander') != 0):
+                        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cEventPlazaWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                        EventFlowSystemActor.ExitFlowchart()
+                    else:
+                        EventFlowSystemActor.ExitFlowchart()
+                case 4:
+                    if MainNpc.NpcIsEquipedHandTool(ToolType=1) == 0:
+                        if MainNpc.IsInEventPlazaArea(CountdownBoard=false) != 0:
+                            MainNpc.NpcChangeGoToDestinationState(ArgInt0=2, ArgInt1=-1, ArgInt2=-1, IsChangePreState=false, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                            EventFlowSystemActor.ExitFlowchart()
+                        elif (MainNpc.CheckCurrentNpcAIState(StateName='cEventPlazaWanderWait') != 0) and (MainNpc.CheckCurrentNpcAIState(StateName='cEventPlazaWander') != 0):
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cEventPlazaWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                            EventFlowSystemActor.ExitFlowchart()
+                        else:
+                            EventFlowSystemActor.ExitFlowchart()
+                    else:
+                        MainNpc.NpcChangeChangeHandToolState(HandToolItem=5741, IsChangePreState=false, IsChangeSameState=false, StateName='cChangeHandToolSimple', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                        EventFlowSystemActor.ExitFlowchart()
+                case 5:
+                    if MainNpc.IsInEventPlazaArea(CountdownBoard=true) == 0:
+                        if (MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:GotoCountdownBoard') == 0) and (MainNpc.CheckCurrentNpcAIState(StateName='cGoToDestination') == 0):
+                            if MainNpc.NpcAIIsArriveDestination() == 0:
+                                MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:GotoCountdownBoard')
+                                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cCountdownWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                                EventFlowSystemActor.ExitFlowchart()
+                            else:
+                                EventFlowSystemActor.ExitFlowchart()
+                        else:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cCountdownWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                            EventFlowSystemActor.ExitFlowchart()
+                    else:
+                        if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:GotoCountdownBoard') == 0:
+                            MainNpc.NpcChangeGoToDestinationState(ArgInt0=3, ArgInt1=-1, ArgInt2=-1, IsChangePreState=false, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                        else:
+                            MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:GotoCountdownBoard')
+                            MainNpc.NpcChangeGoToDestinationState(ArgInt0=3, ArgInt1=-1, ArgInt2=-1, IsChangePreState=false, IsChangeSameState=true, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                        EventFlowSystemActor.ExitFlowchart()
+                case 6:
+                    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:GotoCountdownBoard')
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cCountdownWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 7:
+                    MainNpc.SetNpcFeel(Feel='cHappy', Force=true, Second=-1)
+                    switch MainNpc.CountdownTalkPrevState():
+                        case 0:
+                            if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:GotoEventPlazaForCountdown') != 0:
+                                MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                                EventFlowSystemActor.ExitFlowchart()
+                            elif MainNpc.NpcIsEquipedHandTool(ToolType=1) != 0:
+                                MainNpc.NpcChangeChangeHandToolState(HandToolItem=5741, IsChangePreState=false, IsChangeSameState=false, StateName='cChangeHandToolSimple', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                                EventFlowSystemActor.ExitFlowchart()
+                            elif MainNpc.IsInEventPlazaArea(CountdownBoard=false) == 0:
+                                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cNewYearWanderWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                                EventFlowSystemActor.ExitFlowchart()
+                            else:
+                                MainNpc.NpcChangeGoToDestinationState(ArgInt0=2, ArgInt1=-1, ArgInt2=-1, IsChangePreState=false, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                                EventFlowSystemActor.ExitFlowchart()
+                        case 1:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cSwingStickLight', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                            EventFlowSystemActor.ExitFlowchart()
+                        case 2:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cUseCracker', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                            EventFlowSystemActor.ExitFlowchart()
+                        case 3:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cLookFireworksAndClap', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                            EventFlowSystemActor.ExitFlowchart()
+                case 8:
+                    MainNpc.SetNpcFeel(Feel='cNormal', Force=true, Second=-1)
+                    MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                    EventFlowSystemActor.ExitFlowchart()
+                default:
+                    return
+
+flow Easter2021():
+    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Easter') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cEasterWanderWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow FallPit():
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cFallPit', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Reaction_Fall')
+
+flow Fireworks():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:FireworksFieldNpc') == 0:
+        switch MainNpc.DevideFireWorksEventState():
+            case 1:
+                MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+                if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:GotoEventPlazaForCountdown') == 0:
+                    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:FireworksAroundWater') == 0:
+                        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cFireworksWanderWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                        EventFlowSystemActor.ExitFlowchart()
+                    elif MainNpc.IsInEventPlazaArea(CountdownBoard=false) == 0:
+                        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:GotoEventPlazaForCountdown')
+                        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ArrivedInEventPlaza')
+                        if (MainNpc.CheckCurrentNpcAIState(StateName='cEventPlazaWanderWait') != 0) and (MainNpc.CheckCurrentNpcAIState(StateName='cEventPlazaWander') != 0):
+                            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cEventPlazaWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                            EventFlowSystemActor.ExitFlowchart()
+                        else:
+                            MainNpc.SetNpcTalkFlowName(EntryPointName='Root', EventFlowName='NNPC_Talk_Sequence')
+                            EventFlowSystemActor.ExitFlowchart()
+                    else:
+                        MainNpc.NpcChangeGoToDestinationState(ArgInt0=2, ArgInt1=-1, ArgInt2=-1, IsChangePreState=true, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                        EventFlowSystemActor.ExitFlowchart()
+                elif MainNpc.IsInEventPlazaArea(CountdownBoard=false) == 0:
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:GotoEventPlazaForCountdown')
+                    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:FireworksAroundWater')
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ArrivedInEventPlaza')
+                    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cEventPlazaWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                    EventFlowSystemActor.ExitFlowchart()
+            case 2:
+                MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+                if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:FireworksAroundWater') == 0:
+                    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cFireworksWanderWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                    EventFlowSystemActor.ExitFlowchart()
+                elif MainNpc.IsInEventPlazaArea(CountdownBoard=false) == 0:
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:GotoEventPlazaForCountdown')
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ArrivedInEventPlaza')
+                    if (MainNpc.CheckCurrentNpcAIState(StateName='cEventPlazaWanderWait') != 0) and (MainNpc.CheckCurrentNpcAIState(StateName='cEventPlazaWander') != 0):
+                        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cEventPlazaWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                        EventFlowSystemActor.ExitFlowchart()
+                    else:
+                        MainNpc.SetNpcTalkFlowName(EntryPointName='Root', EventFlowName='NNPC_Talk_Sequence')
+                        EventFlowSystemActor.ExitFlowchart()
+                else:
+                    MainNpc.NpcChangeGoToDestinationState(ArgInt0=2, ArgInt1=-1, ArgInt2=-1, IsChangePreState=true, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                    EventFlowSystemActor.ExitFlowchart()
+            case 3:
+                MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cFireworksStartWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                run Sub_Event256()
+            case 4:
+                MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cFireworksStartReaction', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                run Sub_Event256()
+            case 5:
+                if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cChangeMainPlayer') == 0:
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+                    run ResetFeel()
+                    switch MainNpc.FireworksTalkPrevState():
+                        case 0:
+                            if MainNpc.NpcNowPosture() in (0, 2, 3):
+                                if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:FireworksAroundWater') == 0:
+                                    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cFireworksWanderWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                                    EventFlowSystemActor.ExitFlowchart()
+                                else:
+                                    if MainNpc.IsInEventPlazaArea(CountdownBoard=false) == 0:
+                                        MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:FireworksAroundWater')
+                                        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ArrivedInEventPlaza')
+                                        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cFireworksWanderWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                                        EventFlowSystemActor.ExitFlowchart()
+                                    else:
+                                        MainNpc.NpcChangeGoToDestinationState(ArgInt0=2, ArgInt1=-1, ArgInt2=-1, IsChangePreState=true, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                                        EventFlowSystemActor.ExitFlowchart()
+                            else:
+                                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cFireworksSitBench', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                                EventFlowSystemActor.ExitFlowchart()
+                        case 1:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPlayFirework', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                            EventFlowSystemActor.ExitFlowchart()
+                        case 2:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cLookFireworks', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                            EventFlowSystemActor.ExitFlowchart()
+                        case 3:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cFireworksSitBench', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+                            EventFlowSystemActor.ExitFlowchart()
+            default:
+                return
+
+flow FishingNoisy():
+    run NNPC_Talk_Force::Megaphone_ChangeFriendShip()
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cFishingNoisy', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow Halloween():
+    switch MainNpc.DevideHalloweenEventState():
+        case 0, 3:
+            MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+            MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=-1)
+            MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+            run Sub_Event289()
+        case 1:
+            MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+            MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=-1)
+            MainNpc.NpcChangeGoToDestinationState(ArgInt0=4, ArgInt1=-1, ArgInt2=-1, IsChangePreState=true, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+            run Sub_Event289()
+        case 2:
+            MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+            MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=-1)
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ArrivedInEventPlaza')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHalloweenSurprise', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+            MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+            EventFlowSystemActor.ExitFlowchart()
+        default:
+            return
+
+flow Harvest():
+    MainNpc.NpcResetHarvestFishExchangeWantItem()
+    switch MainNpc.DevideHarvestEventState():
+        case 0:
+            MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+            if MainNpc.IsInEventPlazaArea(CountdownBoard=false) == 0:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cEventPlazaWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                run Sub_Event312()
+            else:
+                MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                run Sub_Event312()
+        case 1:
+            MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+            MainNpc.NpcChangeGoToDestinationState(ArgInt0=2, ArgInt1=-1, ArgInt2=-1, IsChangePreState=true, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+            run Sub_Event312()
+        case 2, 3:
+            MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+            run ChkHarvestDemo()
+            if MainNpc.FlagNpcIntValue3(AccessKey='cNpcTemp:HarvestPlazaPlace', ChoiceNumber=3) == 0:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHarvestWanderWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=true)
+            else:
+                if MainNpc.CheckIsInsideHarvestSpecificRange() == 0:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHarvestPlazaAction', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                else:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHarvestMoveToWatchPoint', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HarvestProgress', Border=4, FlagCheckType=3) == 0:
+                MainNpc.SetNpcFeel(Feel='cHappy', Force=true, Second=-1)
+            else:
+                MainNpc.SetNpcFeel(Feel='cNormal', Force=true, Second=-1)
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ArrivedInEventPlaza')
+            EventFlowSystemActor.ExitFlowchart()
+        case 4:
+            run CheckHarvestResetFeel()
+
+flow Hit():
+    if (MainNpc.NpcIsHitByNet() == 0) and (MainNpc.NpcIsFleaHolder() == 0):
+        if (MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:HitMainPlayer') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0):
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHit', SubEntryName='Flea', TalkEntryPointName='Flea', TalkEventFlowName='NNPC_Talk_Force')
+            run Sub_Event161()
+        else:
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHit', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    else:
+        if (MainNpc.NpcHitNum(Border=3) == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0):
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHit', SubEntryName='Hit', TalkEntryPointName='Hit', TalkEventFlowName='NNPC_Talk_Force')
+            run Sub_Event161()
+        else:
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHit', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='WeightReset', Value=0)
+
+flow PassiveBln():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.NpcBalloonRequest(AppearType='cAppearNear', DispFrame=0, MessageID='System/Balloon/BLN_Approach:03_BO', XLinkAction='ApproachPassive')
+    else:
+        MainNpc.NpcBalloonRequest(AppearType='cAppearNear', DispFrame=0, MessageID='System/Balloon/BLN_Approach:04_BO', XLinkAction='ApproachPassive')
+
+flow PlayerBirthdayCall():
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_GEvent_BirthdayP_H', EntryName='Root_1_Field')
+
+flow Prank():
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_Talk_Force', EntryName='Talk_Halloween_Terrify')
+
+flow Push():
+    MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=-1)
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_Talk_Force', EntryName='Push')
+
+flow ResetFeel():
+    if MainNpc.CheckNowNpcFeel() in (2, 3, 4):
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=-1)
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    if MainNpc.NpcBlackBoard(Border=1, Key='WeightReset') == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='WeightReset', Value=0)
+        MainNpc.NpcAISetting(Flag=false, SettingType=8)
+    MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:PlayerBirthdayCall') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPlayerBDCall', SubEntryName='', TalkEntryPointName='Root_1_Field', TalkEventFlowName='NNPC_GEvent_BirthdayP_H')
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:FallPit') == 0:
+        run FallPit()
+    else:
+        switch MainNpc.IsWarningInsect():
+            case 0:
+                MainNpc.NpcAISetting(Flag=false, SettingType=2)
+                MainNpc.NpcAISetting(Flag=false, SettingType=3)
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWarningInsect', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Reaction_Poison')
+            case 1:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWarningInsect', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+            case 2:
+                if (MainNpc.CheckNpcAIFlag(AIFlag='cIsCreateInStage') == 0) and (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0):
+                    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cLeaveHome', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                else:
+                    run Countdown()
+                    run SeasonEvent()
+                    if MainNpc.IsApproachAllowed() != 0:
+                        if MainNpc.ToCatnap() == 0:
+                            MainNpc.NpcAISetting(Flag=false, SettingType=2)
+                            MainNpc.NpcAISetting(Flag=false, SettingType=3)
+                            MainNpc.NpcAISetting(Flag=true, SettingType=14)
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cStandSleep', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Reaction_Napping')
+                        elif MainNpc.EventFlagNpcInt(AccessKey='cNpcSave:OutdoorCatnap', Border=3, FlagCheckType=0) == 0:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cGoHome', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                        elif MainNpc.LookToSky() == 0:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cLookToSky', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+                        else:
+                            MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=true)
+                            MainNpc.SetIsStartNeedActivity(UpdateRequest='cOn')
+                    elif MainNpc.CheckCurrentNpcAIState(StateName='cPassiveApproach') == 1:
+                        if MainNpc.CheckCurrentNpcAIState(StateName='cPreActiveApproach') != 0:
+                            run ApproachMoveinGift()
+                            run ApproachIslandRep()
+                            run ApproachWelcomeMigrant()
+                            run ApproachBuildMarket()
+                            run ApproachMileTourTicketSupport()
+                            run ApproachMoving()
+                            run ApproachFortune()
+                            run ApproachEaster()
+                            run ApproachBeforeChristmas()
+                            run ApproachEmoticons()
+                            run ApproachNormal()
+                        elif MainNpc.NpcCanStartApproach() == 0:
+                            run ApproachMoveinGift()
+                            run ApproachIslandRep()
+                            run ApproachWelcomeMigrant()
+                            run ApproachBuildMarket()
+                            run ApproachMileTourTicketSupport()
+                            if (MainNpc.NpcMoveOutState() not in (0, 1, 3, 4)) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:MoveCancelTalk') != 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:NextMoveOutTalk') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChokeOffMoveOut') != 0):
+                                run ToActiveApproachNotice(TalkFlowName='NNPC_ApproachD', TalkEntryName='Stay')
+                            else:
+                                run ApproachFortune()
+                                run ApproachEaster()
+                                run ApproachBeforeChristmas()
+                                run ApproachEmoticons()
+                                run ApproachNormal()
+                        else:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPreActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow SeasonEvent():
+    run Fireworks()
+    run Halloween()
+    run Harvest()
+    run Carnival()
+    run Easter2021()
+
+flow SitDisableTurn():
+    if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+
+local flow Sub_Event161():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=-1)
+    MainNpc.NpcSetAIBlackBoard(Key='WeightReset', Value=1)
+    run SitDisableTurn()
+    MainNpc.NpcClearHitParam()
+
+local flow Sub_Event22():
+    MainNpc.NpcClearHitParam()
+
+local flow Sub_Event256():
+    run ResetFeel()
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event280():
+    MainNpc.SetNpcFeel(Feel='cNormal', Force=true, Second=-1)
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ArrivedInEventPlaza')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event289():
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:ArrivedInEventPlaza')
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=true)
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event312():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ArrivedInEventPlaza')
+    MainNpc.SetNpcFeel(Feel='cNormal', Force=true, Second=-1)
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=true)
+    EventFlowSystemActor.ExitFlowchart()
+
+flow ToActiveApproachNotice(TalkFlowName: str, TalkEntryName: str):
+    if MainNpc.CheckNpcTool() in (0, 1, 2, 3, 4):
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cActiveApproachNotice', SubEntryName='', TalkEntryPointName=TalkEntryName, TalkEventFlowName=TalkFlowName)
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cActiveApproachNotice', SubEntryName='', TalkEntryPointName=TalkEntryName, TalkEventFlowName=TalkFlowName)
+
+flow cActiveApproachNotice_State():
+    if MainNpc.CheckNpcTool() in (0, 1, 2, 3, 4):
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cActiveApproach', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    if MainNpc.DevideHalloweenEventState() == 4:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.NpcBalloonRequest(AppearType='cAppearNear', DispFrame=0, MessageID='System/Balloon/BLN_Approach:01_BO', XLinkAction='')
+        else:
+            MainNpc.NpcBalloonRequest(AppearType='cAppearNear', DispFrame=0, MessageID='System/Balloon/BLN_Approach:02_BO', XLinkAction='')
+
+flow cHit_State():
+    run Root()
+    MainNpc.NpcSetHitTimer(Timer=60)
+
+flow cHit_State_Flea():
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_Talk_Force', EntryName='Flea')
+    run Sub_Event22()
+
+flow cHit_State_Hit():
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_Talk_Force', EntryName='Hit')
+    run Sub_Event22()
+

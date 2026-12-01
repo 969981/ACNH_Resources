@@ -1,0 +1,100 @@
+flow CampSitePlate_0():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:005')
+
+flow CampSitePlate_1():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:006')
+
+flow ImmQBoard(ItemPrice: int = 0):
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:ImmQPutInFtrNum', SetNum=0)
+    switch GeneralObject.SettlerQuest():
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Complete') == 0:
+                run ImmQBoard_Clear(TagType='cReserveHouseSettlerA')
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MigrantsQuest:101_01')
+                run Sub_grp_Event34(ItemPrice=ItemPrice)
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Complete') == 0:
+                run ImmQBoard_Clear(TagType='cReserveHouseSettlerB')
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MigrantsQuest:101_02')
+                run Sub_grp_Event34(ItemPrice=ItemPrice)
+        case 3:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Complete') == 0:
+                run ImmQBoard_Clear(TagType='cReserveHouseSettlerC')
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MigrantsQuest:101_03')
+                run Sub_grp_Event34(ItemPrice=ItemPrice)
+        default:
+            return
+
+flow ImmQBoard_Clear(TagType: str):
+    GeneralObject.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType=TagType, Value=0)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MigrantsQuest:103')
+
+flow Market_Reserve():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:007')
+
+flow Museum_Moving():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:008_01')
+
+flow Museum_Reserve():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:008')
+
+flow NpcHousePlate():
+    GeneralObject.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cNpcNameplate', Value=0)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:001')
+
+flow NpcHouse_Moving():
+    GeneralObject.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cNpcNameplate', Value=0)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:003_01')
+
+flow NpcTentPlate():
+    GeneralObject.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cNpcNameplate', Value=0)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:001_01')
+
+flow PlayerHouse_Moving():
+    GeneralObject.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cPlayerNameplate', Value=0)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:021')
+
+flow Property_0_Selling():
+    if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cExist', Num=6) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:002')
+    else:
+        run ImmQBoard()
+
+flow Property_1_Sold():
+    if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cExist', Num=6) == 0:
+        GeneralObject.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cNpcNameplate', Value=0)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:003')
+    else:
+        run ImmQBoard()
+
+flow Sign_Cafe():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:031')
+
+local flow Sub_grp_Event34(ItemPrice: int):
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_MigrantsQuest:102')
+
+flow Tailor_Reserve():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:009')
+
+flow TodaysFurniture():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:111_02')
+    elif EventFlowSystemActor.IsDuringBusinessHours(Type='Market') != 0:
+        run System_Door_Market::Market_ClosedTime()
+    elif EventFlowSystemActor.EnvHourOverGrowUp() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:111_01')
+    else:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cExpensivePurchase1', Value=0)
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=1, TagType='cExpensivePurchase2', Value=0)
+        switch EventFlowSystemActor.ShopLevel():
+            case 1:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:011')
+            case 2:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Sign:012')
+            default:
+                return
+

@@ -1,0 +1,216 @@
+flow Alp_ShopOpen():
+    MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    SubNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    Npc_2.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:501')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideTalkBeforeFlag') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') == 0:
+            Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:502_01')
+        elif ((EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') == 0) or (EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=7, Month0=7, Month1=7, TimeType='cGrowUpTime') == 0)) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=0, FlagCheckType=2) == 0):
+            Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:502_02')
+        else:
+            Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:502_03')
+    else:
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:502')
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:503')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:504')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlpJuneBrideTalkBeforeFlag') == 0:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:505_01')
+    else:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:505')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlpJuneBrideTalkBeforeFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:506_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:506')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:507')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneAlpOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkAlpCommuneOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideTalkBeforeFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlpJuneBrideTalkBeforeFlag')
+    EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_CommuneShopBuilt_Alp')
+    EventFlowSystemActor.PlayReporterOpenCommuneShop(ShopNpc='cAlp')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=0)
+    run FeedOut_4()
+
+flow Alp_ShopOpen_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='alp')
+    MainNpc.NpcAITalkSubCastEntry(CastID=2, FindLabel='alw')
+
+flow Bpt_ShopOpen():
+    MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    SubNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:301')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:302')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:303')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:304')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:305')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:306')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneBptOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkBptCommuneOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BptFirstTalk')
+    EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_CommuneShopBuilt_Bpt')
+    EventFlowSystemActor.PlayReporterOpenCommuneShop(ShopNpc='cBpt')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+    run FeedOut()
+
+flow Bpt_ShopOpen_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='bpt')
+
+flow Cml_ShopOpen():
+    MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    SubNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:101')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:102')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:103')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneCmlOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkCmlCommuneOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RollanTalkBeforeFlag')
+    EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_CommuneShopBuilt_Cml')
+    EventFlowSystemActor.PlayReporterOpenCommuneShop(ShopNpc='cCml')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    run FeedOut()
+
+flow Cml_ShopOpen_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='cml')
+
+flow FeedOut():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkAtCommuneToday')
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    Player.PlayerDemoTurn(Direction4='cSouth')
+    Player.PlayerWaitTurn()
+    EventFlowSystemActor.NpcWarpCommune()
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayerTemp:SpnCheckPlace', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.PooWarpCommune(IsShopOpen=true)
+    run AI_NPC_Spn_Commune::Spn_Pos()
+    MainNpc.SetupWorkMotionForSpnPoo()
+    run PlayerJumpAfterEv()
+    SubNpc.NpcWarpCreatePos()
+    SubNpc.TurnNeck(IsFast=true, TurnTarget=11)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+
+flow FeedOut_4():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkAtCommuneToday')
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    Player.PlayerDemoTurn(Direction4='cSouth')
+    Player.PlayerWaitTurn()
+    EventFlowSystemActor.NpcWarpCommune()
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayerTemp:SpnCheckPlace', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.PooWarpCommune(IsShopOpen=true)
+    run AI_NPC_Spn_Commune::Spn_Pos()
+    MainNpc.SetupWorkMotionForSpnPoo()
+    run PlayerJumpAfterEv()
+    SubNpc.NpcWarpCreatePos()
+    Npc_2.NpcWarpCreatePos()
+    SubNpc.TurnNeck(IsFast=true, TurnTarget=11)
+    Npc_2.TurnNeck(IsFast=true, TurnTarget=11)
+    EventFlowSystemActor.AlpSetupKeepBuckBox()
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+
+flow Fox_ShopOpen():
+    MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    SubNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:201')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TunekichiTalkBefore') == 0:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:202_01')
+    else:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:202')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:203')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:204')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:205')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:206')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneFoxOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkFoxCommuneOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxCommuneTalkLotteryTodayFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TunekichiTalkBefore')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxTalkOnlyStandShopFlag') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:FoxTalkOnlyStandShopFlag')
+    EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_CommuneShopBuilt_Fox')
+    EventFlowSystemActor.PlayReporterOpenCommuneShop(ShopNpc='cFox')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    run FeedOut()
+
+flow Fox_ShopOpen_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='fox')
+
+flow PlayerJumpAfterEv():
+    switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=0):
+        case 0:
+            run Demo_Common_Commune::SloOpen_PlayerJumpPos()
+        case 1:
+            run Demo_Common_Commune::CmlOpen_PlayerJumpPos()
+        case 2:
+            run Demo_Common_Commune::FoxOpen_PlayerJumpPos()
+        case 3:
+            run Demo_Common_Commune::BptOpen_PlayerJumpPos()
+        case 4:
+            run Demo_Common_Commune::SkkOpen_PlayerJumpPos()
+        case 5:
+            run Demo_Common_Commune::AlpOpen_PlayerJumpPos()
+        case 6:
+            run Demo_Common_Commune::TtlOpen_PlayerJumpPos()
+            SubNpc.TtlSetItemTool()
+
+flow Skk_ShopOpen():
+    MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    SubNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:401')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SkkTalkBeforeFlag') == 0:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:402_01')
+    else:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:402')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:403')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:404')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneSkkOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkSkkCommuneOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SkkTalkBeforeFlag')
+    EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_CommuneShopBuilt_Skk')
+    EventFlowSystemActor.PlayReporterOpenCommuneShop(ShopNpc='cSkk')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+    run FeedOut()
+
+flow Skk_ShopOpen_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='skk')
+
+flow Slo_ShopOpen():
+    MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    SubNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:001')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReijiTalkBeforeFlag') == 0:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:002_01')
+    else:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:003')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneSloOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkSloCommuneOpenEvent')
+    EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_CommuneShopBuilt_Slo')
+    EventFlowSystemActor.PlayReporterOpenCommuneShop(ShopNpc='cSlo')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    run FeedOut()
+
+flow Slo_ShopOpen_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='slo')
+
+flow Ttl_ShopOpen():
+    MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    SubNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:601')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:602')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_12_Commune_ShopOpen:603')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneTtlOpenEvent')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkTtlCommuneOpenEvent')
+    EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_CommuneShopBuilt_TtlA')
+    EventFlowSystemActor.PlayReporterOpenCommuneShop(ShopNpc='cTtl')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=0)
+    run FeedOut()
+
+flow Ttl_ShopOpen_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='ttl')
+

@@ -1,0 +1,575 @@
+flow AirportEnable_MovingFirstDay():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OdekakeFirstTalk') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:DodTalkSceneFlag')
+        run FirstExplain()
+    elif EventFlowSystemActor.PlayerHouseLevel() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:DodTalkSceneFlag') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:DodTalkSceneFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:999_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:999_02')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:DodTalkSceneFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:DodTalkSceneFlag')
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodHeardAboutMileTravelTicket') != 0):
+            run MileTicketExplain()
+        elif (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='MayDay') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0):
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UseMayDayTicket') == 0:
+                run FinishedExplainAboutMayDayTicket()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetMayDayTicket')
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetMayDayTicket') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodHeardAboutMayDayTravelTicket') != 0):
+                    run MileTicketExplain()
+                else:
+                    run Event200()
+        else:
+entrypoint Event200:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockWherearen') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:002')
+                run Event6()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodSelectWherearen1st') == 0:
+                run ChkEmphasizeWherearen()
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=4) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:002_01')
+                    run Event322()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:002_02')
+entrypoint Event322:
+                    switch EventFlowSystemActor.GeneralTalkChoice4():
+                        case 0:
+                            run SelectIsland()
+                        case 1:
+                            run Sub_grp_Event48()
+                        case 2:
+                            run SNPC_dod_40_Airport_Wherearen::GoToWherearen()
+                        case 3:
+                            run SNPC_dod_AirPort::EntryPoint_Cancel()
+            else:
+                run ExplainAboutWorking()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockWherearen') == 0:
+        run ChkEmphasizeWherearen()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=4) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:003_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:003_02')
+entrypoint Event322:
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run SelectIsland()
+            case 1:
+                run Sub_grp_Event48()
+            case 2:
+                run SNPC_dod_40_Airport_Wherearen::GoToWherearen()
+            case 3:
+                run SNPC_dod_AirPort::EntryPoint_Cancel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:003')
+entrypoint Event6:
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run SelectIsland()
+            case 1:
+                run Sub_grp_Event48()
+            case 2:
+                run SNPC_dod_AirPort::EntryPoint_Cancel()
+
+flow Airport_DestinationSel_Pisland():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OdekakeTutorial') == 0:
+        run SNPC_dod_AirPort::EntryPoint_Visitor()
+    else:
+        run UGCNoticeChk_Visitor()
+
+flow ChkDestination():
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+
+flow ChkEmphasizeWherearen():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodSelectWherearenFromBeginning') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_VisitDone') != 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+
+flow ChkPMovingPFlag1554On():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingWithPFlag555')
+
+flow ChkTourTicket():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0:
+        run Sub_grp_Event144()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') == 0:
+                run Sub_grp_Event144()
+
+flow Cmn_UGC_Notification():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:091_01')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0802')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:091_02')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OdekakeTutorial')
+
+flow Dod_GoToCommune():
+    Player.PlayerChangeDemoState(ChangeDemoState='cReserveNextSceneStartToolOff')
+    run v200_ChkCommuneExpand()
+    run v200_ChkCommuneDonguri()
+    run ChkPMovingPFlag1554On()
+    EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_Goto_CommuneIsland')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerPocketUIEnableInCommuneIsland')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:SpnExpandEventAfterJuneBride')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PooTalkAfterJuneBride')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodSingleFlightToday')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=75)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Airplane_Takeoff_Short', FadeHandleId=-1)
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:doc', DemoTarget='', UseNearCulling=false)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cDALWithLoadWait', FadeOutSpeed=1.0, TargetStage='cPhotoStudioIsland')
+
+flow Dod_Go_Sel3B():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:006_03')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Airport_DestinationSel_Pisland()
+        case 1:
+            run GoToCommune()
+        case 2:
+            run SNPC_dod_AirPort::EntryPoint_Cancel()
+
+flow Dod_Go_Sel3B_MayDay():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1302')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Airport_DestinationSel_Pisland()
+        case 1:
+            run MayDayTour()
+        case 2:
+            run SNPC_dod_AirPort::EntryPoint_Cancel()
+
+flow Dod_Go_Sel4B():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:006_04')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Airport_DestinationSel_Pisland()
+        case 1:
+            run MysteryTour()
+        case 2:
+            run GoToCommune()
+        case 3:
+            run SNPC_dod_AirPort::EntryPoint_Cancel()
+
+flow Dod_Go_Sel4B_MayDay():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1302_02')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Airport_DestinationSel_Pisland()
+        case 1:
+            run MayDayTour()
+        case 2:
+            run GoToCommune()
+        case 3:
+            run SNPC_dod_AirPort::EntryPoint_Cancel()
+
+flow Dod_Go_Sel5B_MayDay():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1302_06')
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            run Airport_DestinationSel_Pisland()
+        case 1:
+            run MayDayTour()
+        case 2:
+            run MysteryTour()
+        case 3:
+            run GoToCommune()
+        case 4:
+            run SNPC_dod_AirPort::EntryPoint_Cancel()
+
+flow ExplainAboutMileTicket():
+    run Event104()
+
+flow ExplainAboutWorking():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1005')
+    run Event368()
+
+flow FinishedExplainAboutMayDayTicket():
+    run Event200()
+
+flow FirstExplain():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OdekakeFirstTalk')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_03')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_03_01')
+entrypoint Event212:
+        if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='MayDay') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0):
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetMayDayTicket')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetMayDayTicket') == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodHeardAboutMayDayTravelTicket') == 0:
+entrypoint Event104:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_03_02')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodHeardAboutMileTravelTicket')
+                    run Sub_grp_Event139()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1301')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodHeardAboutMayDayTravelTicket')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodHeardAboutMileTravelTicket')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+                    run Sub_grp_Event139()
+            else:
+                run ExplainAboutMileTicket()
+        else:
+            run ExplainAboutMileTicket()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_03')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_03_01')
+        if EventFlowSystemActor.PlayerHouseLevel() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_03_03')
+        else:
+            run Sub_grp_Event139()
+
+flow FirstSel3B():
+    run Event6()
+
+flow FirstSel4B():
+    run Event322()
+
+flow GoToCommune():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodSelectCommune1st') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:900_02')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodSelectCommune1st')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:900_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:901')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.MiniGameSilentCancel()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:037')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+            run SNPC_dod_AirPort::LandMakingRemove_Soloplay()
+        else:
+            if Player.HotelMannequinIsRentalAny() == 0:
+                run SNPC_dod_AirPort::RentalMannequinCodeRemove()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:037_01')
+        run Dod_GoToCommune()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:903')
+
+flow GoToTourWithTicket():
+    run Event1()
+
+flow MayDayTour():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1303')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctGetRewardSec') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1309')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1304')
+        if Player.PlayerIsUseCoordinate() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1308')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1305')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.MiniGameSilentCancel()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:037')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+                run SNPC_dod_AirPort::LandMakingRemove_Soloplay()
+            if Player.HotelMannequinIsRentalAny() == 0:
+                run SNPC_dod_AirPort::RentalMannequinCodeRemove()
+            EventFlowSystemActor.MessageSuspend()
+            run SNPC_dod_AirPort::EntryPoint_PreProcedure(ContinueAS=false)
+            EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:001')
+            EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+            EventFlowSystemActor.MessageSuspend()
+            run SNPC_dod_AirPort::EntryPoint_PostProcedure()
+            EventFlowSystemActor.MessageUnlockNext()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UseMayDayTicket')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodSingleFlightToday')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:037_01')
+            EventFlowSystemActor.SelectMysteryTour(TourSelectType=4)
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=75)
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Airplane_Takeoff_Short', FadeHandleId=-1)
+            EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:doc', DemoTarget='', UseNearCulling=false)
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cDALWithLoadWait', FadeOutSpeed=1.0, TargetStage='cMysteryTourIsland')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1306')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1307')
+
+flow MaydayTicketExplatinAtFirstTalk():
+    if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='MayDay') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetMayDayTicket')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetMayDayTicket') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1301')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodHeardAboutMayDayTravelTicket')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodHeardAboutMileTravelTicket')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+
+flow MileTicketExplain():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:011')
+    run Event212()
+
+flow MysteryTour():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:035')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0:
+entrypoint Event1:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+        run Sub_Event123()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:035_01')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+        run Sub_Event123()
+    else:
+        run GoToTourWithTicket()
+
+flow Mysterytour_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:039')
+
+flow Mysterytour_Confirm():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodUseFirstFreeTour')
+    else:
+        EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=5851)
+    EventFlowSystemActor.MiniGameSilentCancel()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:037')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+        run SNPC_dod_AirPort::LandMakingRemove_Soloplay()
+    else:
+        if Player.HotelMannequinIsRentalAny() == 0:
+            run SNPC_dod_AirPort::RentalMannequinCodeRemove()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodSingleFlightToday')
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:GotoMysteryTour', AddNum=1)
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:GotoMysteryTour', Border=5, FlagCheckType=3) == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnableGotoRareMysteryTour')
+    EventFlowSystemActor.MessageSuspend()
+    run SNPC_dod_AirPort::EntryPoint_PreProcedure(ContinueAS=false)
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:001')
+    EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+    EventFlowSystemActor.MessageSuspend()
+    run SNPC_dod_AirPort::EntryPoint_PostProcedure()
+    EventFlowSystemActor.MessageUnlockNext()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:037_01')
+    EventFlowSystemActor.SelectMysteryTour(TourSelectType=0)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=75)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Airplane_Takeoff_Short', FadeHandleId=-1)
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:doc', DemoTarget='', UseNearCulling=false)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cDALWithLoadWait', FadeOutSpeed=1.0, TargetStage='cMysteryTourIsland')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:VillageDaysCount', Border=1, FlagCheckType=4) != 0:
+        run AirportEnable_MovingFirstDay()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandProducedByPlayerMoving') == 0:
+        run AirportEnable_MovingFirstDay()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:021_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:021_02')
+
+flow SelDestWOticket_NoSpn():
+    run Event74()
+
+flow SelDestWOticket_NoSpn_MayDay():
+    run Event289()
+
+flow SelDestinationWOticket():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=5851, NeedNum=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:005_02')
+        run Dod_Go_Sel4B()
+    else:
+        run Dod_Go_Sel3B()
+
+flow SelDestinationWOticket_MayDay():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=5851, NeedNum=1) == 0:
+        run Dod_Go_Sel5B_MayDay()
+    else:
+        run Dod_Go_Sel4B_MayDay()
+
+flow SelectIsland():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:005')
+    if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='MayDay') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetMayDayTicket') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UseMayDayTicket') != 0):
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1300')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0:
+                run SelDestinationWOticket_MayDay()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 0:
+                run Dod_Go_Sel5B_MayDay()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') == 0:
+                run SelDestinationWOticket_MayDay()
+            else:
+                run Dod_Go_Sel3B()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0:
+entrypoint Event289:
+            if EventFlowSystemActor.HasTargetItem(ItemUniqueId=5851, NeedNum=1) == 0:
+                run Sub_Event278()
+            else:
+                run Dod_Go_Sel3B_MayDay()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 0:
+                run Sub_Event278()
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') == 0:
+                    run SelDestWOticket_NoSpn_MayDay()
+                else:
+                    run Dod_Go_Sel3B_MayDay()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0:
+                run SelDestinationWOticket()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:005_01')
+                run Dod_Go_Sel4B()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') == 0:
+                run SelDestinationWOticket()
+            else:
+                run Dod_Go_Sel3B()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0:
+entrypoint Event74:
+            if EventFlowSystemActor.HasTargetItem(ItemUniqueId=5851, NeedNum=1) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:005_02')
+                run Sub_Event113()
+            else:
+                run Airport_DestinationSel_Pisland()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:005_01')
+            run Sub_Event113()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') == 0:
+            run SelDestWOticket_NoSpn()
+        else:
+            run Airport_DestinationSel_Pisland()
+
+flow SelectIsland_NoRoger():
+    if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='MayDay') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetMayDayTicket') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UseMayDayTicket') != 0):
+        run ChkTourTicket()
+        run ChkDestination()
+        switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=1):
+            case 0:
+                run Dod_Go_Sel3B_MayDay()
+            case 1:
+                run Dod_Go_Sel4B_MayDay()
+            case 2:
+                run SelDestWOticket_NoSpn_MayDay()
+            case 3:
+                run Dod_Go_Sel5B_MayDay()
+    else:
+        run ChkTourTicket()
+        run ChkDestination()
+        switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=1):
+            case 0:
+                run Airport_DestinationSel_Pisland()
+            case 1:
+                run Dod_Go_Sel3B()
+            case 2:
+                run SelDestWOticket_NoSpn()
+            case 3:
+                run Dod_Go_Sel4B()
+
+local flow Sub_Event113():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:006_01')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Airport_DestinationSel_Pisland()
+        case 1:
+            run MysteryTour()
+        case 2:
+            run SNPC_dod_AirPort::EntryPoint_Cancel()
+
+local flow Sub_Event123():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:036')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Mysterytour_Confirm()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:031_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:031_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:032')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Mysterytour_Confirm()
+            else:
+                run Mysterytour_Cancel()
+        case 2:
+            run Mysterytour_Cancel()
+
+local flow Sub_Event278():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1302_04')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Airport_DestinationSel_Pisland()
+        case 1:
+            run MayDayTour()
+        case 2:
+            run MysteryTour()
+        case 3:
+            run SNPC_dod_AirPort::EntryPoint_Cancel()
+
+local flow Sub_grp_Event139():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_03_04')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodHeardAboutMayDayTravelTicket') != 0:
+            run MaydayTicketExplatinAtFirstTalk()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockWherearen') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodSelectWherearen1st') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1006')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodSelectWherearenFromBeginning')
+entrypoint Event368:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_OtgVisitThisIsland') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1007')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:1008')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DodSelectWherearen1st')
+            run ChkEmphasizeWherearen()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=4) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_05')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_06')
+            run FirstSel4B()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:001_04')
+            run FirstSel3B()
+
+local flow Sub_grp_Event144():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=5851, NeedNum=1) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+local flow Sub_grp_Event311():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Ttl1stmet') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TtlTodayFirstTalkFlag') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TtlChangeTtlB')
+
+local flow Sub_grp_Event48():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OdekakeTutorial') == 0:
+        run SNPC_dod_AirPort::EntryPoint_Host()
+    else:
+        run UGCNoticeChk_Host()
+
+flow UGCNoticeChk_Host():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:090_02')
+    run Cmn_UGC_Notification()
+    run SNPC_dod_AirPort::EntryPoint_Host()
+
+flow UGCNoticeChk_Visitor():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:090_01')
+    run Cmn_UGC_Notification()
+    run SNPC_dod_AirPort::EntryPoint_Visitor()
+
+flow v200_ChkCommuneDonguri():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=10, Month0=9, Month1=12, TimeType='cLastGrowUpTime') == 0:
+            run Sub_grp_Event311()
+    else:
+        if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=10, Month0=3, Month1=6, TimeType='cLastGrowUpTime') == 0:
+            run Sub_grp_Event311()
+
+flow v200_ChkCommuneExpand():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CompleteCommuneExpandEvent') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneCompleteExpandEvent_Player') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReserveCommuneExpansion')
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:CommuneExpanded')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReserveCommuneExpansion') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:CommuneExpanded')
+

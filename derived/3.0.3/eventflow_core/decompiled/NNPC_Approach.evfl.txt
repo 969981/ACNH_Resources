@@ -1,0 +1,168 @@
+flow ApAlways():
+    if MainNpc.CheckNpcApproachType() == 0:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachA_Always:001')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachA_Always:002')
+    else:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachA_Always:003')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachA_Always:004')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow ApGreeting():
+    if MainNpc.NpcCheckPastDays(AccessKey='cGreeting', Border=14) == 0:
+        run NNPC_ApproachB_Greeting::Root()
+    else:
+        run Reselection()
+
+flow ApHabit():
+    if (MainNpc.NpcIsFleaHolder() != 0) and (MainNpc.NpcCheckPastDays(AccessKey='cPhrase', Border=10) == 0):
+        run NNPC_ApproachB_Habit::Root()
+    else:
+        run Reselection()
+
+flow ApNickname():
+    switch MainNpc.NpcCanStartApBNickname():
+        case 0:
+            run NNPC_ApproachB_NickName::NewName()
+        case 1:
+            run NNPC_ApproachB_NickName::CopyName()
+        case 2:
+            run Reselection()
+
+flow ApPresent():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        run NNPC_ApproachC_Present::Root()
+    else:
+        run Reselection()
+
+flow ApSell():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RegulationType4') == 0:
+            if EventFlowSystemActor.HasBellCount(Money=9500) == 0:
+                run NNPC_ApproachC_Sell::Root()
+            else:
+                run Reselection()
+        else:
+            if EventFlowSystemActor.HasBellCount(Money=8000) == 0:
+                run NNPC_ApproachC_Sell::Root()
+            else:
+                run Reselection()
+    else:
+        run Reselection()
+
+flow ApTrade():
+    if MainNpc.HasNpcWantedItem() == 0:
+        run NNPC_ApproachC_Trade::Root()
+    else:
+        run Reselection()
+
+flow ApWant():
+    if MainNpc.HasNpcWantedItem() == 0:
+        run NNPC_ApproachC_Want::Root()
+    else:
+        run Reselection()
+
+flow ApproachB_Chk():
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:InputApproachBanCount', ChoiceNumber=3) in (1, 2):
+        run Reselection()
+
+flow Reselection():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:NnpcApproachSelectCount', Border=3, FlagCheckType=3) == 0:
+        run ApAlways()
+    else:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:NnpcApproachSelectCount', AddNum=1)
+        switch MainNpc.CheckNpcFavorLevel():
+            case 0:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious9(ChoiceNumber=9, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        run ApproachB_Chk()
+                        run ApGreeting()
+                    case 1:
+                        run ApproachB_Chk()
+                        run ApHabit()
+                    case 2:
+                        run ApproachB_Chk()
+                        run ApNickname()
+                    case 3:
+                        run ApSell()
+                    case 4, 5, 6:
+                        run ApPresent()
+                    case 7:
+                        run ApWant()
+                    case 8:
+                        run ApTrade()
+                EventFlowSystemActor.ExitFlowchart()
+            case 1:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious9(ChoiceNumber=9, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        run ApproachB_Chk()
+                        run ApGreeting()
+                    case 1:
+                        run ApproachB_Chk()
+                        run ApHabit()
+                    case 2:
+                        run ApproachB_Chk()
+                        run ApNickname()
+                    case 3:
+                        run ApSell()
+                    case 4:
+                        run ApPresent()
+                    case 5, 6:
+                        run ApWant()
+                    case 7, 8:
+                        run ApTrade()
+                EventFlowSystemActor.ExitFlowchart()
+            case 2:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious6(ChoiceNumber=6, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        run ApproachB_Chk()
+                        run ApNickname()
+                    case 1:
+                        run ApproachB_Chk()
+                        run ApHabit()
+                    case 2, 4:
+                        run ApSell()
+                    case 3, 5:
+                        run ApPresent()
+                EventFlowSystemActor.ExitFlowchart()
+            case 3:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        run ApproachB_Chk()
+                        run ApNickname()
+                    case 1:
+                        run ApSell()
+                    case 2:
+                        run ApPresent()
+                EventFlowSystemActor.ExitFlowchart()
+            case 4, 5:
+                run ApPresent()
+                EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if MainNpc.NpcCanStartQuest() == 0:
+        switch MainNpc.NpcHaveQuestType(IncludeFinish=''):
+            case 7, 0:
+                run Sub_Event67()
+            case 1:
+                run NNPC_Quest_CatchFishInsect_Begin::Begin_Ap()
+            case 2:
+                run NNPC_Quest_LostProperty_Begin::Begin_Ap()
+            case 3:
+                run NNPC_Quest_Delivery_Begin::Begin_Ap()
+            case 4:
+                run NNPC_Quest_TreasureHunt_Begin::Begin_Ap()
+            case 5:
+                run NNPC_Quest_VisitN_Begin::Begin_Ap()
+            case 6:
+                run NNPC_Quest_VisitP_Begin::Begin_Ap()
+    else:
+        run Sub_Event67()
+
+local flow Sub_Event67():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:NnpcApproachSelectCount', SetNum=0)
+    run Reselection()
+

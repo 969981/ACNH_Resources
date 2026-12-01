@@ -1,0 +1,172 @@
+flow IntroduceFacility():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=148)
+    EventFlowSystemActor.FadeIn(IsWait=false)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='FacilityEditStartDemo_0', CameraParamKey='FacilityTailorEditStartDemo', CameraTargetKey='Player', UseNearCulling=false)
+    fork:
+        branch:
+            Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='', TargetX=632.0, TargetZ=400.0, UseStateAfterWait=false)
+            Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+        branch:
+            MainNpc.NpcMoveDirection(Angle=180.0, Distance=25.0, IsEndWaitAction=false, IsUseFollower=false, MoveType=1)
+            MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=12)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:021')
+    fork:
+        branch:
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        branch:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:022')
+    run Demo_Common_Wherearen::EditFacilityExterior()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility')
+    EventFlowSystemActor.ReserveSkipSceneStartDemo()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ReserveFaderKeep')
+    run `00_System_StageChange`::ChangeStage(FadeColorString='cBlack', TargetStage='cWherearenFacilityOrder', FadeOutSpeed=0.0, FadeInSpeed='cNormal', FadeOutKindString='cCircle', FadeInKindString='cCircle')
+
+flow PostEdit():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqTailorEditOngoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+
+flow PreEdit():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=147)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:051')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:041')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=12)
+        EventFlowSystemActor.WaitFrame(WaitFrame=12)
+        Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:042')
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:043')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone')
+
+flow ReturnOffice():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenOffice1') == 0:
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        Player.TurnNeck(IsFast=false, TurnTarget=0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        EventFlowSystemActor.SystemFaderRelease()
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:061')
+        fork:
+            branch:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:062')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+                Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+            branch:
+                EventFlowSystemActor@sub.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=1)
+        SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:063')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                Npc_2.TurnNeck(IsFast=false, TurnTarget=0)
+            branch:
+                EventFlowSystemActor@sub.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                fork:
+                    branch:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:065')
+                    branch:
+                        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                        SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+                        Npc_2.TurnNeck(IsFast=false, TurnTarget=0)
+                    branch:
+                        EventFlowSystemActor@sub.WaitFrame(WaitFrame=15)
+                        Player.TurnNeck(IsFast=false, TurnTarget=0)
+                run ReturnOfficePose2F()
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_IsSequenceFirstKKFes')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:FirstKKFesStep', SetNum=2)
+                run Demo_Common_Wherearen::ToKKFesDemoLive()
+    else:
+        run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:071')
+        run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+        Npc_2.TurnNeck(IsFast=false, TurnTarget=10)
+        fork:
+            branch:
+                Npc_2.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:075')
+            branch:
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+            branch:
+                Player.TurnNeck(IsFast=false, TurnTarget=2)
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:073')
+            branch:
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_Faclility_Tailor')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OtgTipsCompleteBoutiqueBuild')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+        run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+        Player.TurnNeck(IsFast=false, TurnTarget=0)
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:074')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableEmoticonUI') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnableEmoticonUI')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnabledEmoticonIrregular')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:076')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_Emoticon_FesDance', EventFileName='Player_GetDemo_Emoticons', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+
+flow ReturnOfficePose2F():
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    run SNPC_otg_18_WherearenEvent_Party::LookCamera()
+    Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Nodding')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='OtgHappy')
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Clapping')
+    Npc_2.NpcChangeHandTool(HandToolItemID=14700, IsImmediately=false, SpecificToolKindString='cNone')
+    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+
+flow ReturnOffice_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:001')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:003')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_08_WherearenEvent_Tailor:004')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqTailorEditOngoing')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:IsFacilityEditStartDemo', SetNum=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ReserveFaderKeep')
+    EventFlowSystemActor.ReserveSkipSceneStartDemo()
+    run StartReaction()
+
+flow StartReaction():
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=0.800000011920929)
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Assent')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.WherearenTakeOnFacilityOrder(OrderID='cTailor', OrderType='cNew')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cStart')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cConfirm')
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Demo_Oshigoto_Wipe', FadeHandleId=-1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=6)
+    EventFlowSystemActor.NextLPFadeTime(FadeSec=0.7300000190734863)
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=10)
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:TailorEditStartDemo_0', DemoTarget='Player', UseNearCulling=false)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cOrderWherearen', FadeInSpeed=1.0, FadeOutKindString='cOrderWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenFacilitySuspended')
+

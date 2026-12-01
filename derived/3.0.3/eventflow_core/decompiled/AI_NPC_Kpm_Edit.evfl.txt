@@ -1,0 +1,13 @@
+flow Init():
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cLeaveHotelRoom')
+
+flow Leave():
+    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_kpm_HotelEdit', EntryName='StopLeave')
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:HotelReserveKpmSpeak') == 0:
+        run AI_NPC_Common::ContinueSpeak(EntryName='StartEdit', FlowName='SNPC_kpm_HotelEdit')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cHotelEditWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_kpm_HotelEdit')
+

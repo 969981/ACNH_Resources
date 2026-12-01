@@ -1,0 +1,71 @@
+flow Packing_Chk():
+    if MainNpc.IsWrappingReturnDeliveryItem() == 0:
+        MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryWrappingAgain')
+
+local flow Sub_Event235():
+    MainNpc.NpcDelivery(Command=0, Option='Default')
+    switch MainNpc.DeliveryQuestType():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:506')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:507')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:508')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:509')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:510')
+    MainNpc.NpcAddFriendship(AddValue=-1)
+    MainNpc.NpcQuestControl(Next='cFinish')
+
+flow TimeOver():
+    run Packing_Chk()
+    MainNpc.SetNpcName(ID=0, NpcNameType=8)
+    switch MainNpc.DeliveryQuestType():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:501')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:502')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:503')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:504')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:505')
+    if MainNpc.HasDeliveryItem() == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=10)
+        run Sub_Event235()
+    elif MainNpc.NpcIsQuestFlagOn(QuestFlag='cDeliveryWrappingAgain') == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=11)
+        run Sub_Event235()
+    elif MainNpc.HasOpenedDeliveryItem() == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=11)
+        MainNpc.NpcDelivery(Command=0, Option='Default')
+        switch MainNpc.DeliveryQuestType():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:511')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:512')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:513')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:514')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:515')
+        MainNpc.NpcAddFriendship(AddValue=-2)
+        MainNpc.NpcQuestControl(Next='cFinish')
+    else:
+        switch MainNpc.DeliveryQuestType():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:516')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:517')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:518')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:519')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_After:520')
+        MainNpc.NpcAddFriendship(AddValue=-3)
+        MainNpc.NpcQuestControl(Next='cFinish')
+

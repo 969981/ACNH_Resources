@@ -1,0 +1,23 @@
+flow NNPC_Dream():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') != 0:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkInDream') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Dream/BO_Dream_Room:002')
+        else:
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkInDream')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Dream/BO_Dream_Room:001')
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkInDream') != 0:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkInDream')
+        if MainNpc.IsLivingMyLandNpcForDream() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Dream/BO_Dream_Field:003')
+        elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Dream/BO_Dream_Field:002')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Dream/BO_Dream_Field:001')
+    elif MainNpc.IsLivingMyLandNpcForDream() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Dream/BO_Dream_Field:005')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Dream/BO_Dream_Field:004')
+
+flow PlayerGhost_Dream():
+    return
+

@@ -1,0 +1,115 @@
+flow Cook():
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        run Sub_Event122()
+    else:
+        run ShareHouseMate_Chk()
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe_v2') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:GetCookingRecipeToday') != 0) and (MainNpc.NpcNowPosture() == 0):
+            run StartCookingRecipeEvent()
+        else:
+            run Sub_Event122()
+
+flow FacilityName_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cRestaurant') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cRestaurant', GetFrom='cSelectFacility', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:303')
+        run KKFes_Chk()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow GiveReceipe_Chk():
+    MainNpc.NpcSetRewardRecipe(DIYNpcItem=true, ItemUniqueId=65534)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        if MainNpc.IsNpcDIYRecipeCollected() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:114')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:107')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:GetCookingRecipeToday')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:TraineeGiveItemFailed')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:113')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:TraineeGiveItemFailed')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow KKFes_Chk():
+    if (EventFlowSystemActor.IsInspectingWherearen() == 1) and (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 2):
+        MainNpc.TurnNeck(IsFast=true, TurnTarget=10)
+        MainNpc.NpcKKFesJoinOpenMessage(MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:106')
+            run Demo_Common_Wherearen::ToKKFesDemoLive()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:200')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        run Sub_Event111()
+    else:
+        run ShareHouseMate_Chk()
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe_v2') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:GetCookingRecipeToday') != 0) and (MainNpc.NpcNowPosture() == 0):
+            run StartCookingRecipeEvent()
+        else:
+            run Sub_Event111()
+
+flow ShareHouseMate_Chk():
+    if EventFlowSystemActor.WherearenOrderStatus() == 1:
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow StandSleep():
+    run NNPC_RestaurantCustomer::`StandSleep_2.1`()
+
+flow StartCookingRecipeEvent():
+    MainNpc.NpcSetRewardRecipe(DIYNpcItem=true, ItemUniqueId=65534)
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TraineeGiveItemFailed') == 0:
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:115')
+        run GiveReceipe_Chk()
+    else:
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=11)
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:101')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:102')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:103')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:104')
+            if MainNpc.IsNpcDIYRecipeCollected() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:110')
+                switch EventFlowSystemActor.GeneralTalkChoice2():
+                    case 0, 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:111')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:112')
+                        run GiveReceipe_Chk()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:105')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:106')
+                    run GiveReceipe_Chk()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:109')
+                    EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_Restaurant:108')
+            EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event111():
+    MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cRestaurantTrainee')
+    run FacilityName_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:301')
+    run KKFes_Chk()
+
+local flow Sub_Event122():
+    MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cRestaurantTrainee')
+    run FacilityName_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:302')
+    run KKFes_Chk()
+
+flow Walk():
+    run Root()
+

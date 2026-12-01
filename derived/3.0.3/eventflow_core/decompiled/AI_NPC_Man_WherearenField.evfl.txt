@@ -1,0 +1,21 @@
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ManGenerateInFieldTemp') != 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_EnvSound_02') == 0:
+        MainNpc.SetDefaultWaitAs(NpcWaitAsType='cSeoSwimWait')
+        MainNpc.SetNpcSpeakFlow(EntryName='EnvSound03_Swim', FlowName='SNPC_man_10_WherearenEvent_EnvSound')
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cManSwim', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_man_10_WherearenEvent_EnvSound')
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcAISetting(Flag=true, SettingType=8)
+        if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+            MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cWherearenManSwim')
+    else:
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=9)
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_EnvSound_01') == 0:
+            MainNpc.SetNpcSpeakFlow(EntryName='EnvSound02', FlowName='SNPC_man_10_WherearenEvent_EnvSound')
+        else:
+            MainNpc.SetNpcSpeakFlow(EntryName='EnvSound01', FlowName='SNPC_man_10_WherearenEvent_EnvSound')
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cManSit', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_man_10_WherearenEvent_EnvSound')
+

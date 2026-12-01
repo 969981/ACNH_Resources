@@ -1,0 +1,163 @@
+flow `1stCheck`():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FamicomCheckNSOFlag') == 1:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:10805')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FamicomCheckNSOFlag')
+
+flow CheckCanBootNetStatus():
+    if (EventFlowSystemActor.IsSubscribeNSO() != 0) or (EventFlowSystemActor.NetNetworkServiceAccountCacheCheck() == 1):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:10801')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Quit()
+        else:
+            run CheckCanBootNetStatus_Retry()
+
+flow CheckCanBootNetStatus_Retry():
+    run CheckNSOSimple()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) != 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:10804')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Quit()
+        else:
+            run CheckCanBootNetStatus_Retry()
+    elif EventFlowSystemActor.IsSubscribeNSO() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:10802')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:10803')
+        run Quit()
+
+flow CheckCanBootScene():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:012')
+        run Quit()
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:010')
+        run Quit()
+    elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:011')
+        run Quit()
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:013')
+        run Quit()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerHouse') == 0:
+        if EventFlowSystemActor.IsNpcVisitPlayerHouse() == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:014')
+            run Quit()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:015')
+        run Quit()
+
+flow CheckNSOSimple():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:032')
+    if EventFlowSystemActor.NetMode() not in (0, 2):
+        EventFlowSystemActor.NetShutdown(Command='cNetShutdown', IsErrorHandling=false)
+    EventFlowSystemActor.NetConnectInit(Command='cConnectInet', IsErrorHandling=true)
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) != 0:
+        EventFlowSystemActor.NetCheckNSAUnavailable(Command='cCheckNSAUnavailable', IsErrorHandling=true)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) != 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+
+flow PlayReport():
+    switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=0):
+        case 0:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:FamicomPlayCount1', AddNum=1)
+        case 1:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:FamicomPlayCount2', AddNum=1)
+        case 2:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:FamicomPlayCount3', AddNum=1)
+        case 3:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:FamicomPlayCount4', AddNum=1)
+        case 4:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:FamicomPlayCount5', AddNum=1)
+        case 5:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:FamicomPlayCount6', AddNum=1)
+        case 6:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:FamicomPlayCount7', AddNum=1)
+
+flow Quit():
+    Ftr.FtrChangeSwitch(IsOn=false)
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    Ftr.FtrChangeSwitch(IsOn=true)
+    run Title()
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run CheckCanBootScene()
+        EventFlowSystemActor.MessageSuspend()
+        run CheckCanBootNetStatus()
+        run PlayReport()
+        run StartGame()
+    else:
+        run Quit()
+
+flow StartGame():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:008')
+    EventFlowSystemActor.MessageSuspend()
+    Ftr.SetRunVideoGameItem()
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    run `00_System_StageChange`::ChangeStage(TargetStage='cVideogameEmulation', FadeColorString='cBlack', FadeInKindString='cNormalFader', FadeOutKindString='cNormalFader', FadeOutSpeed=0.0, FadeInSpeed='cNormal')
+
+flow Title():
+    if Ftr.IsTargetFtr(ItemUniqueId=978) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FamicomCheckFlag1') != 0:
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=978, SetNum=1, TagId=0, TagType=0)
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:100')
+            run `1stCheck`()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FamicomCheckFlag1')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:001')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif Ftr.IsTargetFtr(ItemUniqueId=979) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FamicomCheckFlag2') != 0:
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=979, SetNum=1, TagId=0, TagType=0)
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:101')
+            run `1stCheck`()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FamicomCheckFlag2')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:002')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif Ftr.IsTargetFtr(ItemUniqueId=980) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FamicomCheckFlag3') != 0:
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=980, SetNum=1, TagId=0, TagType=0)
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:102')
+            run `1stCheck`()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FamicomCheckFlag3')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:003')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif Ftr.IsTargetFtr(ItemUniqueId=982) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FamicomCheckFlag4') != 0:
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=982, SetNum=1, TagId=0, TagType=0)
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:103')
+            run `1stCheck`()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FamicomCheckFlag4')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:004')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+    elif Ftr.IsTargetFtr(ItemUniqueId=983) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FamicomCheckFlag5') != 0:
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=983, SetNum=1, TagId=0, TagType=0)
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:104')
+            run `1stCheck`()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FamicomCheckFlag5')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:005')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+    elif Ftr.IsTargetFtr(ItemUniqueId=984) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FamicomCheckFlag6') != 0:
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=984, SetNum=1, TagId=0, TagType=0)
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:105')
+            run `1stCheck`()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FamicomCheckFlag6')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:006')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=0)
+    elif Ftr.IsTargetFtr(ItemUniqueId=985) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FamicomCheckFlag7') != 0:
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=985, SetNum=1, TagId=0, TagType=0)
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:106')
+            run `1stCheck`()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FamicomCheckFlag7')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_VideoGame:007')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=0)
+    else:
+        run Quit()
+

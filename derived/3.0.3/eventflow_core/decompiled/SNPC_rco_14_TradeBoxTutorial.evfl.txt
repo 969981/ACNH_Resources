@@ -1,0 +1,63 @@
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:001')
+    EventFlowSystemActor.MessageSuspend()
+    run WarpTradeBox()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:003')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:004')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:005')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:006')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:007')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:008')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                case 0, 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:009')
+                    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+                    EventFlowSystemActor.MessageSuspend()
+                    MainNpc.TurnNeck(IsFast=false, TurnTarget=19)
+                    Player.TurnNeck(IsFast=false, TurnTarget=19)
+                    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:010')
+                    EventFlowSystemActor.MessageSuspend()
+                    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+                    Player.TurnNeck(IsFast=false, TurnTarget=0)
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:011')
+                    fork:
+                        branch:
+                            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+                        branch:
+                            Player.TurnNeck(IsFast=false, TurnTarget=1)
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:012')
+                    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+                    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:013')
+                    EventFlowSystemActor.MessageSuspend()
+                    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+                    Player.TurnNeck(IsFast=false, TurnTarget=0)
+                    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:014')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_16_TradeBoxTutorial:015')
+                    EventFlowSystemActor.MessageSuspend()
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelUnlockDIYTrade')
+                    EventFlowSystemActor.UnlockDIYTrade()
+                    run `00_System_StageChange`::ReEnterStage(FadeOutKindString='cCircle', FadeInKindString='cCircle', FadeColorString='cBlack', FadeOutSpeed=0.0, FadeInSpeed='cNormal', Type=9)
+
+flow Root_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='kpp')
+
+flow WarpTradeBox():
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    Player.PlayerWarp(WarpType=10)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:DIYTradeTutorialPlayerWarpPosType') == 0:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='DIYTradeTutorialWest', CameraTargetKey='Player', UseNearCulling=false)
+    else:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='DIYTradeTutorialEast', CameraTargetKey='Player', UseNearCulling=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+

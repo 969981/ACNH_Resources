@@ -1,0 +1,55 @@
+flow ChkChestNormal():
+    run SNPC_rcm_00_Common::Rcm_OpenShoppingUI()
+    run SNPC_rcm::Rcm_SeqClose()
+
+flow Root():
+    run SNPC_rcm::Check_ShopEnable()
+    run Unlock_v200_Item_Grocery()
+    run UnLockMegaphone()
+    run SNPC_rcm::Regulation()
+    MainNpc.SetTwinsTag()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmShopshelfCheck')
+    MainNpc.NpcAISetting(Flag=true, SettingType=9)
+    MainNpc.NpcAISetting(Flag=true, SettingType=5)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=13)
+    Player.PlayerWaitTurn()
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        run SNPC_rcm_03_RenualOpen::Chk_RenualOpen_Talk()
+        switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+            case 0:
+                run ChkChestNormal()
+            case 1:
+                run SNPC_rcm_03_RenualOpen::Rcm_RenualOpen1()
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmTalkAboutCupboard')
+                run SNPC_rcm::Rcm_SeqClose()
+            case 2:
+                run SNPC_rcm_00_In::Rcm_Market1_First()
+                run SNPC_rcm::Rcm_SeqClose()
+            case 3:
+                run SNPC_rcm_03_RenualOpen::Rcm_RenualOpen2()
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmTalkAboutCupboard')
+                run SNPC_rcm::Rcm_SeqClose()
+            case 4:
+                run SNPC_rcm_00_In::Rcm_Market2_First()
+                run SNPC_rcm::Rcm_SeqClose()
+            case 5:
+                run SNPC_rcm_02_BeforeRenual::Rcm_BeforeRenualFor2()
+                run SNPC_rcm::Rcm_SeqClose()
+    else:
+        run ChkChestNormal()
+
+flow Root_Init():
+    run SNPC_rcm::EntrySubCast()
+
+flow UnLockFIXLadderRecipe():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.ShopLevel() in (1, 2)) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=2615, UnlockType='') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyFIXLadderRecipe')
+
+flow UnLockMegaphone():
+    if (EventFlowSystemActor.IsSwitch2Edition() == 0) and (EventFlowSystemActor.ShopLevel() in (1, 2)):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyMegaphone')
+
+flow Unlock_v200_Item_Grocery():
+    run UnLockFIXLadderRecipe()
+    run Obj_RcoMachine_MileExchange_v2_0_0_UnlockDisplay::ChkRecipePlus()
+

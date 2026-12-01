@@ -1,0 +1,383 @@
+flow AppUrgentEscapeEnd():
+    EventFlowSystemActor.UISonkatsuPointDisappear()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:AppUrgentEscapePaidMileNow') == 0:
+        EventFlowSystemActor.LifeSupportPointCountDown(Point=100, Reverse=false)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:AppUrgentEscapePaidMileNow')
+        run AppUrgentEscapeEndB()
+    else:
+        run AppUrgentEscapeEndB()
+
+flow AppUrgentEscapeEndB():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:010')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AppUrgentEscapeCallToday')
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=58)
+    EventFlowSystemActor.SoundDuckingOff(Id=38)
+
+flow AvailableOnConnect():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:011_01')
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cKappeiIsland') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMysteryTourIsland') != 0):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:013')
+        run AppUrgentEscapeEnd()
+    else:
+        run SequenceStart()
+
+flow ChangeOperatorChk():
+    if EventFlowSystemActor.NpcTidyVisitType() != 0:
+        run ProcessOperatorChange()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeCallToday') == 1) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AppUrgentEscapeMobCounter', Border=5, FlagCheckType=3) == 0):
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AppUrgentEscapeMobCounter', Border=6, FlagCheckType=3) != 0:
+            if EventFlowSystemActor.PercentChoice(Percent=5) == 0:
+                run ProcessOperatorChange()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AppUrgentEscapeMobCounter', Border=7, FlagCheckType=3) != 0:
+            if EventFlowSystemActor.PercentChoice(Percent=10) == 0:
+                run ProcessOperatorChange()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AppUrgentEscapeMobCounter', Border=8, FlagCheckType=3) != 0:
+            if EventFlowSystemActor.PercentChoice(Percent=20) == 0:
+                run ProcessOperatorChange()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AppUrgentEscapeMobCounter', Border=9, FlagCheckType=3) != 0:
+            if EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+                run ProcessOperatorChange()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AppUrgentEscapeMobCounter', Border=10, FlagCheckType=3) == 0:
+            if EventFlowSystemActor.PercentChoice(Percent=70) == 0:
+                run ProcessOperatorChange()
+        elif EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+            run ProcessOperatorChange()
+
+flow ChkCafeEvent():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeTodayShiftMob') == 0:
+        if EventFlowSystemActor.IsVisitTargetNpcInMuseumCafe(Label='mob') == 0:
+            run Sub_Event254()
+    else:
+        if EventFlowSystemActor.IsVisitTargetNpcInMuseumCafe(Label='mol') == 0:
+            run Sub_Event254()
+
+flow ChkEscapeTo():
+    if (EventFlowSystemActor.ShopLevel() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MarketConstruction2') != 0):
+        switch EventFlowSystemActor.PlayerHouseLevel():
+            case 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+            case 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+            case 2, 3, 4, 5, 6, 7, 8:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=0)
+    else:
+        switch EventFlowSystemActor.PlayerHouseLevel():
+            case 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            case 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            case 2, 3, 4, 5, 6, 7, 8:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow ChkRacketIntro():
+    if (EventFlowSystemActor.IsSpeakerResetOrRacket() == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeCallToday') == 1):
+        if EventFlowSystemActor.NpcTidyVisitType() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp2:2001')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp2:2002')
+
+flow EscapeSelCansel():
+    run Event18()
+
+flow EscapeToAirport():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:050_07')
+    run PlayerWarpTo(WarpType=3)
+
+flow EscapeToMarket():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:050_04')
+    run PlayerWarpTo(WarpType=2)
+
+flow EscapeToMyhome():
+    if EventFlowSystemActor.PlayerHouseLevel() in (0, 1):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:050_01')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:050_02')
+    run PlayerWarpTo(WarpType=0)
+
+flow EscapeToPlaza():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:050_03')
+    run PlayerWarpTo(WarpType=1)
+
+flow GotoEscapeSelect():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol01') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:049')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event178()
+        else:
+            run EscapeSelCansel()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cKappeiIsland') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:048_01')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event178()
+        else:
+            run EscapeSelCansel()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMysteryTourIsland') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:048')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event178()
+        else:
+            run EscapeSelCansel()
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:043')
+        run PlayerWarpTo(WarpType=1)
+    else:
+        run ChkEscapeTo()
+        switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+            case 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:045')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        run EscapeToPlaza()
+                    case 1:
+                        run EscapeToAirport()
+                    case 2:
+                        run EscapeSelCansel()
+            case 1:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:044_02')
+                run Sub_grp_Event1()
+            case 2:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:044_01')
+                run Sub_grp_Event1()
+            case 3:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:046')
+                switch EventFlowSystemActor.GeneralTalkChoice4():
+                    case 0:
+                        run EscapeToPlaza()
+                    case 1:
+                        run EscapeToMarket()
+                    case 2:
+                        run EscapeToAirport()
+                    case 3:
+                        run EscapeSelCansel()
+            case 4:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:047')
+                run Sub_grp_Event38()
+            case 5:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:044_03')
+                run Sub_grp_Event38()
+
+flow InDreamSeq():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:049_02')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:049_03')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AppUrgentEscapeNoPayment')
+        EventFlowSystemActor.UISonkatsuPointDisappear()
+        run PlayerWarpTo(WarpType=1)
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:031_01')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:032_01')
+        run AppUrgentEscapeEnd()
+
+flow PlayerWarpTo(WarpType: int):
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:051')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=28)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:052')
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='レンジャー！', FadeHandleId=-1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:053')
+    EventFlowSystemActor.ReturnMolMobFromCafe(IsOnlyMol=false)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol01') == 0:
+        EventFlowSystemActor.PlayerBaggageOperationForEvent(OperationType='cRemove')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UseNavigationMayDayTour')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeUseToday') != 0:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:AppUrgentEscapeMobCounter', AddNum=1)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AppUrgentEscapeUseToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AppUrgentEscapeCallToday')
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMysteryTourIsland')
+    else:
+        Player.PlayerChangeDemoState(ChangeDemoState='cSharePlaySubHideUntilDemoEnd')
+        Player.PlayerWarp(WarpType=WarpType)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        fork:
+            branch:
+                EventFlowSystemActor.FadeIn(IsWait=true)
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            branch:
+                Player.PlayerLanding()
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=27)
+        EventFlowSystemActor.SoundDuckingOff(Id=38)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:061')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:062')
+        if EventFlowSystemActor.NetIsDreaming() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:065')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeNoPayment') == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:064')
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:063')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeUseToday') != 0:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:AppUrgentEscapeMobCounter', AddNum=1)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AppUrgentEscapeUseToday')
+        run AppUrgentEscapeEndB()
+
+flow ProcessOperatorChange():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AppUrgentEscapeTodayShiftMob')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:AppUrgentEscapeMobCounter', SetNum=0)
+
+flow ReEntry():
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.SmartPhone(ActionType=2)
+    run ChangeOperatorChk()
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumCafe') == 0:
+        run ChkCafeEvent()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeTodayShiftMob') == 0:
+        EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cOperatorRacket')
+    else:
+        EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cOperatorReset')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=26)
+    EventFlowSystemActor.SoundDuckingOn(Id=38)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:011')
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        run AvailableOnConnect()
+    elif EventFlowSystemActor.NetIsConnected() != 0:
+        run AvailableOnConnect()
+    elif (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.NetHasVisitor() != 0):
+        run AvailableOnConnect()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:011_02')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:012')
+        if EventFlowSystemActor.NetIsInviteFriend() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:012_01')
+            run AppUrgentEscapeEnd()
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:012_02')
+            run AppUrgentEscapeEnd()
+
+flow Root():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIslandAll') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol00') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cPhotoStudioIsland') != 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Mobile1stBoot_SOS') != 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5091')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Mobile1stBoot_SOS')
+        EventFlowSystemActor.UISonkatsuPointAppear()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run ReEntry()
+        else:
+            EventFlowSystemActor.UISonkatsuPointDisappear()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:000')
+
+flow SequenceStart():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EmergencyEscapeExplain') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeUseToday') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:021_03')
+        else:
+            if EventFlowSystemActor.NetIsDreaming() == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:021_05')
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:021_02')
+            run ChkRacketIntro()
+        if EventFlowSystemActor.NetIsDreaming() == 0:
+            run InDreamSeq()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeNoPayment') == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:023_03')
+                run Sub_grp_Event81()
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:023_02')
+                run Sub_grp_Event81()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EmergencyEscapeExplain')
+        if EventFlowSystemActor.NetIsDreaming() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:021_04')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:021_01')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:022')
+        if EventFlowSystemActor.NetIsDreaming() == 0:
+            run InDreamSeq()
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:023_01')
+            run Sub_grp_Event81()
+
+local flow Sub_Event178():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp2:050_06')
+    run PlayerWarpTo(WarpType=4)
+
+local flow Sub_Event254():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.SoundDuckingOn(Id=38)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:071')
+    EventFlowSystemActor.SoundDuckingOff(Id=38)
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event1():
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run EscapeToMyhome()
+        case 1:
+            run EscapeToPlaza()
+        case 2:
+            run EscapeToAirport()
+        case 3:
+            run EscapeSelCansel()
+
+local flow Sub_grp_Event38():
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            run EscapeToMyhome()
+        case 1:
+            run EscapeToPlaza()
+        case 2:
+            run EscapeToMarket()
+        case 3:
+            run EscapeToAirport()
+        case 4:
+            run EscapeSelCansel()
+
+local flow Sub_grp_Event81():
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeNoPayment') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:031_02')
+        else:
+entrypoint Event18:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:031_01')
+        if (EventFlowSystemActor.HasLifeSupportPoint(LifeSupportPointCheckType='Now', Point=100) != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:AppUrgentEscapePaidMileNow') != 0):
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:032_02')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:032_01')
+        run AppUrgentEscapeEnd()
+    elif EventFlowSystemActor.HasLifeSupportPoint(LifeSupportPointCheckType='Now', Point=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeNoPayment') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:041_02')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:041_01')
+        EventFlowSystemActor.LifeSupportPointCountDown(Point=-100, Reverse=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:AppUrgentEscapePaidMileNow')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AppUrgentEscapeNoPayment')
+        run GotoEscapeSelect()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:042_01')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AppUrgentEscapeNoPayment') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:042_03')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:042_02')
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol01') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:049_01')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:042_04')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AppUrgentEscapeNoPayment')
+        EventFlowSystemActor.UISonkatsuPointDisappear()
+        if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cKappeiIsland') == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMysteryTourIsland') == 0):
+            run PlayerWarpTo(WarpType=4)
+        elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            run PlayerWarpTo(WarpType=1)
+        else:
+            switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+                case 0:
+                    run PlayerWarpTo(WarpType=1)
+                case 1:
+                    if EventFlowSystemActor.PlayerHouseLevel() == 0:
+                        run PlayerWarpTo(WarpType=1)
+                    else:
+                        run PlayerWarpTo(WarpType=0)
+                case 2:
+                    if (EventFlowSystemActor.ShopLevel() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MarketConstruction2') != 0):
+                        run PlayerWarpTo(WarpType=2)
+                    else:
+                        run PlayerWarpTo(WarpType=1)
+                case 3:
+                    run PlayerWarpTo(WarpType=3)
+

@@ -1,0 +1,25 @@
+flow Init():
+    if MainNpc.IsMuseumCafeTakeoutCustomer() == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcAISetting(Flag=true, SettingType=19)
+    elif MainNpc.MuseumCafeAmiiboNpc() in (0, 1):
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cSitdownCafeCustomer')
+
+flow Root():
+    if MainNpc.IsMuseumCafeTakeoutCustomer() == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cTakeout', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_common_CafeTakeout')
+    else:
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        if MainNpc.MuseumCafeAmiiboNpc() not in (0, 1):
+            if MainNpc.IsNpcType() == 0:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cSitCafeChair', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_Cafe_Normal')
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cSitCafeChair', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_common_CafeSitting')
+        elif MainNpc.IsNpcType() == 0:
+            MainNpc.SetNpcSpeakFlow(EntryName='Root', FlowName='NNPC_Spot_Cafe_Amiibo')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cSitCafeChair', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_Cafe_Amiibo')
+        else:
+            MainNpc.NpcAITalkCastSetting(SetupKey='CafeAmiiboCustomer')
+            MainNpc.SetNpcSpeakFlow(EntryName='Root', FlowName='SNPC_common_CafeAmiibo')
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cSitCafeChair', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_common_CafeAmiibo')
+

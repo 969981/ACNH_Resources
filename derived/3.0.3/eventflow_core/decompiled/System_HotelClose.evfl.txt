@@ -1,0 +1,12 @@
+flow HotelClose():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:IsHotelEditTutorial') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:IsStopSaveForHotel') != 0):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:102')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.HotelOrderCallback(CallbackTiming='cSuspendOrder')
+            EventFlowSystemActor.HotelOrderCallback(CallbackTiming='cFinish')
+            EventFlowSystemActor.MessageSuspend()
+            EventFlowSystemActor.ReserveSystemFlowDemo(EntryName='Root', FlowFile='System_SaveGameClose', IsDemoRun=false, IsImmediate=false, IsPlayerTurnAccept=false)
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cSaveGameClose')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:019')
+

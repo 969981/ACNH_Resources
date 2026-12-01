@@ -1,0 +1,88 @@
+flow Root():
+    EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_Seo_Talk')
+    if MainNpc.SeoAppearSide() == 0:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='SeoTalkLeft', CameraTargetKey='', UseNearCulling=true)
+    else:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='SeoTalkRight', CameraTargetKey='', UseNearCulling=true)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SeoFirstmeetingFlag')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeoRejectFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:003')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:002')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:004')
+        MainNpc.SeoReaction(ReactionType='cDive')
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=2839)
+        MainNpc.SeoReaction(ReactionType='cSurface')
+        run seo_ItemGet()
+        run Seo_Exit()
+        run SeoEnd()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:005')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SeoRejectFlag')
+        MainNpc.SeoReaction(ReactionType='cDive')
+        run SeoEnd()
+
+flow SeoEnd():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=8)
+
+flow Seo_Exit():
+    if MainNpc.SeoCanReturnSwim() == 0:
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+        MainNpc.SeoMoveCameraOut()
+    else:
+        MainNpc.SeoReaction(ReactionType='cDive')
+    MainNpc.MessageSuspend()
+    MainNpc.SeoWarpBuoyOut()
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=true)
+
+flow seo_ItemGet():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeoNotGetPearlFlag') == 0:
+        EventFlowSystemActor.SetItemToPocket(ItemUniqueId=12968, SetNum=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:006_02')
+        MainNpc.NpcSetAIBlackBoard(Key='GiveScallop', Value=1)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:SeoNotGetPearlFlag')
+    else:
+        MainNpc.DecideEventReward(RewardType='cSeoReward')
+        EventFlowSystemActor.SetMemoryEventPlayerReward(AccessKey='cBlancoEventPlayer:PE_Seo_GetItem')
+        MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=12968) == 0:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=12968, SetNum=1)
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SeoNotGetPearlFlag')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeoFirstFlag') == 0:
+            if MainNpc.EventRewardItem(ItemUniqueID=12968) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:006_03')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeoNotGetPearlFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:006_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:006')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeoNotGetPearlFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:007_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:007')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SeoFirstFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SeoExchangeItemToday')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:GiveScallopsToSeo', AddNum=1)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeoNotGetPearlFlag') == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:SeoRejectFlag')
+        else:
+            MainNpc.NpcSetAIBlackBoard(Key='GiveScallop', Value=1)
+        run seo_Philosophy()
+
+flow seo_Philosophy():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:008')
+    MainNpc.NpcVoiceEchoOn()
+    MainNpc.NpcSelectMessage(MessageID0='TalkSNpc/seo/SP_seo_word', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+    MainNpc.NpcVoiceEchoOff()
+    switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:020')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:021')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/seo/SP_seo:022')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/seo/SP_seo:009')
+

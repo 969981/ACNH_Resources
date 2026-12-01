@@ -1,0 +1,37 @@
+flow Check_Availability():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif EventFlowSystemActor.IsMyVillage() != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=0)
+    elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+
+flow Root():
+    run Check_Availability()
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+        case 1:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Cafe_Telephone:000_01')
+            run Sub_Event0()
+        case 2:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Cafe_Telephone:000_02')
+            run Sub_Event0()
+        case 3:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Cafe_Telephone:000_03')
+            run Sub_Event0()
+        case 4:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Cafe_Telephone:000_04')
+            run Sub_Event0()
+        case 5:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Cafe_Telephone:000_05')
+            run Sub_Event0()
+        default:
+            return
+
+local flow Sub_Event0():
+    Player.PlayerMuseumCafe(ActionType=5, IsSharePlay=false)
+    EventFlowSystemActor.ExitFlowchart()
+

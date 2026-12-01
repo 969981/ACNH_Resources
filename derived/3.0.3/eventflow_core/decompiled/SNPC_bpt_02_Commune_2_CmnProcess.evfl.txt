@@ -1,0 +1,130 @@
+flow Bpt_Finish_FortuneTelling():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cFortuneTellingEnd_ShineWeakly')
+    EventFlowSystemActor.SystemBGMVolumeChange(DelaySec=0.0, FadeCurveType=0, FadeSec=1.0, TargetDecibel=-9.0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cFortuneTellingEnd_GoOut')
+    EventFlowSystemActor.WaitFrame(WaitFrame=65)
+    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cCandle_Off')
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=0.75)
+    fork:
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=35)
+            if EventFlowSystemActor.SubflowResultChoice4(SetIndex=3) in (2, 3):
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=35)
+    EventFlowSystemActor.SoundDuckingOff(Id=53)
+    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cEnvEffect_Out')
+    EventFlowSystemActor.WaitFrame(WaitFrame=50)
+    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cWaiting')
+    if EventFlowSystemActor.SubflowResultChoice4(SetIndex=3) not in (0, 1):
+        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+        Player.PlayerChangeStateDemoTalk()
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=133)
+    EventFlowSystemActor.SystemBGMVolumeReset(DelaySec=0.0, FadeCurveType=0, FadeSec=0.0)
+
+flow Bpt_PayExtraFee():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    EventFlowSystemActor.BellCountDown(Money=10000, Reverse=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.UIMoneyDisappear()
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=156)
+
+flow Bpt_PayFortuneFee():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    EventFlowSystemActor.BellCountDown(Money=1000, Reverse=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.UIMoneyDisappear()
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=155)
+
+flow Bpt_Start_FortuneTelling():
+    if EventFlowSystemActor.SubflowResultChoice4(SetIndex=3) in (0, 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:021_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:021_02')
+    Player.PlayerFortuneCloseEyes()
+    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cEnvEffect_In')
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=3, FadeSec=5.0)
+    EventFlowSystemActor.SoundDuckingOn(Id=53)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WindChime', FadeHandleId=-1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=150)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=131)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cCandle_On')
+    EventFlowSystemActor.SystemBGMVolumeReset(DelaySec=0.0, FadeCurveType=0, FadeSec=0.0)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=132)
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    MainNpc.NpcStartAS(ASType='BptASpell', IsContinueEmot=true, IsWaitEnd=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=7)
+    fork:
+        branch:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=3):
+                case 0, 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:022_01')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:022_02')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:022_03')
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=60)
+            EventFlowSystemActor@Sub.ChangeCommuneDecoFortuneState(NextState='cFortuneTellingStart_Shine')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    if EventFlowSystemActor.SubflowResultChoice4(SetIndex=3) not in (0, 1):
+        EventFlowSystemActor.WaitCommuneDecoFortuneDisplayContentPreparation()
+    EventFlowSystemActor.MessageLockNext(WaitIconType=3)
+    fork:
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=135)
+            EventFlowSystemActor.MessageSuspend()
+            EventFlowSystemActor.MessageUnlockNext()
+        branch:
+            MainNpc.NpcStartAS(ASType='BptADivine', IsContinueEmot=true, IsWaitEnd=false)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:023')
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=60)
+            run CrystalBall_Flash()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    if EventFlowSystemActor.SubflowResultChoice4(SetIndex=3) in (0, 1):
+        EventFlowSystemActor.WaitCommuneDecoFortuneDisplayContentPreparation()
+        run CrystalBall_Reflect()
+        EventFlowSystemActor.WaitFrame(WaitFrame=75)
+        MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        EventFlowSystemActor.WaitFrame(WaitFrame=0)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:024')
+            branch:
+                Player.PlayerChangeStateDemoTalk()
+
+flow CrystalBall_Flash():
+    switch EventFlowSystemActor@Sub.SubflowResultChoice4(SetIndex=3):
+        case 0, 1:
+            EventFlowSystemActor@Sub.ChangeCommuneDecoFortuneState(NextState='cFortuneTelling_ShineStrongly')
+        case 2:
+            EventFlowSystemActor@Sub.ChangeCommuneDecoFortuneState(NextState='cFortuneTelling_ShineStrongly_Purification')
+        case 3:
+            EventFlowSystemActor@Sub.ChangeCommuneDecoFortuneState(NextState='cFortuneTelling_ShineStrongly_Pray')
+
+flow CrystalBall_Reflect():
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=3):
+        case 0:
+            switch MainNpc.FortuneBranchPre():
+                case 0, 1:
+                    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cFortuneTelling_SomethingIsReflected_MoneyLuck')
+                case 2, 3:
+                    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cFortuneTelling_SomethingIsReflected_FriendshipLuck')
+                case 4, 5:
+                    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cFortuneTelling_SomethingIsReflected_ItemLuck')
+                case 6, 7:
+                    EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cFortuneTelling_SomethingIsReflected_HealthyLuck')
+        case 1:
+            EventFlowSystemActor.ChangeCommuneDecoFortuneState(NextState='cFortuneTelling_SomethingIsReflected_Affinity')
+        default:
+            return
+

@@ -1,0 +1,21 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcRegistAIBlackBoard(Key='ForceVisible', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='AfterAnnouncement', Value=0)
+
+flow Root():
+    if EventFlowSystemActor.CheckEventStateAtSceneCreateTime(EventLabelString='Halloween') not in (0, 2, 3):
+        MainNpc.NpcSetAIBlackBoard(Key='ForceVisible', Value=1)
+    if MainNpc.NpcBlackBoard(Border=1, Key='ForceVisible') == 0:
+        if MainNpc.CheckCurrentNpcAIState(StateName='cInvisible') == 0:
+            if MainNpc.CanMoveUnit(IsCheckCliffLevel=true, IsExpandArea=false) == 0:
+                MainNpc.NpcSetAIBlackBoard(Key='AfterAnnouncement', Value=0)
+            else:
+                if MainNpc.NpcBlackBoard(Border=1, Key='AfterAnnouncement') == 0:
+                    MainNpc.NpcAISetPos(IsUseCreateOffset=false, SetAngle=0.0, SetPosX=0.0, SetPosZ=0.0, isUseEventPlazaOffset=true)
+                    MainNpc.NpcSetAIBlackBoard(Key='AfterAnnouncement', Value=0)
+        MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=6, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=true, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_pkn')
+    else:
+        MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=true, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_pkn')
+

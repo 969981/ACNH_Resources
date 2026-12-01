@@ -1,0 +1,116 @@
+flow Art():
+    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Sculpture', ItemKindType2='Picture', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        run Real_Art()
+    else:
+        run Real_Art()
+
+flow Bouquet_Chk():
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14029, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        MainNpc.RegistValentinePresentInfo()
+
+flow Dish_Food_Drink():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:421')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:422')
+    MainNpc.NpcAddFriendship(AddValue=3)
+    MainNpc.NpcSetShowFlag()
+
+flow Fossil():
+    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Fossil', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumBuilt') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:002')
+            MainNpc.NpcDelivery(Command=3, Option='"Default"')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:112')
+            MainNpc.NpcAddFriendship(AddValue=1)
+        else:
+            run No_Museum()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumBuilt') != 0:
+        run No_Museum()
+    elif MainNpc.OwlIsDonation(DonationCheckItemType='cDeliveryItem') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:002')
+        MainNpc.NpcDelivery(Command=3, Option='"Default"')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:111')
+        MainNpc.NpcAddFriendship(AddValue=1)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:113')
+        MainNpc.NpcDelivery(Command=10, Option='Default')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Furniture():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:001')
+    if MainNpc.IsNpcPlayerRelativeItem() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:104')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:100')
+    if EventFlowSystemActor.MultiMessageCategoryItemSelectInclude(ItemCategoryType1='DecorateFtr', ItemCategoryType2='', ItemCategoryType3='', ItemCategoryType4='', ItemCategoryType5='', ItemCategoryType6='', ItemCategoryType7='', ItemCategoryType8='', JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:101')
+    else:
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DoorDeco', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:102')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:103')
+    MainNpc.NpcAddFriendship(AddValue=3)
+    MainNpc.NpcSetShowFlag()
+
+flow No_Art():
+    run Event47()
+
+flow No_Museum():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:002')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:114')
+    MainNpc.NpcAddFriendship(AddValue=1)
+
+flow Opposite_Sex():
+    run ValentineItem_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:514')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:515')
+    MainNpc.NpcAddFriendship(AddValue=2)
+    run Bouquet_Chk()
+
+flow Real_Art():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum3Built') != 0:
+entrypoint Event47:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:122')
+        run Sub_Event41()
+    elif MainNpc.OwlIsDonation(DonationCheckItemType='cDeliveryItem') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:002')
+        MainNpc.NpcDelivery(Command=3, Option='"Default"')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:121')
+        MainNpc.NpcAddFriendship(AddValue=1)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:123')
+        run Sub_Event41()
+
+flow Same_Sex():
+    run ValentineItem_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:516')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:517')
+    MainNpc.NpcAddFriendship(AddValue=2)
+    run Bouquet_Chk()
+
+local flow Sub_Event41():
+    MainNpc.NpcDelivery(Command=10, Option='Default')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow ValentineItem_Chk():
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14029, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=14029, RemakePatternIndex=0)
+    else:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13488, RemakePatternIndex=0)
+
+flow ValentinePresent():
+    if EventFlowSystemActor.PlayerGender() == 0:
+        if MainNpc.CheckNpcLook() in (0, 1, 2, 3):
+            run Opposite_Sex()
+        else:
+            run Same_Sex()
+    elif MainNpc.CheckNpcLook() in (0, 1, 2, 3):
+        run Same_Sex()
+    else:
+        run Opposite_Sex()
+

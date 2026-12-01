@@ -1,0 +1,61 @@
+flow Parental():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:362')
+
+flow Root():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:DreamUploadPlayerHaveCreaterID') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:347')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:348')
+    elif EventFlowSystemActor.IsMyVillage() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:343')
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        if EventFlowSystemActor.NetHasVisitor() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:341')
+        elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:340')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:342')
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:344')
+    elif (EventFlowSystemActor.IsWherearenOrderStaySequence() == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:IsParty') == 0) or ((EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcInteriorCoordinate') == 0)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:349')
+    else:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol00') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:OtgGetStartingSalary') == 0:
+                run Sub_grp_Event25()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:349')
+        else:
+            if EventFlowSystemActor.HotelOrderProgress() == 0:
+                run Sub_grp_Event25()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:349')
+
+flow SignIn():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MyDesignExchangeFirstAccess') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MyDesignExchangeExp_v1_4')
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        run System_ServerRegistration::UserRegist(WithLogin=false, Terminate=true, WithSave=true)
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=59)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cMyDesignGo', FadeInSpeed=1.0, FadeOutKindString='cMyDesignGo', FadeOutSpeed=1.0, TargetStage='cMyDesignExchange')
+    else:
+        run Parental()
+
+local flow Sub_grp_Event25():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cKappeiIsland') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMysteryTourIsland') != 0):
+        switch EventFlowSystemActor.UICheckSceneChangable(UIType=0):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:360')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run SignIn()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:342')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:344')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:345')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:346')
+

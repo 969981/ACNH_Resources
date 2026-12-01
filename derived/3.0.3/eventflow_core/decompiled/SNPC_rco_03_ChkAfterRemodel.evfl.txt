@@ -1,0 +1,190 @@
+flow AfterRemodel_Force():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    run RcoAfterBuiltHouseEvent()
+
+flow AfterRemodel_Force_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+
+flow GiveMileTicket():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:CanGetMileTicketTrialForMoving')
+    run Event24()
+
+flow GiveMileTicketForMovingPlayer_Force():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    run Only_GiveMileTicket()
+
+flow GiveMileTicketForMovingPlayer_Normal():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoAfterHouseRemodel') == 0:
+        switch EventFlowSystemActor.PlayerHouseLevel():
+            case 2:
+                run RcoAfterBuiltHouseEvent()
+            case 3, 4, 5, 6, 7, 8:
+                run Only_GiveMileTicket()
+            default:
+                return
+    else:
+        run Only_GiveMileTicket()
+
+flow Only_GiveMileTicket():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1101')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1102')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1103')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1105')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_06')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1104')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoGetTvForCongratsHouse')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:CanGetMileTicketTrialForMoving')
+
+flow RcoAfterBuiltHouseEvent():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NotBuilt2PMyHomeAfterMoving') == 1:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingOrderHouseBuilt') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingAfterHouseRemodel') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:011')
+            run Sub_grp_Event2()
+        else:
+            switch EventFlowSystemActor.PlayerHouseLevel():
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1002')
+                    run Sub_Event118()
+                case 3, 4, 5, 6, 7, 8:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1003')
+                    run Sub_Event118()
+                default:
+                    return
+
+flow RcoRcmTalkAboutStoreMaterial_Force():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoRcmTalkingAboutStoreMaterial')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:101')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_02_Loan:102')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    fork:
+        branch:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            MainNpc.NpcWaitTurn(IsWaitSkip=false)
+        branch:
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            Npc_1.NpcWaitTurn(IsWaitSkip=false)
+    run GiveMileTicketForMovingPlayer_Normal()
+
+flow RcoRcmTalkAboutStoreMaterial_Force_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='rcm')
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoAfterHouseRemodel') == 0:
+        run RcoAfterBuiltHouseEvent()
+
+flow SkipMileTicket():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_07')
+    EventFlowSystemActor.PlayerSetLoan(Bells=98000)
+    run Sub_Event51()
+
+local flow Sub_Event118():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerMovingOrderHouseBuilt')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerMovingAfterHouseRemodel')
+    run Sub_grp_Event2()
+
+local flow Sub_Event49():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:081_01')
+    run Sub_Event50()
+
+local flow Sub_Event50():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:081_02')
+    run Sub_Event51()
+
+local flow Sub_Event51():
+    EventFlowSystemActor.UIMoneyDisappear()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerLoanRepaying')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoAfterHouseRemodel')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoWallFtrRemoveHouseRemodel')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event2():
+    switch EventFlowSystemActor.PlayerHouseLevel():
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_02_01')
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_03')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_04_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_04_02')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') != 0:
+entrypoint Event24:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_05')
+                switch EventFlowSystemActor.GeneralTalkChoice2():
+                    case 0, 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_06')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:012_07')
+                        EventFlowSystemActor.PlayerSetLoan(Bells=98000)
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoGetTvForCongratsHouse')
+                        run Sub_Event51()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CanGetMileTicketTrialForMoving') == 0:
+                run GiveMileTicket()
+            else:
+                run SkipMileTicket()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:021_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:021_02')
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:021_03')
+            EventFlowSystemActor.PlayerSetLoan(Bells=198000)
+            run Sub_Event49()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:031_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:031_02')
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:031_03')
+            EventFlowSystemActor.PlayerSetLoan(Bells=348000)
+            run Sub_Event49()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:041_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:041_02')
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:041_03')
+            EventFlowSystemActor.PlayerSetLoan(Bells=548000)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:081_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:041_04')
+            run Sub_Event50()
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:051_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:051_02')
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:051_03')
+            EventFlowSystemActor.PlayerSetLoan(Bells=758000)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:081_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:051_04')
+            run Sub_Event50()
+        case 7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:061_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:061_02')
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:061_03')
+            EventFlowSystemActor.PlayerSetLoan(Bells=1248000)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:081_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:061_05')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CompleteNoticeChangeHouseForm')
+            run Sub_Event50()
+        case 8:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:071_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:071_02')
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:071_03')
+            EventFlowSystemActor.PlayerSetLoan(Bells=2498000)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1202')
+            run Sub_Event51()
+        default:
+            return
+

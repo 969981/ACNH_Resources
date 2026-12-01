@@ -1,0 +1,97 @@
+flow ChkSnpcInvite():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if MainNpc.NpcLabel(NpcLabel='hgc') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A1_hgc()
+    elif MainNpc.NpcLabel(NpcLabel='fox') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A2_fox()
+    elif (MainNpc.NpcLabel(NpcLabel='tkkA') == 0) or (MainNpc.NpcLabel(NpcLabel='tkkB') == 0):
+        run Obj_HotelAmiiboDevice_ChkSNPC::A3_tkk()
+    elif MainNpc.NpcLabel(NpcLabel='gstA') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A4_gstA()
+    elif MainNpc.NpcLabel(NpcLabel='boc') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A5_boc()
+    elif MainNpc.NpcLabel(NpcLabel='skk') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A6_skk()
+    elif MainNpc.NpcLabel(NpcLabel='bey') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A7_bey()
+    elif MainNpc.NpcLabel(NpcLabel='gul') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A8_gul()
+    else:
+        run ChkSnpcInvite2()
+
+flow ChkSnpcInvite2():
+    if MainNpc.NpcLabel(NpcLabel='spn') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A9_spn()
+    elif MainNpc.NpcLabel(NpcLabel='ows') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A10_ows()
+    elif MainNpc.NpcLabel(NpcLabel='slo') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A11_slo()
+    elif MainNpc.NpcLabel(NpcLabel='chy') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A12_chy()
+    elif MainNpc.NpcLabel(NpcLabel='cml') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::A13_cml()
+    else:
+        run ChkSnpcInvite3()
+
+flow ChkSnpcInvite3():
+    if MainNpc.NpcLabel(NpcLabel='pck') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::B3_pck()
+    elif MainNpc.NpcLabel(NpcLabel='pyn') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::B4_pyn()
+    elif MainNpc.NpcLabel(NpcLabel='xct') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::B5_xct()
+    elif MainNpc.NpcLabel(NpcLabel='alw') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::B7_alw()
+    elif MainNpc.NpcLabel(NpcLabel='alp') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::B8_alp()
+    elif MainNpc.NpcLabel(NpcLabel='pkn') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::B10_pkn()
+    elif MainNpc.NpcLabel(NpcLabel='tuk') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::B11_tuk()
+    elif MainNpc.NpcLabel(NpcLabel='rei') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::B12_rei()
+    else:
+        run ChkSnpcInvite4()
+
+flow ChkSnpcInvite4():
+    if MainNpc.NpcLabel(NpcLabel='boa') == 0:
+        run Obj_HotelAmiiboDevice_ChkSNPC::C1_boa()
+
+flow Root():
+    switch MainNpc.CheckNpcCharacterSize():
+        case 0:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Small', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+        case 1:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Normal', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+        case 2:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Large', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+        case 3:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='ExtraLarge', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    if EventFlowSystemActor.CheckAmiiboNPC(Kind='cSNPC') == 0:
+        MainNpc.SetReplaceSNPCMsgLabel()
+        switch MainNpc.HotelAmiiboCallType():
+            case 0:
+                run Sub_Event11()
+            case 1:
+                run ChkSnpcInvite()
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                    run Sub_Event11()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/alp/SP_alp_Amiibo:302')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/alp/SP_alp_Amiibo:302')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Amiibo:401')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:91002')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelReserveKpmAmiiboSpeak')
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:kpm', DemoTarget='', UseNearCulling=false)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='ReturnFromAmiiboPhone', FadeHandleId=-1)
+    EventFlowSystemActor.ReturnStage(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=0.20000000298023224, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, NextInfoKey='')
+
+local flow Sub_Event11():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/alp/SP_alp_Amiibo:301')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelReserveKpmAmiiboSpeak')
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:kpm', DemoTarget='', UseNearCulling=false)
+

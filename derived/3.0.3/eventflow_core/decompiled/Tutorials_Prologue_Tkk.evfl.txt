@@ -1,0 +1,43 @@
+flow Root():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:PortableRadioControl')
+    run Tkk_Dream_BeforeTalk()
+    run Tkk_Dream_Talk()
+    run Tkk_Dream_AfterTalk()
+
+flow Tkk_Dream_AfterTalk():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=14)
+    MainNpc.NpcRequestAction(ActionIdx=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=120)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=15)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='ReturnFromDream', FadeHandleId=-1)
+    EventFlowSystemActor.ReserveNpcCommand(Command='PrologueNextDayAwake')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PrologueFinishTkkDream')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=7142)
+        EventFlowSystemActor.SystemMailSendDirect(FileIndex='MAIL_SP_Nintendo', FromType='cNintendo', LabelIndex=1, Present='cReward')
+        EventFlowSystemActor.StartupMailSend(AoC=true, BundledEdition=true, VersionUp=true)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:Tutorial1PTentLightON')
+    EventFlowSystemActor.TimeLock(TimeLockType='cUnlockDemo')
+    EventFlowSystemActor.ReturnStage(FadeColorString='cBlack', FadeInKindString='cNormalFader', FadeInSpeed=0.10000000149011612, FadeOutKindString='cNormalFader', FadeOutSpeed=0.10000000149011612, NextInfoKey='')
+
+flow Tkk_Dream_BeforeTalk():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=14)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='CutSpotlight', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    MainNpc.NpcRequestAction(ActionIdx=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=150)
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.WaitFrame(WaitFrame=120)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=18)
+    MainNpc.RequestSimple(AsCommand='TkkAGuitarPlayEnd', WaitFinish=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.NpcRequestAction(ActionIdx=0)
+
+flow Tkk_Dream_Talk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk_dream:001')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk_dream:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk_dream:003')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk_dream:004')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk_dream:005')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tkk/SP_tkk_dream:006')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tkk/SP_tkk_dream:007')
+

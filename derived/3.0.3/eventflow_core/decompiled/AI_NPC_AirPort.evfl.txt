@@ -1,0 +1,13 @@
+flow Init():
+    MainNpc.NpcSetTalkDistance(Distance=25.0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:DocReturnFromIsland') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cDodReturn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_dod_AirPort')
+        MainNpc.NpcDisableServiceMotion()
+    elif MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0:
+        MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_dod_AirPort')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_dod_AirPort')
+

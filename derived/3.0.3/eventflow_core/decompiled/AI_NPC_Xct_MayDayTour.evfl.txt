@@ -1,0 +1,15 @@
+flow Init():
+    return
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') != 0:
+        if MainNpc.NpcIsSitting() == 0:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cSitOnGround', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_xct')
+        else:
+            MainNpc.NpcChangeAIStateCstm(CstmType=5, ExtendParam='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_xct')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:XctTalkMayDayTourNow') == 0:
+        MainNpc.NpcChangeAIStateCstm(CstmType=5, ExtendParam='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_xct')
+    else:
+        MainNpc.NpcAISetStandupBeforeTalk()
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cSitOnGround', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_xct')
+

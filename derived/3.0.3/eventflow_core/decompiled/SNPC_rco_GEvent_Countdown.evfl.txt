@@ -1,0 +1,189 @@
+flow Rco_Common_Buy():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+        if EventFlowSystemActor.HasBellCount(Money=500) == 0:
+            run Sub_Event15()
+        else:
+            run Rco_Common_NoMoney()
+    else:
+        if EventFlowSystemActor.HasBellCount(Money=300) == 0:
+            run Sub_Event15()
+        else:
+            run Rco_Common_NoMoney()
+
+flow Rco_Common_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:004')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Rco_Common_DemoBuy():
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+        EventFlowSystemActor.BellCountDown(Money=500, Reverse=true)
+    else:
+        EventFlowSystemActor.BellCountDown(Money=300, Reverse=true)
+
+flow Rco_Common_ItemFull_Buy():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:006')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Rco_Common_ItemFull_Get():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:106')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Rco_Common_NoMoney():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:005')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Rco_Cracker_Get():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:107')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:114')
+    MainNpc.MessageSuspend()
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.NpcDelivery(Command=1, Option='Keep')
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:103')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:104')
+    MainNpc.NpcDelivery(Command=2, Option='"Default"')
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:105')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaGotCracker')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:115')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:VisitorGotCracker')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Rco_Get_Cracker_Chk():
+    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=2753, RemakePatternIndex=0, SetNum=5)
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=2753) == 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            run Rco_Cracker_Get()
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+            run Rco_Common_Buy()
+
+flow Rco_Select_Buy():
+    EventFlowSystemActor.UIMoneyAppear()
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:001')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:002')
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=500)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=1, TagType='cFlow', Value=300)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:003')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            MainNpc.CountdownRctManualChoice()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:009')
+            switch EventFlowSystemActor.GeneralTalkChoice5():
+                case 0:
+                    MainNpc.RctSetNewYearHat(SelectIndex=0)
+                    run Sub_grp_Event27()
+                case 1:
+                    MainNpc.RctSetNewYearHat(SelectIndex=1)
+                    run Sub_grp_Event27()
+                case 2:
+                    MainNpc.RctSetNewYearHat(SelectIndex=2)
+                    run Sub_grp_Event27()
+                case 3:
+                    MainNpc.RctSetNewYearHat(SelectIndex=3)
+                    run Sub_grp_Event27()
+                case 4:
+                    run Rco_Common_Cancel()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            run Rco_Get_Cracker_Chk()
+            run Rco_Common_ItemFull_Buy()
+        case 2:
+            run Rco_Common_Cancel()
+
+flow Root():
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        if EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=59) != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:010')
+        elif EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkBeforeCountdown') != 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkBeforeCountdown')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:100')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:102')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+                run Rco_Get_Cracker_Chk()
+                run Rco_Common_ItemFull_Get()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaGotCracker') == 0:
+                run Rco_Select_Buy()
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+                run Rco_Get_Cracker_Chk()
+                run Rco_Select_Buy()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:RcoVisitorTalkBeforeCountdown') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:RcoVisitorTalkBeforeCountdown')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:111')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:113')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            run Rco_Get_Cracker_Chk()
+            run Rco_Common_ItemFull_Get()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:VisitorGotCracker') == 0:
+            run Rco_Select_Buy()
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            run Rco_Get_Cracker_Chk()
+            run Rco_Select_Buy()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAfterCountdown') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAfterCountdown')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:108')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkBeforeCountdown') == 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:101')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:102')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+                run Rco_Get_Cracker_Chk()
+                run Rco_Common_ItemFull_Get()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaGotCracker') == 0:
+            run Rco_Select_Buy()
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            run Rco_Get_Cracker_Chk()
+            run Rco_Select_Buy()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:RcoVisitorTalkAfterCountdown') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:RcoVisitorTalkAfterCountdown')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:116')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkBeforeCountdown') == 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:112')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:113')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            run Rco_Get_Cracker_Chk()
+            run Rco_Common_ItemFull_Get()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:VisitorGotCracker') == 0:
+        run Rco_Select_Buy()
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+        run Rco_Get_Cracker_Chk()
+        run Rco_Select_Buy()
+
+local flow Sub_Event15():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:007')
+    run Demo_Common::Demo_Rco_Countdown_Shopping()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/GEvent/SP_rco_GEvent_Countdown:008')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+        EventFlowSystemActor.PlayReport(Num0=500, PlayReportKind='cCountdownBuyHat')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:HowmuchBuyItem', AddNum=500)
+    else:
+        EventFlowSystemActor.PlayReport(Num0=300, PlayReportKind='cCountdownBuyCracker')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:HowmuchBuyItem', AddNum=300)
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event27():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        run Rco_Common_Buy()
+    else:
+        run Rco_Common_ItemFull_Buy()
+

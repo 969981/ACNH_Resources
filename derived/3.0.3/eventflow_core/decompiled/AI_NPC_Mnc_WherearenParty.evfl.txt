@@ -1,0 +1,15 @@
+flow Init():
+    MainNpc.NpcDisableServiceMotion()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_IsPartyPlaceInFacility') == 0:
+        if (EventFlowSystemActor.SystemCheckPreStage(PreStage='cWhrerearenOffice') == 0) and (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0):
+            MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=0, ArgStr0='', IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_man_11_WherearenEvent_Party')
+        else:
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWherearenPartyInFacility', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_18_WherearenEvent_Party')
+    elif (EventFlowSystemActor.SystemCheckPreStage(PreStage='cWhrerearenOffice') == 0) and (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0):
+        MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=0, ArgStr0='', IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_man_11_WherearenEvent_Party')
+    else:
+        MainNpc.NpcAISetting(Flag=true, SettingType=8)
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWherearenPartyInOffice', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_18_WherearenEvent_Party')
+

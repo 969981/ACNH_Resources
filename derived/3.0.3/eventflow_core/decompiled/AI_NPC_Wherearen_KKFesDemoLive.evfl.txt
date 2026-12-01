@@ -1,0 +1,21 @@
+flow Init():
+    MainNpc.ServiceMotionControl(CanServiceMotion=false)
+    MainNpc.NpcDisableServiceMotion()
+    MainNpc.NpcRegistAIBlackBoard(Key='WherearenActiveApproach', Value=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqKKRave1stDone') == 0:
+        MainNpc.NpcRegistAIBlackBoard(Key='KKFesAIState', Value=0)
+    else:
+        MainNpc.NpcRegistAIBlackBoard(Key='KKFesAIState', Value=1)
+
+flow Root():
+    if MainNpc.NpcBlackBoard(Border=1, Key='KKFesAIState') != 0:
+        if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cKKFesJump', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        else:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cKKFesNormal', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    elif MainNpc.NpcBlackBoard(Border=2, Key='KKFesAIState') == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='KKFesAIState', Value=0)
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cKKFesFindDJ', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cKKFesPreWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+

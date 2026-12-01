@@ -1,0 +1,229 @@
+flow Bridge():
+    return
+
+flow CheckKKFes():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    if EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 2:
+        if EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='tkkA', Type='cSuspendCustomer') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        elif EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='tkkB', Type='cSuspendCustomer') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+
+flow ForceTalk():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_Bridge')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ResortPlannerCancel') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:ResortPlannerCancel')
+        run ReturnResortPlanner()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:MncBridgeTalkToday') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:MncBridgeTalkToday')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        run StoryEventChk_ForceTalk()
+        if EventFlowSystemActor.WherearenOrderStatus() not in (0, 1, 2, 3, 5, 6, 7):
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='Demo:BridgeForceTalk', CameraTargetKey='CameraTag:Bridge', UseNearCulling=false)
+            EventFlowSystemActor.WaitFrame(WaitFrame=12)
+            run CheckKKFes()
+            fork:
+                branch:
+                    if EventFlowSystemActor.WherearenIsResumeNpcLiveTogether() == 0:
+                        Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=10)
+                branch:
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                        Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=10)
+                branch:
+                    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            fork:
+                branch:
+                    if EventFlowSystemActor.WherearenIsResumeNpcLiveTogether() == 0:
+                        Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+                        EventFlowSystemActor.WaitFrame(WaitFrame=25)
+                        Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+                branch:
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                        Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Hello')
+                branch:
+                    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Greeting')
+                    EventFlowSystemActor@sub.WaitFrame(WaitFrame=45)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+            if EventFlowSystemActor.WherearenResumeOrderType() == 0:
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                    EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=false)
+                    if EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='mnc', Type='cSuspendCustomer') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:205')
+                    elif (EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='otg', Type='cSuspendCustomer') != 0) and (EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='man', Type='cSuspendCustomer') != 0):
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:203')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:206')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:207')
+                EventFlowSystemActor.ChangeWherearenWorkMode(IsEnd=false, IsUsePerfomance=true)
+                EventFlowSystemActor.WherearenResumeOrder()
+                EventFlowSystemActor.WherearenSetNpcGardenVisitBy(VisitBy='cTalkMnc')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_Garden')
+                run bridgeTalkClose()
+                EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat', FadeHandleId=-1)
+                if EventFlowSystemActor.WherearenIsResumeNpcLiveTogether() == 0:
+                    EventFlowSystemActor.ReserveEnterGardenPattern(Pattern=3)
+                else:
+                    EventFlowSystemActor.ReserveEnterGardenPattern(Pattern=2)
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenNpcGarden')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:204')
+                Npc_1.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_00_Wherearen:001')
+                EventFlowSystemActor.ChangeWherearenWorkMode(IsEnd=false, IsUsePerfomance=true)
+                EventFlowSystemActor.WherearenResumeOrder()
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility')
+                run bridgeTalkClose()
+                EventFlowSystemActor.ReserveSkipSceneStartDemo()
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ReserveFaderKeep')
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cWherearenFacilityOrder')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncEventLesson01') == 0:
+            run SNPC_mnc_17_WherearenEvent_Lesson::Root_Lesson01()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncEventLesson02') == 0:
+            run SNPC_mnc_17_WherearenEvent_Lesson::Root_Lesson02()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqEventReserveInOffice') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:311')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+            run bridgeTalkClose()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:BridgeFromGrowUp') != 0:
+                Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Greeting')
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqEventReserveInOffice') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:310')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+                run bridgeTalkClose()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ChocolateDemoEnd') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:313')
+                run bridgeTalkClose()
+            elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:302')
+                run bridgeTalkClose()
+            else:
+                switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cWherearenPlayer:mncLongTimeNoSee', ChoiceNumber=4):
+                    case 0:
+                        if EventFlowSystemActor.IsDayBeforeKKFes() == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:314')
+                            run bridgeTalkClose()
+                        else:
+                            switch EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false):
+                                case 0, 3:
+                                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:BridgeFromGrowUp') == 0:
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:304')
+                                    else:
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:301')
+                                    run bridgeTalkClose()
+                                case 1:
+                                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:303_01')
+                                    run bridgeTalkClose()
+                                case 2:
+                                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:303')
+                                    run bridgeTalkClose()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:305_01')
+                        run bridgeTalkClose()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:305_02')
+                        run bridgeTalkClose()
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:305_03')
+                        run bridgeTalkClose()
+
+flow ForceTalk_Init():
+    if EventFlowSystemActor.WherearenOrderStatus() == 4:
+        if EventFlowSystemActor.WherearenResumeOrderType() != 0:
+            MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='otg')
+        elif EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='mnc', Type='cSuspendCustomer') == 0:
+            MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='otg')
+        elif (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) in (0, 1, 3)) or ((EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='tkkA', Type='cSuspendCustomer') == 1) and (EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='tkkB', Type='cSuspendCustomer') == 1)):
+            MainNpc.WherearenCustomerEntrySubCast(CastID=1, IsFirstCustomer=false, IsHousemate=false, IsResumeCustomer=true, IsResumeHousemate=false, IsSecondCustomer=false)
+            if EventFlowSystemActor.WherearenIsResumeNpcLiveTogether() == 0:
+                MainNpc.WherearenCustomerEntrySubCast(CastID=2, IsFirstCustomer=false, IsHousemate=false, IsResumeCustomer=false, IsResumeHousemate=true, IsSecondCustomer=false)
+
+flow FromGrowUp():
+    EventFlowSystemActor.SoundDuckingOn(Id=59)
+    Player.PlayerStretch()
+    EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='FirstTalk', NpcLabel='mnc', Option=1, Value=1)
+    EventFlowSystemActor.SoundDuckingOff(Id=59)
+
+flow LessonEventChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncEventLesson02') == 0:
+        run SNPC_mnc_17_WherearenEvent_Lesson::Root_Lesson02()
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncEventLesson01') == 0:
+        run SNPC_mnc_17_WherearenEvent_Lesson::Root_Lesson01()
+
+flow OpenResortPlanner():
+    Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    run System_WherearenResortPlanner::Setting_OpenNpc()
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearenPlannerGo', FadeInSpeed=1.0, FadeOutKindString='cWherearenPlannerGoFromMnc', FadeOutSpeed=1.0, TargetStage='cWherearenPlannerApp')
+
+flow ReturnResortPlanner():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:113')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_MncBridgeBoat') == 0:
+        run StoryEventChk()
+        run LessonEventChk()
+        if (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) not in (0, 1, 3)) and (EventFlowSystemActor.WherearenOrderStatus() in (0, 2, 3, 4, 5, 6, 7)):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:101_01')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run Sub_grp_Event54()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:103')
+                    run Demo_Common_Wherearen::ToKKFesDemoLive()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:112')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:101')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_grp_Event54()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:112')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVistCustomerOngoing') == 0:
+        run SNPC_mnc_14_WherearenEvent_FirstVisitCustomer::Departure()
+    elif (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cWherearenPlayer:NewBuildCount', Border=1, FlagCheckType=0) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqTakeOrderTutorialDone') == 0):
+        run SNPC_mnc_11_WherearenEvent_TakeOder::Talk_Field()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:601')
+
+flow StoryEventChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:MncCannotGetRecipe') == 0:
+        run SNPC_mnc_16_WherearenEvent_DIYCatalog::ReceiveRecipe()
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncDIYRecipeOngoing') == 0:
+        run SNPC_mnc_16_WherearenEvent_DIYCatalog::Root()
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqDIYCatalogOngoing') == 0:
+        run SNPC_mnc_16_WherearenEvent_DIYCatalog::AfterTalk()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow StoryEventChk_ForceTalk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVistCustomerOngoing') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVisitCustomerMncTalk') == 0:
+            run SNPC_mnc_14_WherearenEvent_FirstVisitCustomer::ForceTalkBridge()
+            EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.IsWherearenResumeFirstShareHouse() == 0:
+        run SNPC_otg_22_WherearenEvent_ShareHouse::Resume_LookForHousemate()
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event54():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Prohibit_NewOrder') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:102')
+        run OpenResortPlanner()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqEventReserveInOffice') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:115')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_01_Wherearen:114')
+
+flow bridgeTalkClose():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:BridgeFromGrowUp')
+

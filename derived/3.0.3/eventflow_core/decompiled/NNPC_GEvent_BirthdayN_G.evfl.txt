@@ -1,0 +1,76 @@
+flow Root():
+    MainNpc.SetNpcName(ID=0, NpcNameType=11)
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage') != 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:014')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:004')
+        else:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:015')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:016')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayNTalkFlag')
+        run NNPC_Reaction_First_Root::FirstMeeting_FlagProcess()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirhdayNTalkFlag') != 0:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayNTalkFlag')
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:001')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:002')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:003')
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BirthdayNGavePresentFlag') == 0:
+            run Sub_Event36()
+        else:
+            run Sub_grp_Event8()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:BirthdayNGavePresent_DC') == 0:
+            run Sub_Event36()
+        else:
+            run Sub_grp_Event8()
+
+local flow Sub_Event36():
+    run ValentineChk()
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:005')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:006')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:007')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:008')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:009')
+
+local flow Sub_grp_Event8():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:010')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:011')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:012')
+
+flow ValentineChk():
+    if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='Valentine') == 0) and (EventFlowSystemActor.HaveValentineItem() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ValentinePresentFlag') == 1):
+        run NNPC_Talk_General::PresentAvailable_Chk()
+        if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ReceivedFirstPresent') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FriendshipBecomeAcqH') == 0):
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:020')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:021')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_G:022')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run NNPC_Select_Present::Valentine()
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                EventFlowSystemActor.WaitFrame(WaitFrame=1)
+                EventFlowSystemActor.ExitFlowchart()
+

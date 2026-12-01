@@ -1,0 +1,36 @@
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ExplainMegaphone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4301')
+        run purchaseLoop(alreadyExplain=false)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4306')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4304')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4305')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ExplainMegaphone')
+        run purchaseLoop(alreadyExplain=true)
+
+local flow Sub_Event19():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4304')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4305')
+    run purchaseLoop(alreadyExplain=true)
+
+flow purchaseLoop(alreadyExplain: bool):
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=alreadyExplain) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4303')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Process()
+            case 1:
+                run Sub_Event19()
+            case 2:
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Cancel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4302')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Process()
+            case 1:
+                run Sub_Event19()
+            case 2:
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Cancel()
+

@@ -1,0 +1,51 @@
+flow Root():
+    switch MainNpc.CheckNpcLook():
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        case 2, 3:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        case 4:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+        case 5:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        case 6:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+        case 7:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:AppF_MoveinGiftOccured')
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountToday', Border=1, FlagCheckType=3) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:001_04')
+    else:
+        switch EventFlowSystemActor.EnvTimeZone():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:001_01')
+            case 2, 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:001_02')
+            case 4, 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:001_03')
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstGreetingAtNpcHome') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:002')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:003')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:004')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:005')
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+            case 0:
+                MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=11, NotCollect=true, Price=0)
+            case 1:
+                MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=7, NotCollect=true, Price=0)
+            case 2:
+                MainNpc.NpcDecideRewardByCondition(GreatorEqual=true, ItemGroup=9, NotCollect=true, Price=250)
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.WrapDeliveryItem(WrappingType='cPresentBox')
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:006')
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:007')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachF_First:008')
+

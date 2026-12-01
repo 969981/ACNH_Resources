@@ -1,0 +1,247 @@
+flow CampFire_Start():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=78)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='EventPlazaCampFire', CameraTargetKey='Npc:rco', UseNearCulling=true)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:032')
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.RequestSimple(AsCommand='NpcSpArrangeShort', WaitFinish=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.EventCstmAction(Type=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='FireOn', FadeHandleId=-1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=35)
+    fork:
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+            MainNpc.NpcWaitTurn(IsWaitSkip=false)
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=40, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=40, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=40, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_3.CharacterEmoticonAction(Continue=false, Frame=40, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_4.CharacterEmoticonAction(Continue=false, Frame=40, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_3.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_4.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+
+flow Cmn_ApplauseAll_Keep():
+    fork:
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=true, Frame=75, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=true, Frame=75, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_3.CharacterEmoticonAction(Continue=true, Frame=75, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_4.CharacterEmoticonAction(Continue=true, Frame=75, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+
+flow Cmn_ApplauseAll_Stop():
+    fork:
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_3.TurnNeck(IsFast=false, TurnTarget=10)
+            Npc_3.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_4.TurnNeck(IsFast=false, TurnTarget=10)
+            Npc_4.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+    EventFlowSystemActor.WaitFrame(WaitFrame=45)
+    fork:
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_3.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_4.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+
+flow Root():
+    EventFlowSystemActor.SleepInsect(SleepInsectType='cSleep')
+    run Tutorials_Prologue3_Orientation1::GoEventPlazaSetting()
+    run CampFire_Start()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:041_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:041_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:041_03')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='IdeaBulb')
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:041_04')
+    EventFlowSystemActor.UISoftwareKeyboardHandling(FormType='cVillage', IsClearString=true)
+    EventFlowSystemActor.SaveSetFromUIResult(SaveType='cTownName')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:042_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:042_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:042_03')
+    EventFlowSystemActor.NpcBalloonTalkAll(Type=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:043_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:043_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:043_03')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:043_04')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:043_05')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=79)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=81)
+    run Cmn_ApplauseAll_Keep()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:043_06')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:043_07')
+    fork:
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=60, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:044_01', PlayerAutoEnd=false, Reaction='Cheering')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=60, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:044_02', PlayerAutoEnd=false, Reaction='Cheering')
+        branch:
+            EventFlowSystemActor@sys_NPC3.WaitFrame(WaitFrame=3)
+            Npc_3.CharacterEmoticonAction(Continue=false, Frame=61, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:044_03', PlayerAutoEnd=false, Reaction='Cheering')
+        branch:
+            EventFlowSystemActor@sys_NPC4.WaitFrame(WaitFrame=1)
+            Npc_4.CharacterEmoticonAction(Continue=false, Frame=63, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:044_04', PlayerAutoEnd=false, Reaction='Cheering')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:045')
+    switch EventFlowSystemActor.CurrentRegionLanguage(SettingType='cCurrentMachine'):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:046')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    EventFlowSystemActor.SetIslandRubyType(IslandRubyType='ShimaSeom')
+                case 1:
+                    EventFlowSystemActor.SetIslandRubyType(IslandRubyType='JimaSeom')
+                case 2:
+                    EventFlowSystemActor.SetIslandRubyType(IslandRubyType='TouSeom')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:045_01')
+        case 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13:
+            pass
+        case 11:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:047')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.SetIslandRubyType(IslandRubyType='TouSeom')
+            else:
+                EventFlowSystemActor.SetIslandRubyType(IslandRubyType='TouDo')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:045_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:045_01_02')
+    run Cmn_ApplauseAll_Stop()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:045_02')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0, 1, 2:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Greeting')
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            run Cmn_ApplauseAll_Stop()
+            fork:
+                branch:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:045_04_01')
+                branch:
+                    EventFlowSystemActor@sys_NPC3.WaitFrame(WaitFrame=5)
+                    Npc_3.TurnNeck(IsFast=false, TurnTarget=0)
+                branch:
+                    EventFlowSystemActor@sys_NPC4.WaitFrame(WaitFrame=7)
+                    Npc_4.TurnNeck(IsFast=false, TurnTarget=0)
+            MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSmoothie')
+            fork:
+                branch:
+                    Npc_1.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSmoothie')
+                branch:
+                    Npc_2.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSmoothie')
+                branch:
+                    Npc_3.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSmoothie')
+                branch:
+                    Npc_4.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSmoothie')
+                branch:
+                    Player.PlayerPulloutSmoothie()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:045_04_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:045_04_03')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:045_05')
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Cheers', FadeHandleId=-1)
+            fork:
+                branch:
+                    MainNpc.RequestSimple(AsCommand='NpcCheers', WaitFinish=true)
+                branch:
+                    Npc_1.RequestSimple(AsCommand='NpcCheers', WaitFinish=true)
+                branch:
+                    Npc_2.RequestSimple(AsCommand='NpcCheers', WaitFinish=true)
+                branch:
+                    Npc_3.RequestSimple(AsCommand='NpcCheers', WaitFinish=true)
+                branch:
+                    Npc_4.RequestSimple(AsCommand='NpcCheers', WaitFinish=true)
+                branch:
+                    Player.PlayerRequestSimple(AsCommand='NpcCheers', WaitFinish=true)
+            fork:
+                branch:
+                    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+                branch:
+                    Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+                branch:
+                    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+                branch:
+                    Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+                branch:
+                    Npc_4.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+            EventFlowSystemActor.SaveSetFromUIResult(SaveType='cTownName2')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=80)
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=78)
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.699999988079071, FadeOutKindString='cCircle', FadeOutSpeed=0.699999988079071, IsUseDucking=true)
+            EventFlowSystemActor.SoundDuckingOn(Id=30)
+            fork:
+                branch:
+                    Npc_1.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=true, SpecificToolKindString='cPutAway')
+                branch:
+                    Npc_2.NpcChangeHandTool(HandToolItemID=6886, IsImmediately=true, SpecificToolKindString='cNone')
+                branch:
+                    Npc_4.NpcChangeHandTool(HandToolItemID=5430, IsImmediately=true, SpecificToolKindString='cNone')
+                branch:
+                    Player.PlayerPutawaySmoothie()
+            fork:
+                branch:
+                    MainNpc.RequestSimple(AsCommand='NpcSpDrinking', WaitFinish=false)
+                    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cNpcSpDrinking')
+                branch:
+                    Npc_1.RequestSimple(AsCommand='NpcSpRhythm', WaitFinish=false)
+                    Npc_1.NpcRequestAction(ActionIdx=2)
+                    Npc_1.SetDefaultWaitAs(NpcWaitAsType='cNpcSpRhythm')
+                branch:
+                    Npc_2.RequestSimple(AsCommand='NpcSpRhythm', WaitFinish=false)
+                    Npc_2.NpcRequestAction(ActionIdx=2)
+                    Npc_2.SetDefaultWaitAs(NpcWaitAsType='cNpcSpRhythm')
+                branch:
+                    Npc_4.RequestSimple(AsCommand='NpcSpTambourineSound', WaitFinish=false)
+                    Npc_4.NpcRequestAction(ActionIdx=2)
+                    Npc_4.SetDefaultWaitAs(NpcWaitAsType='cNpcSpTambourineSound')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor.SetupActorPosition(Type=5)
+            EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+            EventFlowSystemActor.FadeIn(IsWait=true)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerEnableEating')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:PrologueStartedCampfire')
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=5)
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=79)
+            EventFlowSystemActor.SoundDuckingOff(Id=30)
+            EventFlowSystemActor.TurnOnForceMaxVolumeForAudioMusic()
+            EventFlowSystemActor.TurnOnTempAudioMusic(MusicName=4318)
+            EventFlowSystemActor.TurnOnEventPlazaDuckingJudge()
+            EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='IsForceLife', NpcLabel='-Looks:AN', Option=0, Value=1)
+            EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='IsForceLife', NpcLabel='-Looks:HA', Option=0, Value=1)
+            EventFlowSystemActor.SleepInsect(SleepInsectType='cAwake')
+
+flow Root_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='Prologue_Rco')
+

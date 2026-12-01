@@ -1,0 +1,116 @@
+flow Chat():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommuneBuyArtTodayFlag') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious6(ChoiceNumber=6, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:020')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:021')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:028')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:029')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:030')
+            case 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:023')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxBuyTodayFlag') == 0:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:030')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:023')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:FoxCommuneArtStockCount', Border=2, FlagCheckType=0) != 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious6(ChoiceNumber=6, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:022')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:024')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:031')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:032')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:033')
+            case 5:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:FoxCommuneArtStockCount', Border=1, FlagCheckType=0) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:026')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:027')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:025')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:034')
+
+flow Close():
+    if EventFlowSystemActor.EnvHourCompare(Hour=1, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) in (1, 2):
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        MainNpc.NpcAISetting(Flag=true, SettingType=9)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:014')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow CommonTalk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxTalkOnlyStandShopFlag') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:FoxTalkOnlyStandShopFlag')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommuneTalkTodayFlag') == 0:
+        run Close()
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:002')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxCommuneTalkTodayFlag')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommuneTalkExplainFlag') == 0:
+            run Close()
+        else:
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+            MainNpc.NpcAISetting(Flag=true, SettingType=9)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TunekichiTalkBefore') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TunekichiTalkBefore')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:002')
+            run Sub_Event32()
+        elif (EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) in (0, 2)) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommuneTalkExplainFlag') == 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:001')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommuneTalkExplainFlag') == 0:
+                switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+                    case 0:
+                        run Sub_grp_Event15()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:002')
+                    default:
+                        return
+            else:
+                run Sub_Event32()
+
+flow Root():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    run CommonTalk()
+    run Chat()
+
+local flow Sub_Event32():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxCommuneTalkExplainFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxCommuneTalkBeforeFlag')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkFoxCommuneOpenEvent') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommuneTalkLotteryTodayFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:003')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:004')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:005')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:006')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:007')
+    if EventFlowSystemActor.EnvHourCompare(Hour=1, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) in (0, 1):
+            run Sub_grp_Event15()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:011')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:012')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event15():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxBuyArtTodayFlag') != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:FoxCommuneArtStockCount', Border=2, FlagCheckType=3) != 0):
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:FoxCommuneArtStockCount', Border=1, FlagCheckType=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:009')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:008')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_02_Commune:010')
+    EventFlowSystemActor.ExitFlowchart()
+
