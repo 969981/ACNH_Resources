@@ -3914,6 +3914,75 @@ def run(root,out):
     print("ARRIVAL_SCENE_WAIT_PREDICATE",json.dumps({"primary_slots":len(scene_primary_rows),"secondary_slots":2,
         "checks":len(scene_vptr_checks),"body_hashes":len(scene_wait_bodies),
         "wait_direct_calls":len(scene_wait_expected),"bounded_record_stores":len(wait_record_stores)}))
+    # ActorMgr load-worker publication and the registered wait-record producer.
+    # The 12 observed STRB instructions in the bounded scheduler range are not
+    # claimed to be exhaustive across the whole executable.
+    worker_flag_sites=(0x3e433ec,0x3e435bc,0x3e438bc,0x3e43c08,0x3e43c64,0x3e43c80,
+        0x3e43d20,0x3e43d40,0x3e43e68,0x3e43e90,0x3e43edc,0x3e43ef0)
+    if tuple(int(q["rva"],16) for q in wait_record_stores)!=worker_flag_sites:
+        raise ValueError("bounded worker flag inventory drift")
+    actor_load_checks=((0x6400ec,"7f3a02f9"),(0x640f48,"01058052"),(0x640f70,"a8420091"),
+        (0x640f74,"a1e300d1"),(0x640f78,"1f1000b9"),(0x640f7c,"087c00a9"),
+        (0x640f80,"1ffc01a9"),(0x640f84,"603a02f9"),(0x640f88,"2eae0394"),
+        (0x640f8c,"683a42f9"),(0x640f98,"090d40f9"),(0x640fa8,"091140b9"),
+        (0x3e433ec,"68120439"),(0x3e435bc,"68120439"),(0x3e438bc,"68120439"),
+        (0x3e43c08,"68120439"),(0x3e43c64,"68120439"),(0x3e43c80,"68120439"),
+        (0x3e43d20,"68120439"),(0x3e43d40,"6a120439"),
+        (0x3e43e68,"68120439"),
+        (0x3e43e90,"68120439"),(0x3e43edc,"68120439"),(0x3e43ef0,"68120439"))
+    # Check only verified bytes from the prior artifact. Resolve all new
+    # function bodies and call sites on the CI copy of the original ELF.
+    for a,h in actor_load_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("actor load wait opcode drift "+hex(a))
+    worker_targets={0x72c840:"worker_group_initialize",0x3e41cf0:"queue_context_constructor",
+        0x3e41f00:"queue_context_initialize",0x3e433b0:"worker_constructor_a",
+        0x3e43570:"worker_constructor_b",0x3e4388c:"worker_register",0x3e43bb0:"worker_execute",
+        0x3e42eb0:"queue_take",0x3e42690:"queue_signal_idle",0x3e421e0:"queue_wait_method"}
+    worker_edges={v:[] for v in worker_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in worker_targets:
+            worker_edges[worker_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    for a,t in ((0x640f88,0x72c840),(0x3e43d24,0x3e42eb0),(0x3e43e74,0x3e42690),(0x3e43ee0,0x3e42690)):
+        if not any(q["rva"]==hex(a) for q in worker_edges[worker_targets[t]]):
+            raise ValueError("actor load wait call control drift "+hex(a))
+    worker_refs={v:[] for v in worker_targets.values()}
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in worker_targets and ptr(a)==t:
+            worker_refs[worker_targets[t]].append({"slot_rva":hex(a),"target_rva":hex(t)})
+    worker_group_internal_calls=[q for v in ("queue_context_constructor","queue_context_initialize","worker_register")
+        for q in worker_edges[v] if 0x72c840<=int(q["rva"],16)<0x72ce80]
+    for v in ("queue_context_constructor","queue_context_initialize","worker_register"):
+        if not any(0x72c840<=int(q["rva"],16)<0x72ce80 for q in worker_edges[v]):
+            raise ValueError("worker group registration edge missing "+v)
+    actor_load_wait_report={"schema":"acnh303-actor-load-wait-workers-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in actor_load_checks],
+        "actor_group":{"root_rva":"0x4b93e08","member":0x470,"allocation_size":0x28,
+            "publish_rva":"0x640f84","initialize_rva":"0x72c840","context_member":8,
+            "worker_count_member":0x10,"worker_array_member":0x18,"additional_object_member":0x20,
+            "original_worker_names":["ActorLoad1","ActorLoad2"]},
+        "context_c_layout":{"allocation_size":0xc0,"flags":8,"queue_count":0x20,
+            "category_count":0x28,"category_array":0x30,"category_stride":0x40,
+            "idle_event":0x58,"record_count":0x68,"record_capacity":0x6c,"record_array":0x70},
+        "record_c_layout":{"vtable_candidate":"0x4aa9180","message_queue":0x30,"flags":0x104,
+            "current_job":0x108,"interval":0x110,"remaining":0x114,"event_a":0x140,
+            "event_b":0x170,"context":0x180},
+        "bounded_flag_stores":wait_record_stores,"direct_edges":worker_edges,
+        "relocation_references":worker_refs,"group_internal_calls":worker_group_internal_calls,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("actor_group_publication",0x640f30,0x100),("worker_group_initialize",0x72c840,0x640),
+            ("queue_context_constructor",0x3e41cf0,0x150),("queue_context_initialize",0x3e41f00,0x210),
+            ("worker_register",0x3e4388c,0x1e4),("worker_execute",0x3e43bb0,0x350),
+            ("queue_take",0x3e42eb0,0x3e0),("queue_signal_idle",0x3e42690,0x1ac))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"C export binds the group context to registered worker objects and actual job execution. Layout labels are research names, not original classes. Capacity gate can reject registration; no runtime worker count/queue snapshot or island identity. Bounded immediate stores are not an exhaustive dataflow inventory."}
+    (out/"arrival_actor_load_wait_workers.json").write_text(json.dumps(actor_load_wait_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_ACTOR_LOAD_WAIT_WORKERS",json.dumps({"checks":len(actor_load_checks),
+        "flag_stores":len(worker_flag_sites),"group_internal_calls":len(worker_group_internal_calls),
+        "direct_edges":{k:len(v) for k,v in worker_edges.items()},
+        "relocation_references":{k:len(v) for k,v in worker_refs.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
