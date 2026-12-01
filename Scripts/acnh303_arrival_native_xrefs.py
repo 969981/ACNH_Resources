@@ -1086,9 +1086,9 @@ def run(root,out):
                  ("demo_related_player_type_consumer",0x974b78,0x500),
                  ("demo_related_reset_a",0x1cacb50,0x90),
                  ("demo_related_reset_b",0x1cab520,0x90),
-                 ("wait_after_warp_callback_slot2",0x228fa18,0x9c),
-                 ("turn_callback_slot2",0x2290770,0x9c),
-                 ("demo_move_callback_slot2",0x2291854,0x78))
+                 ("wait_callback_slot2",0x228fa18,0x9c),
+                 ("move_callback_slot2",0x2290770,0x9c),
+                 ("demo_wait_callback_slot2",0x2291854,0x78))
     actor_reg_calls=[]
     for i in ins(0x2287054,0x808c):
         w=int.from_bytes(i.bytes,"little")
@@ -1540,7 +1540,29 @@ def run(root,out):
         behavior_regs.update(new_addr);behavior_constants.update(new_const)
     if sorted(r["index"] for r in behavior_records)!=list(range(329)):
         raise ValueError("behavior state registration coverage drift")
-    behavior_report={"schema":"acnh303-player-behavior-registry-v1","records":behavior_records,
+    # Stores belong to the PRECEDING registration, not the next name call.
+    # Preserve original call-site records; append post-registration descriptor windows.
+    for k,rec in enumerate(behavior_records):
+        following=behavior_records[k+1] if k+1<len(behavior_records) else None
+        rec["callback_store_candidates"]=dict(following["callback_store_candidates"] if following else behavior_callbacks)
+        rec["descriptor_window"]=list(following["window"][:-1] if following else behavior_segment)
+        for desc in rec["callback_store_candidates"].values():
+            if int(desc["store_rva"],16)<=int(rec["registration_rva"],16):
+                raise ValueError("descriptor precedes own registration")
+    # Cross-check all IDs, names and three addresses against independent C extraction.
+    import csv
+    with (root/"docs/Native-Pointer-Research-3.0.3/player_behavior_states_303.csv").open(encoding="utf-8",newline="") as f:
+        reference=list(csv.DictReader(f))
+    if len(reference)!=329:raise ValueError("behavior reference row count")
+    for rec,ref in zip(behavior_records,reference):
+        if rec["index"]!=int(ref["id"]) or rec["name"]!="State::"+ref["name"]:
+            raise ValueError("behavior reference identity drift")
+        for slot,col in (("0x10","slot1_va"),("0x20","slot2_va"),("0x30","slot3_va")):
+            observed=rec["callback_store_candidates"].get(slot,{}).get("target_rva")
+            if observed!=hex(int(ref[col],16)-BASE):
+                raise ValueError("behavior reference callback drift "+ref["name"]+" "+slot+" "+str(observed))
+    print("ARRIVAL_BEHAVIOR_CROSSCHECK",json.dumps({"states":len(reference),"callback_slots":3*len(reference),"binding":"post_registration"}))
+    behavior_report={"schema":"acnh303-player-behavior-registry-v2","records":behavior_records,
         "runtime_verified":False,"production_eligible":False,
         "limits":"State registration arguments and nearby descriptor stores are static evidence; exact receiver/callback role and input permission are not inferred."}
     (out/"arrival_player_behavior_registry.json").write_text(json.dumps(behavior_report,indent=2)+chr(10),encoding="utf-8")
@@ -1549,13 +1571,13 @@ def run(root,out):
         "three_callback_candidates":sum(len(r["callback_store_candidates"])==3 for r in behavior_records),
         "selected":[{"index":r["index"],"name":r["name"],"callback_store_candidates":r["callback_store_candidates"]} for r in behavior_records if r["name"] in ("State::cWait","State::cMove","State::cDemoWait","State::cWaitAfterWarp","State::cTurn","State::cDemoMove")]}))
     # Validate labels against registration records, not inferred callback shapes.
-    role_specs=((0,"cHide",None),(2,"cWaitNoController",0x228f3a8),
-        (5,"cWait",0x228f894),(6,"cWaitAfterWarp",0x228fa18),
-        (12,"cMove",0x22905bc),(13,"cTurn",0x2290770),
-        (14,"cRemoteMove",0x2290928),(21,"cDemoWait",0x2291684),
-        (22,"cDemoMove",0x2291854),(23,"cDemoTurn",0x22919cc),
-        (25,"cMenuWait",0x2291d80),(66,"cSubHostSceneChangeWait",0x2296368),
-        (67,"cSubHostWaitMainHostDoorOutEnd",0x229651c),(238,"cLanding",0x22a9dfc))
+    role_specs=((0,"cHide",0x228f188),(2,"cWaitNoController",0x228f5b4),
+        (5,"cWait",0x228fa18),(6,"cWaitAfterWarp",0x228fc4c),
+        (12,"cMove",0x2290770),(13,"cTurn",0x2290928),
+        (14,"cRemoteMove",0x2290ad0),(21,"cDemoWait",0x2291854),
+        (22,"cDemoMove",0x22919cc),(23,"cDemoTurn",0x2291bdc),
+        (25,"cMenuWait",0x2291f38),(66,"cSubHostSceneChangeWait",0x229651c),
+        (67,"cSubHostWaitMainHostDoorOutEnd",0x229669c),(238,"cLanding",0x22a9fd0))
     by_behavior_index={r["index"]:r for r in behavior_records}
     role_windows=[]
     for state_id,label,update in role_specs:
@@ -1573,16 +1595,67 @@ def run(root,out):
                     for i in rows if i.mnemonic in ("b","bl") and branch_target(int.from_bytes(i.bytes,"little"),i.address) is not None]})
         role_windows.append({"state_id":state_id,"name":rec["name"],"methods":methods,
                              "registration_rva":rec["registration_rva"]})
-    if by_behavior_index[0]["callback_store_candidates"]:
-        raise ValueError("cHide unexpected explicit descriptors")
+    if len(by_behavior_index[0]["callback_store_candidates"])!=3:
+        raise ValueError("cHide descriptor coverage drift")
     behavior_role_report={"schema":"acnh303-behavior-role-audit-v1","records":role_windows,
         "registration_helper":window(0x3dbaf40,0x120),
         "runtime_verified":False,"production_eligible":False,
-        "limits":"Names and slots are registry-proven; bounded windows not complete CFG. State name alone does not imply input permission or travel. Missing explicit cHide stores do not establish absent runtime callbacks."}
+        "limits":"Names and slots are registry-proven; bounded windows not complete CFG. State name alone does not imply input permission or travel. Post-registration descriptor ownership cross-checked against all 329 C records."}
     (out/"arrival_behavior_role_audit.json").write_text(json.dumps(behavior_role_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_BEHAVIOR_ROLE_AUDIT",json.dumps({"names":len(role_windows),
         "descriptor_windows":sum(len(x["methods"]) for x in role_windows),
         "cHide_explicit_descriptor_count":len(by_behavior_index[0]["callback_store_candidates"])}))
+    # Input cache producer search (bounded PlayerActor code region; candidate only).
+    input_fields={"button_word_a":0xec8,"button_word_b":0xed0,"stick_x":0xeec,"stick_y":0xef0,
+                  "input_source_selector":0x12f8,"additional_input_gate":0x17ac}
+    input_sites=[]
+    input_lo=max(start,0x2200000);input_hi=min(end,0x2400000)
+    def store_span(w):
+        if w&0x3b000000==0x39000000:
+            opc=(w>>22)&3;vec=(w>>26)&1
+            if opc==0 or (vec and opc==2):
+                width=16 if vec and opc==2 else 1<<((w>>30)&3)
+                return ((w>>10)&0xfff)*width,width
+        if w&0x3b200c00==0x38000000:
+            opc=(w>>22)&3;vec=(w>>26)&1
+            if opc==0 or (vec and opc==2):
+                disp=(w>>12)&0x1ff
+                return (disp-512 if disp&256 else disp),16 if vec and opc==2 else 1<<((w>>30)&3)
+        if w&0x3b400000==0x29000000:
+            opc=(w>>30)&3;vec=(w>>26)&1
+            if opc<3:
+                width=(4<<opc) if vec else (8 if opc==2 else 4)
+                disp=(w>>15)&0x7f
+                return (disp-128 if disp&64 else disp)*width,width*2
+        return None
+    def record_input(pc,w,base_offset,kind,seed=None):
+        span=store_span(w)
+        if span is None:return
+        disp,width=span;lo=base_offset+disp
+        fields=[n for n,v in input_fields.items() if lo<=v<lo+width]
+        if not fields:return
+        input_sites.append({"rva":hex(pc),"kind":kind,"seed_rva":hex(seed) if seed is not None else None,
+            "fields":fields,"effective_offset":hex(lo),"width":width,"opcode":struct.pack("<I",w).hex(),
+            "context":window(pc-0x14,0x30),"owner_verified":False})
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code[input_lo-start:input_hi-start])):
+        pc=input_lo+k*4
+        record_input(pc,w,0,"direct")
+        ad=add_imm(w)
+        if not ad or not 0xc00<=ad["imm"]<=0x1800 or ad["rd"]==31:continue
+        # Only straight-line derived-base candidates; stop on branch or register clobber.
+        for j in ins(pc+4,0x40):
+            if j.mnemonic in ("b","bl","blr","br","ret","cbz","cbnz","tbz","tbnz") or j.mnemonic.startswith("b."):break
+            jw=int.from_bytes(j.bytes,"little")
+            if ((jw>>5)&31)==ad["rd"]:
+                record_input(j.address,jw,ad["imm"],"derived_add",pc)
+            if any(idx(j,rr)==ad["rd"] for rr in j.regs_access()[1]):break
+    input_report={"schema":"acnh303-player-input-writers-v1","range":[hex(input_lo),hex(input_hi)],
+        "fields":{n:hex(v) for n,v in input_fields.items()},"sites":input_sites,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Offset overlap candidates only, scalar/SIMD immediate stores and short derived ADD; no receiver identity, missing indirect copies and cross-call paths. Not input permission."}
+    (out/"arrival_player_input_writers.json").write_text(json.dumps(input_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_PLAYER_INPUT_WRITERS",json.dumps({"sites":len(input_sites),
+        "by_field":{n:sum(n in x["fields"] for x in input_sites) for n in input_fields},"runtime_verified":False}))
     names=sorted(set(NAMES+STEPS)|{n.removeprefix("EventFlowAction").removeprefix("EventFlowQuery") for n in NAMES})
     literals=survey(elf,es,names,site_cap=64)
     refs,_=locate_xrefs(elf,es,literals,cap_per_term=64)
