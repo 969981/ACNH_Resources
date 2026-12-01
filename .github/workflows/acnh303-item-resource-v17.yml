@@ -1,0 +1,47 @@
+name: ACNH ItemResourceCore V1.7 flower loader and UseCount
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_item_resource_v17.py'
+      - '.github/workflows/acnh303-item-resource-v17.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/FgFlowerHeredity.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - name: Restore verified V1.6 input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/15439007547/zip" > "$RUNNER_TEMP/v16.zip"
+          echo "610c152b7a703280c28323bf2e241373edb0a57e2e781bf5713f4ed5912b1114  $RUNNER_TEMP/v16.zip" | sha256sum -c -
+          mkdir inputs
+          unzip -q "$RUNNER_TEMP/v16.zip" -d inputs
+      - run: python -m py_compile Scripts/acnh303_item_resource_v17.py
+      - run: python Scripts/acnh303_item_resource_v17.py --root . --inputs inputs --out artifacts/item-resource-v17
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-item-resource-v17-${{ github.run_id }}
+          path: artifacts/item-resource-v17/
+          if-no-files-found: warn
