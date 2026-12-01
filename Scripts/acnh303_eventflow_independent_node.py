@@ -16,7 +16,19 @@ from acnh303_eventflow_node_builder import index16
 from acnh303_eventflow_actor_builder import primary_names,make_catalog
 from acnh303_eventflow_transactions import exact_json,scalar_bytes,scalar_value,write_new
 
-KINDS={"ActionEvent":0,"SwitchEvent":1,"SubFlowEvent":4}
+KINDS={"ActionEvent":0,"SwitchEvent":1,"ForkEvent":2,"JoinEvent":3,"SubFlowEvent":4}
+
+def declarations(actor,kind):
+    require(kind in ("action","query"),"invalid declaration kind")
+    return actor["actions" if kind=="action" else "queries"]
+
+def parallel_indices(op,kinds,index):
+    join=index16(op["join"],len(kinds))
+    require(kinds[join]=="JoinEvent","fork join must reference JoinEvent")
+    forks=op["forks"];require(isinstance(forks,list) and 0<len(forks)<=65535,"fork count")
+    targets=[index16(x,len(kinds)) for x in forks]
+    require(index not in targets,"direct self fork")
+    return join,targets
 
 def normalize_params(params):
     require(isinstance(params,list) and len(params)<=65535,"parameter count")
@@ -92,6 +104,7 @@ def append(data,plan,catalog):
             slots.pop(p);ptr(ne+p-ep,v,True)
     slots.pop(f+48);ptr(f+48,ne)
     expected=copy.deepcopy(g);names={e["name"] for e in g["events"]};added=[]
+    kinds=[e["type"] for e in g["events"]]+[op["type"] for op in ops]
     for j,op in enumerate(ops):
         t=op["type"];require(t in KINDS,"unsupported event kind")
         name=op["name"];require(type(name)==str and name and name not in names,"duplicate/empty event name")
@@ -101,7 +114,7 @@ def append(data,plan,catalog):
         obj={"index":n+j,"name":name,"type":t,"params":{p["key"]:p["value"] for p in params}}
         if t in ("ActionEvent","SwitchEvent"):
             i=op["actor"];index16(i,len(g["actors"]));a=g["actors"][i]
-            k="action" if t=="ActionEvent" else "query";decl=a[k+"s"];operation=op["operation"]
+            k="action" if t=="ActionEvent" else "query";decl=declarations(a,k);operation=op["operation"]
             require(operation in decl and decl.count(operation)==1,"unknown/ambiguous declared operation")
             require(sh in sig[(prim[i],k,operation)],"parameter shape not observed")
             struct.pack_into("<HH",body,q+12,i,decl.index(operation))
@@ -121,6 +134,16 @@ def append(data,plan,catalog):
             else:
                 require("cases" not in op,"action has no cases")
                 target=op.get("next");struct.pack_into("<H",body,q+10,index16(target,total,True));obj["next"]=target
+        elif t=="ForkEvent":
+            require(not params and "next" not in op and "cases" not in op,"invalid fork fields")
+            join,targets=parallel_indices(op,kinds,n+j)
+            struct.pack_into("<HHH",body,q+10,len(targets),join,0)
+            ptr(q+16,alloc(b"".join(struct.pack("<H",v) for v in targets)))
+            obj.pop("params");obj.update(join=join,forks=targets)
+        elif t=="JoinEvent":
+            require(not params and "cases" not in op,"invalid join fields")
+            target=op.get("next");struct.pack_into("<H",body,q+10,index16(target,total,True))
+            obj.pop("params");obj["next"]=target
         else:
             require("cases" not in op,"subflow has no cases")
             flow=op["flowchart"];entry=op["entrypoint"]
@@ -200,19 +223,31 @@ def run(root,out):
                 names.add(name);op={"type":t,"name":name,"params":pars}
                 if t=="ActionEvent":op.update(actor=actors[e["actor"]],operation=e["action"],next=None)
                 elif t=="SwitchEvent":op.update(actor=actors[e["actor"]],operation=e["query"],cases=e["cases"])
-                else:op.update(flowchart=e["flowchart"],entrypoint=e["entrypoint"],next=None)
+                elif t=="SubFlowEvent":op.update(flowchart=e["flowchart"],entrypoint=e["entrypoint"],next=None)
+                elif t=="ForkEvent":op.update(join=e["join"],forks=e["forks"])
+                elif t=="JoinEvent":op.update(next=None)
                 ops.append(op);selected.add(t)
             if not ops:row["status"]="skipped";counts["skipped"]+=1;continue
+            # Exercise the new-index forward reference in a detached Fork/Join pair.
+            # Use original observed branch targets; no claim about execution semantics.
+            fork=next((e for e in g["events"] if e["type"]=="ForkEvent"),None)
+            if fork:
+                j=len(g["events"])+len(ops)
+                def unique(name):
+                    while name in names:name+="_"
+                    names.add(name);return name
+                ops.extend([{"type":"ForkEvent","name":unique("__EVFL_ParallelFork"),"join":j+1,"forks":fork["forks"]},{"type":"JoinEvent","name":unique("__EVFL_ParallelJoin"),"next":None}])
             result,receipt=append(data,{"schema":"acnh-eventflow-independent-node-plan-v1","source_sha256":digest(data),"nodes":ops},catalog)
             require(undo(result,receipt)==data,"reverse")
-            counts["ok"]+=1;counts["nodes"]+=len(ops);counts["parameters"]+=sum(len(o["params"]) for o in ops)
+            counts["ok"]+=1;counts["nodes"]+=len(ops);counts["parameters"]+=sum(len(o.get("params",[])) for o in ops)
             for o in ops:
                 counts[o["type"]]+=1
-                for x in o["params"]:counts["tag_"+str(x["tag"])]+=1
+                for x in o.get("params",[]):counts["tag_"+str(x["tag"])]+=1
+            counts["new_fork_join_pairs"]+=bool(fork)
             row.update(status="ok",created=receipt["created"],original_sha256=digest(data),modified_sha256=digest(result))
         except Exception as e:row["error"]=f"{type(e).__name__}: {e}";counts["failed"]+=1
         print(row["source"],row["status"],row.get("error",""),flush=True)
-    report={"schema":"acnh303-eventflow-independent-node-v1","sources":len(files),"counts":dict(counts),"native_abi_verified":False,"runtime_verified":False,"files":files}
+    report={"schema":"acnh303-eventflow-independent-node-v2","sources":len(files),"counts":dict(counts),"native_abi_verified":False,"runtime_verified":False,"files":files}
     (out/"summary.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k!="files"},indent=2))
     require(len(files)==875 and counts["ok"]>0 and not counts["failed"],"independent node corpus failure")
