@@ -2661,6 +2661,66 @@ def run(root,out):
     print("ARRIVAL_MAP_TRANSFER_LIFECYCLE",json.dumps({"checks":len(transfer_lifecycle_checks),
         "direct_calls":{k:len(v) for k,v in transfer_calls.items()},"reset_candidates":len(reset_store_candidates),
         "windows":len(transfer_focus),"runtime_verified":False}))
+    # Cross-check reset ownership against the original step tables, not direct-call counts.
+    reset_flow_specs=(("ordinary_leave",0x4956a28,12,0x1c61c38,0x1c61dd8),
+        ("ordinary_rollback",0x49584a8,7,0x1c5d5a4,0x1c5d668),
+        ("mode3_rollback",0x49586c8,5,0x1c5d5a4,0x1c5d668),
+        ("ordinary_join_receive_poll",0x49559c8,8,0x1c5ebfc,0x1c5ec00),
+        ("ordinary_rollback_receive_poll",0x49584a8,9,0x1c5ebfc,0x1c5ec00))
+    reset_flows=[]
+    for name,base,index,first,second in reset_flow_specs:
+        a=base+index*32
+        if ptr(a)!=first or ptr(a+16)!=second or matched(a+8,8)!=bytes(8) or matched(a+24,8)!=bytes(8):
+            raise ValueError("reset flow descriptor drift "+name)
+        reset_flows.append({"flow":name,"table":hex(base),"index":index,"record_rva":hex(a),
+            "start_rva":hex(first),"poll_rva":hex(second)})
+    reset_positive=((0x1c5d5bc,"084540f9"),(0x1c5d5c0,"00013fd6"),(0x1c5d5c8,"7f0604b9"),
+        (0x1c5d5cc,"7f361039"),(0x1c5d638,"25622694"),(0x1c5d648,"68da2a39"),
+        (0x1c5d658,"40260094"),(0x1c5d668,"08904939"),(0x1c61c60,"7f0604b9"),
+        (0x1c61c64,"7f361039"),(0x1c5ec00,"08345039"),(0x1c5ec04,"e8080034"),
+        (0x1c5ec2c,"009940f9"),(0x1c5ec40,"c00600b4"))
+    for a,h in reset_positive:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("reset provenance opcode drift "+hex(a))
+    reset_ref_targets={0x1c61c38:"leave_reset",0x1c5d5a4:"rollback_reset",0x1c5ec00:"receive_poll",
+        0x1b833f0:"streaming_callback_a",0x1b83c40:"streaming_callback_b"}
+    reset_references={n:[] for n in reset_ref_targets.values()}
+    for a in sorted(rel):
+        rr=rel[a];t=rr.get("addend")
+        if t not in reset_ref_targets or ptr(a)!=t:continue
+        reset_references[reset_ref_targets[t]].append({"slot_rva":hex(a),"target_rva":hex(t)})
+    for n,base,index,first,second in reset_flow_specs:
+        a=base+32*index
+        for slot,t in ((a,first),(a+16,second)):
+            if t in reset_ref_targets and not any(v["slot_rva"]==hex(slot) for v in reset_references[reset_ref_targets[t]]):
+                raise ValueError("reset relocation inventory missing "+n)
+    # Classify only the observed immediate-offset candidates. Non-immediate and alias stores are outside coverage.
+    classified_reset={0x1c419cc:"session_constructor",0x1c41aac:"auxiliary_constructor",
+        0x1c5d5cc:"rollback_clear",0x1c61c64:"leave_clear",
+        0x1b075ac:"stack_local",0x1b075fc:"stack_local",0x1b0796c:"stack_local",0x1b079bc:"stack_local",
+        0x2068bbc:"page_relative_global",0x1658270:"unresolved_receiver",0x3b01314:"unresolved_receiver"}
+    if {int(q["rva"],16) for q in reset_store_candidates}!=set(classified_reset):
+        raise ValueError("reset candidate set drift")
+    reset_focus=[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+        ("normal_leave_reset",0x1c61c38,0x1a0),("normal_leave_poll",0x1c61dd8,0x7c),
+        ("rollback_reset",0x1c5d5a4,0xc4),("rollback_reset_poll",0x1c5d668,0x38),
+        ("aux_leave_step9",0x1c63a04,0x60),("aux_leave_step10",0x1c63a64,0xc8),
+        ("streaming_registry_init",0x1b831f4,0x1fc),("streaming_callback_a",0x1b833f0,0x850),
+        ("streaming_callback_b",0x1b83c40,0x984),("streaming_cancel",0x1b845c4,0x354),
+        ("streaming_cancel_caller",0x1b894a0,0x400))]
+    reset_report={"schema":"acnh303-map-reset-provenance-v1","flows":reset_flows,
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in reset_positive],
+        "relocation_references":reset_references,
+        "classified_immediate_stores":[dict(q,classification=classified_reset[int(q["rva"],16)]) for q in reset_store_candidates],
+        "focus":reset_focus,"registry_c_evidence":{"original_name":"AppStreamingBroadcast","size":0x1d0,
+            "root_rva":0x5253640,"constructor_rva":0x1b831f4,"cancel_rva":0x1b845c4,
+            "receive_busy_member":1,"receive_id_member":2,"send_state_member":0xc0,"send_id_member":0xc4,
+            "callback_members":[0x130,0x190],"callback_targets":[0x1b833f0,0x1b83c40]},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Step membership verifies indirect reset ownership, not mandatory execution on every new join. Registry cancellation C evidence passes failure=0 to finish callbacks; receive dispatcher bodies remain bounded candidates. No session freshness or live owner assertion."}
+    (out/"arrival_map_reset_provenance.json").write_text(json.dumps(reset_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_MAP_RESET_PROVENANCE",json.dumps({"flows":len(reset_flows),"descriptor_relocations":len(reset_flows)*2,
+        "checks":len(reset_positive),"store_candidates":len(classified_reset),
+        "references":{k:len(v) for k,v in reset_references.items()},"windows":len(reset_focus),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
