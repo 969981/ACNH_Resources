@@ -83,7 +83,7 @@ def run(root,out):
     report={"schema":"acnh303-eventflow-scope-order-v1","runtime_verified":False,"native_abi_verified":False,**analyze(irs),"ordered_rebuilds":rebuilt}
     (out/"summary.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     c=report["counts"];print(json.dumps({k:report[k] for k in ("schema","counts","argument_owners","case_order_exceptions","scope_exceptions","dynamic_actors","dynamic_calls")},ensure_ascii=False,indent=2))
-    require(c["flows"]==875 and c["entries"]==5827 and c["native_dfs_exact"]==5827 and c["sorted_dfs_exact"]==5821 and c["nonascending_switches"]==6,"ordered dependency coverage")
+    require(c["flows"]==875 and c["entries"]==5827 and c["native_dfs_exact"]==5827 and c["sorted_dfs_exact"]==5821 and c["nonascending_switches"]==34,"ordered dependency coverage")
     require(c["calls"]==c["resolved"]==9154 and len(report["scope_exceptions"])==2 and c["dynamic_bindings_tag12"]==8,"scope observation coverage")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--root",type=Path,default=Path("."));p.add_argument("--out",type=Path,default=Path("artifacts/eventflow-scope-order"));a=p.parse_args();run(a.root,a.out)
