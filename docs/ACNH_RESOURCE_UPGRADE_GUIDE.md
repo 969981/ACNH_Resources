@@ -230,3 +230,7 @@ V1.2：复用 Research/ItemMetadataReadable/ItemParam.field_dictionary_v11.json�
 ## 18. 原版枚举域与剩余字段研究
 
 上一轮 #46542880050 3/3 与 #46542880324 6/6 通过，实名 DIY artifact 15436184942。新增 resource_upgrade_enum_metadata.py 复用 ItemResourceCore V1.2 13 个限定字段域（颜色、来源、服装信息、UI、动作等）及 ItemVariantCore 历史 selector channel 对；从新原版 BCSV 重新读取，不全局猜测 hash。输出 enum_domain_rows、item_enum_links、npc_color_candidates、item_remake_links、remake_selector_channels、unknown_field_values、original_localized_text 的 CSV/JSON/SQLite 与中文说明。Npc Color1/2 (0..13) 对 ItemColor ID 只作候选；服装偏好 5EF86F1F/195815CF 各六种值，不认定语义。NpcReleaseType u32 CRC 复算等于 1C57897D，原版 0/1/2/3 分组 407/6/2/2；仍为名称候选而非已证明实名。全部 16+10 未知字段按完整原始字节统计值频率，保留跨度。原版颜色/服装主题/改造/服装组颜色 MSBT 文本独立导出，不把文本标签强行关联。改造 ID 原始 s16 精确 ID 关联与全 8 槽原始选择器通道，不证明默认变体或合法组合。接入 Windows Pipeline；本轮专项待 CI。
+
+## 19. 改造有效静态槽与原版名称候选
+
+V1.3 枚举 CI #46544849925 3/3，全局 #46544850014 6/6。145314/145314 限定 CRC 关联，1785 改造 ID 精确关联、9393 负数哨兵。V1.4 复用原版 01AD7260 / 01AFCFA0 成功路径读取 B0304B0D / 0CB402A3 有符号低字节：小于 8 时加一（FF -> 0），否则 0。原版 1306 条数据重算 Body 6579、Fabric 1578，恰等于原版对应 MSBT 单语文本数，但不证明一一对应。新增 resource_upgrade_remake_preference.py 将有效槽、父 Item ID / reverse item ID 后缀候选、14 地区原版名称、双颜色 ID/行序映射、417 个六值域字段记录全部输出 CSV/JSON/SQLite 与中文说明。保留所有歧义，不推断运行时合法性；计数公式仅有历史 3.0.3 静态证据，新版本需验证。接入 Windows 一键入口，专项待 CI。

@@ -8,6 +8,7 @@ on:
       - 'Scripts/resource_upgrade_npc_text.py'
       - 'Scripts/resource_upgrade_named_metadata.py'
       - 'Scripts/resource_upgrade_enum_metadata.py'
+      - 'Scripts/resource_upgrade_remake_preference.py'
       - 'Scripts/resource_upgrade_villager_metadata.py'
       - 'metadata/villager-field-dictionary.json'
       - 'Scripts/resource_upgrade_item_metadata.py'
@@ -235,6 +236,30 @@ jobs:
               assert db.execute("SELECT count(*) FROM remake_selector_channels WHERE runtime_legal IS NOT NULL").fetchone()[0]==0
           print(m["counts"])
           PY
+      - name: Validate static remake selector counts and original localized label candidates
+        run: |
+          root=e10617820db06889e1638499478da0de_NCA/1
+          python Scripts/resource_upgrade_remake_preference.py --old-romfs "$root" --new-romfs "$root" --catalog artifacts/catalog/catalog.sqlite3 --version 3.0.3 --out artifacts/remake-preference
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          p=Path("artifacts/remake-preference")
+          m=json.loads((p/"manifest.json").read_text())
+          assert (m["body_count"],m["fabric_count"])==(6579,1578)
+          assert m["tables"]["remake_active_slots"]["rows"]==8157
+          assert m["tables"]["npc_color_mapping_candidates"]["rows"]==1668
+          assert m["tables"]["npc_six_value_fields"]["rows"]==417
+          with sqlite3.connect(p/"remake_preference.sqlite3") as db:
+              assert db.execute("SELECT count(*) FROM remake_selector_profiles").fetchone()[0]==1306
+              assert db.execute("SELECT count(*) FROM remake_name_candidates WHERE runtime_verified!=0").fetchone()[0]==0
+              assert db.execute("SELECT count(*) FROM remake_localized_candidates").fetchone()[0]==14*db.execute("SELECT count(*) FROM remake_name_candidates").fetchone()[0]
+          print(m["coverage"],m["distinct_candidate_labels"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remake-preference-zh
+          path: artifacts/remake-preference/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
