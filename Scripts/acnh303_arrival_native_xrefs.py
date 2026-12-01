@@ -2496,6 +2496,30 @@ def run(root,out):
     (out/"arrival_search_projection_layout.json").write_text(json.dumps(projection_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_SEARCH_PROJECTION_LAYOUT",json.dumps({"verified_slots":26,"verified_formations":9,
         "tail_edges":len(projection_edges),"classification_pairs":len(classification)}))
+    # Search-result producers: separate result publication, friend-list
+    # publication, allocation and invalidation from payload semantics.
+    publisher_specs=(("allocate",0x1b99b00,0x160),("result_publish",0x1b99c60,0x2e0),
+        ("friend_publish",0x1b99f40,0x180),("invalidate",0x1b9e150,0xb0),
+        ("reset",0x1b894a0,0x190),("manager_construct",0x1b9cc70,0x1000),
+        ("comparison_key_mode0",0x20a228,8),("comparison_key_mode1",0x14d6a4,8),
+        ("comparison_key_mode2",0x141220,8))
+    publisher_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in publisher_specs]
+    for a,off in ((0x20a228,0xc),(0x14d6a4,0xa64),(0x141220,0x14)):
+        actual=[x["instruction"].strip() for x in window(a,8)]
+        if actual!=[f"ldr w0, [x0, #{hex(off)}]","ret"]:
+            raise ValueError("search comparison getter drift "+hex(a))
+    publisher_targets={a:n for n,a,_ in publisher_specs}
+    publisher_edges=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+k*4;t=branch_target(w,a)
+        if t in publisher_targets:
+            publisher_edges.append({"site_rva":hex(a),"target_rva":hex(t),"name":publisher_targets[t],"context":window(a-0x10,0x28)})
+    publisher_report={"schema":"acnh303-search-record-publication-v1","focus":publisher_windows,
+        "direct_edges":publisher_edges,"comparison_key_offsets":["0xc","0xa64","0x14"],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Static bounded windows, direct references and exact getter assertions. Mode-specific comparison keys are not proven island identities. No raw search data, network calls, or game memory access."}
+    (out/"arrival_search_record_publication.json").write_text(json.dumps(publisher_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SEARCH_RECORD_PUBLICATION",json.dumps({"windows":len(publisher_windows),"edges":len(publisher_edges),"getter_assertions":3}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
