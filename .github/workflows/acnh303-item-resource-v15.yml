@@ -1,0 +1,52 @@
+name: ACNH ItemResourceCore V1.5 GOT and FreeParam evidence
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_item_resource_v15.py'
+      - '.github/workflows/acnh303-item-resource-v15.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - name: Retrieve successful V1.4 and historical V1.3 evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for id in 15437812226 15398721059; do
+            mkdir -p inputs/$id
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$id.zip"
+            if [ "$id" = 15437812226 ]; then
+              echo "d5cb9a029c1bff60d8d61f98b18bbb8d570f715b826b7accf6c2eeddb71793f5  $RUNNER_TEMP/$id.zip" | sha256sum -c -
+            fi
+            unzip -q "$RUNNER_TEMP/$id.zip" -d inputs/$id
+          done
+          mv "$(find inputs/15437812226 -name manifest.json)" inputs/15437812226/manifest-v14.json
+      - run: python -m py_compile Scripts/acnh303_item_resource_v15.py
+      - run: python Scripts/acnh303_item_resource_v15.py --root . --inputs inputs --out artifacts/item-resource-v15
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-item-resource-v15-${{ github.run_id }}
+          path: artifacts/item-resource-v15/
+          if-no-files-found: warn
