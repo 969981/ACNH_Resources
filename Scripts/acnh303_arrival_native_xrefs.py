@@ -1486,6 +1486,7 @@ def run(root,out):
     behavior_callbacks={}
     behavior_name=None
     behavior_segment=[]
+    terminal_callbacks={};terminal_window=[]
     for i in ins(0x2287054,0x808c):
         w=int.from_bytes(i.bytes,"little")
         if branch_target(w,i.address)==0x3dbaf40:
@@ -1538,6 +1539,8 @@ def run(root,out):
         except Exception:
             behavior_regs={};behavior_constants={}
         behavior_regs.update(new_addr);behavior_constants.update(new_const)
+        if len(behavior_records)==329 and len(behavior_callbacks)==3 and not terminal_callbacks:
+            terminal_callbacks=dict(behavior_callbacks);terminal_window=list(behavior_segment)
     if sorted(r["index"] for r in behavior_records)!=list(range(329)):
         raise ValueError("behavior state registration coverage drift")
     # Stores belong to the PRECEDING registration, not the next name call.
@@ -1562,6 +1565,31 @@ def run(root,out):
             if observed!=hex(int(ref[col],16)-BASE):
                 raise ValueError("behavior reference callback drift "+ref["name"]+" "+slot+" "+str(observed))
     print("ARRIVAL_BEHAVIOR_CROSSCHECK",json.dumps({"states":len(reference),"callback_slots":3*len(reference),"binding":"post_registration"}))
+    # Name registration precedes the descriptor stores for that state.
+    # The old pre-call segment actually belonged to the previous state.
+    if behavior_records[0]["callback_store_candidates"]:
+        raise ValueError("unexpected descriptors before first registration")
+    if len(terminal_callbacks)!=3:raise ValueError("terminal state descriptors absent")
+    for i,rec in enumerate(behavior_records):
+        nxt=behavior_records[i+1] if i+1<len(behavior_records) else None
+        rec["post_registration_window"]=nxt["window"][:-1] if nxt else terminal_window
+        rec["post_registration_callbacks"]=dict(nxt["callback_store_candidates"] if nxt else terminal_callbacks)
+        if len(rec["post_registration_callbacks"])!=3:raise ValueError("missing post-registration descriptors "+str(i))
+        if any(int(x["store_rva"],16)<=int(rec["registration_rva"],16) for x in rec["post_registration_callbacks"].values()):
+            raise ValueError("descriptor order drift "+str(i))
+    # Compare every name and all three addresses against independently
+    # extracted C registry, not a hand-selected subset.
+    registry_path=root/"docs/Native-Pointer-Research-3.0.3/PlayerBehaviorStates.json"
+    expected=json.loads(registry_path.read_text("utf-8"))
+    if len(expected["states"])!=329:raise ValueError("reference registry coverage drift")
+    for rec,ref in zip(behavior_records,expected["states"]):
+        if rec["index"]!=ref["id"] or rec["name"]!=ref["name"]:raise ValueError("name/index mismatch")
+        actual={slot:int(x["target_rva"],16) for slot,x in rec["post_registration_callbacks"].items()}
+        wanted={x["slot"]:int(x["main_rva"],16) for x in ref["callbacks"]}
+        if actual!=wanted:raise ValueError("callback cross-check mismatch "+rec["name"]+" "+str(actual)+" "+str(wanted))
+    for rec in behavior_records:
+        rec["pre_registration_callback_candidates"]=rec.pop("callback_store_candidates")
+        rec["callback_store_candidates"]=rec["post_registration_callbacks"]
     behavior_report={"schema":"acnh303-player-behavior-registry-v2","records":behavior_records,
         "runtime_verified":False,"production_eligible":False,
         "limits":"State registration arguments and nearby descriptor stores are static evidence; exact receiver/callback role and input permission are not inferred."}
@@ -1576,8 +1604,7 @@ def run(root,out):
         (12,"cMove",0x2290770),(13,"cTurn",0x2290928),
         (14,"cRemoteMove",0x2290ad0),(21,"cDemoWait",0x2291854),
         (22,"cDemoMove",0x22919cc),(23,"cDemoTurn",0x2291bdc),
-        (25,"cMenuWait",0x2291f38),(66,"cSubHostSceneChangeWait",0x229651c),
-        (67,"cSubHostWaitMainHostDoorOutEnd",0x229669c),(238,"cLanding",0x22a9fd0))
+        (25,"cMenuWait",0x2291f38))
     by_behavior_index={r["index"]:r for r in behavior_records}
     role_windows=[]
     for state_id,label,update in role_specs:
@@ -1597,7 +1624,7 @@ def run(root,out):
                              "registration_rva":rec["registration_rva"]})
     if len(by_behavior_index[0]["callback_store_candidates"])!=3:
         raise ValueError("cHide descriptor coverage drift")
-    behavior_role_report={"schema":"acnh303-behavior-role-audit-v1","records":role_windows,
+    behavior_role_report={"schema":"acnh303-behavior-role-audit-v2","records":role_windows,
         "registration_helper":window(0x3dbaf40,0x120),
         "runtime_verified":False,"production_eligible":False,
         "limits":"Names and slots are registry-proven; bounded windows not complete CFG. State name alone does not imply input permission or travel. Post-registration descriptor ownership cross-checked against all 329 C records."}
