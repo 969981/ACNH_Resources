@@ -973,7 +973,9 @@ def run(root,out):
     field_names=("EventFlowQuerySystemCheckNowStage",
                  "EventFlowQueryStructureIsExistBridgeSlopeCurrentField",
                  "EventFlowQueryPlayerCheckAI")
-    field_hashes={murmur3(n):n for n in field_names}
+    join_names=("EventFlowActionNetJoinSessionVillage","EventFlowActionNetFindSessionVillage","EventFlowActionNetFindSessionCloudIsland","EventFlowActionOpenVillageList","EventFlowActionUICloudIslandDialogSelectIsland","EventFlowQueryNetIsDecidedVillage","EventFlowQueryNetFoundVillageNum","EventFlowActionNetDemoLock")
+    field_hashes={murmur3(n):n for n in field_names+join_names}
+    if len(field_hashes)!=len(field_names)+len(join_names):raise ValueError("factory target hash collision")
     field_factories=[]
     for q,rr in sorted(rel.items()):
         t=ptr(q)
@@ -1017,6 +1019,15 @@ def run(root,out):
         field_factories.append({"name":field_hashes[h],"hash":hex(h),"record_va":va(q-8),
             "constructor_va":va(t),"raw":b.hex(),"constructor_window":window(t,0x300),
             "vtable_store_candidates":stores})
+    join_factories=[f for f in field_factories if f["name"] in join_names]
+    field_factories=[f for f in field_factories if f["name"] in field_names]
+    join_report={"schema":"acnh303-join-selection-factory-candidates-v1",
+        "hashes":{n:hex(murmur3(n)) for n in join_names},
+        "factories":join_factories,"counts":{n:sum(f["name"]==n for f in join_factories) for n in join_names},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Hash and RELR candidates plus bounded constructor vptr stores; no final receiver or execute slot proof, no target identity claim."}
+    (out/"arrival_join_selection_factories.json").write_text(json.dumps(join_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_JOIN_SELECTION_FACTORIES",json.dumps({"counts":join_report["counts"],"candidates":len(join_factories)}))
     field_report={"schema":"acnh303-current-field-query-candidates-v1",
                  "hashes":{n:hex(murmur3(n)) for n in field_names},
                  "factories":field_factories,"runtime_verified":False,
