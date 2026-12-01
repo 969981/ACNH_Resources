@@ -1,0 +1,43 @@
+name: ACNH reference outfit filter evidence
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths: ['Scripts/acnh303_reference_filter.py','.github/workflows/acnh303-reference-filter.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /metadata/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/AITag.bcsv
+            /derived/3.0.3/ghidra12.2/c/cb/0220cbb8.c
+            /derived/3.0.3/ghidra12.2/c/c9/0220c970.c
+            /derived/3.0.3/ghidra12.2/c/c7/0220c75c.c
+            /derived/3.0.3/ghidra12.2/c/c8/0220c808.c
+            /derived/3.0.3/ghidra12.2/c/61/01a46128.c
+            /derived/3.0.3/ghidra12.2/c/03/021e0360.c
+            /derived/3.0.3/ghidra12.2/c/9c/01ad9cb4.c
+            /derived/3.0.3/ghidra12.2/c/0e/007b0ea4.c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python -m py_compile Scripts/acnh303_reference_filter.py
+      - run: python Scripts/acnh303_reference_filter.py --root . --out artifacts/reference-filter
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-filter-evidence
+          path: artifacts/reference-filter/
