@@ -1980,6 +1980,64 @@ def run(root,out):
         "edges":len(main_field_edges),"tables":len(backend188_tables),
         "resolved_entries":sum(bool(q["window"]) for t in backend188_tables for q in t["slots"]),
         "runtime_verified":False}))
+    # Runtime item grid wrappers, work snapshots and terrain record consumers.
+    grid_specs=(("item_layer_work_init",0x11e4640,0x4c0),("item_snapshot",0x11e4b00,0x458),
+        ("item_read",0x11e4f58,0x338),("item_traverse",0x11e6150,0x320),
+        ("item_layer_small_ctor",0x11ca2c4,0x490),("item_layer_medium_ctor",0x11c7220,0x540),
+        ("item_layer_large_ctor",0x11cf530,0x920),("small_layer_factory",0x144880c,0x574),
+        ("medium_layer_factory",0x1448d80,0x200),("field_snapshot_all_layers",0x1159024,0x328),
+        ("field_layer_refresh",0x115934c,0x200),("field_rebuild_context",0x1284940,0x500),
+        ("terrain_record_lookup",0x1281bbc,0x120),("terrain_property_bit",0x1218220,0xf0),
+        ("terrain_height_compare",0x1218f40,0x260),("terrain_property_pair",0x1285040,0x220))
+    grid_focus=[]
+    for n,a,size in grid_specs:
+        rows=ins(a,size);edges=[]
+        for i in rows:
+            if i.mnemonic not in ("b","bl"):continue
+            t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if t is not None:edges.append({"site_rva":hex(i.address),"target_rva":hex(t)})
+        grid_focus.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"edges":edges})
+    grid_by_name={v["name"]:v for v in grid_focus}
+    grid_edges=(("item_traverse",0x11e4b00),("item_layer_small_ctor",0x11e4640),
+        ("item_layer_medium_ctor",0x11e4640),("item_layer_large_ctor",0x11e4640),
+        ("small_layer_factory",0x11ca2c4),("medium_layer_factory",0x11c7220),
+        ("field_snapshot_all_layers",0x11e4b00),("field_rebuild_context",0x1159024),
+        ("field_rebuild_context",0x115934c))
+    for n,t in grid_edges:
+        if not any(int(e["target_rva"],16)==t for e in grid_by_name[n]["edges"]):
+            raise ValueError("item grid edge drift "+n+" "+hex(t))
+    # Sparse R100 historical RELR entries: assert only observed relocations.
+    grid_table_specs=(("medium_wrapper",0x498c160,5,((0x10,0x262ba2c),(0x18,0x262ba30),(0x20,0x25402c8))),
+        ("small_wrapper",0x498c470,5,((0,0x6e9b64),(8,0x260e5ec),(0x10,0x25402c8),(0x18,0x260e64c))),
+        ("large_wrapper",0x498c8e8,5,((8,0x6e9b64),(0x10,0x26103c4),(0x18,0x25402c8),(0x20,0x2610424))),
+        ("medium_descriptor",0x498c020,6,((0,0x25402c8),(8,0x262b794),(0x20,0x262b730),(0x28,0x262b7a0))),
+        ("small_descriptor",0x498c330,6,((0,0x25402c8),(8,0x260d0d8),(0x20,0x260d690),(0x28,0x260d694))),
+        ("large_descriptor",0x498c7a8,6,((0,0x260fe60),(8,0x25402c8),(0x10,0x260fe58),(0x28,0x260fec0))))
+    grid_tables=[]
+    for n,ap,count,known in grid_table_specs:
+        for off,t in known:
+            if ptr(ap+off)!=t:raise ValueError("item grid table historical relocation drift "+n+" "+hex(off))
+        slots=[]
+        for k in range(count):
+            a=ap+k*8;t=ptr(a);raw_slot=matched(a,8)
+            slots.append({"offset":hex(k*8),"target_rva":hex(t) if t is not None else None,
+                "raw":raw_slot.hex() if raw_slot is not None else None,"relocation":rel.get(a),
+                "window":window(t,0x48) if t is not None and start<=t<end and t%4==0 else []})
+        grid_tables.append({"name":n,"table_rva":hex(ap),"known_relocations":len(known),"slots":slots})
+    grid_report={"schema":"acnh303-native-field-grid-v1","focus":grid_focus,
+        "verified_edges":[{"source":n,"target_rva":hex(t)} for n,t in grid_edges],"tables":grid_tables,
+        "static_c_layout":{"field_slot":0x1f8,"terrain_object":0xb0,"terrain_stride":0x68,
+            "terrain_dimensions":[0x18,0x1c],"terrain_origin":[0x28,0x2c],
+            "terrain_count":0x30,"terrain_array":0x38,"secondary_region":[0x88,0x8c,0x98,0x9c,0xa0,0xa4],
+            "item_layer_slots":[0xd0+0x10*i for i in range(8)],"item_record_size":8,
+            "item_wrapper":0x28,"item_work_array":0xf0,"item_work_count":0xe8,
+            "item_work_dimensions":[0xe0,0xe4],"item_mask":[0x1b8,0x1c0,0x1c8,0x1cc]},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Static consumers and cache copies only. Layer factory tables sparse; no complete target resolution or live pointer equality. Terrain 0x68 records not 14-byte serialized terrain. No game invocation or writes."}
+    (out/"arrival_native_field_grid.json").write_text(json.dumps(grid_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_NATIVE_FIELD_GRID",json.dumps({"windows":len(grid_focus),"edges":len(grid_edges),
+        "tables":len(grid_tables),"historical_relocations":sum(t["known_relocations"] for t in grid_tables),
+        "resolved_entries":sum(bool(q["window"]) for t in grid_tables for q in t["slots"]),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
