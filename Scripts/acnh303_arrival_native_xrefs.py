@@ -3099,6 +3099,33 @@ def run(root,out):
         "limits":"Exact original clear sequences, local receiver roots and three callback slots. Adjacent records do not identify an owning state or a normal return-home path. Clearing a backend selector is not loaded home-map proof. No live calls or writes."}
     (out/"arrival_backend_restoration.json").write_text(json.dumps(restoration_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_BACKEND_RESTORATION",json.dumps({"clear_sites":len(restoration_sites),"controls":len(restoration_controls),"slots":len(restoration_slots),"windows":len(restoration_specs)}))
+    # Session+968 embeds a save request context, not an arrival FSM.
+    # Exact known caller edges; discover bounded direct references to the
+    # save helpers without asserting ownership of neighboring table slots.
+    save_context_edges=((0x1c56778,0x1c4fa90),(0x1c567d8,0x1c4fdc8))
+    for a,t in save_context_edges:
+        b=matched(a,4)
+        if b is None or branch_target(int.from_bytes(b,"little"),a)!=t:
+            raise ValueError("save context call edge drift")
+    save_context_specs=(("save_context_start",0x1c4fa90,0x338),
+        ("save_context_poll",0x1c4fdc8,0x440),
+        ("player_save_predicate",0x256ad00,0x140),
+        ("save_proc_submit",0x273e2d0,0x200))
+    save_context_focus=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in save_context_specs]
+    save_context_targets={a:n for n,a,_ in save_context_specs}
+    save_context_calls=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+k*4;t=branch_target(w,a)
+        if t in save_context_targets:
+            save_context_calls.append({"site_rva":hex(a),"target_rva":hex(t),"name":save_context_targets[t],"context":window(a-0x10,0x28)})
+    save_context_report={"schema":"acnh303-session-save-context-v1",
+        "verified_edges":[[hex(a),hex(t)] for a,t in save_context_edges],
+        "focus":save_context_focus,"direct_calls":save_context_calls,
+        "session_offset":"0x968","status_offset":"0x5c","session_status_offset":"0x9c4",
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Static C and original instruction windows, not an authenticated save result or loaded-map proof. State values are research interpretations, not recovered original names. No live requests or personal data."}
+    (out/"arrival_session_save_context.json").write_text(json.dumps(save_context_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SESSION_SAVE_CONTEXT",json.dumps({"verified_edges":len(save_context_edges),"windows":len(save_context_focus),"direct_calls":len(save_context_calls)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
