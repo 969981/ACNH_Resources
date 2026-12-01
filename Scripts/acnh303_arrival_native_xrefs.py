@@ -3983,6 +3983,85 @@ def run(root,out):
         "flag_stores":len(worker_flag_sites),"group_internal_calls":len(worker_group_internal_calls),
         "direct_edges":{k:len(v) for k,v in worker_edges.items()},
         "relocation_references":{k:len(v) for k,v in worker_refs.items()}}))
+    # Separate session admission validation from active field ownership.
+    # Positives and body hash are from verified artifact 15463976627.
+    identity_domain_checks=((0x1c41c78,"7fba03f9"),(0x1c41c7c,"7fb603f9"),
+        (0x1c41c80,"7fb203f9"),(0x1c41c84,"7fae03f9"),(0x1c41c88,"7faa03f9"),
+        (0x1c41c8c,"7fa603f9"),(0x1c4f91c,"016d44b9"),(0x1c4f92c,"0107aa97"),
+        (0x1c4f934,"68ae03f9"),(0x1c4f93c,"69b203f9"),(0x1c4f944,"68b603f9"),
+        (0x1c4f94c,"6aba03f9"),(0x1c4f950,"68a603f9"),(0x1c4f954,"69aa03f9"),
+        (0x1c4e224,"29518252"),(0x1c4e228,"2900a072"),(0x1c4e288,"8ed32094"),
+        (0x1c4e2cc,"2b094079"),(0x1c4e2d4,"0b094079"),(0x1c4e314,"280140b9"),
+        (0x1c4e348,"a9a643f9"),(0x1c4e34c,"acaa43f9"),(0x1c4e360,"a9ae43f9"),
+        (0x1c4e36c,"acb243f9"),(0x1c4e378,"a9b643f9"),(0x1c4e384,"abba43f9"),
+        (0x1c4e38c,"c0110054"),(0x1c4e5c4,"20008052"),(0x1c65598,"06a3ff97"),
+        (0x1c6559c,"800c0036"),(0x1c655a8,"89620139"),(0x1c655b0,"882600f9"),
+        (0x1c96724,"17a12091"),(0x1c9672c,"16c10991"),(0x1c96760,"69040034"),
+        (0x1c96768,"29040034"),(0x1c967a0,"e0020054"),(0x25692e0,"1f010071"),
+        (0x25692f0,"33008052"),(0x25693a0,"2a020034"),(0x25693a8,"ea010034"))
+    for a,h in identity_domain_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("identity domain opcode drift "+hex(a))
+    identity_body_specs=((0x1c4e1b0,0x1c4e5cc,"cb89f7ed416627ff03d3de3078d738ad4afd5a4f5f400afd9e4b792ca3941da0"),
+        (0x1c9669c,0x1c96830,"44586dd7ed598ef1b489ad8acfb6304c61d0c4e29b5a7f78911df500ec021eb9"))
+    identity_bodies=[]
+    for a,b,h in identity_body_specs:
+        data=matched(a,b-a)
+        if data is None or sha(data)!=h:raise ValueError("identity bounded body drift "+hex(a))
+        identity_bodies.append({"entry_rva":hex(a),"end_exclusive_rva":hex(b),"sha256":h,"bytes":b-a})
+    identity_targets={0x1c4f8e4:"session_record_refresh",0x6d1530:"session_record_generator",
+        0x1c4e1b0:"session_admission_check",0x1c9669c:"raw_data_check",0x25692d0:"backend_compare",
+        0x121daa0:"current_field_select",0x11aa334:"field_factory_dispatch"}
+    identity_edges={v:[] for v in identity_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in identity_targets:
+            identity_edges[identity_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    for a,t in ((0x1c4f92c,0x6d1530),(0x1c65598,0x1c4e1b0),(0x1c9daf4,0x1c9669c),(0x12633a4,0x121daa0)):
+        if not any(q["rva"]==hex(a) for q in identity_edges[identity_targets[t]]):
+            raise ValueError("identity domain call positive missing "+hex(a))
+    # Bounded same-offset STR/LDR and STP/LDP candidate scan. Not receiver proof.
+    session_record_candidates=[]
+    for a in range(0x1c40000,0x1c70000,4):
+        w=struct.unpack_from("<I",code,a-start)[0]
+        if w&0xffc00000 in (0xf9000000,0xf9400000):
+            offset=((w>>10)&0xfff)*8
+            if 0x748<=offset<0x778:
+                session_record_candidates.append({"rva":hex(a),"offset":hex(offset),"kind":"scalar",
+                    "window":window(a-0x10,0x28)})
+        elif w&0xffc00000 in (0xa9000000,0xa9400000):
+            offset=((w>>15)&0x7f)
+            if offset&64:offset-=128
+            offset*=8
+            if 0x748<=offset<0x778:
+                session_record_candidates.append({"rva":hex(a),"offset":hex(offset),"kind":"pair",
+                    "window":window(a-0x10,0x28)})
+    session_reset_sites={0x1c41c78,0x1c41c7c,0x1c41c80,0x1c41c84,0x1c41c88,0x1c41c8c}
+    session_refresh_sites={0x1c4f934,0x1c4f93c,0x1c4f944,0x1c4f94c,0x1c4f950,0x1c4f954}
+    if not (session_reset_sites|session_refresh_sites)<={int(q["rva"],16) for q in session_record_candidates}:
+        raise ValueError("session record store controls missing")
+    identity_report={"schema":"acnh303-identity-domain-separation-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in identity_domain_checks],
+        "body_ranges":identity_bodies,"direct_edges":identity_edges,"session_record_candidates":session_record_candidates,
+        "session_record":{"offset":0x748,"size":0x30,"source_member":0x46c,
+            "source_root":"0x527d558","reset_sites":[hex(a) for a in sorted(session_reset_sites)],
+            "refresh_sites":[hex(a) for a in sorted(session_refresh_sites)],
+            "compare_rva":"0x1c4e1b0","callsite":"0x1c65598",
+            "state_mask":0x11289,"failure_codes":[1,2,3,4],
+            "classification":"session admission data; not verified map identity or unique generation"},
+        "identity_domains":{"backend_descriptor_offset":0xe7270,"player_descriptor_offset":0x17bc8,
+            "raw_data_offset":0x1e3828,"strong_compare_bytes":24,"fallback_compare_bytes":4,
+            "current_field_member":0x1f8,"selector_can_reuse":True},
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("session_record_refresh",0x1c4f8e4,0x80),("admission_call_context",0x1c65400,0x700),
+            ("raw_data_check",0x1c9669c,0x194),("backend_compare",0x25692d0,0x154),
+            ("current_field_select",0x121daa0,0x388),("field_factory_dispatch",0x11aa334,0x120))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Session record source and comparison observed; no credential derivation or external call. Bounded same-offset access candidates do not establish all writers. Backend and player comparisons have weak/zero shortcuts. No active map ownership, fresh epoch or live identity assertion."}
+    (out/"arrival_identity_domain_separation.json").write_text(json.dumps(identity_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_IDENTITY_DOMAIN_SEPARATION",json.dumps({"checks":len(identity_domain_checks),
+        "body_ranges":len(identity_bodies),"session_record_candidates":len(session_record_candidates),
+        "direct_edges":{k:len(v) for k,v in identity_edges.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
