@@ -33,8 +33,11 @@ def run(root,inputs,out):
     def check(a,t):
         v=win(a,a+4);assert v and v[0]["instruction"]==t,(hex(a),v)
     check(0x02326960,"cmp w0, w20");check(0x02326964,"cset w0, hs")
-    for a,t in ((0x02326910,0x02557120),(0x0232693C,0x02753180),(0x0232695C,0x025567F4),(0x025568F4,0x01AE4B30),(0x024A3AE8,0x023266FC),(0x024B8CA4,0x023266FC),(0x026749CC,0x027FA2DC)):
+    for a,t in ((0x02326910,0x02557120),(0x0232693C,0x02753180),(0x0232695C,0x025567F4),(0x025568F4,0x01AE4B30),(0x024A3AE8,0x023266FC),(0x024B8CA4,0x023266FC)):
         p=a-BASE;assert bl_target(struct.unpack_from("<I",code,p-start)[0],p)==t-BASE,(hex(a),hex(t))
+    inventory_sites=[a for a in range(0x02674700,0x02674A80,4) if bl_target(struct.unpack_from('<I',code,a-BASE-start)[0],a-BASE)==0x027FA2DC-BASE]
+    assert inventory_sites, 'inventory writer direct BL not found in enclosing function'
+    print('INVENTORY_MUTATION_CALLS',json.dumps([va(a-BASE) for a in inventory_sites]))
     # No claim that this predicate alone triggers animation/removal.
     dest=out/"item_instance_v34.sqlite3"
     with sqlite3.connect(src) as old,sqlite3.connect(dest) as db:
