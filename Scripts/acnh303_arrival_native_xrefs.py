@@ -2038,6 +2038,66 @@ def run(root,out):
     print("ARRIVAL_NATIVE_FIELD_GRID",json.dumps({"windows":len(grid_focus),"edges":len(grid_edges),
         "tables":len(grid_tables),"historical_relocations":sum(t["known_relocations"] for t in grid_tables),
         "resolved_entries":sum(bool(q["window"]) for t in grid_tables for q in t["slots"]),"runtime_verified":False}))
+    # Field selector publication through embedded receiver and derived terrain lifecycle.
+    terrain_specs=(("field_publish_caller",0x1263380,0x1d0),("field_publish",0x121daa0,0x388),
+        ("field_clear_caller",0x1263abc,0x148),("field_clear",0x121de28,0x2f8),
+        ("field_factory_dispatch",0x11aa334,0x2b4),("field_factory",0x11aa5e8,0x450),
+        ("field_bind",0x1158ab0,0x1bc),("field_release",0x1158c6c,0x3b8),
+        ("terrain_factory",0x11cfbb0,0x1d0),("terrain_allocate",0x12817c0,0x2c0),
+        ("terrain_init_cell",0x127d9f4,0x1cc),("terrain_secondary_init",0x1283030,0x1e0),
+        ("terrain_destroy",0x1281a80,0x13c),("terrain_update_cell",0x127dbc0,0x3c00),
+        ("terrain_refresh_dirty",0x1281db0,0x1f0),("terrain_refresh_all",0x1281fa0,0x300),
+        ("terrain_worker_entry",0x12822a0,0x140),("terrain_quadrant_lookup",0x1281c54,0x15c))
+    terrain_focus=[]
+    for n,a,size in terrain_specs:
+        rows=ins(a,size);edges=[]
+        for i in rows:
+            if i.mnemonic not in ("b","bl"):continue
+            t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if t is not None:edges.append({"site_rva":hex(i.address),"target_rva":hex(t)})
+        terrain_focus.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"edges":edges})
+    terrain_by_name={v["name"]:v for v in terrain_focus}
+    terrain_edges=(("field_publish_caller",0x121daa0),("field_publish",0x11aa334),
+        ("field_publish",0x1264c00),("field_clear_caller",0x121de28),
+        ("field_clear",0x1158c6c),("field_factory_dispatch",0x11aa5e8),
+        ("terrain_factory",0x12817c0),("terrain_allocate",0x127d9f4),
+        ("terrain_allocate",0x1283030),("terrain_secondary_init",0x127d9f4),
+        ("terrain_refresh_dirty",0x127dbc0),("terrain_refresh_all",0x127dbc0))
+    for n,t in terrain_edges:
+        if not any(int(e["target_rva"],16)==t for e in terrain_by_name[n]["edges"]):
+            raise ValueError("terrain lifecycle edge drift "+n+" "+hex(t))
+    def terrain_member_stores(name,offset):
+        a,size=next((a,size) for n,a,size in terrain_specs if n==name)
+        hits=[]
+        for i in ins(a,size):
+            w=int.from_bytes(i.bytes,"little")
+            if w&0xffc00000==0xf9000000 and ((w>>10)&0xfff)*8==offset:
+                hits.append({"site_rva":hex(i.address),"instruction":i.mnemonic+" "+i.op_str,
+                    "base_reg":(w>>5)&31,"source_reg":w&31,"window":window(i.address-0x10,0x24)})
+        return hits
+    selector_stores=terrain_member_stores("field_publish",0x1d0)
+    selector_clears=[q for q in terrain_member_stores("field_clear",0x1d0) if q["source_reg"]==31]
+    if len(selector_stores)<1 or len(selector_clears)<1:raise ValueError("field selector store/clear missing")
+    terrain_vtable_candidates=[]
+    for k in range(14):
+        a=0x498df78+8*k;t=ptr(a);raw_slot=matched(a,8)
+        terrain_vtable_candidates.append({"index":k,"rva":hex(a),"target":hex(t) if t is not None else None,
+            "raw":raw_slot.hex() if raw_slot is not None else None,"relocation":rel.get(a)})
+    terrain_report={"schema":"acnh303-terrain-field-lifecycle-v1","focus":terrain_focus,
+        "verified_edges":[{"source":n,"target_rva":hex(t)} for n,t in terrain_edges],
+        "selector_publication":{"embedded_receiver":0x28,"member":0x1d0,"absolute_member":0x1f8,
+            "stores":selector_stores,"clears":selector_clears,"factory_entries":terrain_vtable_candidates},
+        "static_c_layout":{"field_object_size":0x2e0,"terrain_object_size":0xe0,"terrain_record_size":0x68,
+            "terrain_array_header_size":8,"terrain_array_pointer":0x38,"terrain_count":0x30,
+            "coordinate_offsets":[8,10],"quadrant_subrecords":[0x28,0x38,0x48,0x58],
+            "quadrant_coordinate_offsets":[0x34,0x36,0x44,0x46,0x54,0x56,0x64,0x66],
+            "dirty_primary":[0x50,0x58,0x60,0x68,0x6c,0x70],"parallel_index":0x78},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Selector may alias indexed scene; not immutable MainField or target island identity. Stores are function-local candidates; call-site receiver proof requires disassembly review. Terrain records derived; no full bit semantic reconstruction or remote host binding."}
+    (out/"arrival_terrain_field_lifecycle.json").write_text(json.dumps(terrain_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_TERRAIN_FIELD_LIFECYCLE",json.dumps({"windows":len(terrain_focus),"edges":len(terrain_edges),
+        "selector_stores":len(selector_stores),"selector_clears":len(selector_clears),
+        "factory_entries":len(terrain_vtable_candidates),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
