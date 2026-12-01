@@ -1749,6 +1749,52 @@ def run(root,out):
     (out/"arrival_player_movement_candidates.json").write_text(json.dumps(movement_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_PLAYER_MOVEMENT_CANDIDATES",json.dumps({"focus":len(movement_focus),
         "writer_candidates":len(move_writes),"by_field":{name:sum(name in r["fields"] for r in move_writes) for name,_,_ in watched}}))
+    # Preserve actual action-gate consumers and identify candidate escapes
+    # of interior input-cache addresses into calls. Not receiver proof.
+    action_specs=(("action_gate_set_candidate",0x22224d8,0xb0),
+        ("action_request_submit",0x977438,0x140),("action_request_probe",0x977324,0x114),
+        ("action_dispatch",0x2222950,0x12a0),("action_flags_consumer",0x2223bf0,0x3d0),
+        ("turn_to_move",0x231a6f4,0x380),("multi_action_consumer",0x2268cd4,0x400))
+    action_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in action_specs]
+    escape_seeds=0;escapes={}
+    # ADD Xd,Xn,#imm is an interior-address hypothesis. A call with that
+    # value in x0..x7 may read/write/copy it; do not infer direction.
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code[input_lo-start:input_hi-start])):
+        pc=input_lo+k*4
+        ad=add_imm(w)
+        if not ad or not (w>>31) or ad["rd"]==31 or ad["rn"]==31:continue
+        if not (0xec0<=ad["imm"]<=0xf00 or ad["imm"] in (0x12f8,0x17ac)):continue
+        escape_seeds+=1
+        regs={ad["rd"]:ad["imm"]}
+        for i in ins(pc+4,0x60):
+            if i.mnemonic in ("bl","blr"):
+                args={f"x{j}":hex(v) for j,v in regs.items() if 0<=j<=7}
+                if args:
+                    t=branch_target(int.from_bytes(i.bytes,"little"),i.address) if i.mnemonic=="bl" else None
+                    key=(pc,i.address)
+                    escapes[key]={"seed_rva":hex(pc),"call_rva":hex(i.address),"target_rva":hex(t) if t is not None else None,
+                        "argument_offset_hypotheses":args,"context":window(pc,i.address-pc+4),
+                        "receiver_verified":False,"direction_verified":False}
+                break
+            if i.mnemonic in ("b","br","ret","cbz","cbnz","tbz","tbnz") or i.mnemonic.startswith("b."):break
+            fw=int.from_bytes(i.bytes,"little");ai=add_imm(fw);new={}
+            if ai and fw>>31 and ai["rn"] in regs and ai["rd"]!=31:
+                new[ai["rd"]]=regs[ai["rn"]]+ai["imm"]
+            if i.mnemonic=="mov" and len(i.operands)==2 and all(o.type==ARM64_OP_REG for o in i.operands):
+                d,s=[idx(i,o.reg) for o in i.operands]
+                if d is not None and s in regs and i.reg_name(i.operands[0].reg).startswith("x"):new[d]=regs[s]
+            try:
+                for rr in i.regs_access()[1]:regs.pop(idx(i,rr),None)
+            except Exception:break
+            regs.update(new)
+            if not regs:break
+    action_report={"schema":"acnh303-player-action-cache-escapes-v1","focus":action_windows,
+        "seeds":escape_seeds,"call_candidates":list(escapes.values()),
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Direct ADD offset hypotheses and short intra-block propagation; no receiver proof, no read/write direction proof, no cross-call analysis. No game calls or writes."}
+    (out/"arrival_player_action_cache_escapes.json").write_text(json.dumps(action_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_PLAYER_ACTION_CACHE_ESCAPES",json.dumps({"windows":len(action_windows),
+        "seeds":escape_seeds,"call_candidates":len(escapes)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
