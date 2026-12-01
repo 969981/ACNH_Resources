@@ -51,8 +51,13 @@ def read_ir(data):
             "actors":actors,"events":events,"entries":entries}
 
 class Writer:
-    def __init__(self):
+    def __init__(self,compact_literals=False):
         self.b=bytearray(72);self.ptrs={};self.strings={};self.dics=[]
+        self.compact_literals=compact_literals;self.pending_literals=[]
+    def literal(self,p,s):
+        raw=pascal(s)
+        if self.compact_literals:self.pending_literals.append((p,raw))
+        else:self.link(p,self.alloc(raw,2))
     def alloc(self,data,alignment=8):
         self.b.extend(bytes((-len(self.b))%alignment));p=len(self.b);self.b.extend(data);return p
     def link(self,p,v):
@@ -78,12 +83,13 @@ class Writer:
                 payload=bits
             else:payload=bytes(8*n)
             a=self.alloc(struct.pack("<BBHIQ",t,0,n,0,0)+payload);self.link(c+16+8*i,a)
-            if t in (0,5):self.link(a+16,self.alloc(pascal(v),2))
+            if t in (0,5):self.literal(a+16,v)
             if t==12:
                 require(isinstance(v,dict) and set(v)=={"name","sub_name"},"actor identifier")
-                self.link(a+16,self.alloc(pascal(v["name"]),2));self.link(a+24,self.alloc(pascal(v["sub_name"]),2))
+                self.literal(a+16,v["name"]);self.literal(a+24,v["sub_name"])
         return c
     def finish(self,f,name):
+        for p,raw in self.pending_literals:self.link(p,self.alloc(raw,2))
         self.b.extend(bytes((-len(self.b))%8));ps=len(self.b)
         names=set(self.strings.values())|{name,""}
         # Original Nintendo ordering: reversed binary representation of UTF-8 integer.
@@ -106,7 +112,7 @@ class Writer:
         require(dict(extract(result)["slots"])==self.ptrs,"writer relocation mismatch")
         return result
 
-def compile_ir(ir):
+def compile_ir(ir,compact_literals=False):
     require(ir.get("schema")==SCHEMA,"IR schema")
     name=ir["name"];flow=ir["flowchart"];pascal(name);require(bool(flow),"empty flowchart name");pascal(flow)
     actors=ir["actors"];events=ir["events"];entries=ir["entries"]
@@ -115,7 +121,7 @@ def compile_ir(ir):
     require(all(v<=65535 for v in counts),"flowchart count overflow")
     enames=[e["name"] for e in entries]
     require(len(enames)==len(set(enames)),"duplicate entry")
-    w=Writer();b=w.b
+    w=Writer(compact_literals=compact_literals);b=w.b
     struct.pack_into("<8sHBBHBB",b,0,b"BFEVFL\0\0",0x300,0,0,0xfeff,3,0)
     struct.pack_into("<HHI",b,32,1,0,0)
     fa=w.alloc(bytes(8));w.link(40,fa);w.link(48,w.dic([flow]));w.link(56,0);w.link(64,w.dic([]))
@@ -209,13 +215,13 @@ if __name__=="__main__":
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest="mode",required=True)
     q=sub.add_parser("audit");q.add_argument("--root",type=Path,default=Path("."));q.add_argument("--out",type=Path,default=Path("artifacts/eventflow-full-writer"))
     q=sub.add_parser("export");q.add_argument("--input",type=Path,required=True);q.add_argument("--output",type=Path,required=True)
-    q=sub.add_parser("compile");q.add_argument("--input",type=Path,required=True);q.add_argument("--output",type=Path,required=True)
+    q=sub.add_parser("compile");q.add_argument("--input",type=Path,required=True);q.add_argument("--output",type=Path,required=True);q.add_argument("--compact-literals",action="store_true")
     a=p.parse_args()
     if a.mode=="audit":run(a.root,a.out)
     else:
         require(a.input.resolve()!=a.output.resolve(),"refusing overwrite")
         if a.mode=="export":write_new(a.output,(json.dumps(read_ir(a.input.read_bytes()),ensure_ascii=False,indent=2)+"\n").encode())
         else:
-            ir=json.loads(a.input.read_text("utf-8"));result=compile_ir(ir);require(exact_json(read_ir(result),ir),"semantic IR mismatch")
+            ir=json.loads(a.input.read_text("utf-8"));result=compile_ir(ir,compact_literals=a.compact_literals);require(exact_json(read_ir(result),ir),"semantic IR mismatch")
             s=audit(result);require(not s["unknown"] and not s["unregistered_nonzero"],"pointer classification")
             write_new(a.output,result)
