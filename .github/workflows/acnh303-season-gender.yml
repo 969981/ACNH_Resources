@@ -1,0 +1,61 @@
+name: ACNH native season and gender metadata
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths: ['Scripts/acnh303_season_gender.py','.github/workflows/acnh303-season-gender.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /metadata/
+            /derived/3.0.3/ghidra12.2/c/6d/01a86d80.c
+            /derived/3.0.3/ghidra12.2/c/72/01a87210.c
+            /derived/3.0.3/ghidra12.2/c/f6/01a8f6c0.c
+            /derived/3.0.3/ghidra12.2/c/fb/01a8fb80.c
+            /derived/3.0.3/ghidra12.2/c/58/01ae58b0.c
+            /derived/3.0.3/ghidra12.2/c/01/021e0120.c
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r Scripts/requirements-media.txt lz4==4.4.4 capstone==5.0.6
+      - run: python Scripts/acnh303_season_gender.py --root . --out artifacts/season-gender
+      - name: Verify CSV JSON SQLite cells
+        run: |
+          python - <<'PY'
+          import csv,json,sqlite3
+          from pathlib import Path
+          p=Path("artifacts/season-gender")
+          m=json.loads((p/"manifest.json").read_text())
+          assert m["tables"]["item_season_gender"]["rows"]==11178
+          assert m["tables"]["native_enum_labels"]["rows"]==8
+          assert m["tables"]["season_score_matrix"]["rows"]==20
+          with sqlite3.connect(p/"season_gender_metadata.sqlite3") as db:
+              for n,v in m["tables"].items():
+                  doc=json.loads((p/(n+".json")).read_text())
+                  keys=[x["column"] for x in doc["schema"]]
+                  assert len(doc["rows"])==v["rows"]
+                  with (p/(n+".csv")).open(encoding="utf-8-sig") as f:
+                      reader=csv.reader(f);assert next(reader)==keys
+                      for row,record,sql in zip(reader,doc["rows"],db.execute('SELECT * FROM "'+n+'"'),strict=True):
+                          assert tuple(record[k] for k in keys)==sql
+                          assert row==["" if x is None else str(x) for x in sql]
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: season-gender-metadata-zh
+          path: artifacts/season-gender/
