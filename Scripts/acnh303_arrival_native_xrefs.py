@@ -2158,7 +2158,7 @@ def run(root,out):
             for k in range(256):
                 v=matched(t+k,1)
                 if v is None:raise ValueError("field enum unmapped byte "+hex(t+k))
-                if v==b"\\x00":break
+                if v==bytes(1):break
                 data.extend(v)
             else:raise ValueError("field enum unterminated string "+hex(t))
             name=data.decode("ascii")
