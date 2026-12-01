@@ -2203,6 +2203,46 @@ def run(root,out):
     print("ARRIVAL_FIELD_RESOURCE_FACTORY",json.dumps({"enum_tables":2,"string_relocations":28,
         "rows":len(stage_rows),"factory_types":14,"selected":{n:{"index":v["factory_index"],"type":v["factory_type"]} for n,v in field_resource_report["selected_stages"].items()},
         "runtime_verified":False}))
+    # Narrow next-stage investigation to the authenticated MainField factory.
+    main_row=by_stage["MainField"]
+    if main_row["factory_index"]!=1:
+        raise ValueError("MainField candidate index1 disproved; review factory mapping")
+    main_factory=next(v for v in factory_rows if v["index"]==main_row["factory_index"])
+    main_methods=((0x10,0x11cc25c,0x3c),(0x18,0x11cc298,0x3c),
+        (0x20,0x11cc2d4,0x250),(0x28,0x11cc670,0xee0),(0x30,0x11cc524,0x14c),
+        (0x38,0x11cd550,0x218),(0x40,0x11cd768,0xdc),(0x48,0x11cd844,0xfc))
+    main_checks=((0x11cc30c,"mov w1, #0x1f8"),(0x11cc6a4,"mov w1, #0xe0"),
+        (0x11cc578,"mov w1, #0x60"),(0x11cd5b0,"mov w8, #0x6d8"),
+        (0x11cd604,"add x8, x8, #0x40"),(0x11cd610,"ldrb w9, [x8, #0x453]"),
+        (0x11cd618,"tbnz w9, #0, #0x11cd63c"),(0x11cd624,"ldr x8, [x8, #0x38]"),
+        (0x11cd62c,"add x8, x0, #0x70"),(0x11cd640,"ldr x0, [x8, #0x130]"),
+        (0x11cd64c,"ldr x8, [x8, #0x38]"),(0x11cd920,"bl #0x1260270"))
+    for a,expected in main_checks:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"]!=expected:raise ValueError("MainField factory instruction drift "+hex(a))
+    main_windows=[]
+    for slot,t,size in main_methods:
+        if ptr(int(main_factory["vtable_address_point_rva"],16)+slot)!=t:
+            raise ValueError("MainField factory slot drift "+hex(slot))
+        rows=ins(t,size);edges=[];memory_operands=[]
+        for i in rows:
+            if i.mnemonic in ("b","bl"):
+                dst=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+                if dst is not None:edges.append({"site_rva":hex(i.address),"target_rva":hex(dst),"kind":i.mnemonic})
+            if any(o.type==ARM64_OP_MEM for o in i.operands):
+                memory_operands.append(row(i))
+        main_windows.append({"slot":hex(slot),"rva":hex(t),"bytes":size,
+            "window":list(map(row,rows)),"direct_edges":edges,"memory_operands":memory_operands})
+    main_report={"schema":"acnh303-mainfield-factory-backend-v1","factory":main_row,
+        "methods":main_windows,"checks":[{"rva":hex(a),"instruction":v} for a,v in main_checks],
+        "observed_backend_selector":{"slot":"0x38","root_rva":"0x5474040","mode_offset":"0x453",
+            "ordinary_vslot":"0x38","ordinary_adjustment":"0x70","replacement_storage_slot":"0x130",
+            "replacement_vslot":"0x38"},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Bounded method windows include branch paths but are not full CFG; no semantic field names inferred merely from loads. Save backend consumer does not establish remote map receive or live target identity."}
+    (out/"arrival_mainfield_factory_backend.json").write_text(json.dumps(main_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_MAINFIELD_FACTORY_BACKEND",json.dumps({"factory_index":main_row["factory_index"],
+        "methods":len(main_windows),"instruction_checks":len(main_checks),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
