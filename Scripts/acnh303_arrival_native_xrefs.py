@@ -4129,6 +4129,93 @@ def run(root,out):
     (out/"arrival_mainfield_receive_provenance.json").write_text(json.dumps(receive_provenance_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_MAINFIELD_RECEIVE_PROVENANCE",json.dumps({"checks":len(receive_provenance_checks),
         "slots":len(receive_slot_specs),"positive_edges":len(provenance_positives),"windows":len(receive_provenance_report["focus"])}))
+    # Field cache caller and derived terrain records: original artifact 15465347280.
+    cache_terrain_checks=(
+        (0x1284c40,"e00314aa"),(0x1284c44,"e1031faa"),(0x1284c48,"f750fb97"),
+        (0x1284c50,"bf51fb97"),(0x1284c58,"d6060011"),
+        (0x1159034,"143040f9"),(0x1159098,"743640f9"),(0x11590f8,"743a40f9"),
+        (0x1159158,"743e40f9"),(0x11591b8,"744240f9"),(0x1159218,"744640f9"),
+        (0x1159278,"744a40f9"),(0x11592d8,"734e40f9"),
+        (0x12817e8,"160d8052"),(0x12819a8,"13f0ff97"),(0x1281a0c,"89050094"),
+        (0x128312c,"32eaff97"),(0x1281e5c,"59efff97"),(0x1281f40,"20efff97"),
+        (0x1282288,"4eeeff97"),(0x12820b0,"350caf94"),(0x12820fc,"220caf94"),
+        (0x1282154,"0c0caf94"),(0x1282180,"1800af94"),
+        (0x127dbc0,"280040f9"),(0x127dbf4,"0910c079"),(0x127dbfc,"0814c079"),
+        (0x127dc0c,"0b0c40b9"),(0x127dc20,"0a0c00b9"),(0x127dc30,"805640f9"),
+        (0x127dc70,"9530fe97"),(0x127dc88,"68420039"))
+    for a,h in cache_terrain_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("cache terrain original opcode drift "+hex(a))
+    prior_bind_counts={"recursive_buffer_bind":78,"recursive_protection_bind":52,
+        "recursive_offset_propagate":602,"common_descriptor_constructor":3,
+        "island_child_constructor":1,"copy_activate":3,"field_bind":1,"field_snapshot":1,"layer_snapshot":10}
+    for k,count in prior_bind_counts.items():
+        if len(provenance_edges[k])!=count:raise ValueError("descriptor call inventory drift "+k)
+    cache_terrain_targets={0x1284940:"field_cache_rebuild_dispatch",
+        0x121e120:"indexed_field_rebuild",0x115934c:"field_cache_select_after_snapshot",
+        0x1158c6c:"field_release",0x12817c0:"terrain_allocate",
+        0x127d9f4:"terrain_init_cell",0x1283030:"terrain_secondary_init",
+        0x127dbc0:"terrain_update_cell",0x1281db0:"terrain_refresh_dirty",
+        0x1281fa0:"terrain_refresh_all",0x12822a0:"terrain_worker_entry",
+        0x1209ec4:"terrain_field_lookup",0x3e45184:"parallel_submit",0x3e421e0:"parallel_wait"}
+    cache_terrain_edges={v:[] for v in cache_terrain_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in cache_terrain_targets:
+            cache_terrain_edges[cache_terrain_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    cache_terrain_positives=((0x1284c50,0x115934c),(0x11cfcac,0x12817c0),
+        (0x12819a8,0x127d9f4),(0x1281a0c,0x1283030),(0x128312c,0x127d9f4),
+        (0x1281e5c,0x127dbc0),(0x1281f40,0x127dbc0),(0x1282288,0x127dbc0),
+        (0x127dc70,0x1209ec4),(0x12820b0,0x3e45184),(0x12820fc,0x3e45184),
+        (0x1282154,0x3e45184),(0x1282180,0x3e421e0))
+    for a,t in cache_terrain_positives:
+        if not any(q["rva"]==hex(a) for q in cache_terrain_edges[cache_terrain_targets[t]]):
+            raise ValueError("cache terrain call positive missing "+hex(a))
+    cache_terrain_refs={v:[] for v in cache_terrain_targets.values()}
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in cache_terrain_targets and ptr(a)==t:
+            cache_terrain_refs[cache_terrain_targets[t]].append({"slot_rva":hex(a),"target_rva":hex(t)})
+    # Enumerate direct calls to the descriptor tree API, retaining separate
+    # evidence for known creation paths and unresolved candidates.
+    bind_groups={"self_recursion":[],"field_construction_region_candidates":[],
+        "save_backend_region_candidates":[],"other_candidates":[]}
+    for q in provenance_edges["recursive_buffer_bind"]:
+        a=int(q["rva"],16)
+        key=("self_recursion" if a==0x25400bc else
+             "field_construction_region_candidates" if 0x11a0000<=a<0x11e0000 else
+             "save_backend_region_candidates" if 0x25e0000<=a<0x2640000 else "other_candidates")
+        bind_groups[key].append(q)
+    cache_terrain_report={"schema":"acnh303-field-cache-terrain-provenance-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in cache_terrain_checks],
+        "prior_direct_edge_counts":prior_bind_counts,"direct_edges":cache_terrain_edges,
+        "relocation_references":cache_terrain_refs,
+        "positive_edges":[{"rva":hex(a),"target":hex(t)} for a,t in cache_terrain_positives],
+        "field_cache_c_layout":{"dispatcher":"0x1284940","index_count":57,"condition_byte":1,
+            "current_field_member":0x1f8,"indexed_field_base":0x30,"skip_current_flag_member":8,
+            "field_layer_members":list(range(0x60,0xa0,8)),
+            "layer_resolver_member":0x28,"layer_snapshot_base":0x130,"layer_snapshot_stride":0x30,
+            "layer_snapshot_selector":0x190,"layer_cached_value":0x198,"layer_method_index":0x1a4},
+        "terrain_c_layout":{"factory_default_dimensions":[48,48],"record_size":0x68,
+            "record_count_member":0x30,"record_array_member":0x38,
+            "record_coordinate_members":[8,10],"record_flags_member":0xc,
+            "source_context_member":0x10,"field_source_member":0xa8,
+            "record_secondary_bit":22,"parallel_index_member":0x78,
+            "parallel_task_name":"AsysParalellExecutor"},
+        "bind_groups":bind_groups,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("cache_rebuild_dispatch",0x1284940,0x440),("indexed_field_rebuild",0x121e120,0x250),
+            ("cache_select_after_snapshot",0x115934c,0x240),("terrain_factory",0x11cfbb0,0x104),
+            ("terrain_allocate",0x12817c0,0x2c0),("terrain_init_cell",0x127d9f4,0x1cc),
+            ("terrain_update_entry",0x127dbc0,0x250),("terrain_refresh_dirty",0x1281db0,0x1f0),
+            ("terrain_refresh_all",0x1281fa0,0x300),("terrain_worker",0x12822a0,0x170))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"C export confirms actual Field layer members +60..98, correcting the previous prose table. Dispatcher may skip current field and processes cached scenes. Terrain records are derived from field data and resources, not an identity value. Bind groups are address-region candidates only; no exhaustive interprocedural dataflow or live generation proof."}
+    (out/"arrival_field_cache_terrain_provenance.json").write_text(json.dumps(cache_terrain_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_FIELD_CACHE_TERRAIN_PROVENANCE",json.dumps({"checks":len(cache_terrain_checks),
+        "positive_edges":len(cache_terrain_positives),"bind_groups":{k:len(v) for k,v in bind_groups.items()},
+        "direct_edges":{k:len(v) for k,v in cache_terrain_edges.items()},
+        "relocation_references":{k:len(v) for k,v in cache_terrain_refs.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
