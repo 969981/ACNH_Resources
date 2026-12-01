@@ -3558,6 +3558,71 @@ def run(root,out):
     (out/"arrival_leave_transition_dispatch.json").write_text(json.dumps(leave_dispatch_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_LEAVE_TRANSITION_DISPATCH",json.dumps({"checks":len(leave_transition_checks),
         "state_wrappers":len(state_wrappers),"windows":len(dispatch_focus),"got_candidates":len(dispatch_got)}))
+    # Pin the complete 11-instruction wrappers from verified artifact 15455387534.
+    wrapper_specs=((0x4959b98,0x1c5299c,0x10,"enter",
+        "012441a9280140920a0101aaea0000b40a0440f94005898b680000b4080040f9016961f820001fd6c0035fd6"),
+        (0x4959ba0,0x1c529c8,0x20,"update",
+        "012442a9280140920a0101aaea0000b40a0440f94005898b680000b4080040f9016961f820001fd6c0035fd6"),
+        (0x4959ba8,0x1c529f4,0x30,"exit",
+        "022443a9280140920a0102aaea0000b40a0440f94005898b680000b4080040f9026962f840001fd6c0035fd6"))
+    wrapper_bindings=[]
+    for slot,t,member,role,h in wrapper_specs:
+        if ptr(slot)!=t or matched(t,len(bytes.fromhex(h)))!=bytes.fromhex(h):
+            raise ValueError("state wrapper binding drift "+role)
+        wrapper_bindings.append({"slot_rva":hex(slot),"target_rva":hex(t),"method_member":hex(member),
+            "role":role,"bytes":h,"window":window(t,44)})
+    penultimate_checks=((0x1c55bdc,"08a04ab9"),(0x1c55be0,"1f0d0071"),
+        (0x1c55be8,"088043b9"),(0x1c55bec,"1f890071"),(0x1c55bf4,"1f610071"),
+        (0x1c55c04,"b30b2f94"),(0x1c55c08,"200b0037"),(0x1c55c2c,"cb3b9b52"),
+        (0x1c55c30,"abb6aa72"),(0x1c55c40,"0c3840b9"),(0x1c55c44,"9f010b6b"),
+        (0x1c55d60,"425845f9"),(0x1c55d64,"0b082f94"),(0x1c55d68,"20f50736"),
+        (0x1c55d74,"080140f9"),(0x1c55d7c,"080540f9"),(0x1c55d80,"080200b4"),
+        (0x1c55d8c,"1f990679"),(0x1c55d90,"099d01f9"),(0x1c55d9c,"0aa101f9"),
+        (0x1c55da4,"099101f9"),(0x1c55dac,"0b4903b9"),(0x1c55db0,"1f2903b9"),
+        (0x1c55db4,"49c100f8"),(0x1c55db8,"1f690679"),(0x1c55dc0,"20008052"),(0x1c55dcc,"c0035fd6"))
+    for a,h in penultimate_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("leave penultimate opcode drift "+hex(a))
+    penultimate_flows=[]
+    for name,base,j in (("ordinary_leave",0x4956a28,13),("mode3_leave",0x4956c08,11)):
+        a=base+32*j
+        if ptr(a)!=0x1c55bc0 or ptr(a+16)!=0x1c55bd0:
+            raise ValueError("leave penultimate ownership drift "+name)
+        penultimate_flows.append({"flow":name,"step":j,"slot":hex(a),"start_rva":"0x1c55bc0","poll_rva":"0x1c55bd0"})
+    # Inventory direct call/branch edges to the independent field lifecycle,
+    # and descriptor submission methods. An edge is not a full call graph.
+    field_targets={0x1263380:"field_publish_caller",0x121daa0:"field_publish",
+        0x1263abc:"field_clear_caller",0x121de28:"field_clear",0x1267c60:"field_structure_refresh",
+        0x12661b0:"field_structure_source_switch",0x1267790:"field_structure_rebuild",
+        0x2818ad0:"mode3_leave_request",0x2817d90:"ordinary_leave_request",0x2830ce0:"descriptor_request"}
+    field_direct={v:[] for v in field_targets.values()}
+    for i,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*i;t=branch_target(w,a)
+        if t in field_targets:field_direct[field_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    for a,t in ((0x1c55c04,0x2818ad0),(0x1c55d64,0x2817d90)):
+        if not any(q["rva"]==hex(a) for q in field_direct[field_targets[t]]):
+            raise ValueError("leave request direct edge missing "+hex(a))
+    field_relocations={v:[] for v in field_targets.values()}
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in field_targets and ptr(a)==t:
+            field_relocations[field_targets[t]].append({"slot_rva":hex(a),"target_rva":hex(t)})
+    leave_wrapper_report={"schema":"acnh303-leave-wrapper-binding-v1","wrappers":wrapper_bindings,
+        "rollback_exit":{"state":0x24,"callback_rva":"0x1c4983c","member":0x30,"ab0_set":True},
+        "penultimate_flows":penultimate_flows,"penultimate_checks":[{"rva":hex(a),"bytes":h} for a,h in penultimate_checks],
+        "direct_edges":field_direct,"relocation_references":field_relocations,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("leave_penultimate_start",0x1c55bc0,0x10),("leave_penultimate_poll",0x1c55bd0,0x200),
+            ("ordinary_leave_request",0x2817d90,0x190),("mode3_leave_request",0x2818ad0,0x6e0),
+            ("descriptor_request",0x2830ce0,0x200),("field_publish_caller",0x1263380,0x400),
+            ("field_clear_caller",0x1263abc,0x300))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Enter/exit wrapper roles bound by state transition helper; update slot forwards second registered method. Descriptor request acceptance is not map activation, and direct edges/relocations alone do not prove a complete call graph or current field identity."}
+    (out/"arrival_leave_wrapper_binding.json").write_text(json.dumps(leave_wrapper_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_LEAVE_WRAPPER_BINDING",json.dumps({"wrappers":len(wrapper_bindings),
+        "wrapper_instructions":33,"penultimate_checks":len(penultimate_checks),
+        "direct_edges":{k:len(v) for k,v in field_direct.items()},
+        "relocation_references":{k:len(v) for k,v in field_relocations.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
