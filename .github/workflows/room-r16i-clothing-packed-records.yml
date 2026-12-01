@@ -1,0 +1,43 @@
+name: R16I clothing packed room record audit
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16i_clothing_packed_records.py'
+      - '.github/workflows/room-r16i-clothing-packed-records.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  packed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14u-native-layout
+          run-id: 46348569146
+          github-token: ${{ github.token }}
+          path: artifacts/rooms
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16g-display-binding-evidence
+          run-id: 46558542892
+          github-token: ${{ github.token }}
+          path: artifacts/binding
+      - run: python Scripts/room_r16i_clothing_packed_records.py --rooms artifacts/rooms --binding artifacts/binding --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16i-clothing-packed-room-records
+          path: artifacts/result/
+          if-no-files-found: error
