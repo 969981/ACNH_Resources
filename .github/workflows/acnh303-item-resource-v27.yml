@@ -1,0 +1,62 @@
+name: ACNH ItemResourceCore V2.7 flower setter and map record
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_item_resource_v27.py'
+      - '.github/workflows/acnh303-item-resource-v27.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/FgFlowerHeredity.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/FgMainParam.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+            /derived/3.0.3/ghidra12.2/c/10/01241050.c
+            /derived/3.0.3/ghidra12.2/c/18/012418e0.c
+            /derived/3.0.3/ghidra12.2/c/c1/0124c150.c
+            /derived/3.0.3/ghidra12.2/c/f5/0124f50c.c
+            /derived/3.0.3/ghidra12.2/c/33/011f3390.c
+            /derived/3.0.3/ghidra12.2/c/38/011f3880.c
+            /derived/3.0.3/ghidra12.2/c/09/01a50970.c
+            /derived/3.0.3/ghidra12.2/c/b9/0122b928.c
+            /derived/3.0.3/ghidra12.2/c/f9/0124f928.c
+            /derived/3.0.3/ghidra12.2/c/f8/0124f8bc.c
+            /derived/3.0.3/ghidra12.2/c/d1/0124d150.c
+            /derived/3.0.3/ghidra12.2/c/52/012e5290.c
+            /derived/3.0.3/ghidra12.2/c/58/012e5870.c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - name: Restore verified V2.6 input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/15442586795/zip" > "$RUNNER_TEMP/v26.zip"
+          echo "1a7a6dee61499502bb6cd6b626ffc418c49e0fbb166bf63c9ea6c47794974386  $RUNNER_TEMP/v26.zip" | sha256sum -c -
+          mkdir inputs
+          unzip -q "$RUNNER_TEMP/v26.zip" -d inputs
+      - run: python -m py_compile Scripts/acnh303_item_resource_v27.py
+      - run: python Scripts/acnh303_item_resource_v27.py --root . --inputs inputs --out artifacts/item-resource-v27
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-item-resource-v27-${{ github.run_id }}
+          path: artifacts/item-resource-v27/
+          if-no-files-found: warn
