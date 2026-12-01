@@ -1924,6 +1924,62 @@ def run(root,out):
         "getters":len(cloud_getters),"dispatch_entries":sum(len(d["entries"]) for d in cloud_dispatch),
         "resolved_dispatch_entries":sum(bool(e["window"]) for d in cloud_dispatch for e in d["entries"]),
         "runtime_verified":False}))
+    # MainField structure consumers and the independent storage+188 backend.
+    main_field_specs=(("field_structure_refresh",0x1267c60,0x150),
+        ("field_structure_source_switch",0x12661b0,0x2d0),
+        ("field_structure_rebuild",0x1267790,0x4d0),
+        ("field_structure_setup",0x1264c00,0x15b0),
+        ("structure_context_resolver",0x3676f00,0x340),
+        ("backend188_constructor_head",0x25fe430,0x380),
+        ("backend188_constructor_tail",0x26006a0,0x2d0),
+        ("grid_dispatch",0x1950970,0x164),("grid_write",0x11e5870,0x284))
+    main_field_focus=[]
+    for n,a,size in main_field_specs:
+        rows=ins(a,size)
+        edges=[]
+        for i in rows:
+            if i.mnemonic not in ("b","bl"):continue
+            t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if t is not None:edges.append({"site_rva":hex(i.address),"target_rva":hex(t)})
+        main_field_focus.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"edges":edges})
+    main_field_by_name={v["name"]:v for v in main_field_focus}
+    main_field_edges=(("field_structure_refresh",0x12661b0),
+        ("field_structure_source_switch",0x3676f00),
+        ("field_structure_rebuild",0x267d4ac),
+        ("field_structure_rebuild",0x11e6150),
+        ("backend188_constructor_tail",0x2540070),
+        ("backend188_constructor_tail",0x2540130))
+    for n,t in main_field_edges:
+        if not any(int(e["target_rva"],16)==t for e in main_field_by_name[n]["edges"]):
+            raise ValueError("main field structure edge drift "+n+" "+hex(t))
+    backend188_tables=[]
+    for n,ap,count in (("backend188",0x498a7e0,10),("data_descriptor",0x498a870,8),
+                       ("copy_descriptor",0x498b738,8)):
+        slots=[]
+        for k in range(count):
+            a=ap+k*8;t=ptr(a);raw_slot=matched(a,8)
+            slots.append({"slot":hex(k*8),"target_rva":hex(t) if t is not None else None,
+                "raw":raw_slot.hex() if raw_slot is not None else None,
+                "relocation":rel.get(a),"window":window(t,0x30) if t is not None and start<=t<end and t%4==0 else []})
+        backend188_tables.append({"name":n,"vtable_rva":hex(ap),"slots":slots})
+    # Confirm +30/+38 are plain member reads before treating descriptor view as a pointer.
+    for slot in (0x30,0x38):
+        t=ptr(0x498a7e0+slot)
+        if t is None or matched(t,8)!=struct.pack("<II",0xf9401000,0xd65f03c0):
+            raise ValueError("backend188 getter drift "+hex(slot))
+    main_field_report={"schema":"acnh303-main-field-structure-backend-v1","focus":main_field_focus,
+        "verified_edges":[{"source":n,"target_rva":hex(t)} for n,t in main_field_edges],
+        "tables":backend188_tables,"static_c_layout":{"manager_flag":0x50d,"table_slot":0x188,
+        "buffer_size":0xb8a4e0,"descriptor_size":0x5dac08,"copy_descriptor_size":0x1050,
+        "field_slot":0x1f8,"record_groups":[{"descriptor":0x5d3f18,"size":0xe10,"record_stride":12},
+            {"descriptor":0x5d3f88,"size":0x708,"record_stride_candidate":6}]},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Structure-list consumer association only. Not evidence for complete island terrain/item buffer or remote host identity. No live reads/writes. Table slots outside known getters are candidates."}
+    (out/"arrival_main_field_structure_backend.json").write_text(json.dumps(main_field_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_MAIN_FIELD_STRUCTURE_BACKEND",json.dumps({"windows":len(main_field_focus),
+        "edges":len(main_field_edges),"tables":len(backend188_tables),
+        "resolved_entries":sum(bool(q["window"]) for t in backend188_tables for q in t["slots"]),
+        "runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
