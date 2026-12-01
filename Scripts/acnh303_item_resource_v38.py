@@ -37,8 +37,8 @@ def run(root,inputs,out):
             limit=int.from_bytes(field(r,oc,"68DB76C2"),"little",signed=True)
             effective=effective_limit(limit,i);elig=int(bool(special or effective!=0))
             links.append((oh,h,i,int.from_bytes(field(r,oc,"C89FB7AF")[:2],"little"),limit,effective,elig,sha(r)));outfits[oh]=(i,elig,effective)
-        assert len(links)==162 and len({r[2] for r in links})==116 and sum(r[4]!=0 for r in links)==22
-        assert sum(r[6] for r in links)==27
+        assert len(links)==162 and len({r[2] for r in links})==116 and sum(r[4]!=0 for r in links)==23
+        assert sum(r[6] for r in links)==28
         assert {r[2] for r in links if r[4]==0 and r[6]}=={38,58,90,99,100}
         db.executescript("CREATE TABLE outfit_native_category_link(outfit_hash INTEGER PRIMARY KEY REFERENCES outfit_use_parameter(outfit_hash),native_category_hash INTEGER,native_index INTEGER REFERENCES native_outfit_category(native_index),outfit_slot_mask INTEGER,raw_limit INTEGER,effective_limit INTEGER,static_counter_eligible INTEGER,source_row_sha256 TEXT); CREATE TABLE item_outfit_native_link(item_id INTEGER PRIMARY KEY,outfit_hash_raw INTEGER,outfit_hash_resolved INTEGER REFERENCES outfit_native_category_link(outfit_hash),native_index INTEGER REFERENCES native_outfit_category(native_index),static_counter_eligible INTEGER,effective_limit INTEGER,source_row_sha256 TEXT);")
         db.executemany("INSERT INTO outfit_native_category_link VALUES(?,?,?,?,?,?,?,?)",links)
