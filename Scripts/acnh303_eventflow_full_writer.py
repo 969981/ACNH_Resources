@@ -18,7 +18,7 @@ from acnh303_eventflow_node_builder import index16
 SCHEMA="acnh-eventflow-semantic-ir-v1"
 KINDS={"ActionEvent":0,"SwitchEvent":1,"ForkEvent":2,"JoinEvent":3,"SubFlowEvent":4}
 
-def read_ir(data):
+def read_ir(data,preserve_case_order=False):
     g=parse_evfl(data);r=Reader(data);rows=r.read(g);m=metadata(data,g)
     f=r.ptr(r.ptr(40));ap=r.ptr(f+40);params=defaultdict(list)
     for x in rows:
@@ -39,6 +39,8 @@ def read_ir(data):
         i=e["index"];p=ep+40*i;x={k:v for k,v in e.items() if k not in ("index","params","actor","action","query")}
         if e["type"] in ("ActionEvent","SwitchEvent"):
             x["actor_index"]=r.num(p+12,2);x["operation_index"]=r.num(p+14,2)
+        if preserve_case_order and e["type"]=="SwitchEvent":
+            cp=r.ptr(p+24);x["cases"]=[{"value":r.num(cp+8*j,4),"target":r.num(cp+8*j+4,2)} for j in range(r.num(p+10,2))]
         if e["type"] in ("ActionEvent","SwitchEvent","SubFlowEvent"):x["params"]=params[e["type"],i]
         events.append(x)
     entries=[]
@@ -47,8 +49,10 @@ def read_ir(data):
         entries.append({"name":e["name"],"main_event":e["main_event"],"subflows":x["subflow_indices"],
                         "variables":[{"key":k,"tag":v["tag"],"record_hex":v["raw_hex"]} for k,v in x["variables"].items()],
                         "reserved":x["reserved"]})
-    return {"schema":SCHEMA,"name":g["event_flow_name"],"flowchart":g["flowchart_name"],
+    result={"schema":SCHEMA,"name":g["event_flow_name"],"flowchart":g["flowchart_name"],
             "actors":actors,"events":events,"entries":entries}
+    if preserve_case_order:result["case_order"]="native"
+    return result
 
 class Writer:
     def __init__(self,compact_literals=False):
@@ -214,14 +218,14 @@ def run(root,out):
 if __name__=="__main__":
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest="mode",required=True)
     q=sub.add_parser("audit");q.add_argument("--root",type=Path,default=Path("."));q.add_argument("--out",type=Path,default=Path("artifacts/eventflow-full-writer"))
-    q=sub.add_parser("export");q.add_argument("--input",type=Path,required=True);q.add_argument("--output",type=Path,required=True)
+    q=sub.add_parser("export");q.add_argument("--input",type=Path,required=True);q.add_argument("--output",type=Path,required=True);q.add_argument("--preserve-case-order",action="store_true")
     q=sub.add_parser("compile");q.add_argument("--input",type=Path,required=True);q.add_argument("--output",type=Path,required=True);q.add_argument("--compact-literals",action="store_true")
     a=p.parse_args()
     if a.mode=="audit":run(a.root,a.out)
     else:
         require(a.input.resolve()!=a.output.resolve(),"refusing overwrite")
-        if a.mode=="export":write_new(a.output,(json.dumps(read_ir(a.input.read_bytes()),ensure_ascii=False,indent=2)+"\n").encode())
+        if a.mode=="export":write_new(a.output,(json.dumps(read_ir(a.input.read_bytes(),preserve_case_order=a.preserve_case_order),ensure_ascii=False,indent=2)+"\n").encode())
         else:
-            ir=json.loads(a.input.read_text("utf-8"));result=compile_ir(ir,compact_literals=a.compact_literals);require(exact_json(read_ir(result),ir),"semantic IR mismatch")
+            ir=json.loads(a.input.read_text("utf-8"));result=compile_ir(ir,compact_literals=a.compact_literals);require(exact_json(read_ir(result,preserve_case_order=ir.get("case_order")=="native"),ir),"semantic IR mismatch")
             s=audit(result);require(not s["unknown"] and not s["unregistered_nonzero"],"pointer classification")
             write_new(a.output,result)
