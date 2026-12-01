@@ -1989,6 +1989,34 @@ def run(root,out):
     (out/"arrival_village_identity_provenance.json").write_text(json.dumps(identity_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_VILLAGE_IDENTITY_PROVENANCE",json.dumps({"windows":len(identity_windows),
         "direct_edges":len(identity_calls)}))
+    # Session comparison block provenance: verify original writer and
+    # caller edges without reproducing cryptographic material or deriving
+    # identifiers. This block is not a unique map identity.
+    session_block_specs=(("session_init",0x1c41828,0x300),
+        ("session_block_writer",0x1c4f8e4,0xb0),
+        ("session_block_compare",0x1c4e1b0,0x570),
+        ("message_dispatch",0x1c651dc,0x600),
+        ("identity_packet_caller",0x1cd9ec4,0x500))
+    session_block_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in session_block_specs]
+    session_targets={0x1c4f8e4:"writer",0x1c4e1b0:"compare",0x1c19de0:"identity_packet"}
+    session_edges=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+k*4;t=branch_target(w,a)
+        if t in session_targets:
+            session_edges.append({"site_rva":hex(a),"target_rva":hex(t),"name":session_targets[t],
+                "context":window(a-0x10,0x28)})
+    required_edges=((0x1c65598,0x1c4e1b0),(0x1cda268,0x1c19de0))
+    actual_edges={(int(e["site_rva"],16),int(e["target_rva"],16)) for e in session_edges}
+    if not all(e in actual_edges for e in required_edges):raise ValueError("session identity edge drift")
+    if not any(branch_target(int.from_bytes(i.bytes,"little"),i.address)==0x6d1530
+               for i in ins(0x1c4f8e4,0xb0)):
+        raise ValueError("session block writer helper edge drift")
+    session_block_report={"schema":"acnh303-session-comparison-block-v1","focus":session_block_windows,
+        "direct_edges":session_edges,"verified_edges":[[hex(a),hex(b)] for a,b in required_edges],
+        "record_offset":"0x748","record_size":48,"runtime_verified":False,"production_eligible":False,
+        "limits":"Static call and writer windows only. Opaque comparison block is derived from a session parameter; no raw values or derivation algorithm exported. Not target island or loaded-map identity."}
+    (out/"arrival_session_comparison_block.json").write_text(json.dumps(session_block_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SESSION_COMPARISON_BLOCK",json.dumps({"windows":len(session_block_windows),"direct_edges":len(session_edges),"verified_edges":len(required_edges)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
