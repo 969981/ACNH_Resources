@@ -2776,6 +2776,31 @@ def run(root,out):
         "limits":"Static request-result lifecycle and source pointer controls; not an authenticated island identity, not a loaded-map or input-ready predicate. No live records or network operations."}
     (out/"arrival_search_completion_lifecycle.json").write_text(json.dumps(completion_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_SEARCH_COMPLETION_LIFECYCLE",json.dumps({"controls":len(search_completion_controls),"windows":len(completion_specs)}))
+    # Original friend annotation consumers: the short format byte at
+    # +104 and long format byte at +11e are not island identity fields.
+    # Keep the audit limited to static code; no account IDs or live values.
+    annotation_specs=(("cloud_short_annotation",0x1cc0280,0x180),
+        ("ordinary_long_annotation",0x1cc00f0,0x190),
+        ("ordinary_short1_annotation",0x1cbfc40,0x190),
+        ("ordinary_short2_annotation",0x1cbfdd0,0x190),
+        ("ordinary_long3_annotation",0x1cbff60,0x190),
+        ("cloud_long_annotation",0x1cc0400,0x194),
+        ("independent_transition_predicate",0x281e3c8,0x1c0),
+        ("request_scheduler_consumer",0x1b9b110,0x300))
+    annotation_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in annotation_specs]
+    annotation_fields=[]
+    for n,a,s in annotation_specs[:6]:
+        rows=ins(a,s)
+        stores=[row(i) for i in rows if i.mnemonic=="strb" and
+            any(o.type==ARM64_OP_MEM and o.mem.disp in (0x104,0x11e) for o in i.operands)]
+        annotation_fields.append({"name":n,"rva":hex(a),"candidate_stores":stores})
+    annotation_report={"schema":"acnh303-search-record-annotation-v1","focus":annotation_windows,
+        "annotation_store_candidates":annotation_fields,
+        "known_c_consumers":{"short_cloud":"0x1cc0280","long_ordinary":"0x1cc00f0"},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Static bounded windows and byte-store candidates. The two known C consumers annotate friend/favorite metadata; other formats require independent verification. No account identifier values or friend records. No loaded island identity claim."}
+    (out/"arrival_search_record_annotation.json").write_text(json.dumps(annotation_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SEARCH_RECORD_ANNOTATION",json.dumps({"windows":len(annotation_windows),"candidate_stores":sum(len(x["candidate_stores"]) for x in annotation_fields)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
