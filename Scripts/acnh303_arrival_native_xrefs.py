@@ -2394,6 +2394,66 @@ def run(root,out):
     print("ARRIVAL_MAINFIELD_GRID_GEOMETRY",json.dumps({"methods":len(geometry_methods),
         "cells":len(offsets),"bytes_per_layer":len(offsets)*stride,
         "constructor_paths":len(common_constructor_calls),"runtime_verified":False}))
+    # Join lifecycle: preparation, copy, peer synchronization and activation are distinct.
+    replacement_lifecycle_opcodes=((0x2625fd0,"00888752600ba072c0035fd6"),
+        (0x2625fdc,"00800091c0035fd6"),(0x2625fe4,"00800091c0035fd6"))
+    for a,h in replacement_lifecycle_opcodes:
+        if matched(a,len(bytes.fromhex(h)))!=bytes.fromhex(h):
+            raise ValueError("replacement copy descriptor drift "+hex(a))
+    lifecycle_checks=((0x1c61548,"ldrb w8, [x8, x9]"),
+        (0x1c6154c,"mov w9, #6"),(0x1c61550,"bics wzr, w9, w8"),
+        (0x1c6156c,"str wzr, [x19, #0x3d0]"),(0x1c61668,"mov w8, #0x2d"),
+        (0x1c6166c,"mov w0, #2"),(0x1c61670,"str x8, [x19, #0x3e8]"),
+        (0x1c618ac,"strb w8, [x20, #0x50c]"),(0x1c618e0,"mov w8, #1"),
+        (0x1c618e4,"str w8, [x20, #0x508]"),(0x1c5ff08,"bl #0x1c507dc"),
+        (0x1c601f4,"ldrb w13, [x13, #0x40]"),(0x1c60a78,"bl #0x1cb1df0"),
+        (0x1c60aa8,"ldr w8, [x8, #0xf08]"),(0x1c60aec,"bl #0x1c50b20"),
+        (0x1c637b8,"orr w9, w9, #2"),(0x1c637bc,"strb w9, [x8, #0x453]"),
+        (0x1c59094,"bl #0x25f5030"),(0x1c5909c,"strb w8, [x19, #0xab7]"),
+        (0x25f5058,"ldp x21, x22, [x0, #8]"),(0x25f5064,"b.eq #0x25f50b8"),
+        (0x25f5084,"bl #0x3f04470"),(0x25f50bc,"orr w8, w8, #1"),
+        (0x25f50c0,"strb w8, [x19, #0x453]"),(0x1c597d0,"ldr x8, [x8, #0x20]"))
+    for a,expected in lifecycle_checks:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"]!=expected:
+            raise ValueError("replacement lifecycle instruction drift "+hex(a))
+    lifecycle_targets={0x25f5030:"copy_activate",0x2603290:"allocation_dispatch",
+        0x25fd710:"replacement_allocate",0x25fdf90:"replacement_destroy",
+        0x26052b0:"all_backend_cleanup",0x1c507dc:"player_transfer_registration",
+        0x1c50b20:"peer_ack_check"}
+    lifecycle_xrefs={name:[] for name in lifecycle_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in lifecycle_targets:
+            lifecycle_xrefs[lifecycle_targets[t]].append({"site_rva":hex(a),"target_rva":hex(t),
+                "window":window(a-0x10,0x24)})
+    for n,a in (("copy_activate",0x1c59094),("player_transfer_registration",0x1c5ff08),("peer_ack_check",0x1c60aec)):
+        if not any(q["site_rva"]==hex(a) for q in lifecycle_xrefs[n]):
+            raise ValueError("replacement xref positive control missing "+n)
+    lifecycle_focus=[]
+    for n,a,size in (("normal_prepare_poll",0x1c614b8,0x434),("prepare_thread_gate",0x2603140,0x150),
+        ("allocation_dispatch_head",0x2603290,0x120),("allocation_dispatch_tail",0x2605218,0x98),
+        ("cleanup",0x26052b0,0x290),("shared_player_transfer_start",0x1c5fe94,0x2d0),
+        ("shared_player_transfer_poll",0x1c60164,0x3c0),("register_player_buffer",0x1c507dc,0x18c),
+        ("ack_start",0x1c60a20,0x68),("ack_poll",0x1c60a88,0x80),("ack_predicate",0x1c50b20,0x108),
+        ("alternate_bit1",0x1c6379c,0x2c),("copy_activate",0x25f5030,0xf0),
+        ("join_copy_start",0x1c58ff4,0xac),("join_copy_poll",0x1c597c4,0x34)):
+        lifecycle_focus.append({"name":n,"rva":hex(a),"window":window(a,size)})
+    lifecycle_report={"schema":"acnh303-replacement-lifecycle-v1","copy_size":0x5b3c40,
+        "copy_list_offset":0x20,"copy_descriptor_opcodes":[{"rva":hex(a),"bytes":h} for a,h in replacement_lifecycle_opcodes],
+        "instruction_checks":[{"rva":hex(a),"instruction":v} for a,v in lifecycle_checks],
+        "direct_xrefs":lifecycle_xrefs,"focus":lifecycle_focus,
+        "semantics":{"request_mask_offset":0x508,"allocation_status_offset":0x50c,
+            "allocation_success_mask":2,"allocation_failure_mask":1,"request_completion_mask":4,
+            "active_selector_bit":0,"alternate_mode_bit":1,"copy_step_marker":0xab7,
+            "player_transfer_length":0x37ad0},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Allocation/ack/copy stages do not prove full map network receive. Direct B/BL xrefs are not indirect dispatch coverage. Copy activation bit is set even if copying is skipped. Status masks inferred from native allocation code; no runtime owner or freshness proof."}
+    (out/"arrival_replacement_lifecycle.json").write_text(json.dumps(lifecycle_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_REPLACEMENT_LIFECYCLE",json.dumps({"opcodes":len(replacement_lifecycle_opcodes),
+        "instruction_checks":len(lifecycle_checks),"direct_calls":{k:len(v) for k,v in lifecycle_xrefs.items()},
+        "windows":len(lifecycle_focus),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
