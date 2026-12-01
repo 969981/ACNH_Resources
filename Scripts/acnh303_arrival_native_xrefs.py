@@ -2613,10 +2613,54 @@ def run(root,out):
             "constructor_source_backend_member":0x10,"constructor_destination_backend_member":0x18,
             "copy_size":0x5b3c40,"timer_start_member":0x18,"timer_elapsed_member":0x20},
         "runtime_verified":False,"production_eligible":False,
-        "limits":"At construction receive buffer and copy source share the primary allocation; equality over live lifetime is not proven. Completion business callback measures elapsed time, not an integrity check. Exact-size validation and success notification are separate from writer/dispatcher, remote owner, and session freshness. No live network or memory actions."}
+        "limits":"At construction receive buffer and copy source share the primary allocation; equality over live lifetime is not proven. Send completion callback measures elapsed time; receive completion hook is RET, not an integrity check. Exact-size validation and success notification are separate from writer/dispatcher, remote owner, and session freshness. No live network or memory actions."}
     (out/"arrival_map_receive_binding.json").write_text(json.dumps(receive_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_MAP_RECEIVE_BINDING",json.dumps({"instruction_checks":len(receive_binding_checks),
         "relocations":len(receive_relocations),"windows":len(receive_focus),"runtime_verified":False}))
+    # Separate send and receive notification, and inventory direct reset callers.
+    transfer_lifecycle_checks=((0x1c419cc,"7f361039"),(0x1c41aac,"7f361239"),
+        (0x1c61c54,"084540f9"),(0x1c61c60,"7f0604b9"),(0x1c61c64,"7f361039"),
+        (0x1c61d38,"7fde2a39"),(0x1c61d18,"094d1139"),
+        (0x1c8089c,"084140f9"),(0x1c808a8,"68560039"),
+        (0x1c808d0,"083940f9"),(0x1c808dc,"684e0039"),
+        (0x1c8091c,"083d40f9"),(0x1c80928,"68520039"),(0x1c8092c,"7f260079"),
+        (0x1c5e150,"1f301039"),(0x1c5e1a8,"dc99fc97"),(0x1c5e1b4,"68160879"),
+        (0x1c634b0,"1f301239"),(0x1c6350c,"0385fc97"),(0x1c63518,"68160979"),
+        (0x1c50ce8,"c0035fd6"),(0x1c50cec,"c0035fd6"))
+    for a,h in transfer_lifecycle_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("transfer lifecycle opcode drift "+hex(a))
+    transfer_targets={0x1c61c38:"ordinary_reset",0x1c805dc:"send_schedule",
+        0x1b84918:"registry_send_request",0x1c8086c:"receive_finish",0x1c808ec:"send_finish"}
+    transfer_calls={v:[] for v in transfer_targets.values()}
+    reset_store_candidates=[]
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+4*off
+        if w&0x7c000000==0x14000000:
+            t=branch_target(w,a)
+            if t in transfer_targets:transfer_calls[transfer_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+        if w&0xffc00000==0x39000000 and ((w>>10)&0xfff) in (0x40d,0x48d):
+            reset_store_candidates.append({"rva":hex(a),"member":hex((w>>10)&0xfff),
+                "source_register":w&31,"base_register":(w>>5)&31,"window":window(a-0x10,0x24)})
+    for a in (0x1c419cc,0x1c41aac,0x1c61c64):
+        if not any(q["rva"]==hex(a) and q["source_register"]==31 for q in reset_store_candidates):
+            raise ValueError("reset scan positive control missing "+hex(a))
+    transfer_focus=[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+        ("ordinary_reset",0x1c61c38,0x300),("send_start_ordinary",0x1c5e12c,0x90),
+        ("send_start_auxiliary",0x1c63498,0x94),("send_schedule",0x1c805dc,0x1f0),
+        ("registry_send_request",0x1b84918,0x340),("registry_constructor",0x1b8311c,0xd8),
+        ("receive_finish",0x1c8086c,0x4c),("send_begin",0x1c808bc,0x30),
+        ("send_finish",0x1c808ec,0x50),("ordinary_join_receive_poll",0x1c5ec00,0x180))]
+    transfer_lifecycle_report={"schema":"acnh303-map-transfer-lifecycle-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in transfer_lifecycle_checks],
+        "direct_calls":transfer_calls,"reset_store_candidates":reset_store_candidates,"focus":transfer_focus,
+        "corrected_callback_slots":{"send_start":0x70,"send_finish":0x78,"receive_finish":0x80,"reset_hook":0x88},
+        "flags":{"send_request_pending":0x12,"send_started":0x13,"send_done":0x14,"receive_done":0x15},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Reset confirmed in constructor and one cleanup path, not yet every new join. Offset stores include unrelated types. Send and receive finish directions inferred from send request and buffer methods; no actual chunk dispatcher or epoch proof."}
+    (out/"arrival_map_transfer_lifecycle.json").write_text(json.dumps(transfer_lifecycle_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_MAP_TRANSFER_LIFECYCLE",json.dumps({"checks":len(transfer_lifecycle_checks),
+        "direct_calls":{k:len(v) for k,v in transfer_calls.items()},"reset_candidates":len(reset_store_candidates),
+        "windows":len(transfer_focus),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
