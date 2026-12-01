@@ -2354,6 +2354,46 @@ def run(root,out):
     print("ARRIVAL_MAINFIELD_GRID_BACKEND",json.dumps({"layers":2,"instruction_checks":len(grid_backend_checks),
         "table_relocations":sum(len(v["methods"]) for v in grid_backend_tables),
         "constructor_windows":len(grid_backend_ctor),"runtime_verified":False}))
+    # Exact grid dimensions and address arithmetic, plus common constructor reuse.
+    geometry_specs=((0x261157c,"00248052c0035fd6"),(0x2611584,"00188052c0035fd6"),
+        (0x261158c,"080840f9091880522908091b00cd298bc0035fd6"))
+    geometry_methods=[]
+    for a,h in geometry_specs:
+        if matched(a,len(bytes.fromhex(h)))!=bytes.fromhex(h):
+            raise ValueError("MainField geometry opcode drift "+hex(a))
+        geometry_methods.append({"rva":hex(a),"bytes":h,"instructions":window(a,len(bytes.fromhex(h)))})
+    # Enumerate the bounded domain rather than extrapolating from storage capacity.
+    width,height,stride=0x120,0xc0,8
+    offsets={stride*(x*height+y) for x in range(width) for y in range(height)}
+    if len(offsets)!=width*height or min(offsets)!=0 or max(offsets)!=0x6bff8 or len(offsets)*stride!=0x6c000:
+        raise ValueError("MainField grid geometry inconsistent")
+    common_constructor_calls=[]
+    for n,a,size in (("ordinary_storage_constructor",0x25f9460,0x42b0),
+                     ("replacement_storage_constructor",0x25fd710,0x980)):
+        edges=[]
+        for i in ins(a,size):
+            if i.mnemonic!="bl":continue
+            if branch_target(int.from_bytes(i.bytes,"little"),i.address)==0x260c0d4:
+                edges.append({"site_rva":hex(i.address),"window":window(i.address-0x34,0x50)})
+        if not edges:raise ValueError("common constructor call missing "+n)
+        common_constructor_calls.append({"name":n,"edges":edges})
+    geometry_report={"schema":"acnh303-mainfield-grid-geometry-v1","methods":geometry_methods,
+        "width":width,"height":height,"record_size":stride,"cells_per_layer":len(offsets),
+        "bytes_per_layer":len(offsets)*stride,"index_order":"x*height+y",
+        "offset_expression":"descriptor relative member + signed32(x*192+y)*8",
+        "sample_offsets":[{"x":x,"y":y,"byte_offset":stride*(x*height+y)}
+            for x,y in ((0,0),(0,1),(1,0),(287,0),(287,191))],
+        "common_constructor_calls":common_constructor_calls,
+        "static_c_constructor_layout":{"ordinary":{"common_child_offset":0x70,"raw_child_bias":0x110,
+            "raw_layer_offsets":[0x22f500,0x29b500],"allocation_size":0x9b0e90},
+            "replacement":{"common_child_offset":0,"raw_child_bias":0,
+            "raw_layer_offsets":[0x22f3f0,0x29b3f0],"allocation_size":0x5b3c40}},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Exact geometry opcodes and bounded domain bijection. Ordinary constructor bias and raw offsets derived from decompiled constructor; call-site instruction windows require review for argument provenance. No live pointer use, no remote receive or target identity proof."}
+    (out/"arrival_mainfield_grid_geometry.json").write_text(json.dumps(geometry_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_MAINFIELD_GRID_GEOMETRY",json.dumps({"methods":len(geometry_methods),
+        "cells":len(offsets),"bytes_per_layer":len(offsets)*stride,
+        "constructor_paths":len(common_constructor_calls),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
