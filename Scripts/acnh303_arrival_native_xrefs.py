@@ -2409,6 +2409,47 @@ def run(root,out):
     (out/"arrival_search_format_dispatch.json").write_text(json.dumps(format_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_SEARCH_FORMAT_DISPATCH",json.dumps({"tables":len(format_tables),"entries":sum(len(t["entries"]) for t in format_tables),
         "resolved":sum(e["resolved"] for t in format_tables for e in t["entries"]),"formations":len(format_formations)}))
+    # Pin the resolved per-format targets from the preceding original audit.
+    # Class predicates are not text getters or village identity fields.
+    format_expected=((0x495b1b0,(0x1cbfc40,0x1cbfdd0,0x1cbff60,0x1cc00f0)),
+        (0x495b1d8,(0x1cc0280,0x1cc0400)),
+        (0x495b1f0,(0x1cc0594,0x1cc05ac)),
+        (0x495b208,(0x1cc06dc,0x1cc06f4,0x1cc070c,0x1cc0808)),
+        (0x4959748,(0x1c50d9c,0x1c50dac)),
+        (0x4959760,(0x1c50dc4,0x1c50dfc)),
+        (0x4959778,(0x1c50e3c,0x1c50e44)),
+        (0x4959790,(0x1c50e54,0x1c50e64,0x1c50e74,0x1c50e84)),
+        (0x49597b8,(0x1c50e9c,0x1c50ea4,0x1c50eac,0x1c50eb4)))
+    for table,targets in format_expected:
+        for i,target in enumerate(targets,1):
+            if ptr(table+8*i)!=target:raise ValueError("search format slot drift "+hex(table)+":"+str(i))
+    for a,b,t in ((0x1cbec4c,0x1cbec50,0x495b1f0),(0x1cbec84,0x1cbec88,0x495b208)):
+        w=int.from_bytes(matched(a,4),"little");ad=add_imm(int.from_bytes(matched(b,4),"little"))
+        page=adrp_target(w,a)
+        if page is None or not ad or ad["rn"]!=(w&31) or page+ad["imm"]!=t:raise ValueError("projection table formation drift")
+    projection_edges=((0x1cc05a8,0x1c5188c),(0x1cc06f0,0x1c51d98),(0x1cc0708,0x1c5204c))
+    for a,t in projection_edges:
+        if branch_target(int.from_bytes(matched(a,4),"little"),a)!=t:raise ValueError("projection tail edge drift")
+    classification=[]
+    for mode,values in (("ordinary",((0x1c50e54,0x1c50e9c,0x106),(0x1c50e64,0x1c50ea4,0x106),(0x1c50e74,0x1c50eac,0x120),(0x1c50e84,0x1c50eb4,0x120))),
+                        ("cloud",((0x1c50d9c,0x1c50e3c,0x106),(0x1c50dac,0x1c50e44,0x120)))):
+        for j,(a,b,off) in enumerate(values,1):
+            ap=[x["instruction"].strip() for x in window(a,16)]
+            bp=[x["instruction"].strip() for x in window(b,8)]
+            if ap!=[f"ldrb w8, [x1, #{hex(off)}]","cmp w8, #1","cset w0, eq","ret"] or bp!=[f"ldrb w0, [x1, #{hex(off)}]","ret"]:
+                raise ValueError("format classification drift")
+            classification.append({"mode":mode,"format":j,"source_offset":hex(off),"predicate":window(a,16),"getter":window(b,8)})
+    proj_specs=(("ordinary_1",0x1c51d98,0x2b4),("ordinary_2",0x1c5204c,0x2d0),
+        ("ordinary_3",0x1cc070c,0xfc),("ordinary_4",0x1cc0808,0x104),
+        ("cloud_1",0x1c5188c,0x2e0),("cloud_2",0x1cc05ac,0x130))
+    projection_report={"schema":"acnh303-search-projection-layout-v1","verified_slots":26,
+        "verified_table_formations":9,"projection_edges":[[hex(a),hex(t)] for a,t in projection_edges],
+        "classification":classification,"projection_windows":[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in proj_specs],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Static exact slot and small classification controls; copy layouts do not establish record field names or identity. Windows are bounded and may include neighboring instructions. No live records or network actions."}
+    (out/"arrival_search_projection_layout.json").write_text(json.dumps(projection_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SEARCH_PROJECTION_LAYOUT",json.dumps({"verified_slots":26,"verified_formations":9,
+        "tail_edges":len(projection_edges),"classification_pairs":len(classification)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
