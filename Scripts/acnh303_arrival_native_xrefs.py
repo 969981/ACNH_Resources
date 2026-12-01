@@ -4375,6 +4375,81 @@ def run(root,out):
     print("ARRIVAL_LANDMAKING_DESCRIPTOR_BINDING",json.dumps({"checks":len(landmaking_checks),
         "slots":len(landmaking_slots),"methods":len(landmaking_methods),
         "direct_edges":{k:len(v) for k,v in landmaking_edges.items()}}))
+    # Confirm actual virtual geometry methods and wrapper function-pointer binding
+    # from verified artifact 15478308141. Model checks are not native execution.
+    land_geometry_slots=((0x488b8c0,0x11ac2a0),(0x488b8c8,0x11ac2b0),
+        (0x488b8d0,0x11ac348),(0x488bde8,0x6e9b64),(0x488bdf0,0x11c428c),
+        (0x488bdf8,0x11b6a9c),(0x488be00,0x11c42ec),(0x488be08,0x11c42f4),
+        (0x488be10,0x11c42fc),(0x4abc0d0,0x1267460),(0x4ab4fd0,0x722f90))
+    for a,t in land_geometry_slots:
+        if ptr(a)!=t:raise ValueError("land geometry relocation drift "+hex(a))
+    land_geometry_checks=((0x11ac2a0,"000440f9"),(0x11ac2a4,"400000b4"),
+        (0x11ac2a8,"00001fd6"),(0x11ac2ac,"c0035fd6"),(0x11ac348,"20008052"),
+        (0x11ac34c,"c0035fd6"),(0x11c42ec,"000e8052"),(0x11c42f0,"c0035fd6"),
+        (0x11c42f4,"000c8052"),(0x11c42f8,"c0035fd6"),
+        (0x11c42fc,"080840f9"),(0x11c4300,"090c8052"),(0x11c4304,"ca018052"),
+        (0x11c4308,"2908091b"),(0x11c430c,"20212a9b"),(0x11c4310,"c0035fd6"),
+        (0x11cc5d0,"296940f9"),(0x11cc5f0,"092000f9"),(0x11cc5f8,"888e03f8"),
+        (0x11cc60c,"880240f9"),(0x11cc614,"e00314aa"),(0x11cc61c,"00013fd6"),
+        (0x722c48,"f30740b9"),(0x722c4c,"7f0a0071"),(0x722c50,"60000054"),
+        (0x722c54,"e00313aa"),(0x722c58,"ce000094"),
+        (0x722fb8,"7f1a0071"),(0x722fc0,"e8179f1a"),(0x722fc4,"ff130039"),
+        (0x722fc8,"e8170039"),(0x7230bc,"e0130091"),(0x7230c0,"20862d94"))
+    for a,h in land_geometry_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("land geometry opcode drift "+hex(a))
+    if tuple(int(q["rva"],16) for q in landmaking_edges["cache_dispatch_dynamic_parent"])!=(0x722c58,):
+        raise ValueError("dynamic parent direct inventory drift")
+    # Derive a bounded coordinate model from the exact constant-return and MADD/SMADDL
+    # bodies. Exhaustive legal-coordinate checks are software invariants only.
+    land_width,land_height,land_stride=112,96,14
+    land_begin,land_end=0x30a9f0,0x32f5f0
+    land_indices=set()
+    for x in range(land_width):
+        for y in range(land_height):
+            index=x*land_height+y
+            address=land_begin+index*land_stride
+            if index in land_indices or not(land_begin<=address and address+land_stride<=land_end):
+                raise ValueError("land geometry model collision or range violation")
+            land_indices.add(index)
+    if len(land_indices)!=10752 or land_indices!=set(range(10752)) or land_begin+len(land_indices)*land_stride!=land_end:
+        raise ValueError("land geometry model extent drift")
+    # Search exact GOT load formation in a bounded eight-instruction neighborhood.
+    # These are candidates, not complete receiver or indirect-call dataflow.
+    mode6_got_refs=[]
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+4*off
+        if w&0x9f000000!=0x90000000:continue
+        page=adrp_target(w,a)
+        if page!=0x4ab4000:continue
+        for delta in range(1,9):
+            pos=4*(off+delta)
+            if pos+4>len(code):break
+            lw=struct.unpack_from("<I",code,pos)[0]
+            if lw&0xffc00000==0xf9400000 and ((lw>>5)&31)==(w&31) and page+((lw>>10)&0xfff)*8==0x4ab4fd0:
+                mode6_got_refs.append({"adrp_rva":hex(a),"load_rva":hex(a+4*delta),
+                    "register":lw&31,"window":window(a-0x10,4*delta+0x40)})
+    land_geometry_report={"schema":"acnh303-landmaking-geometry-mode6-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in land_geometry_checks],
+        "slots":[{"slot_rva":hex(a),"target_rva":hex(t)} for a,t in land_geometry_slots],
+        "geometry":{"width":land_width,"height":land_height,"stride":land_stride,
+            "record_count":len(land_indices),"raw_begin":hex(land_begin),"raw_end_exclusive":hex(land_end),
+            "size":land_end-land_begin,"index_formula":"signed32(x*96+y)","legal_coordinate_model_cases":len(land_indices),
+            "native_execution_cases":0,"geometry_confirmed":True},
+        "resolver":{"source_member":0x38,"callback_member":0x40,"wrapper_address_point":"0x488b8c0",
+            "wrapper_method":"0x11ac2a0","callback_got":"0x4abc0d0","callback_target":"0x1267460",
+            "descriptor_member":0x116c50,"descriptor_address_point":"0x488bde8"},
+        "mode6":{"parent":"0x722f90","direct_caller":"0x722c58","indirect_got":"0x4ab4fd0",
+            "argument_stack_offset":4,"caller_excluded_value":2,"snapshot_mode_value":6,
+            "got_load_candidates":mode6_got_refs},
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("mode6_caller_predecessor",0x722800,0x490),("mode6_caller_successor",0x722c90,0x300),
+            ("mode6_parent_full",0x722f90,0x2c4),("source_wrapper",0x11ac2a0,0xb0),
+            ("source_factory_full",0x11cc524,0x140),("raw_grid_geometry",0x11c42ec,0x28))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Actual geometry and callback pointer binding pinned to original bytes/relocations. Legal-coordinate model checks are not emulated or native execution. Caller stack argument producer, GOT-load receiver, mode enum and relation to target session epoch remain unresolved. No active map identity or runtime freshness proof."}
+    (out/"arrival_landmaking_geometry_mode6.json").write_text(json.dumps(land_geometry_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_LANDMAKING_GEOMETRY_MODE6",json.dumps({"checks":len(land_geometry_checks),
+        "slots":len(land_geometry_slots),"model_cases":len(land_indices),"got_load_candidates":len(mode6_got_refs)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
