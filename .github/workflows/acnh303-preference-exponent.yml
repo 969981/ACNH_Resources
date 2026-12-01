@@ -1,0 +1,48 @@
+name: ACNH native preference exponent and NPC context
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths: ['Scripts/acnh303_preference_exponent.py','.github/workflows/acnh303-preference-exponent.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /derived/3.0.3/ghidra12.2/c/32/040032e0.c
+            /derived/3.0.3/ghidra12.2/c/95/026b9500.c
+            /derived/3.0.3/ghidra12.2/c/15/016b158c.c
+            /derived/3.0.3/ghidra12.2/c/71/020f7150.c
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/NmlNpcParam.bcsv
+            /metadata/
+            /derived/3.0.3/ghidra12.2/c/07/021e0730.c
+            /derived/3.0.3/ghidra12.2/c/2f/021e2fb0.c
+            /derived/3.0.3/ghidra12.2/c/4a/021e4ac0.c
+            /derived/3.0.3/ghidra12.2/c/b5/0269b5c0.c
+            /derived/3.0.3/ghidra12.2/c/23/021e2300.c
+            /derived/3.0.3/ghidra12.2/c/f7/021df720.c
+            /derived/3.0.3/ghidra12.2/c/c0/00a8c014.c
+            /derived/3.0.3/ghidra12.2/c/ae/00a8ae20.c
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/NpcEquipRule.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/WherearenNpcEquipRule.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/WherearenNpcFieldEquipRule.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r Scripts/requirements-media.txt lz4==4.4.4 capstone==5.0.6
+      - run: python Scripts/acnh303_preference_exponent.py --root . --out artifacts/preference-exponent
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preference-exponent-zh
+          path: artifacts/preference-exponent/
