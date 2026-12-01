@@ -2579,6 +2579,83 @@ def run(root,out):
         "limits":"Static bounded windows, direct references and exact getter assertions. Mode-specific comparison keys are not proven island identities. No raw search data, network calls, or game memory access."}
     (out/"arrival_search_record_publication.json").write_text(json.dumps(publisher_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_SEARCH_RECORD_PUBLICATION",json.dumps({"windows":len(publisher_windows),"edges":len(publisher_edges),"getter_assertions":3}))
+    # Search manager is a separate 35-state FSM. Authenticate names and
+    # both non-null callbacks against original bytes, not just C labels.
+    search_names=("cIdle cDoneReady cError cAppError cSleep cConnect cLogIn cAsyncFriendList "
+        "cFindSession cCreateSession cJoinSession cRandomSession cFindFriends cFindFriendsSession "
+        "cWaitStable cFix cOpenPaticipation cCheckNSA cCheckNSAUnavailable cGetPOPID cGetPOLID "
+        "cSendMessage cGetMessageHeader cReceiveMessageBody cActivateNotification cDeleteMessage "
+        "cSyncBcat cModifyKeyword cRegistHomeLand cActivateWebService cReissuePassword cUploadEmot "
+        "cLatestCatalogUp cCustomAction cCustomActionFull").split()
+    search_pairs=(
+        (0x1b9e150,0x1b9e204),(0x1b9e208,0x1b9e20c),(0x1b9e358,0x1b9e364),
+        (0x1b9e46c,0x1b9e534),(0x1b9e650,0x1b9e684),(0x1b9e724,0x1b9e884),
+        (0x1b9e930,0x1b9eb0c),(0x1b9ec64,0x1b9ece8),(0x1b9ee10,0x1b9eee0),
+        (0x1b9f084,0x1b9f0e4),(0x1b9f1c0,0x1b9f4cc),(0x1b9f6a0,0x1b9f7d4),
+        (0x1b9f900,0x1b9f948),(0x1b9fa60,0x1b9fc60),(0x1b9fd9c,0x1b9fda0),
+        (0x1b9fe60,0x1b9fecc),(0x1b9ffb4,0x1ba0030),(0x1ba01dc,0x1ba04a4),
+        (0x1ba0668,0x1ba07f4),(0x1ba09b4,0x1ba0aa8),(0x1ba0bd8,0x1ba0cc4),
+        (0x1ba0df4,0x1ba0f24),(0x1ba1024,0x1ba10c0),(0x1ba11d0,0x1ba1280),
+        (0x1ba1370,0x1ba1448),(0x1ba1500,0x1ba1590),(0x1ba18ec,0x1ba18fc),
+        (0x1ba196c,0x1ba19b0),(0x1ba1a24,0x1ba1ab0),(0x1ba1b64,0x1ba1bf8),
+        (0x1ba1cb0,0x1ba22cc),(0x1ba26d0,0x1ba2f48),(0x1ba31d0,0x1ba3460),
+        (0x1ba3f9c,0x1ba3fa0),(0x1ba4064,0x1ba4068))
+    search_code=list(ins(0x1b9cc70,0x1b9da30-0x1b9cc70))
+    search_regs=[k for k,i in enumerate(search_code) if i.mnemonic=="bl" and
+        branch_target(int.from_bytes(i.bytes,"little"),i.address)==0x3dbaf40]
+    if len(search_regs)!=35:raise ValueError("search manager state count drift")
+    search_state_rows=[]
+    for k,ri in enumerate(search_regs):
+        name="State::"+search_names[k]
+        pre=search_code[search_regs[k-1]+1 if k else 0:ri]
+        post=search_code[ri+1:search_regs[k+1] if k+1<len(search_regs) else len(search_code)]
+        regs={};literal_matches=[]
+        for i in pre:
+            w=int.from_bytes(i.bytes,"little");a=adr_target(w,i.address);pg=adrp_target(w,i.address);ad=add_imm(w);new={}
+            if a is not None:new[w&31]=a
+            elif pg is not None:new[w&31]=pg
+            elif ad and ad["rn"] in regs:new[ad["rd"]]=regs[ad["rn"]]+ad["imm"]
+            if i.mnemonic=="stp" and i.op_str.endswith(", [sp]") and len(i.operands)==3:
+                t=regs.get(idx(i,i.operands[1].reg))
+                if t is not None and matched(t,len(name)+1)==name.encode("ascii")+bytes(1):
+                    literal_matches.append((t,i.address))
+            try:
+                for rr in i.regs_access()[1]:regs.pop(idx(i,rr),None)
+            except Exception:regs={}
+            regs.update(new)
+        if len(literal_matches)!=1:raise ValueError("search name literal drift "+name)
+        regs={};callbacks={};zero_third=False
+        for i in post:
+            w=int.from_bytes(i.bytes,"little");a=adr_target(w,i.address);new={}
+            if a is not None:new[w&31]=a
+            if i.mnemonic=="stp" and len(i.operands)==3 and i.operands[2].type==ARM64_OP_MEM:
+                off=i.operands[2].mem.disp
+                if off in (0x10,0x20) and i.reg_name(i.operands[1].reg)=="xzr":
+                    t=regs.get(idx(i,i.operands[0].reg))
+                    if t is not None:callbacks[off]=t
+                if off==0x30 and i.reg_name(i.operands[0].reg)=="xzr" and i.reg_name(i.operands[1].reg)=="xzr":
+                    zero_third=True
+            try:
+                for rr in i.regs_access()[1]:regs.pop(idx(i,rr),None)
+            except Exception:regs={}
+            regs.update(new)
+        if tuple(callbacks.get(off) for off in (0x10,0x20))!=search_pairs[k] or not zero_third:
+            raise ValueError("search callback drift "+name)
+        search_state_rows.append({"index":k,"name":name,"name_rva":hex(literal_matches[0][0]),
+            "register_rva":hex(search_code[ri].address),"callbacks":[hex(x) for x in search_pairs[k]]+[None]})
+    search_publish_edges=((0x1b9f050,0x1b99c60,8),(0x1b9f9fc,0x1b99f40,12),(0x1b9fd3c,0x1b99c60,13))
+    for a,t,k in search_publish_edges:
+        if not(search_pairs[k][1]<=a<search_pairs[k+1][0]) or branch_target(int.from_bytes(matched(a,4),"little"),a)!=t:
+            raise ValueError("search publish state edge drift")
+    search_state_report={"schema":"acnh303-search-manager-state-registry-v1","states":search_state_rows,
+        "non_null_callbacks":70,"null_callbacks":35,"state_offset":"0x38","fsm_offset":"0x30",
+        "publication_edges":[{"state":search_names[k],"site_rva":hex(a),"target_rva":hex(t)} for a,t,k in search_publish_edges],
+        "publication_windows":[{"state":search_names[k],"rva":hex(a),"window":window(a,search_pairs[k+1][0]-a)}
+            for k in (8,12,13) for a in (search_pairs[k][1],)],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Original registration stores and bounded callback ranges, not runtime execution or full CFG proof. Search and friend publication do not establish loaded map ownership."}
+    (out/"arrival_search_manager_state_registry.json").write_text(json.dumps(search_state_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SEARCH_MANAGER_STATE_REGISTRY",json.dumps({"states":len(search_state_rows),"non_null_callbacks":70,"null_callbacks":35,"publication_edges":3}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
