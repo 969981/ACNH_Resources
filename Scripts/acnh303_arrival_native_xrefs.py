@@ -1841,6 +1841,30 @@ def run(root,out):
     (out/"arrival_player_action_cache_escapes.json").write_text(json.dumps(action_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_PLAYER_ACTION_CACHE_ESCAPES",json.dumps({"windows":len(action_windows),
         "seeds":escape_seeds,"call_candidates":len(escapes)}))
+    # Authenticate the actual interior input-cache constructor and update call.
+    # Address arguments are proven here; receiver lifetime and HID provenance
+    # remain separate research questions.
+    cache_edges=[]
+    for name,seed,call,target in (("initialize",0x220d388,0x220d390,0x24695a4),
+                                  ("update",0x2217504,0x2217520,0x2461f30)):
+        b=matched(seed,4);cb=matched(call,4)
+        if b!=bytes.fromhex("60023b91") or cb is None or branch_target(int.from_bytes(cb,"little"),call)!=target:
+            raise ValueError("input cache edge drift "+name)
+        cache_edges.append({"name":name,"seed_rva":hex(seed),"call_rva":hex(call),"target_rva":hex(target),
+                            "window":window(seed-0x10,call-seed+0x24)})
+    if ptr(0x4ab3960)!=0x4c02f58:raise ValueError("input source root relocation drift")
+    cache_specs=(("input_cache_update",0x2461f30,0x23e0),
+        ("input_cache_init",0x24695a4,0x480),("input_cache_reset",0x2469d74,0x220),
+        ("button_mapping",0x2464310,0x4db0),("vector_transform",0x2469a20,0x354),
+        ("context_input_getter",0x2435188,0x150),("action_suppression_set",0x22224d8,0xb0))
+    cache_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in cache_specs]
+    cache_report={"schema":"acnh303-input-cache-subobject-v1","edges":cache_edges,
+        "input_root_rva":"0x4c02f58","input_root_got_rva":"0x4ab3960",
+        "cache_base_offset":"0xec0","focus":cache_windows,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Bounded instruction windows and exact argument/call/root assertions only. C-derived field meanings and runtime owner/physical HID semantics require separate validation; no game calls or writes."}
+    (out/"arrival_input_cache_subobject.json").write_text(json.dumps(cache_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_INPUT_CACHE_SUBOBJECT",json.dumps({"edges":len(cache_edges),"windows":len(cache_windows),"root":cache_report["input_root_rva"]}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
