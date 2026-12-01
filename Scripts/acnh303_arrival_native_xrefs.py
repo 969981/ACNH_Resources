@@ -4062,6 +4062,73 @@ def run(root,out):
     print("ARRIVAL_IDENTITY_DOMAIN_SEPARATION",json.dumps({"checks":len(identity_domain_checks),
         "body_ranges":len(identity_bodies),"session_record_candidates":len(session_record_candidates),
         "direct_edges":{k:len(v) for k,v in identity_edges.items()}}))
+    # Cross-check the receiving allocation, descriptor graph, and layer consumers.
+    # Exact positives taken from the downloaded artifact 15463999978.
+    receive_provenance_checks=(
+        (0x25fd7c8,"15888752"),(0x25fd7cc,"750ba072"),(0x25fd800,"960a00f9"),
+        (0x25fd864,"960e00f9"),(0x25fd8cc,"023a0094"),(0x25fd8dc,"951200f9"),
+        (0x25fda94,"882641a9"),(0x25fda98,"801e00f9"),(0x25fda9c,"08a400a9"),
+        (0x25fdb04,"801240f9"),(0x25fdb08,"820a40f9"),(0x25fdb0c,"5909fd97"),
+        (0x25fdb10,"800642a9"),(0x25fdb14,"8709fd97"),(0x25fdb20,"149900f9"),
+        (0x2540084,"020400f9"),(0x25400a0,"940e40f9"),(0x25400bc,"edffff97"),
+        (0x2540110,"880a00f9"),(0x2540114,"f3ffff97"),
+        (0x2625c18,"000840f9"),(0x2625fd0,"00888752"),(0x2625fd4,"600ba072"),
+        (0x25f5058,"15d840a9"),(0x25f5064,"a0020054"),(0x25f5084,"fb3c6494"),
+        (0x25f50c0,"684e1139"),(0x12673b0,"009940f9"),(0x12673bc,"081d40f9"),
+        (0x12673d4,"00411a91"),(0x1267454,"00011c91"),
+        (0x11cc4d8,"8db202a9"),(0x11cc508,"4e600094"),
+        (0x261157c,"00248052"),(0x2611584,"00188052"),(0x261158c,"080840f9"),
+        (0x2611594,"2908091b"),(0x2611598,"00cd298b"),
+        (0x11e4c04,"1b7eb494"),(0x1c5ec40,"c00600b4"),(0x1c5ed18,"20008052"))
+    for a,h in receive_provenance_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("receive provenance opcode drift "+hex(a))
+    receive_slot_specs=((0x498a740,0x2625c18),(0x498a768,0x2625c40),
+        (0x498a770,0x2625c48),(0x498a7b8,0x2625fd0),
+        (0x498cbd8,0x261157c),(0x498cbe0,0x2611584),(0x498cbe8,0x261158c))
+    for a,t in receive_slot_specs:
+        if ptr(a)!=t:raise ValueError("receive provenance slot drift "+hex(a))
+    provenance_targets={0x2540070:"recursive_buffer_bind",0x2540130:"recursive_protection_bind",
+        0x25400e0:"recursive_offset_propagate",0x260c0d4:"common_descriptor_constructor",
+        0x26108d0:"island_child_constructor",0x25f5030:"copy_activate",
+        0x1158ab0:"field_bind",0x1159024:"field_snapshot",0x11e4b00:"layer_snapshot"}
+    provenance_edges={v:[] for v in provenance_targets.values()}
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in provenance_targets:
+            provenance_edges[provenance_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    provenance_positives=((0x25fdb0c,0x2540070),(0x25fdb14,0x2540130),
+        (0x25fd8cc,0x260c0d4),(0x25fa204,0x260c0d4),
+        (0x25400bc,0x2540070),(0x2540114,0x25400e0))
+    provenance_positives+=tuple((a,0x11e4b00) for a in range(0x1159094,0x1159335,0x60))
+    for a,t in provenance_positives:
+        if not any(q["rva"]==hex(a) for q in provenance_edges[provenance_targets[t]]):
+            raise ValueError("receive provenance direct positive missing "+hex(a))
+    copy_size=0x5b3c40; layer_size=288*192*8
+    raw_ranges=[{"name":"item_layer_0","offset":0x22f3f0,"size":layer_size},
+                {"name":"item_layer_1","offset":0x22f3f0+layer_size,"size":layer_size}]
+    for q in raw_ranges:
+        if q["offset"]+q["size"]>copy_size:raise ValueError("layer outside copy span")
+    receive_provenance_report={"schema":"acnh303-mainfield-receive-provenance-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in receive_provenance_checks],
+        "slots":[{"slot_rva":hex(a),"target_rva":hex(t)} for a,t in receive_slot_specs],
+        "direct_edges":provenance_edges,"positive_edges":[{"rva":hex(a),"target":hex(t)} for a,t in provenance_positives],
+        "constructor_binding":{"backend_primary":0x10,"backend_secondary":0x18,"backend_descriptor":0x20,
+            "backend_copy_descriptor":0x38,"descriptor_base":8,"descriptor_offset":0x10,"descriptor_protection":0x28,
+            "copy_source":8,"copy_destination":0x10,"copy_size":copy_size,
+            "initial_descriptor_base":"primary","initial_receive_buffer":"primary","copy_can_skip":True},
+        "layer_ranges":raw_ranges,"field_cache":{"layer_count":8,"snapshot_call_sites":[hex(a) for a in range(0x1159094,0x1159335,0x60)]},
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("replacement_constructor_binding",0x25fd7b0,0x380),("recursive_buffer_bind",0x2540070,0x68),
+            ("recursive_protection_bind",0x2540130,0x90),("copy_activate",0x25f5030,0x190),
+            ("grid_layer0_resolver",0x1267360,0x80),("grid_layer1_resolver",0x12673e0,0x80),
+            ("layer_snapshot",0x11e4b00,0x418),("field_snapshot",0x1159024,0x328),
+            ("terrain_factory",0x11cfbb0,0x1d0),("terrain_allocate",0x12817c0,0x2c0))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Construction binds receive and descriptor tree to the same primary buffer. No proof of runtime pointer equality or complete fresh receive. Item-grid span is not a complete terrain format or current map identity; cache snapshots can lag. No live reads, writes, or game calls."}
+    (out/"arrival_mainfield_receive_provenance.json").write_text(json.dumps(receive_provenance_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_MAINFIELD_RECEIVE_PROVENANCE",json.dumps({"checks":len(receive_provenance_checks),
+        "slots":len(receive_slot_specs),"positive_edges":len(provenance_positives),"windows":len(receive_provenance_report["focus"])}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
