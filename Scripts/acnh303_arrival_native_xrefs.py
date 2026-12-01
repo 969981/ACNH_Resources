@@ -3623,6 +3623,49 @@ def run(root,out):
         "wrapper_instructions":33,"penultimate_checks":len(penultimate_checks),
         "direct_edges":{k:len(v) for k,v in field_direct.items()},
         "relocation_references":{k:len(v) for k,v in field_relocations.items()}}))
+    # Fix the original field lifecycle call sites from artifact 15455154406.
+    field_activation_checks=((0x2807610,"591501f0"),(0x2807614,"39d743f9"),
+        (0x2807618,"200340f9"),(0x280761c,"596fa997"),(0x12633a0,"00a00091"),
+        (0x12633a4,"bfe9fe97"),(0x2808a20,"a84401b0"),(0x2808a24,"08010191"),
+        (0x2808a28,"000140f9"),(0x2808a2c,"246ca997"),(0x1263b28,"60a20091"),
+        (0x1263b34,"bde8fe97"),(0x16e5be4,"1f08ee97"),(0xd9a578,"86341314"),
+        (0x1265150,"e1031f2a"),(0x1265154,"17040094"),
+        (0x1265568,"e1031f2a"),(0x126556c,"11030094"),
+        (0x1265644,"e1031f2a"),(0x1265648,"da020094"),
+        (0x126594c,"e1031f2a"),(0x1265950,"18020094"),
+        (0x1267cc0,"21008052"),(0x1267cc8,"3af9ff97"),
+        (0x1263598,"c0035fd6"),(0x1263bb4,"c0035fd6"))
+    for a,h in field_activation_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("field activation caller drift "+hex(a))
+    if ptr(0x4ab27a8)!=0x509d040:raise ValueError("field root alias drift")
+    expected_field_edges={"field_publish_caller":[0x280761c],"field_publish":[0x12633a4],
+        "field_clear_caller":[0x2808a2c],"field_clear":[0x1263b34],
+        "field_structure_refresh":[0x16e5be4],"field_structure_rebuild":[0xd9a578],
+        "field_structure_source_switch":[0x1265154,0x126556c,0x1265648,0x1265950,0x1267cc8]}
+    for k,addresses in expected_field_edges.items():
+        if [int(x["rva"],16) for x in field_direct[k]]!=addresses:
+            raise ValueError("field direct edge inventory drift "+k)
+    field_activation_focus=[{"name":n,"rva":hex(a),"size":size,"window":window(a,size)} for n,a,size in (
+        ("higher_publish_caller_context",0x2807000,0xb00),("higher_clear_caller_context",0x2808400,0xb00),
+        ("structure_refresh_caller_context",0x16e5900,0x500),("structure_rebuild_tail_context",0xd9a480,0x100),
+        ("field_initialize",0x1263380,0x21c),("field_cleanup",0x1263abc,0xfc),
+        ("structure_source_dispatch",0x12661b0,0x260),("structure_refresh",0x1267c60,0x180),
+        ("structure_rebuild",0x1267790,0x4d0))]
+    field_activation_report={"schema":"acnh303-field-activation-callers-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in field_activation_checks],
+        "field_root_rva":"0x509d040","field_root_alias_rva":"0x4ab27a8",
+        "direct_edges":{k:[hex(a) for a in v] for k,v in expected_field_edges.items()},
+        "source_arguments":[{"rva":hex(a),"w1":0} for a in expected_field_edges["field_structure_source_switch"][:4]]+
+            [{"rva":"0x1267cc8","w1":1}],
+        "structure_c_layout":{"first_region_size":0xe10,"first_record_stride":0xc,
+            "first_record_count":300,"second_region_size":0x708,"second_init_stride":0x18,
+            "second_init_count":75,"second_refresh_stride":6,"second_refresh_limit":300,
+            "current_field_member":0x1f8,"save_gate_member":0x50d,"save_gate_mask":6},
+        "focus":field_activation_focus,"runtime_verified":False,"production_eligible":False,
+        "limits":"Higher caller windows are bounded linear context, not yet function boundaries or state ownership. Structure rebuild sizes derive from C exports; callback behavior and backend owner still unverified. No map identity or live transition claims."}
+    (out/"arrival_field_activation_callers.json").write_text(json.dumps(field_activation_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_FIELD_ACTIVATION_CALLERS",json.dumps({"checks":len(field_activation_checks),
+        "pinned_edges":sum(len(v) for v in expected_field_edges.values()),"windows":len(field_activation_focus)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
