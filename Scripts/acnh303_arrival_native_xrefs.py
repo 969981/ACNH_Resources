@@ -2454,6 +2454,64 @@ def run(root,out):
     print("ARRIVAL_REPLACEMENT_LIFECYCLE",json.dumps({"opcodes":len(replacement_lifecycle_opcodes),
         "instruction_checks":len(lifecycle_checks),"direct_calls":{k:len(v) for k,v in lifecycle_xrefs.items()},
         "windows":len(lifecycle_focus),"runtime_verified":False}))
+    # Distinguish common-map payload candidates from player transfer registration.
+    payload_copy_sites=((0x1c59094,"e76f2694"),(0x1c5d73c,"3d5e2694"),(0x1c94d3c,"bd802594"))
+    for a,h in payload_copy_sites:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("replacement copy caller drift "+hex(a))
+    for a,h in ((0x1c5909c,"68de2a39"),(0x1c5d744,"68de2a39"),(0x1c94d4c,"68b20439")):
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("copy marker drift "+hex(a))
+    payload_targets={0x1c50650:"player_register_ff00",0x1c507dc:"player_register_ff06",
+        0x1c50968:"player_register_04",0x25eef60:"player_storage_lookup",
+        0x1c4f530:"selected_player_metadata",0x1c97670:"resident_metadata",
+        0x1cb1df0:"message_send",0x25f5030:"replacement_copy"}
+    payload_calls={v:[] for v in payload_targets.values()}
+    # Recover exact adjacent MOVZ/MOVK constants; nonadjacent and data-loaded values remain outside coverage.
+    payload_sizes={0x5b3c40:"common_map",0x37ad0:"player",0x9b0e90:"ordinary",
+                   0x6c000:"item_layer",0x14c618:"cloud_large"}
+    size_hits={v:[] for v in payload_sizes.values()}
+    previous=None
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+off*4
+        if w&0x7c000000==0x14000000:
+            t=branch_target(w,a)
+            if t in payload_targets:payload_calls[payload_targets[t]].append(hex(a))
+        # sf-independent move-wide forms; MOVZ establishes all bits, MOVK overwrites one halfword.
+        op=w&0x7f800000
+        rd=w&31;hw=(w>>21)&3;imm=(w>>5)&0xffff;sf=(w>>31)&1
+        current=None
+        if op==0x52800000 and (sf or hw<2):
+            current=(rd,sf,imm<<(16*hw),a)
+        elif op==0x72800000 and previous is not None and previous[:2]==(rd,sf) and (sf or hw<2):
+            old=previous[2];mask=0xffff<<(16*hw)
+            current=(rd,sf,(old&~mask)|(imm<<(16*hw)),previous[3])
+        if current is not None and current[2] in payload_sizes:
+            size_hits[payload_sizes[current[2]]].append({"start_rva":hex(current[3]),"end_rva":hex(a),
+                "register":("x" if sf else "w")+str(rd),"value":hex(current[2]),
+                "window":window(current[3]-0x18,a-current[3]+0x44)})
+        previous=current
+    if set(payload_calls["replacement_copy"])!={hex(a) for a,_ in payload_copy_sites}:
+        raise ValueError("replacement copy caller set drift")
+    if not any(q["start_rva"]=="0x2625fd0" for q in size_hits["common_map"]):
+        raise ValueError("payload size scan positive control missing")
+    payload_focus=[]
+    for n,a,size in (("copy_site_join",0x1c59070,0x80),("copy_site_other_flow",0x1c5d6e0,0x1c0),
+        ("copy_site_other_context",0x1c94ce0,0x200),("resident_metadata",0x1c97670,0x200),
+        ("player_register_ff00",0x1c50650,0x18c),("player_register_ff06",0x1c507dc,0x18c),
+        ("player_register_04",0x1c50968,0x1b8),("selected_player_metadata",0x1c4f530,0x520),
+        ("player_transfer_init",0x1c407f0,0x1200),("player_storage_lookup",0x25eef60,0x110),
+        ("join_step5_start",0x1c58628,0x34),("join_step5_poll",0x1c5865c,8)):
+        payload_focus.append({"name":n,"rva":hex(a),"window":window(a,size)})
+    payload_report={"schema":"acnh303-network-payload-candidates-v1","copy_sites":[hex(a) for a,_ in payload_copy_sites],
+        "direct_calls":payload_calls,"size_candidates":size_hits,"focus":payload_focus,
+        "static_c_registration":{"record_rva":0x526d3b8,"record_stride":0x68,"length":0x37ad0,
+            "variants":["ff00","ff06","04+argument"],"buffer_member":8,"length_member":16,
+            "registration_flag":0x38},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Adjacent move-wide constant scan only; no register-use, CFG or receiver proof. Candidate size occurrences are not network writers. Player registration source/destination direction and full-map receive remain unresolved. No game invocation or live data collection."}
+    (out/"arrival_network_payload_candidates.json").write_text(json.dumps(payload_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_NETWORK_PAYLOAD_CANDIDATES",json.dumps({"copy_sites":len(payload_copy_sites),
+        "direct_calls":{k:len(v) for k,v in payload_calls.items()},
+        "size_candidates":{k:len(v) for k,v in size_hits.items()},"windows":len(payload_focus),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
