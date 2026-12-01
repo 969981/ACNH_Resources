@@ -2594,7 +2594,7 @@ def run(root,out):
         actual=window(a,4)
         if len(actual)!=1 or actual[0]["instruction"]!=expected:
             raise ValueError("receive binding instruction drift "+hex(a))
-    receive_relocations=((0x4959678,0x1c5033c),(0x4959698,0x1c503a0),
+    receive_relocations=((0x4959678,0x1c5033c),(0x4959690,0x1c503a0),(0x4959698,0x1c50ce8),
         (0x498a740,0x2625c18),(0x498a770,0x2625c48))
     for a,t in receive_relocations:
         if ptr(a)!=t:raise ValueError("receive binding relocation drift "+hex(a))
@@ -3270,6 +3270,70 @@ def run(root,out):
         "limits":"C registry name binding and exact original array selection/descriptor checks. Rollback visitor windows are candidates only; no verified home map ownership or runtime calls."}
     (out/"arrival_visitor_leave_tables.json").write_text(json.dumps(leave_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_VISITOR_LEAVE_TABLES",json.dumps({"steps":[len(leave_normal),len(leave_alt)],"slots":2*(len(leave_normal)+len(leave_alt)),"controls":len(leave_controls)}))
+    # cRollbackVisitor (state 0x24): select tables using the original entry.
+    # Counts come from the machine code; discover each relocation rather than
+    # extrapolating from adjacent cVisitorLeave descriptors.
+    rollback_controls=((0x1c492bc,"ldr w9, [x0, #0xaa0]"),
+        (0x1c492c0,"adrp x8, #0x4958000"),(0x1c492c4,"add x8, x8, #0x4a8"),
+        (0x1c492c8,"adrp x10, #0x4958000"),(0x1c492cc,"add x10, x10, #0x6c8"),
+        (0x1c492d0,"str wzr, [x0, #0x3d0]"),(0x1c492d4,"str xzr, [x0, #0x3d8]"),
+        (0x1c492dc,"cmp w9, #3"),(0x1c492e0,"mov w9, #0x11"),
+        (0x1c492e4,"csel x8, x10, x8, eq"),(0x1c492e8,"mov w10, #0xf"),
+        (0x1c492ec,"csel w9, w10, w9, eq"),(0x1c492f0,"str x8, [x0, #0x3c8]"),
+        (0x1c492f8,"str w9, [x0, #0x3d4]"),
+        (0x1c49314,"bl #0x1cace80"),(0x1c49324,"mov w10, #0x10"),
+        (0x1c49328,"str xzr, [x19, #0x3e8]"),(0x1c4932c,"strb wzr, [x19, #0xab0]"),
+        (0x1c49330,"str w10, [x19, #0x3e0]"),
+        (0x1c49398,"ldrsw x10, [x19, #0x3d8]"),
+        (0x1c4939c,"add x10, x8, x10, lsl #5"),
+        (0x1c493a8,"ldp x8, x10, [x10, #0x10]"),
+        (0x1c493bc,"blr x8"),(0x1c49474,"cmp w0, #1"),
+        (0x1c4948c,"str w8, [x19, #0x3d8]"),
+        (0x1c494a8,"ldp x8, x10, [x10]"),(0x1c494bc,"blr x8"),
+        (0x1c494c4,"cmp w0, #2"))
+    for a,expected in rollback_controls:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"].strip()!=expected:
+            raise ValueError("rollback visitor control drift "+hex(a))
+    rollback_tables=[]
+    rollback_targets=set()
+    for name,base,count,leave_pairs in (
+        ("ordinary",0x49584a8,17,leave_normal),("mode3",0x49586c8,15,leave_alt)):
+        records=[]
+        for j in range(count):
+            pair=[]
+            descriptors=[]
+            for k in range(2):
+                a=base+j*32+k*16
+                t=ptr(a)
+                if t is None or not(start<=t<end and t%4==0) or matched(a+8,8)!=bytes(8):
+                    raise ValueError("rollback visitor invalid descriptor "+hex(a))
+                pair.append(t)
+                rollback_targets.add(t)
+                descriptors.append({"slot_rva":hex(a),"target_rva":hex(t),"adjustment_qword":0})
+            pair=tuple(pair)
+            records.append({"step":j,"start_rva":hex(pair[0]),"poll_rva":hex(pair[1]),
+                "descriptors":descriptors,"same_mode_leave_steps":[i for i,p in enumerate(leave_pairs) if p==pair],
+                "leave_start_matches":[i for i,p in enumerate(leave_pairs) if p[0]==pair[0]],
+                "leave_poll_matches":[i for i,p in enumerate(leave_pairs) if p[1]==pair[1]]})
+        rp=[(int(x["start_rva"],16),int(x["poll_rva"],16)) for x in records]
+        rollback_tables.append({"name":name,"base_rva":hex(base),"end_exclusive_rva":hex(base+count*32),
+            "step_count":count,"records":records,
+            "leave_only_steps":[i for i,p in enumerate(leave_pairs) if p not in rp],
+            "rollback_only_steps":[i for i,p in enumerate(rp) if p not in leave_pairs]})
+    rollback_report={"schema":"acnh303-rollback-visitor-tables-v1","state_id":0x24,
+        "registry_callbacks_rva":["0x1c492b0","0x1c49350","0x1c4983c"],
+        "tables":rollback_tables,
+        "controls":[{"rva":hex(a),"instruction":s} for a,s in rollback_controls],
+        "focus":[{"rva":hex(a),"window":window(a,n)} for a,n in (
+            (0x1c492b0,0xa0),(0x1c49350,0x4ec),(0x1c4983c,0x18))],
+        "method_windows":[{"rva":hex(t),"window":window(t,0x100)} for t in sorted(rollback_targets)],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Original table selection and bounded relocation extraction. Callback identity comparisons are exact address pairs, not behavioral equivalence or loaded-map proof. No game calls."}
+    (out/"arrival_rollback_visitor_tables.json").write_text(json.dumps(rollback_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_ROLLBACK_VISITOR_TABLES",json.dumps({"steps":[t["step_count"] for t in rollback_tables],
+        "slots":2*sum(t["step_count"] for t in rollback_tables),"controls":len(rollback_controls),
+        "shared_pairs":[sum(bool(r["same_mode_leave_steps"]) for r in t["records"]) for t in rollback_tables]}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
