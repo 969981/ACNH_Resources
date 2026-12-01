@@ -71,10 +71,12 @@ def native(root,out):
         lo=max(start,p-left);hi=min(end,p+right)
         return [{"va":va(i.address),"bytes":bytes(i.bytes).hex(),"instruction":i.mnemonic+" "+i.op_str} for i in cs.disasm(code[lo-start:hi-start],lo)]
     names={}
-    pattern=re.compile(rb"(?i)(?:FgFlowerHeredity\\.bcsv|FgMainParam\\.bcsv|[A-Za-z_][A-Za-z0-9_]{0,50}(?:Durability|UseCount|UseNum|UseLimit|ToolLife|FlowerGene|Heredity|WaterCount)[A-Za-z0-9_]{0,50})\x00")
+    pattern=re.compile(rb"(?i)(?:FgFlowerHeredity\.bcsv|FgMainParam\.bcsv|[A-Za-z_][A-Za-z0-9_]{0,110})\x00")
     for seg,data in mapped[1:]:
         for m in pattern.finditer(data):
-            name=m.group()[:-1].decode("ascii");names[seg+m.start()]=name
+            name=m.group()[:-1].decode("ascii")
+            if name in ("FgFlowerHeredity.bcsv","FgMainParam.bcsv") or any(t in name.lower() for t in ("durability","usecount","usenum","uselimit","toollife","flowergene","heredity","watercount")):
+                names[seg+m.start()]=name
     for p,r in rel.items():
         if r.get("symbol")==0 and r.get("type") in (1027,"RELR") and r.get("addend") in names:
             # no recursive mutation while iterating source relocation table
