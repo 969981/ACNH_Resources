@@ -1869,6 +1869,61 @@ def run(root,out):
     print("ARRIVAL_SAVE_BACKEND_VTABLES",json.dumps({"backends":len(storage_evidence),"storage_slots":20,
         "getter_checks":16,"descriptor_slots":len(descriptor_slots),"constructor_checks":len(descriptor_checks),
         "runtime_verified":False}))
+    # CloudIsland auxiliary backends: distinguish from ordinary remote main-island field.
+    cloud_specs=(("auxiliary_raw_buffer_selector",0x25ef2cc,0x1d0),
+        ("auxiliary_view_selector_38",0x2542bc0,0x170),("auxiliary_view_selector_30",0x2542d30,0x170),
+        ("auxiliary_subdescriptor_a",0x2542ea0,0x180),("auxiliary_subdescriptor_b",0x2543020,0x180),
+        ("cloud_setup",0x25e3250,0x2e0),("cloud_refresh",0x25e36d0,0x220),
+        ("cloud_preset_name",0x1227870,0x210),("cloud_preset_placement",0x1227a80,0x8c0),
+        ("cloud_preset_geometry",0x1228340,0x270),("cloud_preset_extra",0x12285b0,0x2d0),
+        ("field_index_consumer",0x1227770,0x100),("contextual_dual_backend_consumer",0x289bdb0,0x220),
+        ("cloud_header_consumer",0x82ddf4,0xd8),("auxiliary_cleanup",0x26052b0,0x298),
+        ("mode3_allocation_and_registration",0x26046a0,0xa90),("mode3_payload_constructor",0x25d8dc0,0x400))
+    cloud_focus=[]
+    for n,a,size in cloud_specs:
+        rows=ins(a,size);edges=[]
+        for i in rows:
+            if i.mnemonic not in ("b","bl"):continue
+            t=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if t is not None:edges.append({"site_rva":hex(i.address),"target_rva":hex(t)})
+        cloud_focus.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"edges":edges})
+    cloud_by_name={v["name"]:v for v in cloud_focus}
+    cloud_edges=(("cloud_setup",0x2542d30),("cloud_setup",0x1227870),("cloud_setup",0x1227a80),
+        ("cloud_setup",0x1228340),("cloud_setup",0x12285b0),("cloud_setup",0x1227770),
+        ("cloud_refresh",0x2542d30),("cloud_refresh",0x1227770),
+        ("contextual_dual_backend_consumer",0x2542d30),("cloud_header_consumer",0x2542bc0))
+    for n,t in cloud_edges:
+        if not any(int(e["target_rva"],16)==t for e in cloud_by_name[n]["edges"]):
+            raise ValueError("cloud auxiliary edge drift "+n+" "+hex(t))
+    cloud_dispatch=[]
+    for n,ap in (("setup",0x49893b0),("refresh",0x49893d0),("header",0x4988310),("dual_backend",0x4988330)):
+        entries=[]
+        for k in range(4):
+            q=ap+k*8;t=ptr(q);raw_slot=matched(q,8)
+            entries.append({"index":k,"slot_rva":hex(q),"target_rva":hex(t) if t is not None else None,
+                "raw":raw_slot.hex() if raw_slot is not None else None,"relocation":rel.get(q),
+                "window":window(t,0x80) if t is not None and start<=t<end and t%4==0 else []})
+        cloud_dispatch.append({"name":n,"table_rva":hex(ap),"entries":entries})
+    mode3_ap=0x498bfb0
+    cloud_getters=[]
+    for slot,t,off in ((0x30,0x262b5ec,0x20),(0x40,0x262b5fc,0x38),(0x48,0x262b604,0x38)):
+        expected=struct.pack("<II",0xf9400000|((off//8)<<10),0xd65f03c0)
+        if ptr(mode3_ap+slot)!=t or matched(t,8)!=expected:
+            raise ValueError("mode3 getter drift "+hex(slot))
+        cloud_getters.append({"slot":hex(slot),"target_rva":hex(t),"member":hex(off),"window":window(t,8)})
+    cloud_report={"schema":"acnh303-cloud-auxiliary-backend-v1","focus":cloud_focus,
+        "verified_edges":[{"source":n,"target_rva":hex(t)} for n,t in cloud_edges],
+        "dispatch_tables":cloud_dispatch,"mode3_getters":cloud_getters,
+        "static_c_presets":[{"index":0,"slot":0x190,"flag":0x50e,"bytes":0xa2458,"name":"CloudIslandPresetSmall"},
+            {"index":1,"slot":0x198,"flag":0x50f,"bytes":0xc6788,"name":"CloudIslandPresetMedium"},
+            {"index":2,"slot":0x1a0,"flag":0x510,"bytes":0x14c618,"name":"CloudIslandPresetLarge"}],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"CloudIsland preset consumer association is not exclusivity proof. No ordinary remote island map owner, no cross-backend copy proof. Bounded windows; dispatch entries may be unresolved."}
+    (out/"arrival_cloud_auxiliary_backend.json").write_text(json.dumps(cloud_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CLOUD_AUXILIARY_BACKEND",json.dumps({"windows":len(cloud_focus),"edges":len(cloud_edges),
+        "getters":len(cloud_getters),"dispatch_entries":sum(len(d["entries"]) for d in cloud_dispatch),
+        "resolved_dispatch_entries":sum(bool(e["window"]) for d in cloud_dispatch for e in d["entries"]),
+        "runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
