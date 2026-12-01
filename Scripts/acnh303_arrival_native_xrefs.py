@@ -2573,6 +2573,50 @@ def run(root,out):
     print("ARRIVAL_MAP_TRANSFER_CALLBACK",json.dumps({"tables":len(callback_tables),
         "relocations":sum(len(v["entries"]) for v in callback_tables),"size_candidates":len(classified),
         "anchor_checks":len(map_copy_checks),"windows":len(map_callback_focus),"runtime_verified":False}))
+    # Prove the static receive-buffer / replacement-copy-source relationship.
+    receive_binding_checks=((0x1c5033c,"adrp x8, #0x5474000"),(0x1c50340,"add x8, x8, #0x40"),
+        (0x1c50344,"ldr x8, [x8]"),(0x1c50348,"ldr x8, [x8, #0x10]"),
+        (0x1c5034c,"cbz x8, #0x1c50364"),(0x1c50350,"ldr x0, [x8, #0x130]"),
+        (0x1c50354,"cbz x0, #0x1c50364"),(0x1c50358,"ldr x8, [x0]"),
+        (0x1c5035c,"ldr x1, [x8, #0x10]"),(0x1c50360,"br x1"),
+        (0x1c50364,"mov x0, xzr"),(0x2625c18,"ldr x0, [x0, #0x10]"),
+        (0x25fda94,"ldp x8, x9, [x20, #0x10]"),(0x25fda98,"str x0, [x20, #0x38]"),
+        (0x25fda9c,"stp x8, x9, [x0, #8]"),(0x25f5058,"ldp x21, x22, [x0, #8]"),
+        (0x25f507c,"mov x0, x22"),(0x25f5080,"mov x1, x21"),
+        (0x25f5084,"bl #0x3f04470"),(0x1c50390,"stp x0, x8, [x19, #0x18]"),
+        (0x1c503b0,"bl #0x3f030c0"),(0x1c503d8,"sub x8, x0, x8"),
+        (0x1c5041c,"str x8, [x19, #0x20]"),
+        (0x1c50448,"bl #0x25ef2cc"),(0x1c50484,"bl #0x25ef2cc"),
+        (0x1c45cfc,"csel w20, w9, w20, ne"),(0x1c45e58,"add w8, w20, w9"),
+        (0x1c45e5c,"ucvtf s0, w8"),(0x1c45e7c,"str s1, [x19, #0x778]"),
+        (0x1c45e8c,"str s0, [x19, #0x780]"),(0x1c45e94,"str s0, [x19, #0x77c]"))
+    for a,expected in receive_binding_checks:
+        actual=window(a,4)
+        if len(actual)!=1 or actual[0]["instruction"]!=expected:
+            raise ValueError("receive binding instruction drift "+hex(a))
+    receive_relocations=((0x4959678,0x1c5033c),(0x4959698,0x1c503a0),
+        (0x498a740,0x2625c18),(0x498a770,0x2625c48))
+    for a,t in receive_relocations:
+        if ptr(a)!=t:raise ValueError("receive binding relocation drift "+hex(a))
+    receive_focus=[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+        ("ordinary_send_buffer",0x1c50308,0x34),("replacement_receive_buffer",0x1c5033c,0x30),
+        ("transfer_start_timer",0x1c50378,0x28),("transfer_finish_timer",0x1c503a0,0x8c),
+        ("replacement_getter",0x2625c18,8),("copy_descriptor_constructor_binding",0x25fda94,0xc),
+        ("replacement_copy",0x25f5030,0xcc),("alternate_backend_callbacks",0x1c5042c,0x100),
+        ("weighted_progress_calculation",0x1c45ca0,0x204),("join_completion_poll",0x1c5ec00,0x180))]
+    receive_report={"schema":"acnh303-map-receive-binding-v1",
+        "checks":[{"rva":hex(a),"instruction":v} for a,v in receive_binding_checks],
+        "relocations":[{"slot":hex(a),"target":hex(t)} for a,t in receive_relocations],
+        "focus":receive_focus,"static_relation":{"callback_buffer_member":0x10,
+            "backend_storage_slot":0x130,"copy_descriptor_member":0x38,
+            "copy_source_member":8,"copy_destination_member":16,
+            "constructor_source_backend_member":0x10,"constructor_destination_backend_member":0x18,
+            "copy_size":0x5b3c40,"timer_start_member":0x18,"timer_elapsed_member":0x20},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"At construction receive buffer and copy source share the primary allocation; equality over live lifetime is not proven. Completion business callback measures elapsed time, not an integrity check. Exact-size validation and success notification are separate from writer/dispatcher, remote owner, and session freshness. No live network or memory actions."}
+    (out/"arrival_map_receive_binding.json").write_text(json.dumps(receive_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_MAP_RECEIVE_BINDING",json.dumps({"instruction_checks":len(receive_binding_checks),
+        "relocations":len(receive_relocations),"windows":len(receive_focus),"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
