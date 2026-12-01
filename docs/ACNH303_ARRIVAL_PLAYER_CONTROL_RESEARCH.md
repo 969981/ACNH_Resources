@@ -191,3 +191,26 @@ Scanner fbe9aa154d31b557c7b42e578eacc9865fdfb65f adds arrival_native_field_grid.
 - [0137dbc0.c](../derived/3.0.3/ghidra12.2/c/db/0137dbc0.c) blob cbb900192fb405c21d98b6326e20aa3f3cc59a66 calculates derived terrain flags from owner field, scene subobjects and global collision/geometry queries; C export has warnings, no full flag names. [01381db0.c](../derived/3.0.3/ghidra12.2/c/1d/01381db0.c) blob 3079382bfd1303bec7c598cd65412ddcfe53d96f processes dirty coordinate ring primary +60, capacity+68, head+6C, count+70, resets bitmap+50 and counters; analogous secondary +C8/+D0/+D4/+D8 bitmap+B8. [01381fa0.c](../derived/3.0.3/ghidra12.2/c/1f/01381fa0.c) blob 8d9128f9ae5025bdd23d195f5d5a80085707bbb5 zeroes atomic work index+78; serial branch increments before bounds check, calls 0137DBC0 and yields; parallel branch submits up to three AsysParalellExecutor tasks with LAB_013822A0 then synchronization helper 03F421E0. Not an external ready predicate; index can exceed count before completion, parallel worker body and barriers need review.
 - Contextual structures may differ: 012DD8D0 places terrain at receiver+A8 and companion at+B0, 0126E7F0 uses +A0/+A8. Do not apply common field layout to these containing objects.
 Scanner 00127089c260c95d589a0ffab7f3954546323a3e adds arrival_terrain_field_lifecycle.json, 18 bounded windows, 12 direct edge assertions, candidate receiver-relative stores/clears and 14 descriptor table entries. CI pending. Initial update conflict 409 resolved by rereading latest scanner and inserting without replacing concurrent edits. Target host and network epoch binding, active geometry source and hardware observation still open. runtime_verified=false, production_eligible=false. No production changes.
+
+## V2.5 — ARRIVAL-221/222: correct VA slide and authenticate the actual field factory table
+[46551909476](https://github.com/969981/ACNH_Resources/actions/runs/46551909476), job 142317140020 passed 18 windows, 12 edges, 3 selector stores, 1 clear. Downloaded actual artifact 15442275103, ZIP 4352837 bytes, SHA256 700efa2c13917962574b2a9afc8d18ce0c44514439e65d0740c9cff83f0d320b matches GitHub digest. **Correction:** previous V2.4 factory_entries were from wrong RVA 498DF78, and V2.3 grid six table addresses also used wrong slide. Original Ghidra VA 0498xxxx must subtract 100000 -> ELF RVA 0488xxxx. Earlier CI passed checks of wrong tables; do not use old entries as factory or grid evidence. Corrected scanner verifies actual ADRP/ADD at 121DDDC/121DDE0 -> 488DF78, LDR at 121DDF8. Original stores 121DC08/121DC30/121DE08, clear 121E10C; caller receiver adjustments 12633A0 and 1263B28 are now exact instruction assertions. The V2.4 publication and terrain consumer edges remain valid.
+R100 relocation SQLite artifact 14881442847 (quick_check ok, matching Build ID ff1d1c05670db6021c85b624a710b96300000000000000000000000000000000) authenticates all 14 table pointers to BSS objects, not code. [0131e2f0.c](../derived/3.0.3/ghidra12.2/c/e2/0131e2f0.c) blob d2806f0952ba570d7b9a45ffb27ad33b6a73e40e (_INIT_4465) assigns vtable GOT target+10 to each BSS object and registers destructor. Table order differs from BSS initialization order at indices 3..6.
+|Index|Object RVA|GOT RVA|Vtable address point RVA|
+|---|---|---|---|
+|0|508BD30|4ABC090|488BFA0|
+|1|508BD38|4ABC0C0|488C560|
+|2|508BD40|4ABC118|488CF68|
+|3|508BD60|4ABC0E8|488C9D8|
+|4|508BD48|4ABC0D8|488C728|
+|5|508BD50|4ABC108|488CC28|
+|6|508BD58|4ABC0F8|488CAD8|
+|7|508BD68|4ABC138|488D118|
+|8|508BD70|4ABC148|488D3C0|
+|9|508BD78|4ABC160|488D420|
+|10|508BD80|4ABC128|488D0B8|
+|11|508BD88|4ABC0A8|488C2B0|
+|12|508BD90|4ABBFF0|488B810|
+|13|508BD98|4ABC080|488BE50|
+14*10=140 method relocation entries, 28 object/GOT relocations; method semantics from consumer 012AA5E8: +10/+18 bounds, +20 layer factory, +28 terrain factory (confirmed index4 target 11CFBB0), +30/+38/+40/+48 other child factories. Distinct target addresses not equivalent to complete semantic recovery. Several C entries absent (404), so new ELF windows required. Do not infer factory12 ordinary island from richer factory table alone. Resource selection 01272190 uses hash lookup from FieldSystem+F58/F50 or +E48; unmatched lookup may fall back to first resource, so a nonnull descriptor does not prove requested stage. 012AA334 maps resource record ordinal through DAT05160098/A0 (RVA5060098/A0) to factory index, invalid fallback 0. Need actual stage-resource mapping to resolve MainField vs other types.
+Corrected six grid table address points 488C160/488C470/488C8E8 and 488C020/488C330/488C7A8; 21 strict relocation assertions replacing incorrect 23. Wrapper first three entries shared third target 11AC290 (012AC290 returns1); remaining methods not yet decoded. Do not assume all adjacent table slots belong to the same address point. 
+Scanner [6c064044cc31899147b8c822a6075e06947d6a14](https://github.com/969981/ACNH_Resources/commit/6c064044cc31899147b8c822a6075e06947d6a14) adds arrival_field_factory.json with 14 descriptors, 140 method entries, 28 object/GOT checks and 9 exact instruction checks. CI pending. No runtime validation, no production changes, no target host association.
