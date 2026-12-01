@@ -26,6 +26,57 @@ def add_immediate(word):
     if word&0xff000000!=0x91000000:return None
     return ((word>>10)&0xfff)<<(12 if word&(1<<22) else 0)
 
+def argument_evidence(cfg,site,cs,reg=1):
+    """Backward reaching definitions, conservative on calls/unsupported writes.
+    Return every discovered value and provenance, never treat unknown as 22.
+    """
+    from collections import defaultdict,deque
+    from capstone.arm64 import ARM64_OP_REG,ARM64_OP_IMM
+    instructions={i["rva"]:i for i in cfg["instructions"]}
+    pred=defaultdict(set)
+    for a,b in cfg["edges"]:
+        if a in instructions and b in instructions:pred[b].add(a)
+    def number(name):
+        if name in ("xzr","wzr"):return 31
+        if name=="lr":return 30
+        if name=="fp":return 29
+        if len(name)>1 and name[0] in "wx" and name[1:].isdigit():return int(name[1:])
+        return None
+    pending=deque([(site,reg)]);seen=set();result=[]
+    while pending and len(seen)<10000:
+        p,r=pending.popleft()
+        if (p,r) in seen:continue
+        seen.add((p,r))
+        if r==31:
+            result.append({"value":0,"reason":"zero_register","at":p});continue
+        if not pred[p]:
+            result.append({"value":None,"reason":"entry_or_missing_predecessor","at":p,"register":r});continue
+        for a in sorted(pred[p]):
+            row=instructions[a];i=next(cs.disasm(bytes.fromhex(row["bytes"]),a),None)
+            if i is None:
+                result.append({"value":None,"reason":"invalid_instruction","at":a});continue
+            if i.mnemonic in ("bl","blr","blraa","blrab") and (r<=18 or r==30):
+                result.append({"value":None,"reason":"call_clobber","at":a,"register":r});continue
+            _,writes=i.regs_access()
+            if r not in {number(i.reg_name(w)) for w in writes}:
+                pending.append((a,r));continue
+            ops=i.operands
+            if i.mnemonic in ("mov","movz") and len(ops)==2 and ops[0].type==ARM64_OP_REG and number(i.reg_name(ops[0].reg))==r:
+                v=ops[1]
+                if v.type==ARM64_OP_IMM:
+                    shift=v.shift.value if v.shift.type else 0
+                    result.append({"value":(v.imm<<shift)&0xffffffff,"reason":"immediate_definition","at":a,"instruction":row});continue
+                if v.type==ARM64_OP_REG:
+                    src=number(i.reg_name(v.reg))
+                    if src is not None:pending.append((a,src));continue
+            result.append({"value":None,"reason":"unsupported_definition","at":a,"instruction":row})
+    if pending:result.append({"value":None,"reason":"analysis_budget"})
+    # Any loop with no reaching definition leaves an empty result and is
+    # not considered verified. CFG gaps invalidate a universal claim.
+    return {"site_rva":site,"register":reg,"definitions":result,
+            "values":sorted({x["value"] for x in result if x["value"] is not None}),
+            "unknown":sum(x["value"] is None for x in result),"visited":len(seen)}
+
 def run(root,baseline,out):
     out.mkdir(parents=True,exist_ok=False)
     prior=json.loads((baseline/"summary.json").read_text("utf-8"))
@@ -61,10 +112,26 @@ def run(root,baseline,out):
     builder=cfg["record_builder"]
     edges=[i for i in builder["instructions"] if i["op"].strip() in (f"b #{hex(transition_target)}",f"bl #{hex(transition_target)}")]
     require(edges,"builder-to-state-transition edge missing")
-    # Check the state argument near the call. This is a local anchor,
-    # not an interprocedural symbolic execution of the state machine.
-    setters=[i for i in builder["instructions"] if i["op"].strip()=="mov w1, #0x16" and any(0<e["rva"]-i["rva"]<=0x40 for e in edges)]
-    require(setters,"cDemoMove transition argument missing")
+    # Use register operands and CFG predecessor dataflow rather than a
+    # textual match in a fixed 64-byte address window.
+    arguments=[argument_evidence(builder,e["rva"],cs) for e in edges]
+    setters=[d["instruction"] for a in arguments for d in a["definitions"] if d["value"]==22 and "instruction" in d]
+    # Record diagnostic evidence even if an assertion fails. The branch
+    # into the known transition function is an intentional CFG boundary.
+    lifecycle={}
+    for name in ("demo_move_enter","demo_move_update","demo_move_leave"):
+        f=cfg[name]
+        transition_edges=[i for i in f["instructions"] if i["op"].strip() in (f"b #{hex(transition_target)}",f"bl #{hex(transition_target)}")]
+        lifecycle[name]={"entry_rva":f["entry_rva"],"instructions":len(f["instructions"]),"gaps":f["gaps"],
+                         "direct_transition_edges":transition_edges,
+                         "transition_arguments":[argument_evidence(f,i["rva"],cs) for i in transition_edges],
+                         "direct_calls":f["calls"]}
+    diagnostic={"schema":"acnh303-eventflow-transition-diagnostic-v1","builder":builder,
+                "edges":edges,"arguments":arguments,"lifecycle":lifecycle,
+                "lifecycle_cfg":{k:cfg[k] for k in lifecycle}}
+    (out/"transition_diagnostic.json").write_text(json.dumps(diagnostic,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps({"arguments":arguments,"lifecycle":lifecycle},indent=2))
+    require(all(a["values"]==[22] and a["unknown"]==0 for a in arguments),"cDemoMove argument not resolved; see transition_diagnostic.json")
     # The fallback object constructor C export reports vtable VA 049BCA08.
     # Verify the relocation-backed slot only; the dynamic object's type
     # may have other vtables and this does not establish its gate semantics.
@@ -98,7 +165,7 @@ def run(root,baseline,out):
         roots[name]={**x,"target_file_backed":matched(target,2 if name=="stage_index" else 8) is not None}
     report={"schema":"acnh303-eventflow-player-transition-v1","elf_sha256":digest(elf),"nso_sha256":digest(nso),
             "baseline_run":46578058586,"baseline_artifact":15453382790,
-            "request_anchors":expected,"cfg":cfg,"builder_transition_edges":edges,"state_argument_anchors":setters,
+            "request_anchors":expected,"cfg":cfg,"builder_transition_edges":edges,"state_argument_anchors":setters,"state_arguments":arguments,"lifecycle":lifecycle,
             "historical_state":{"id":22,"name":"State::cDemoMove","binding":"historical registry; static argument checked"},
             "fallback_vtable_slot":fallback,"candidate_counts":dict(counts),"snapshot_address_candidates":candidates,
             "scene_roots":roots,"runtime_verified":False,"production_eligible":False,"snapshot_publisher_verified":False,
