@@ -16,8 +16,10 @@ SOURCES={"32/01ae3210.c":("PTR_DAT_04bc0028","PTR_DAT_04bc0300","FUN_01ad7260","
 def crc(s):return zlib.crc32(s.encode("utf-8"))&0xffffffff
 def count(v):
     v=int(v)&255
-    assert 0<=v<=8
-    return v+1 if v<8 else 0
+    signed=v if v<128 else v-256
+    result=signed+1 if signed<8 else 0
+    if not 0<=result<=8:raise ValueError('unexpected native count byte')
+    return result
 def build(root,out):
     root,out=root.resolve(),out.resolve()
     rom=root/"e10617820db06889e1638499478da0de_NCA/1"
