@@ -4695,6 +4695,108 @@ def run(root,out):
     print("ARRIVAL_CACHE_QUEUE_CONSUMER",json.dumps({"checks":len(queue_consumer_checks),
         "registration_sites":11,"task_slots":len(consumer_task_slots),
         "worker_submit_edges":len(worker_submit_edges),"direct_edges":{k:len(v) for k,v in consumer_edges.items()}}))
+    # Separate actual task submission from execution and callback nulling.
+    # Correct Ghidra VA 03F45184 -> RVA 03E45184 before deriving edges.
+    cache_task_targets={0x3e45184:"submit",0x3e45350:"acquire_task",
+        0x3e45620:"acquire_candidate",0x3e44830:"dispatch_task",
+        0x3e42970:"enqueue_worker",0x3e44a6c:"execute_inline_candidate"}
+    cache_task_edges={name:[] for name in cache_task_targets.values()}
+    cache_task_relocs={name:[] for name in cache_task_targets.values()}
+    cache_task_virtuals=[]
+    task_methods={}
+    for q in consumer_task_slots:
+        if q["target_rva"] is not None and q["window"]:
+            t=int(q["target_rva"],16)
+            task_methods.setdefault(t,[]).append(q["slot_rva"])
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*off;t=branch_target(w,a)
+        if t in cache_task_targets:
+            cache_task_edges[cache_task_targets[t]].append({"rva":hex(a),"window":window(a-0x10,0x24)})
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in cache_task_targets and ptr(a)==t:
+            cache_task_relocs[cache_task_targets[t]].append({"slot_rva":hex(a),"target_rva":hex(t)})
+    for name,lo,hi in (("acquire_task",0x3e45184,0x3e45350),
+                       ("dispatch_task",0x3e45184,0x3e45350),
+                       ("acquire_candidate",0x3e45350,0x3e45620),
+                       ("enqueue_worker",0x3e44830,0x3e44a6c)):
+        if not any(lo<=int(q["rva"],16)<hi for q in cache_task_edges[name]):
+            raise ValueError("cache task C export direct edge missing "+name)
+    for t,sl in sorted(task_methods.items()):
+        method_window=window(t,0x240)
+        # Window is not a function boundary, stop at first RET only for the
+        # local straight-line candidate inventory; retain the complete window.
+        prefix=[]
+        for q in method_window:
+            prefix.append(q)
+            if q["instruction"].startswith("ret "):break
+        cache_task_virtuals.append({"entry_rva":hex(t),"slots":sl,"window":method_window,
+            "local_indirect_branches":[q for q in prefix if q["instruction"].startswith(("blr ","br "))],
+            "local_stores":[q for q in prefix if q["instruction"].startswith(("str ","stp ","stur "))],
+            "local_direct_branches":[q for q in prefix if q["instruction"].startswith(("bl ","b "))]})
+    # Bounded, deliberately conservative candidate pattern:
+    # indirect function loaded from +20, argument loaded from +28 on the same
+    # base register, BLR with the loaded target, followed by a zero store.
+    # Registers may be overwritten or branch paths diverge. No receiver proof.
+    def cache_word(off):
+        return struct.unpack_from("<I",code,off*4)[0]
+    cache_word_count=len(code)//4
+    callback_execute_clear_candidates=[]
+    for off,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0xffc00000!=0xf9400000 or ((w>>10)&0xfff)*8!=0x20:continue
+        receiver=(w>>5)&31;target=w&31
+        if receiver in (31,) or target in (31,):continue
+        for d in range(1,13):
+            if off+d>=cache_word_count:break
+            bw=cache_word(off+d)
+            if bw&0xfffffc1f!=0xd63f0000 or (bw>>5)&31!=target:continue
+            arg_sites=[]
+            for k in range(max(0,off-6),off+d):
+                aw=cache_word(k)
+                if aw&0xffc00000==0xb9400000 and ((aw>>10)&0xfff)*4==0x28 and (aw>>5)&31==receiver:
+                    arg_sites.append(start+4*k)
+            if not arg_sites:continue
+            clear_sites=[]
+            for k in range(off+d+1,min(off+d+21,cache_word_count)):
+                cw=cache_word(k)
+                if cw&0xffc00000==0xf9000000 and ((cw>>10)&0xfff)*8==0x20 and (cw>>5)&31==receiver and cw&31==31:
+                    clear_sites.append(start+4*k)
+                # 64-bit STP with signed offset; zero may be either operand.
+                elif cw&0xffc00000==0xa9000000 and (cw>>5)&31==receiver:
+                    imm=(cw>>15)&0x7f
+                    if imm&64:imm-=128
+                    imm*=8
+                    if (imm==0x20 and cw&31==31) or (imm+8==0x20 and (cw>>10)&31==31):
+                        clear_sites.append(start+4*k)
+            a=start+off*4
+            callback_execute_clear_candidates.append({"load_rva":hex(a),"blr_rva":hex(a+4*d),
+                "receiver_register":receiver,"target_register":target,
+                "arg_load_candidates":[hex(x) for x in arg_sites],
+                "post_call_zero_store_candidates":[hex(x) for x in clear_sites],
+                "window":window(max(start,a-0x18),4*d+0x70)})
+    cache_task_report={"schema":"acnh303-cache-task-dispatch-candidates-v1",
+        "address_conversion":{"ghidra_base":hex(BASE),"ghidra_submit_va":"0x3f45184","main_submit_rva":"0x3e45184"},
+        "submit_c_semantics":{"acquire_if_task_pointer_null":True,"acquisition_can_return_null":True,
+            "dispatch_result_checked_in_submit":True,"submit_returns_void":True,
+            "temporary_handle_clear_not_callback_clear":True},
+        "acquire_c_semantics":{"executor_pool_count_member":0x128,"mutex_member":0x38,
+            "availability_event_member":0xb8,"can_wait_for_task":True},
+        "dispatch_c_semantics":{"requires_descriptor_context":True,"worker_context_member":0x20,
+            "calls_task_vtable_28":True,"can_execute_inline":True,"can_enqueue_worker":True},
+        "direct_edges":cache_task_edges,"relocation_references":cache_task_relocs,
+        "task_virtual_methods":cache_task_virtuals,"callback_execute_clear_candidates":callback_execute_clear_candidates,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("submit",0x3e45184,0x1cc),("acquire_task",0x3e45350,0x2d0),
+            ("dispatch_task",0x3e44830,0x23c),("callback_allocation_full",0x6bf07c,0x164),
+            ("worker_enqueue",0x3e42970,0x220),("inline_execution_candidate",0x3e44a6c,0x140))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"C export describes task submission/acquisition/dispatch branches. Vtable windows and callback load/BLR/store patterns are candidates only; windows can cross functions, calls can clobber registers, and same offsets can belong to unrelated objects. No callback receiver-proven clear or successful arrival claim."}
+    (out/"arrival_cache_task_dispatch_candidates.json").write_text(json.dumps(cache_task_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_TASK_DISPATCH_CANDIDATES",json.dumps({"virtual_methods":len(cache_task_virtuals),
+        "callback_candidates":len(callback_execute_clear_candidates),
+        "with_clear_candidates":sum(bool(q["post_call_zero_store_candidates"]) for q in callback_execute_clear_candidates),
+        "direct_edges":{k:len(v) for k,v in cache_task_edges.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
