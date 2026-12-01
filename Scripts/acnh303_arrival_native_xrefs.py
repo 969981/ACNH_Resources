@@ -2918,6 +2918,35 @@ def run(root,out):
         "limits":"Selected save backend structure index and scene selector reuse, not unique island ID or loaded-map ownership. Bounded windows only; no live reads or game calls."}
     (out/"arrival_field_structure_index_provenance.json").write_text(json.dumps(structure_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_FIELD_STRUCTURE_INDEX_PROVENANCE",json.dumps({"controls":len(structure_controls),"windows":len(structure_specs)}))
+    # Copy activation flag is set even when the copy is skipped.
+    # Scan byte-store candidates without assigning unproved receiver types.
+    activation_controls=((0x25f5058,"ldp x21, x22, [x0, #8]"),
+        (0x25f505c,"cmp x21, #0"),(0x25f5064,"b.eq #0x25f50b8"),
+        (0x25f5084,"bl #0x3f04470"),(0x25f50b8,"ldrb w8, [x19, #0x453]"),
+        (0x25f50bc,"orr w8, w8, #1"),(0x25f50c0,"strb w8, [x19, #0x453]"),
+        (0x1c5908c,"b.eq #0x1c590a0"),(0x1c59094,"bl #0x25f5030"),
+        (0x1c5909c,"strb w8, [x19, #0xab7]"),
+        (0x2625fd0,"mov w0, #0x3c40"),(0x2625fd4,"movk w0, #0x5b, lsl #16"),
+        (0x2625fd8,"ret"))
+    for a,expected in activation_controls:
+        rows=window(a,4)
+        if len(rows)!=1 or rows[0]["instruction"].strip()!=expected:
+            raise ValueError("backend activation control drift "+hex(a))
+    if ptr(0x498a790+0x28)!=0x2625fd0:raise ValueError("copy descriptor size slot drift")
+    activation_candidates=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0xffc00000==0x39000000 and (w>>10)&0xfff==0x453:
+            a=start+k*4
+            activation_candidates.append({"rva":hex(a),"receiver_register":(w>>5)&31,
+                "value_register":w&31,"context":window(a-0x20,0x40)})
+    activation_report={"schema":"acnh303-backend-activation-copy-gate-v1",
+        "controls":[{"rva":hex(a),"instruction":s} for a,s in activation_controls],
+        "descriptor_copy_size":"0x5b3c40","flag_set_on_null_buffer_skip":True,
+        "store_candidates":activation_candidates,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Unsigned immediate byte-store scan is not exhaustive and does not bind receivers. Copy selector flag is not a successful copy or loaded map proof. No live reads, calls or writes."}
+    (out/"arrival_backend_activation_copy_gate.json").write_text(json.dumps(activation_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_BACKEND_ACTIVATION_COPY_GATE",json.dumps({"controls":len(activation_controls),"store_candidates":len(activation_candidates)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
