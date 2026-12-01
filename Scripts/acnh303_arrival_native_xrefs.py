@@ -1698,6 +1698,52 @@ def run(root,out):
         "limits":"Bounded static windows and direct edges, not full CFG or universal arrival predicate. Counter threshold is update count, not elapsed time; other paths exist."}
     (out/"arrival_warp_wait_transition.json").write_text(json.dumps(warp_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_WARP_WAIT_TRANSITION",json.dumps({"windows":len(warp_windows),"edges":len(warp_edges),"runtime_verified":False}))
+    # Island identity lifecycle: distinct from actual loaded field identity.
+    identity_alias_specs=(("save_manager",0x4ab46b0,0x5474040),
+        ("field_system",0x4ab27a8,0x509d040),("player_record_owner",0x4ab4f78,0x54021a0))
+    identity_aliases=[]
+    for n,got,expected in identity_alias_specs:
+        observed=ptr(got)
+        if n!="player_record_owner" and observed!=expected:raise ValueError("identity root drift "+n)
+        identity_aliases.append({"name":n,"got_rva":hex(got),"target_rva":hex(observed) if observed is not None else None,
+            "expected_rva":hex(expected),"match":observed==expected})
+    identity_specs=(("is_my_village",0xf417e8,0x134),("player_village_compare",0x2569430,0x160),
+        ("explicit_village_compare",0x25692d0,0x160),("player_record_read",0x24830c0,0x294),
+        ("player_record_write_resolver",0x2483354,0x294),("record_storage_mode",0x25eec4c,0x118),
+        ("record_normal_storage",0x25eed64,0x200),("identity_create",0x275ec20,0x430),
+        ("identity_copy_to_player",0x275f270,0x310),("identity_reset_cache",0x6f3cd8,0x6e8),
+        ("identity_refresh_cache",0x6f44d0,0x100),("identity_conditional_refresh",0x6f43c0,0x110),
+        ("field_init_identity",0x7210f0,0x260),("field_refresh_identity",0x721350,0x23c),
+        ("identity_external_record_compare",0x1c9669c,0x1b0),("identity_rng_consumer",0x2a22450,0x270),
+        ("identity_record_serialization",0x6e6230,0x240))
+    identity_focus=[]
+    for n,a,size in identity_specs:
+        rows=ins(a,size)
+        edges=[]
+        for i in rows:
+            if i.mnemonic not in ("b","bl"):continue
+            target=branch_target(int.from_bytes(i.bytes,"little"),i.address)
+            if target is not None:edges.append({**row(i),"target_rva":hex(target)})
+        identity_focus.append({"name":n,"rva":hex(a),"window":list(map(row,rows)),"edges":edges})
+    identity_by_name={x["name"]:x for x in identity_focus}
+    identity_edges=(("is_my_village",0x2569430),("player_village_compare",0x24830c0),
+        ("identity_copy_to_player",0x2483354),("identity_create",0x6f3cd8),
+        ("identity_create",0x6f44d0),("identity_create",0x275f270),
+        ("field_init_identity",0x275ec20),("field_refresh_identity",0x275f270))
+    for n,t in identity_edges:
+        if not any(int(e["target_rva"],16)==t for e in identity_by_name[n]["edges"]):
+            raise ValueError("identity edge missing "+n)
+    identity_report={"schema":"acnh303-island-identity-lifecycle-v1","aliases":identity_aliases,
+        "focus":identity_focus,"verified_edges":[{"source":n,"target_rva":hex(t)} for n,t in identity_edges],
+        "static_c_record":{"size":28,"compare_full_bytes":24,"weak_compare_bytes":4,
+            "save_descriptor_offsets":[0xe7270,0xe7278,0xe7290],
+            "player_descriptor_offsets":[0x17bc8,0x17bd0,0x17be8],
+            "cache_candidate_rva":"0x4bcaca0","field_init_flag_offset":"0x4758"},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Identity generation/copy/compare do not establish currently rendered map or target host identity. Static C layout, no actual identifiers, no calls or writes to running game. Cache may be stale; zero/weak comparison must not prove arrival."}
+    (out/"arrival_island_identity_lifecycle.json").write_text(json.dumps(identity_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_ISLAND_IDENTITY_LIFECYCLE",json.dumps({"windows":len(identity_focus),
+        "edges":len(identity_edges),"aliases":identity_aliases,"runtime_verified":False}))
     # Movement source and update gate candidates. Restrict to a documented
     # player-method region, not a claim about all receivers or all writes.
     movement_specs=(("move_business",0x2318a58,0x1700),("wait_business",0x226af00,0x800),
