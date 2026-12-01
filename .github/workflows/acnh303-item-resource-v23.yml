@@ -1,0 +1,48 @@
+name: ACNH ItemResourceCore V2.3 seed genes and special flower leads
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_item_resource_v23.py'
+      - '.github/workflows/acnh303-item-resource-v23.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/FgFlowerHeredity.bcsv
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/FgMainParam.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - name: Restore verified V2.2 input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/15441306181/zip" > "$RUNNER_TEMP/v22.zip"
+          echo "7766ecf6cf0cbbd383395628eeb73eb5fae41351999472ba20f2748a35a1dbca  $RUNNER_TEMP/v22.zip" | sha256sum -c -
+          mkdir inputs
+          unzip -q "$RUNNER_TEMP/v22.zip" -d inputs
+      - run: python -m py_compile Scripts/acnh303_item_resource_v23.py
+      - run: python Scripts/acnh303_item_resource_v23.py --root . --inputs inputs --out artifacts/item-resource-v23
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-item-resource-v23-${{ github.run_id }}
+          path: artifacts/item-resource-v23/
+          if-no-files-found: warn
