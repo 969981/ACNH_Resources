@@ -2220,6 +2220,34 @@ def run(root,out):
         "limits":"Static vtable slots and bounded windows only. Shared wrapper slots do not prove identical subclass methods. Selection and join actions may mutate state. No target identity or loaded field proof."}
     (out/"arrival_join_selection_methods.json").write_text(json.dumps(join_method_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_JOIN_SELECTION_METHODS",json.dumps({"factories":len(join_methods),"slots":sum(len(x["methods"]) for x in join_methods),"roots":join_roots}))
+    # Verify join request argument binding and selected search-record readers.
+    # Extract bounded windows only; no live memory, network requests or values.
+    selected_edges=((0xc76b7c,0x1c4c680),)
+    for a,t in selected_edges:
+        raw_edge=matched(a,4)
+        if raw_edge is None or branch_target(int.from_bytes(raw_edge,"little"),a)!=t:
+            raise ValueError("join request call drift")
+    if ptr(0x4ab21d0)!=0x5258908 or ptr(0x4ab2230)!=0x5639190:
+        raise ValueError("search selection root drift")
+    if not any(x["instruction"]=="ldr w20, [x20, #0x90c]" for x in window(0xc76ba8,0x4c)):
+        raise ValueError("selected search index drift")
+    selected_specs=(("join_start",0xc76a04,0x1f0),("join_poll",0xc76bf4,0x13c),
+        ("session_connect_request",0x1c4c680,0x728),("ordinary_result_reader",0x1cbe5e4,0x3a4),
+        ("cloud_result_reader",0x1cbe988,0x280))
+    selected_windows=[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in selected_specs]
+    selected_targets={0x1cbe5e4:"ordinary_result_reader",0x1cbe988:"cloud_result_reader"}
+    selected_calls=[]
+    for k,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        a=start+k*4;t=branch_target(w,a)
+        if t in selected_targets:
+            selected_calls.append({"site_rva":hex(a),"target_rva":hex(t),"name":selected_targets[t],"context":window(a-0x10,0x28)})
+    selected_report={"schema":"acnh303-selected-search-record-v1","focus":selected_windows,
+        "verified_edges":[[hex(a),hex(t)] for a,t in selected_edges],"reader_edges":selected_calls,
+        "roots":{"search_manager":"0x5258908","selection_context_owner":"0x5639190"},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Bounded static windows and exact original call/index/root assertions. Record schema interpretation from C exports; no live record contents, no credential or network data export; selected record not loaded map identity."}
+    (out/"arrival_selected_search_record.json").write_text(json.dumps(selected_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_SELECTED_SEARCH_RECORD",json.dumps({"windows":len(selected_windows),"reader_edges":len(selected_calls),"verified_edges":len(selected_edges)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
