@@ -5519,7 +5519,7 @@ def run(root,out):
         for p in range(no,min(strsz,no+1024)):
             b=matched(strtab+p,1)
             if b is None:raise ValueError("dynamic name cross-check failed")
-            if b==b"\\x00":break
+            if b==bytes(1):break
             name_bytes.extend(b)
         else:raise ValueError("unterminated dynamic name")
         import_records.append({"slot":hex(slot),"symbol_index":index,
