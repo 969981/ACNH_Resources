@@ -1,0 +1,42 @@
+name: ACNH 3.0.3 join registry ownership
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_join_registry_ownership.py'
+      - '.github/workflows/acnh303-join-registry-ownership.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /derived/3.0.3/ghidra12.2/c/27/038727a0.c
+            /derived/3.0.3/ghidra12.2/c/83/03878390.c
+            /derived/3.0.3/ghidra12.2/c/12/038812e0.c
+            /derived/3.0.3/ghidra12.2/c/e2/0387e200.c
+            /derived/3.0.3/ghidra12.2/c/50/01ca5000.c
+            /derived/3.0.3/ghidra12.2/c/52/01ca52a0.c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python -m py_compile Scripts/acnh303_join_registry_ownership.py
+      - run: python Scripts/acnh303_join_registry_ownership.py --root . --out artifacts/arrival_join_registry_ownership.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-join-registry-ownership
+          path: artifacts/
+          if-no-files-found: error
