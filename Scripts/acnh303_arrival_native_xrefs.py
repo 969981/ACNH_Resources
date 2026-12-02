@@ -5555,6 +5555,49 @@ def run(root,out):
     print("ARRIVAL_CACHE_REGISTRATION_SYNC",json.dumps({"checks":len(sync_controls),
         "imports":[x["symbol_name"] for x in import_records],"registrations":len(sync_rows),
         "direct_edges":{k:len(v) for k,v in entry_edges.items()}}))
+    # ARRIVAL-441: authenticated ownership guards and unresolved third request body.
+    owner_controls=((0xc6f5dc,"088c4ef8"),(0xc6f5e0,"e80000b4"),(0xc6f5e4,"090140f9"),
+        (0xc6f5e8,"3f0100f1"),(0xc6f5ec,"201140fa"),(0xc6f5f0,"61000054"),
+        (0xc6f5f4,"1f0000f9"),(0xc6f5f8,"1f0100f9"),(0xc6f5fc,"c0035fd6"),
+        (0xc6f61c,"288d4ef8"),(0xc6f624,"e80000b4"),(0xc6f628,"0a0140f9"),
+        (0xc6f62c,"5f0100f1"),(0xc6f630,"401149fa"),(0xc6f634,"61000054"),
+        (0xc6f638,"3f0100f9"),(0xc6f63c,"1f0100f9"),(0xc6f874,"11773f14"),
+        (0x103cc90,"007c0ea9"),(0x103cc98,"1f7c0fa9"),(0xc6f9f4,"c0035fd6"))
+    for a,h in owner_controls:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("result owner guard drift "+hex(a))
+    for off,t in ((0x10,0xc6f5d0),(0x18,0xc6f600),(0x40,0xc6f698),(0x48,0xc6f894),(0x50,0xc6f9f4)):
+        if ptr(0x4851e58+off)!=t:raise ValueError("NetDemoLock owner slot drift")
+    if branch_target(int.from_bytes(matched(0xc6f874,4),"little"),0xc6f874)!=0x1c4d4b8:
+        raise ValueError("third request edge drift")
+    request_targets={0x1c4d4b8:"third_request",0x1c4cda8:"leave_request",0x1cbeee0:"purge_request",
+        0xc6f5d0:"destructor",0xc6f600:"deleting_destructor"}
+    request_edges={n:[] for n in request_targets.values()}
+    request_relocs={n:[] for n in request_targets.values()}
+    for j,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*j;t=branch_target(w,a)
+        if t in request_targets:request_edges[request_targets[t]].append({"site":hex(a),"window":window(a-0x20,0x40)})
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in request_targets and ptr(a)==t:request_relocs[request_targets[t]].append(hex(a))
+    # Exact owner-pointer offset patterns in bounded method windows only.
+    # Object ownership of each access must be established separately.
+    request_focus=[]
+    for name,a,n in (("third_request",0x1c4d4b8,0x480),("leave_request",0x1c4cda8,0x300),
+        ("purge_request",0x1cbeee0,0x300),("result_destructor",0xc6f5d0,0x30),
+        ("result_deleting_destructor",0xc6f600,0x90),("action_consumer",0xc6f894,0x160)):
+        rows=window(a,n)
+        request_focus.append({"name":name,"rva":hex(a),"window":rows,
+            "mailbox_offset_candidates":[q for q in rows if any(x in q["instruction"] for x in
+                ("#0x3e0]","#0x3e4]","#0x3e8]","#0x3ec]","#0x3f0]","#0xe8]"))]})
+    owner_report={"schema":"acnh303-result-owner-guard-v1","checks":[{"rva":hex(a),"bytes":h} for a,h in owner_controls],
+        "destructor_guard":{"self_result_offset":0xe8,"compare":"0xc6f5ec","clear_self":"0xc6f5f4","clear_slot":"0xc6f5f8",
+            "deleting_compare":"0xc6f630","deleting_clear_self":"0xc6f638","deleting_clear_slot":"0xc6f63c"},
+        "third_request_entry":"0x1c4d4b8","direct_edges":request_edges,"relocation_references":request_relocs,"focus":request_focus,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Bounded original windows can cross function boundaries. Ownership guard does not establish backlink lifetime or atomicity. No claim of global admission or actual map arrival."}
+    (out/"arrival_result_owner_guard.json").write_text(json.dumps(owner_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_RESULT_OWNER_GUARD",json.dumps({"checks":len(owner_controls),"third_request_edges":len(request_edges["third_request"])}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
