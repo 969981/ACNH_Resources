@@ -49,15 +49,15 @@ def main():
     tables=[];targets=set(HELPERS)
     base_v=resolve(0x4acdec8)
     if not isinstance(base_v,int):raise ValueError("base vptr GOT unresolved")
-    def table(v):
+    def table(v, require_concrete=False):
         slots=[]
         for off in range(0,0x80,8):
             q=v+off;t=resolve(q)
             ok=isinstance(t,int) and start<=t<end and t%4==0
             if ok:targets.add(t)
-            if off==0x60 and not ok:raise ValueError("destination +60 unresolved "+hex(v))
+            if require_concrete and off==0x60 and not ok:raise ValueError("destination +60 unresolved "+hex(v))
             # Bound vslot60 extraction generously; other methods are neighbors only.
-            slots.append({"offset":hex(off),"slot":hex(q),"target":hex(t) if isinstance(t,int) else None,"window":window(t,min(0x500 if off==0x60 else 0x80,end-t)) if ok else []})
+            slots.append({"offset":hex(off),"slot":hex(q),"target":hex(t) if isinstance(t,int) else None,"raw":checked(q,8).hex(),"relocation":rel.get(q),"classification":"local_executable" if ok else "unresolved_or_nonlocal","window":window(t,min(0x500 if off==0x60 else 0x80,end-t)) if ok else []})
         return slots
     for mode,f,size,ctor,v,got in FACTORIES:
         if got is not None:
@@ -65,7 +65,7 @@ def main():
             if not isinstance(v,int):raise ValueError("derived vptr GOT unresolved")
             v+=0x10
         targets.update((f,ctor))
-        tables.append({"mode":mode,"factory":hex(f),"allocation_size":size,"ctor":hex(ctor),"vptr_candidate":hex(v),"got":hex(got) if got is not None else None,"slots":table(v),"factory_window":window(f,0x48)})
+        tables.append({"mode":mode,"factory":hex(f),"allocation_size":size,"ctor":hex(ctor),"vptr_candidate":hex(v),"got":hex(got) if got is not None else None,"slots":table(v, require_concrete=True),"factory_window":window(f,0x48)})
     base_table=table(base_v+0x10)
     edges=[]
     for i,(w,) in enumerate(struct.iter_unpack("<I",code)):
@@ -79,7 +79,7 @@ def main():
     for _,f,_,ctor,_,_ in FACTORIES:
         if not any(f<=x<f+0x48 and t==ctor for x,t in actual):raise ValueError("factory ctor edge missing "+hex(f))
         if not any(ctor<=x<ctor+0x80 and t==0x19382c for x,t in actual):raise ValueError("shared base ctor edge missing "+hex(ctor))
-    data={"schema":"acnh303-join-destination-dispatch-v1","source_blobs":SOURCES,"verified_ranges":len(RANGES),"range_bytes":sum(n for n,h in RANGES.values()),"verified_configuration_slots":21,"derived_tables":tables,"base_vptr_candidate":hex(base_v+0x10),"base_slots":base_table,"direct_edges":edges,"relative_refs":[{"slot":hex(q),"target":hex(t)} for q in rel if (t:=resolve(q)) in targets],"helper_windows":{hex(x):window(x,n) for x,n in HELPERS.items()},"runtime_verified":False,"production_eligible":False,"limits":"Source-backed vptr candidates plus native relocation and bounded window extraction. Neighborhoods are not full vtable boundaries or function CFGs. Runtime receiver liveness, payload semantics and identity/arrival binding still unproved. No live data."}
+    data={"schema":"acnh303-join-destination-dispatch-v2","source_blobs":SOURCES,"verified_ranges":len(RANGES),"range_bytes":sum(n for n,h in RANGES.values()),"verified_configuration_slots":21,"derived_tables":tables,"base_vptr_candidate":hex(base_v+0x10),"base_slots":base_table,"direct_edges":edges,"relative_refs":[{"slot":hex(q),"target":hex(t)} for q in rel if (t:=resolve(q)) in targets],"helper_windows":{hex(x):window(x,n) for x,n in HELPERS.items()},"runtime_verified":False,"production_eligible":False,"limits":"Source-backed vptr candidates plus native relocation and bounded window extraction. Neighborhoods are not full vtable boundaries or function CFGs. Runtime receiver liveness, payload semantics and identity/arrival binding still unproved. No live data."}
     a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(json.dumps(data,indent=2)+"\n")
     print("ARRIVAL_JOIN_DESTINATION_DISPATCH",json.dumps({"sources":len(SOURCES),"ranges":len(RANGES),"configuration_slots":21,"derived_tables":len(tables),"edges":len(edges)}))
 if __name__=="__main__":main()
