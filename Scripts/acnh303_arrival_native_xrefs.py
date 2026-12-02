@@ -5315,6 +5315,67 @@ def run(root,out):
     (out/"arrival_cache_task_lifecycle.json").write_text(json.dumps(lifecycle_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_CACHE_TASK_LIFECYCLE",json.dumps({"checks":len(lifecycle_checks),
         "slots":len(lifecycle_slots),"hook70":lifecycle_report["cancel"]["hook70_target"]}))
+    # ARRIVAL-437D/E: exact no-op cancellation hook and initial notification provenance.
+    cancel_noop_checks=(
+        (0x3e44504,"c0035fd6"),(0x728d94,"9f7e0aa9"),
+        (0x2733778,"090940f9"),(0x273377c,"e9ff04a9"),
+        (0x3e4492c,"881a40f9"),(0x3e44930,"681e00f9"),
+        (0x3e44944,"680240f9"),(0x3e44948,"081540f9"),(0x3e4494c,"00013fd6"),
+        (0x3e42df4,"801e40f9"),(0x3e42e04,"c00000b4"),(0x3e42e08,"9f1e00f9"),
+        (0x3e42e10,"080040f9"),(0x3e42e14,"080140f9"),(0x3e42e18,"00013fd6"),
+        (0x3e42e38,"082940f9"),(0x3e42e3c,"00013fd6"),
+        (0x3e42e44,"9f1600f9"),(0x3e42e48,"884200b9"),
+        (0x3e42e6c,"082d40f9"),(0x3e42e70,"00013fd6"),
+        (0x3e44400,"083940f9"),(0x3e44404,"00013fd6"),
+        (0x3e44408,"685640f9"),(0x3e4440c,"a80000b4"),
+        (0x3e44488,"930e40f9"),(0x3e44498,"081140f9"),(0x3e4449c,"00013fd6"),
+        (0x3e444bc,"13000094"),(0x3e444d4,"011540f9"),(0x3e444dc,"20001fd6"))
+    for a,h in cancel_noop_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("cancel noop provenance drift "+hex(a))
+    if ptr(0x4aa92d8)!=0x3e44504:raise ValueError("cancel hook relocation drift")
+    # Scan exact 64-bit unsigned immediate STR and integer STP offset stores to
+    # task-shaped member offsets. These are global patterns, not proven task writes.
+    writer_candidates={str(o):[] for o in (0x10,0x30,0x38,0xa8)}
+    for j,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        offset=None;size=None;kind=None;regs=[]
+        if w&0xffc00000==0xf9000000:
+            offset=((w>>10)&0xfff)*8;size=8;kind="str";regs=[w&31]
+        elif w&0xffc00000==0xa9000000:
+            imm=(w>>15)&0x7f
+            offset=(imm-128 if imm&64 else imm)*8;size=16;kind="stp"
+            regs=[w&31,(w>>10)&31]
+        if offset is None:continue
+        for o in (0x10,0x30,0x38,0xa8):
+            if offset<=o<offset+size and (o-offset)%8==0:
+                a=start+j*4
+                writer_candidates[str(o)].append({"rva":hex(a),"kind":kind,
+                    "base_register":(w>>5)&31,"value_register":regs[(o-offset)//8],
+                    "bytes":w.to_bytes(4,"little").hex()})
+    # Full-text candidate lists deliberately omit instruction windows to bound artifact size.
+    # A base register number is not an object identity. Pair/pre/post-index, SIMD,
+    # indirect writes and calls remain outside this limited scan.
+    cancel_noop_report={"schema":"acnh303-cache-cancel-noop-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in cancel_noop_checks],
+        "hook":{"slot":"0x4aa92d8","target":"0x3e44504","single_ret":True,
+            "window":window(0x3e44504,4)},
+        "initial_task_association":{"constructor_zero_a0_a8":"0x728d94",
+            "later_a8_mutation_excluded":False},
+        "initial_cancel_notification":{"parameter_offset":0x30,"task_offset":0x38,
+            "zero_store":"0x273377c","copy_load":"0x3e4492c","copy_store":"0x3e44930",
+            "task_virtual_28_call":"0x3e4494c",
+            "cancel_load":"0x3e42df4","null_gate":"0x3e42e04","indirect_call":"0x3e42e18",
+            "later_mutation_excluded":False},
+        "associated_path":{"gate":"0x3e4440c","associated_lock_call":"0x3e4449c",
+            "associated_recycle_call":"0x3e444bc","associated_unlock_tail":"0x3e444dc",
+            "dynamic_associated_type_proven":False},
+        "writer_scan":{"scope":"text unsigned offset STR X and offset STP X only",
+            "ownership_proven":False,"candidate_counts":{k:len(v) for k,v in writer_candidates.items()},
+            "candidates":writer_candidates},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Known actual +70 hook is RET. Initial task+38 and task+A8 are zero, not invariant proofs; cancellation notification or associated-object paths remain conditional. No guarantee callback remains nonnull across concurrent requests or other producers."}
+    (out/"arrival_cache_cancel_noop.json").write_text(json.dumps(cancel_noop_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_CANCEL_NOOP",json.dumps({"checks":len(cancel_noop_checks),
+        "hook":"0x3e44504","writer_candidates":cancel_noop_report["writer_scan"]["candidate_counts"]}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
