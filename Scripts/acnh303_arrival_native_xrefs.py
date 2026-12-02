@@ -33,7 +33,7 @@ def run(root,out):
     from acnh303_item_capability_xrefs import branch_target
     from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
     from capstone.arm64 import ARM64_OP_REG,ARM64_OP_MEM
-    elf,nso,mapped,_,raw,_,rel=dec.decode(root)
+    elf,nso,mapped,_,raw,native_dynamic_tags,rel=dec.decode(root)
     es=parse_elf(elf)
     elfbase=min(s["vaddr"] for s in es)&~0xfff
     start,code=mapped[0]; end=start+len(code)
@@ -5469,6 +5469,92 @@ def run(root,out):
     (out/"arrival_cache_request_generation_model.json").write_text(json.dumps(generation_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_CACHE_REQUEST_GENERATION_MODEL",json.dumps({"model_cases":len(model_results),
         "runtime_verified":False,"native_generation_field_proven":False}))
+    # ARRIVAL-436B/C: registration order and import-symbol provenance.
+    # The five exact windows are from the previously accepted native artifact.
+    registration_sync_specs=(
+        ("join",0x1c59734,0x1c59748,0x1c59758,0x1c597a4,0x1c58ff4),
+        ("rollback",0x1c5d768,0x1c5d77c,0x1c5d78c,0x1c5d7e4,0x1c5d6a0),
+        ("leave",0x1c61d40,0x1c61d54,0x1c61d64,0x1c61dbc,0x1c61c38),
+        ("mode5",0x1c94e70,0x1c94e84,0x1c94e94,0x1c94ee0,None),
+        ("mode7",0x1b7289c,0x1b728b0,0x1b728c0,0x1b72918,0x1b7286c))
+    sync_call_bytes=("4ea88a94","41988a94","cb868a94","7fba8994","f4438e94")
+    sync_release_bytes=("47a88a94","37988a14","c1868a14","78ba8994","ea438e14")
+    sync_controls=[]
+    sync_rows=[]
+    for n,(flow,base,acquire,capacity,release,entry) in enumerate(registration_sync_specs):
+        checks=((base,"540140f9" if flow=="mode5" else "140140f9"),
+            (base+4,"b3820091"),(base+8,"882a00b9" if flow=="mode5" else "8b2a00b9"),
+            (base+12,"8c1200f9" if flow=="mode5" else "8a1200f9"),
+            (base+16,"e00313aa"),(acquire,sync_call_bytes[n]),(capacity,"4a020054"),
+            (release,sync_release_bytes[n]))
+        sync_controls.extend(checks)
+        for a,h in checks:
+            if matched(a,4)!=bytes.fromhex(h):raise ValueError("registration synchronization drift "+hex(a))
+        sync_rows.append({"flow":flow,"entry":hex(entry) if entry is not None else None,
+            "receiver_load":hex(base),"synchronization_argument":"queue root +0x20",
+            "mode_store":hex(base+8),"callback_store":hex(base+12),
+            "acquire_thunk_call":hex(acquire),"capacity_branch":hex(capacity),
+            "release_thunk_call":hex(release),"publication_precedes_acquire":True,
+            "prefix_window":window(entry,base+16-entry) if entry is not None else window(base-0x100,0x110)})
+    # Read actual ELF64 dynamic symbols through authenticated NSO MOD0 tags.
+    # The tags were decoded by r100; no third-party parser or guessed names.
+    dynamic_tags=native_dynamic_tags
+    def unique_dynamic_tag(t):
+        vals=dynamic_tags.get(t,[])
+        if len(vals)!=1:raise ValueError("missing/ambiguous dynamic tag "+str(t))
+        return vals[0]
+    symtab=unique_dynamic_tag(6);strtab=unique_dynamic_tag(5)
+    strsz=unique_dynamic_tag(10);syment=unique_dynamic_tag(11)
+    if syment!=24 or not 0<strsz<=128*1024*1024:raise ValueError("invalid dynamic symbol layout")
+    import_records=[]
+    for slot in (0x4ae03f8,0x4ae0418):
+        rr=rel.get(slot,{})
+        if rr.get("table")!="JMPREL" or rr.get("type")!=1026:raise ValueError("sync import relocation drift")
+        index=rr["symbol"]
+        sb=matched(symtab+index*syment,syment)
+        if sb is None:raise ValueError("dynamic symbol cross-check failed")
+        no,info,other,shndx,value,size=struct.unpack("<IBBHQQ",sb)
+        if not 0<=no<strsz:raise ValueError("invalid dynamic symbol name offset")
+        name_bytes=bytearray()
+        for p in range(no,min(strsz,no+1024)):
+            b=matched(strtab+p,1)
+            if b is None:raise ValueError("dynamic name cross-check failed")
+            if b==b"\\x00":break
+            name_bytes.extend(b)
+        else:raise ValueError("unterminated dynamic name")
+        import_records.append({"slot":hex(slot),"symbol_index":index,
+            "symbol_name":name_bytes.decode("utf-8"),"info":info,"section_index":shndx,
+            "value":hex(value),"size":size})
+    # Candidate caller/relocation inventory for the four known method entries.
+    # The mode5 function entry has not yet been identified.
+    entry_targets={e:f for f,_,_,_,_,e in registration_sync_specs if e is not None}
+    entry_edges={f:[] for f in entry_targets.values()}
+    entry_relocs={f:[] for f in entry_targets.values()}
+    for j,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*j;t=branch_target(w,a)
+        if t in entry_targets:entry_edges[entry_targets[t]].append({"site":hex(a),"window":window(a-0x60,0xa0)})
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in entry_targets and ptr(a)==t:entry_relocs[entry_targets[t]].append(hex(a))
+    # Mode7 has a straight-line method prefix from its prologue to publication.
+    mode7_prefix=window(0x1b7286c,0x1b728ac-0x1b7286c)
+    prefix_transfers=[q for q in mode7_prefix if q["instruction"].split()[0] in
+        ("b","bl","blr","br","ret","cbz","cbnz","tbz","tbnz") or q["instruction"].startswith("b.")]
+    if prefix_transfers:raise ValueError("mode7 registration prefix transfer drift")
+    registration_sync_report={"schema":"acnh303-cache-registration-sync-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in sync_controls],
+        "registrations":sync_rows,"import_symbols":import_records,
+        "known_entry_direct_edges":entry_edges,"known_entry_relocations":entry_relocs,
+        "mode7_straight_line_prefix":mode7_prefix,
+        "local_queue_sync_covers_registration_stores":False,
+        "external_admission_gate_proven":False,"mode5_function_entry_proven":False,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Publication order before the queue synchronization call is proven locally. Import names are extracted from authenticated dynamic symbols. Outer locks, dispatcher ordering, and interthread happens-before are not established. No claim of an actual reachable race or native request-generation counter."}
+    (out/"arrival_cache_registration_sync.json").write_text(json.dumps(registration_sync_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_REGISTRATION_SYNC",json.dumps({"checks":len(sync_controls),
+        "imports":[x["symbol_name"] for x in import_records],"registrations":len(sync_rows),
+        "direct_edges":{k:len(v) for k,v in entry_edges.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
