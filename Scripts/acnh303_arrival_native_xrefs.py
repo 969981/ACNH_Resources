@@ -4914,6 +4914,70 @@ def run(root,out):
     print("ARRIVAL_CACHE_MEMBER_EXECUTION",json.dumps({"opcode_checks":len(execute_opcodes),
         "verified_slots":5,"direct_edges":{k:len(v) for k,v in execute_direct.items()},
         "relocations":{k:len(v) for k,v in execute_reloc.items()}}))
+    # ARRIVAL-434: independently matched queue -> submit -> task object handoff.
+    # Artifact 15555473446. Addresses are main-relative, not Ghidra VA.
+    handoff_producers=(
+        (0x1c59734,0x1c5973c,0x1c59740,0x1c59798,3,"join"),
+        (0x1c5d768,0x1c5d770,0x1c5d774,0x1c5d7cc,3,"rollback"),
+        (0x1c61d40,0x1c61d48,0x1c61d4c,0x1c61da4,4,"leave"),
+        (0x1c94e70,0x1c94e78,0x1c94e7c,0x1c94ed4,5,"mode5"),
+        (0x1b7289c,0x1b728a4,0x1b728a8,0x1b72900,7,"mode7"))
+    handoff_checks=[]
+    for load,mode,cb,record,_,name in handoff_producers:
+        handoff_checks.extend(((load,"540140f9" if name=="mode5" else "140140f9"),
+            (mode,"882a00b9" if name=="mode5" else "8b2a00b9"),
+            (cb,"8c1200f9" if name=="mode5" else "8a1200f9"),
+            (record,"14fd00a9")))
+    handoff_checks.extend((
+        (0x2733724,"e1230091"),(0x2733740,"ffa70039"),
+        (0x273374c,"e91300f9"),(0x2733770,"090540f9"),
+        (0x2733774,"e92300f9"),(0x2733790,"e8830091"),
+        (0x2733794,"e82b01a9"),(0x2733798,"7b465c94"),
+        (0x3e4519c,"f30301aa"),(0x3e45248,"610640f9"),
+        (0x3e4524c,"e00315aa"),(0x3e45250,"78fdff97"),
+        (0x3e4484c,"f40301aa"),(0x3e44850,"f30300aa"),
+        (0x2733780,"091140f9"),(0x2733784,"e92f00f9"),(0x3e44924,"881240f9"),(0x3e44928,"680a00f9"),(0x3e44934,"881e40f9"),(0x3e44938,"681a00f9"),
+        (0x3e44944,"680240f9"),(0x3e44948,"081540f9"),
+        (0x3e4494c,"00013fd6"),(0x3e44950,"88264039"),
+        (0x3e44954,"68060034"),(0x3e44a28,"f30700f9"),
+        (0x3e44a34,"cff7ff97"),(0x3e44b1c,"601a40f9"),
+        (0x3e44b48,"e00000b4"),(0x3e44b4c,"7f1a00f9"),
+        (0x3e44b58,"080040f9"),(0x3e44b5c,"080140f9"),
+        (0x3e44b60,"00013fd6"),(0x3e36018,"953a0094"),
+        (0x3e361e8,"213a0094"),(0x3e44a14,"16000094"),
+        (0x723514,"080440f9"),(0x72351c,"022841a9"),
+        (0x72352c,"00058a8b"),(0x72353c,"40001fd6")))
+    for a,h in handoff_checks:
+        if matched(a,4)!=bytes.fromhex(h):
+            raise ValueError("cache task handoff opcode drift "+hex(a))
+    handoff_report={"schema":"acnh303-cache-task-handoff-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in handoff_checks],
+        "producer_records":[{"flow":name,"mode":m,"root_load":hex(load),
+            "mode_store":hex(mode),"callback_store":hex(cb),"record_pointer_store":hex(record),
+            "producer_window":window(load-0x24,record-load+8)}
+            for load,mode,cb,record,m,name in handoff_producers],
+        "transfer":[{"source":"ring record +0x08","destination":"stack SP+0x40","load":"0x2733770","store":"0x2733774"},
+            {"source":"SP+0x40","destination":"dispatch parameter +0x20","parameter_base":"SP+0x20"},
+            {"source":"dispatch parameter +0x20","destination":"task +0x10","load":"0x3e44924","store":"0x3e44928"}],
+        "important_correction":"Ring record +8 is copied to parameter +0x20, then task +0x10; task +0x30 instead comes from parameter +0x38 (SP+0x58), which is ring record +0x20. The two routes must not be conflated.",
+        "record_receiver_path":{"parameter_member":0x20,"task_member":0x10,
+            "load":"0x3e44924","store":"0x3e44928","actual_task_receiver_invocation_proven":False},
+        "generic_completion_object_path":{"parameter_member":0x38,"task_member":0x30,
+            "load":"0x3e44b1c","clear":"0x3e44b4c","call":"0x3e44b60",
+            "object_identity_proven":False},
+        "initial_inline_flag":{"store":"0x2733740","stack_offset":0x29,"parameter_offset":9,
+            "initial_value":0,"dispatch_check":"0x3e44954","possible_mutation_by_task_virtual_28":True},
+        "executor_callers":[{"site":hex(a),"window":window(a-0x100,0x160)}
+            for a in (0x3e36018,0x3e361e8,0x3e44a14)],
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("queue_consumer",0x2733720,0xa0),("submit",0x3e45184,0x1cc),
+            ("task_dispatch",0x3e44830,0x23c),("generic_executor",0x3e44a6c,0x170),
+            ("worker_enqueue",0x3e42970,0x300),("worker_caller_context",0x3e35e00,0x440),
+            ("member_dispatch",0x723514,0x34))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Verified static field copies and generic indirect call, not end-to-end callback invocation. Task +0x10 receiver use and dynamic task vtable remain unresolved. Inline flag initially zero; task virtual +0x28 may modify state. Worker caller context is bounded."}
+    (out/"arrival_cache_task_handoff.json").write_text(json.dumps(handoff_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_TASK_HANDOFF",json.dumps({"checks":len(handoff_checks),"producers":len(handoff_producers),"executor_callers":3}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
