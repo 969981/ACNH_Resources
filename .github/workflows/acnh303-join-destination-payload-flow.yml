@@ -1,0 +1,44 @@
+name: ACNH 3.0.3 join destination payload flow
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_join_destination_payload_flow.py'
+      - '.github/workflows/acnh303-join-destination-payload-flow.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /derived/3.0.3/ghidra12.2/c/0b/002e0bd0.c
+            /derived/3.0.3/ghidra12.2/c/26/00232630.c
+            /derived/3.0.3/ghidra12.2/c/0d/00240d34.c
+            /derived/3.0.3/ghidra12.2/c/24/002524b8.c
+            /derived/3.0.3/ghidra12.2/c/25/00252588.c
+            /derived/3.0.3/ghidra12.2/c/5e/00285e20.c
+            /derived/3.0.3/ghidra12.2/c/dc/0029dc10.c
+            /derived/3.0.3/ghidra12.2/c/14/0024149c.c
+            /derived/3.0.3/ghidra12.2/c/14/002414ac.c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python -m py_compile Scripts/acnh303_join_destination_payload_flow.py
+      - run: python Scripts/acnh303_join_destination_payload_flow.py --root . --out artifacts/arrival_join_destination_payload_flow.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-join-destination-payload-flow
+          path: artifacts/
+          if-no-files-found: error
