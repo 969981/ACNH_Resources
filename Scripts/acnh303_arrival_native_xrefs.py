@@ -4927,7 +4927,7 @@ def run(root,out):
         handoff_checks.extend(((load,"540140f9" if name=="mode5" else "140140f9"),
             (mode,"882a00b9" if name=="mode5" else "8b2a00b9"),
             (cb,"8c1200f9" if name=="mode5" else "8a1200f9"),
-            (record,"14fd00a9")))
+            (record,"14fd00a9"),(record+4,"1ffd01a9")))
     handoff_checks.extend((
         (0x2733724,"e1230091"),(0x2733740,"ffa70039"),
         (0x273374c,"e91300f9"),(0x2733770,"090540f9"),
