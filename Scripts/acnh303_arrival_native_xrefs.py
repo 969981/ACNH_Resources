@@ -5635,6 +5635,50 @@ def run(root,out):
     (out/"arrival_backend_gate_provenance.json").write_text(json.dumps(backend_gate_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_BACKEND_GATE_PROVENANCE",json.dumps({"checks":len(backend_gate_controls),
         "byte_access_candidates":len(backend_gate_accesses),"registry_slots":len(registry_gate_slots)}))
+    # ARRIVAL-443H/I: resolve shared embedded selector via actual constructor GOT.
+    selector_checks=[]
+    for a in (0x11ca3c0,0x11c7338,0x11cf650):
+        selector_checks.extend(((a,"28008052"),(a+4,"08900639"),(a+8,"089801b9"),
+            (a+16,"083542f9"),(a+20,"08410091"),(a+24,"1fa018a9")))
+        w=int.from_bytes(matched(a+12,4),"little")
+        if adrp_target(w,a+12)!=0x4acb000 or w&31!=8:
+            raise ValueError("selector GOT page drift")
+    selector_checks.extend(((0x1159070,"80420691"),(0x1159078,"080540f9"),
+        (0x1159084,"1f080071"),(0x1159090,"0131959a"),
+        (0x1159364,"88924639"),(0x1159370,"287968f8"),(0x1159378,"809a01b9"),
+        (0x11e46dc,"f60313aa"),(0x11e46f0,"c88e42f8"),(0x11e4784,"c8420691"),
+        (0x11e4798,"2fc99594")))
+    for a,h in selector_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("selector provenance drift "+hex(a))
+    selector_base=ptr(0x4acb468)
+    if selector_base is None:raise ValueError("selector GOT relocation absent")
+    selector_ap=selector_base+0x10
+    selector_slots=[]
+    for off in range(0,0x30,8):
+        a=selector_ap+off;t=ptr(a)
+        if off==8 and (t is None or not start<=t<end):raise ValueError("selector slot +8 absent")
+        selector_slots.append({"offset":hex(off),"slot_rva":hex(a),"target":hex(t) if t is not None else None,
+            "relocation":rel.get(a),"window":window(t,0x80) if t is not None and start<=t<end else []})
+    selector_targets={int(q["target"],16) for q in selector_slots[:2] if q["target"] is not None}
+    selector_edges=[]
+    for j,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+j*4;t=branch_target(w,a)
+        if t in selector_targets:selector_edges.append({"site":hex(a),"target":hex(t),"window":window(a-0x10,0x24)})
+    # Discover reference aliases, not inferred ownership or exact class boundary.
+    selector_aliases=[hex(a) for a in sorted(rel) if rel[a].get("addend")==selector_base and ptr(a)==selector_base]
+    selector_report={"schema":"acnh303-layer-selector-v1","checks":[{"rva":hex(a),"bytes":h} for a,h in selector_checks],
+        "got":"0x4acb468","got_target":hex(selector_base),"address_point":hex(selector_ap),
+        "got_aliases":selector_aliases,"slots":selector_slots,"direct_edges":selector_edges,
+        "constructor_cache_initial":1,"constructor_method_index_initial":1,
+        "bitmap_base_correction":{"register":"x22","layer_bias":0x28,"instruction_offset":0x190,"actual_member":0x1b8},
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in (
+            ("snapshot_index",0x1159024,0x328),("cached_selector",0x115934c,0x11c),
+            ("bitmap_allocator",0x3756c54,0x128),("work_init",0x11e4640,0x4c0))],
+        "native_generation_proven":False,"runtime_verified":False,"production_eligible":False,
+        "limits":"Slots beyond +8 are neighboring relocation candidates, not proven class extent. Bounded windows may cross method boundaries. No proof of monotonic cache value, active map identity or runtime generation."}
+    (out/"arrival_layer_selector_provenance.json").write_text(json.dumps(selector_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_LAYER_SELECTOR_PROVENANCE",json.dumps({"checks":len(selector_checks),"address_point":hex(selector_ap),"direct_edges":len(selector_edges)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
