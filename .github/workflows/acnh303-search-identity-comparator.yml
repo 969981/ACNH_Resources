@@ -1,0 +1,43 @@
+name: ACNH 3.0.3 search identity comparator
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_search_identity_comparator.py'
+      - '.github/workflows/acnh303-search-identity-comparator.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /derived/3.0.3/ghidra12.2/c/75/020b7510.c
+            /derived/3.0.3/ghidra12.2/c/e1/0265e130.c
+            /derived/3.0.3/ghidra12.2/c/92/026692d0.c
+            /derived/3.0.3/ghidra12.2/c/98/026698a0.c
+            /derived/3.0.3/ghidra12.2/c/11/027e11d0.c
+            /derived/3.0.3/ghidra12.2/c/66/027366c0.c
+            /derived/3.0.3/ghidra12.2/c/95/02719548.c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python -m py_compile Scripts/acnh303_search_identity_comparator.py
+      - run: python Scripts/acnh303_search_identity_comparator.py --root . --out artifacts/arrival_search_identity_comparator.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-search-identity-comparator
+          path: artifacts/
+          if-no-files-found: error
