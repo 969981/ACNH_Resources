@@ -5255,6 +5255,66 @@ def run(root,out):
     print("ARRIVAL_CACHE_ACTUAL_TASK_VTABLE",json.dumps({"opcode_checks":len(actual_task_checks),
         "constructor_controls":len(ctor_controls),"relocations":len(actual_task_relocations),
         "slots":len(actual_task_slots)}))
+    # ARRIVAL-437: distinct completion/cancellation lifecycle, artifact 15563562568.
+    lifecycle_slots=((0x10,0x3e44154),(0x18,0x3e44220),(0x40,0x3e442e0),
+        (0x48,0x3e443dc),(0x50,0x3e443e8),(0x58,0x3e444f0))
+    for off,t in lifecycle_slots:
+        if ptr(0x4aa9268+off)!=t:raise ValueError("task lifecycle slot drift "+hex(off))
+    lifecycle_checks=(
+        (0x3e441c8,"7f5600f9"),(0x3e441cc,"684240b9"),(0x3e441d0,"1f1d0071"),
+        (0x3e441e8,"affaff97"),(0x3e441ec,"e8008052"),(0x3e441f0,"7ffe01a9"),
+        (0x3e441f4,"684200b9"),(0x3e441f8,"7f7e03a9"),(0x3e44230,"c9ffff97"),
+        (0x3e442f0,"085440f9"),(0x3e442f8,"a80000b4"),(0x3e442fc,"49008052"),
+        (0x3e44300,"090900b9"),(0x3e4430c,"755240f9"),(0x3e4431c,"59fd0294"),
+        (0x3e44334,"098d4ff8"),(0x3e44338,"0a1580b9"),(0x3e44344,"492100a9"),
+        (0x3e4435c,"091100b9"),(0x3e44360,"00000394"),(0x3e44368,"56fd0294"),
+        (0x3e443a8,"58000094"),(0x3e443ac,"9f0a00f9"),(0x3e443c8,"20001fd6"),
+        (0x3e443e0,"08600239"),(0x3e443f8,"080040f9"),(0x3e44400,"083940f9"),
+        (0x3e44404,"00013fd6"),(0x3e44408,"685640f9"),(0x3e4440c,"a80000b4"),
+        (0x3e44410,"69008052"),(0x3e44414,"090900b9"),(0x3e44420,"755240f9"),
+        (0x3e44430,"14fd0294"),(0x3e44448,"098d4ff8"),(0x3e4444c,"0a1580b9"),
+        (0x3e44458,"492100a9"),(0x3e44470,"091100b9"),(0x3e44474,"bbff0294"),
+        (0x3e4447c,"11fd0294"),(0x3e444bc,"13000094"),(0x3e444c0,"9f0a00f9"),
+        (0x3e444dc,"20001fd6"),(0x3e444f4,"08600239"),
+        (0x3e44538,"080940b9"),(0x3e4453c,"1f0d0071"),(0x3e44544,"9f5600f9"),
+        (0x3e4454c,"1f090071"),(0x3e44550,"9f5600f9"),(0x3e44554,"21030054"),
+        (0x3e445a8,"091100b9"),(0x3e445ac,"6dff0294"))
+    for a,h in lifecycle_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("task lifecycle opcode drift "+hex(a))
+    # +70 is explicitly invoked by +50; previous enumeration stopped at +68.
+    # Resolve from actual relocation, without preassigning a guessed RET target.
+    hook70=ptr(0x4aa9268+0x70)
+    hook70_exec=hook70 is not None and start<=hook70<end and hook70%4==0
+    cancel_rows=window(0x3e42ca4,0x208)
+    lifecycle_report={"schema":"acnh303-cache-task-lifecycle-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in lifecycle_checks],
+        "slots":[{"offset":off,"target":hex(t)} for off,t in lifecycle_slots],
+        "normal":{"entry":"0x3e442e0","associated_object_offset":0xa8,"associated_state_offset":8,
+            "state_store":"0x3e44300","state_if_object_present":2,"pool_count_increment":"0x3e4435c",
+            "pool_signal":"0x3e44360","available_slot":"0x3e443dc"},
+        "cancel":{"entry":"0x3e443e8","associated_object_offset":0xa8,"associated_state_offset":8,
+            "state_store":"0x3e44414","state_if_object_present":3,"pool_count_increment":"0x3e44470",
+            "pool_signal":"0x3e44474","available_slot":"0x3e444f0",
+            "hook70_call":"0x3e44404","hook70_target":hex(hook70) if hook70 is not None else None,
+            "hook70_executable":hook70_exec,"hook70_window":window(hook70,0x100) if hook70_exec else []},
+        "destructor":{"entry":"0x3e44154","task_state_offset":0x40,"terminal_value":7,
+            "detach_call":"0x3e441e8","clear_task_18_20":"0x3e441f0","clear_task_30_38":"0x3e441f8",
+            "release_entry":"0x3e44220"},
+        "cancel_dispatch":{"entry":"0x3e42ca4","window":cancel_rows,
+            "c_export_reference":"derived/3.0.3/ghidra12.2/c/2c/03f42ca4.c",
+            "c_export_blob":"6cd8ae010a2aedc31d4186be67e19dfb216dd4ff",
+            "c_export_semantics":{"state2_calls_vtable_50":True,"sets_task_state_1":True,
+                "calls_vtable_58":True,"clears_task_30":True,"may_call_distinct_task_38_object":True,
+                "may_wait_for_other_states":True}},
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("normal_recycle",0x3e442e0,0xfc),("cancel_recycle",0x3e443e8,0x108),
+            ("associated_recycle",0x3e44508,0xcc),("destructor",0x3e44154,0xcc),
+            ("cancel_dispatch_full",0x3e42ca4,0x208),("generic_executor",0x3e44a6c,0x184))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Normal and cancellation recycle slots differ and associated-object state writes are conditional. The cancellation hook +70 and other indirect callbacks must be inspected before concluding no callback execution or clear. Neither task state nor pool availability proves network success."}
+    (out/"arrival_cache_task_lifecycle.json").write_text(json.dumps(lifecycle_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_TASK_LIFECYCLE",json.dumps({"checks":len(lifecycle_checks),
+        "slots":len(lifecycle_slots),"hook70":lifecycle_report["cancel"]["hook70_target"]}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
