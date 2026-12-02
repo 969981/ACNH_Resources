@@ -5376,6 +5376,99 @@ def run(root,out):
     (out/"arrival_cache_cancel_noop.json").write_text(json.dumps(cancel_noop_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_CACHE_CANCEL_NOOP",json.dumps({"checks":len(cancel_noop_checks),
         "hook":"0x3e44504","writer_candidates":cancel_noop_report["writer_scan"]["candidate_counts"]}))
+    # ARRIVAL-436: explicit model of the shared receiver, not an original-game emulator.
+    # These evidence inputs are validated earlier in this run against the ELF.
+    if not queue_poll_report["queue"]["callback_pointer_published_before_capacity_check"]:
+        raise ValueError("generation model publication premise missing")
+    if not queue_poll_report["queue"]["enqueue_full_branch_skips_record"]:
+        raise ValueError("generation model full queue premise missing")
+    if handoff_report["record_receiver_path"]["task_member"]!=0x10:
+        raise ValueError("generation model receiver transfer premise missing")
+    if ptr(0x4aa92d8)!=0x3e44504 or matched(0x3e44504,4)!=bytes.fromhex("c0035fd6"):
+        raise ValueError("generation model cancel hook premise missing")
+    # Labels A/B are synthetic request identifiers, NOT recovered game fields.
+    # Assume one stable receiver, capacity one, no extra admission gate,
+    # normal return from invoked callback, and the modeled cancellation branch.
+    def generation_trace(ops):
+        pending=[];callback=None;mode=None;active=None;executed=[];events=[]
+        for op,label,m in ops:
+            before=callback
+            result=None
+            if op=="register":
+                callback=label;mode=m
+                if len(pending)<1:
+                    pending.append(label);result="queued"
+                else:result="full_skipped"
+            elif op=="take":
+                if active is not None or not pending:raise ValueError("invalid model take")
+                active=pending.pop(0);result=active
+            elif op=="execute":
+                if active is None:raise ValueError("invalid model execute")
+                if callback is not None:executed.append({"queued_label":active,
+                    "observed_callback_label":callback,"observed_mode":mode})
+                callback=None;active=None;result="return_1"
+            elif op=="cancel":
+                if active is None:raise ValueError("invalid model cancel")
+                active=None;result="no_op_hook"
+            elif op=="poll":
+                result=int(callback is None)
+            else:raise ValueError("unknown model operation")
+            events.append({"operation":op,"label":label,"mode_input":m,
+                "callback_before":before,"callback_after":callback,"mode_after":mode,
+                "queue_after":list(pending),"active_after":active,"result":result})
+        return {"events":events,"executed":executed,"final_callback":callback}
+    model_specs=[
+        ("initial_null", [("poll","A",None)]),
+        ("ordinary_return", [("register","A",3),("take",None,None),("execute",None,None),("poll","A",None)]),
+        ("full_queue_overwrites_shared_receiver", [("register","A",3),("register","B",4),
+            ("take",None,None),("execute",None,None),("poll","B",None)]),
+        ("inflight_receiver_replaced", [("register","A",3),("take",None,None),("register","B",4),
+            ("execute",None,None),("poll","B",None)]),
+        ("cancel_noop_leaves_pending_pointer", [("register","A",3),("take",None,None),
+            ("cancel",None,None),("poll","A",None)]),
+        ("second_request_runs_with_null_callback", [("register","A",3),("take",None,None),
+            ("register","B",4),("execute",None,None),("take",None,None),
+            ("execute",None,None),("poll","B",None)]),
+        ("same_mode_join_rollback_labels", [("register","A",3),("take",None,None),
+            ("register","B",3),("execute",None,None),("poll","B",None)])
+    ]
+    model_results={name:generation_trace(ops) for name,ops in model_specs}
+    def model_require(name,condition):
+        if not condition:raise ValueError("generation model regression: "+name)
+    model_require("initial null",model_results["initial_null"]["events"][-1]["result"]==1)
+    model_require("ordinary",model_results["ordinary_return"]["executed"]==
+        [{"queued_label":"A","observed_callback_label":"A","observed_mode":3}])
+    full=model_results["full_queue_overwrites_shared_receiver"]
+    model_require("full",full["events"][1]["result"]=="full_skipped" and
+        full["executed"][0]["observed_callback_label"]=="B" and full["events"][-1]["result"]==1)
+    inflight=model_results["inflight_receiver_replaced"]
+    model_require("inflight",inflight["executed"][0]["queued_label"]=="A" and
+        inflight["executed"][0]["observed_mode"]==4 and inflight["events"][-1]["queue_after"]==["B"])
+    model_require("cancel",model_results["cancel_noop_leaves_pending_pointer"]["events"][-1]["result"]==0)
+    model_require("null execution",len(model_results["second_request_runs_with_null_callback"]["executed"])==1)
+    model_require("same mode",model_results["same_mode_join_rollback_labels"]["executed"][0]["observed_callback_label"]=="B")
+    generation_report={"schema":"acnh303-cache-request-generation-model-v1",
+        "evidence":{"registration_publish":[{"mode":m,"mode_store":hex(b),"callback_store":hex(c),
+            "capacity_branch":hex(q[0]+12)} for (a,m,b,c,e),q in
+            zip(mode_registrations,(callback_queue_specs[4],callback_queue_specs[0],
+                callback_queue_specs[1],callback_queue_specs[2],callback_queue_specs[3]))],
+            "queue_payload":"shared receiver pointer at record+8, copied to task+10",
+            "execution_loads":["0x72343c","0x723448"],"execution_clear":"0x723450",
+            "poll_entries":["0x1c597c4","0x1c5d7e8","0x1c61dd8"],
+            "cancel_hook":"0x3e44504"},
+        "assumptions":["synthetic labels distinguish registrations, not actual pointer values",
+            "stable shared receiver; abstract capacity one for counterexample",
+            "no external admission or serialization gate between modeled registrations",
+            "normal callback return and no extra concurrent writer except the modeled registration",
+            "cancel model covers only known no-op hook with absent independent notification and association"],
+        "cases":model_results,"model_case_count":len(model_results),
+        "required_detector_evidence":["request identity or independently correlated observation generation",
+            "target field identity", "fresh map publication", "positive arrival state and cancellation exclusion"],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Counterexamples test sufficiency of pointer nullity under explicitly stated assumptions, not reachability in actual game. Actual callback addresses may be identical; labels are logical registrations. External admission gates, queue serialization, runtime ordering, and native generation fields are not established."}
+    (out/"arrival_cache_request_generation_model.json").write_text(json.dumps(generation_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_REQUEST_GENERATION_MODEL",json.dumps({"model_cases":len(model_results),
+        "runtime_verified":False,"native_generation_field_proven":False}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
