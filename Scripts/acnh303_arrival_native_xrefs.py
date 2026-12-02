@@ -4797,6 +4797,78 @@ def run(root,out):
         "callback_candidates":len(callback_execute_clear_candidates),
         "with_clear_candidates":sum(bool(q["post_call_zero_store_candidates"]) for q in callback_execute_clear_candidates),
         "direct_edges":{k:len(v) for k,v in cache_task_edges.items()}}))
+    # Installed address points and initialization clear, artifact 15514056515.
+    receiver_checks=((0x2733734,"29070190"),(0x2733738,"29c13091"),
+        (0x2733748,"29410091"),(0x273374c,"e91300f9"),(0x2733770,"090540f9"),
+        (0x2733774,"e92300f9"),(0x2733798,"7b465c94"),
+        (0x6bf07c,"b51f02b0"),(0x6bf080,"b5fa47f9"),(0x6bf0c4,"010a8052"),
+        (0x6bf0e0,"f60300aa"),(0x6bf0fc,"880e03f8"),(0x6bf19c,"a91f02b0"),
+        (0x6bf1a0,"08f147f9"),(0x6bf1a4,"29f547f9"),(0x6bf1ac,"340100f9"),
+        (0x6bf1b8,"29ed47f9"),(0x6bf1bc,"c81a00f9"),(0x6bf1c4,"c97e01a9"),
+        (0x6bf1c8,"080140f9"),(0x6bf1cc,"df1200f9"),(0x6bf1d0,"df2a00b9"),
+        (0x6bf1d4,"08410091"),(0x6bf1d8,"c85a00a9"),(0x6bf1dc,"b60200f9"),
+        (0x728c94,"c0035fd6"),(0x728e54,"680702f0"),(0x728e58,"08613291"),
+        (0x728e5c,"080000f9"),(0x728e60,"68a640a9"),(0x728e64,"6a0e40f9"),
+        (0x728e6c,"092801a9"),(0x728e70,"690702f0"),(0x728e74,"29c13191"),
+        (0x728e78,"092000a9"),(0x728db4,"080440f9"),(0x728dbc,"022841a9"),
+        (0x728dcc,"00058a8b"),(0x728ddc,"40001fd6"))
+    for a,h in receiver_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("cache receiver opcode drift "+hex(a))
+    if not any(q["rva"]=="0x2733798" for q in worker_submit_edges):
+        raise ValueError("actual queue submit edge missing")
+    descriptor_primary_slots=((0x4817c40,0x728e94),(0x4817c48,0x728f18),
+        (0x4817c50,0x728c94),(0x4817c58,0x728f78))
+    adjacent_slots=((0x4817c70,0x728db4),(0x4817c78,0x728de4),(0x4817c80,0x728e84))
+    for a,t in descriptor_primary_slots+adjacent_slots:
+        if ptr(a)!=t:raise ValueError("cache descriptor table relocation drift "+hex(a))
+    receiver_gots={hex(a):ptr(a) for a in (0x4ab4fd8,0x4ab4fe0,0x4ab4fe8,0x4ab4ff0,0x4ab5000)}
+    if any(v is None for v in receiver_gots.values()) or receiver_gots["0x4ab4ff0"]!=0x4bd0e38:
+        raise ValueError("cache receiver GOT relocation missing or drift")
+    receiver_points={"callback_primary":receiver_gots["0x4ab5000"]+0x10,
+        "callback_secondary":receiver_gots["0x4ab4fe0"]+0x10,
+        "temporary_task_descriptor":0x4817c40,"neighbor_allocated_object":0x4817c70}
+    receiver_tables={}; receiver_method_set=set()
+    for name,base in receiver_points.items():
+        rr=[]
+        for off in range(-0x10,0x80,8):
+            a=base+off;t=ptr(a);b=matched(a,8)
+            executable=t is not None and start<=t<end and t%4==0
+            rr.append({"slot_rva":hex(a),"offset":off,"raw":b.hex() if b is not None else None,
+                "target_rva":hex(t) if t is not None else None,"executable":executable})
+            if off>=0 and executable and name.startswith("callback_"):receiver_method_set.add(t)
+            if off>=0 and not executable:break
+        receiver_tables[name]=rr
+    receiver_methods=[]
+    for t in sorted(receiver_method_set):
+        w=window(t,0x300)
+        receiver_methods.append({"entry_rva":hex(t),"window":w,
+            "indirect_branches":[q for q in w if q["instruction"].startswith(("blr ","br "))],
+            "zero_store_candidates":[q for q in w if q["instruction"].startswith(("str xzr,","stp xzr,","stur xzr,","str wzr,"))]})
+    rejected={"0x412ac4":"target overwritten by indexed vtable lookup",
+        "0x414b48":"target overwritten by indexed vtable lookup",
+        "0x37ef3f8":"branch separates byte scan from unrelated vcall"}
+    if {q["load_rva"] for q in callback_execute_clear_candidates}!=set(rejected):
+        raise ValueError("cache callback candidate inventory drift")
+    receiver_report={"schema":"acnh303-cache-receiver-vtable-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in receiver_checks],
+        "initialization":{"allocation_size":0x50,"root":"0x4bd0e38",
+            "primary_vptr_store":"0x6bf1d8","secondary_vptr_store":"0x6bf1bc",
+            "secondary_offset":0x30,"callback_clear":"0x6bf1cc","mode_clear":"0x6bf1d0",
+            "root_publish":"0x6bf1dc","clear_reason":"construction_not_completion"},
+        "got_targets":{k:hex(v) for k,v in receiver_gots.items()},
+        "address_points":{k:hex(v) for k,v in receiver_points.items()},
+        "tables":receiver_tables,"callback_method_windows":receiver_methods,
+        "rejected_prior_candidates":rejected,"submit_edge":"0x2733798","submit_target":"0x3e45184",
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("callback_constructor",0x6bf07c,0x164),("descriptor_formation",0x2733720,0x84),
+            ("neighbor_clone",0x728de4,0xa0),("inline_execute",0x3e44a6c,0x240),
+            ("task_pool_candidate",0x3e45620,0x18c))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Constructor clear precedes global publication. Distinct installed address points; bounded windows can cross functions. No normal callback completion clear or active identity proven."}
+    (out/"arrival_cache_receiver_vtable.json").write_text(json.dumps(receiver_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_RECEIVER_VTABLE",json.dumps({"checks":len(receiver_checks),
+        "address_points":len(receiver_points),"callback_methods":len(receiver_methods),
+        "rejected_prior_candidates":len(rejected)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
