@@ -5199,6 +5199,62 @@ def run(root,out):
     print("ARRIVAL_CACHE_FACTORY_DESCRIPTOR",json.dumps({"checks":len(factory_descriptor_checks),
         "shared_member":hex(shared_member),"address_points":{k:hex(v) for k,v in factory_aps.items()},
         "member_table_candidates":len(member_formations),"root_destroy_edges":len(root_destroy_edges)}))
+    # ARRIVAL-434D4/E: exact factory and task vptr, authenticated artifact 15563715731.
+    actual_task_checks=(
+        (0x6ba9f8,"9c5343f9"),(0x6ba9fc,"970340f9"),(0x6baab4,"970300f9"),
+        (0x6baad4,"e00317aa"),(0x6baae4,"57c70194"),
+        (0x3e44284,"080040f9"),(0x3e44288,"1f600239"),(0x3e4428c,"023540f9"),
+        (0x3e44290,"40001fd6"),(0x3e442a0,"f30300aa"),(0x3e442a4,"000840f9"),
+        (0x3e442a8,"e00000b4"),(0x3e442ac,"680e40f9"),(0x3e442b0,"a1630091"),
+        (0x3e442b4,"a80f00f9"),(0x3e442b8,"080040f9"),(0x3e442bc,"080140f9"),
+        (0x3e442c0,"00013fd6"),(0x3e442c4,"680240f9"),(0x3e442c8,"e00313aa"),
+        (0x3e442d0,"013140f9"),(0x3e442d8,"20001fd6"),
+        (0x3e442dc,"c0035fd6"),(0x3e443dc,"28008052"),(0x3e443e0,"08600239"),
+        (0x3e443e4,"c0035fd6"),(0x3e444fc,"c0035fd6"),(0x3e44500,"c0035fd6"))
+    for a,h in actual_task_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("actual task execution drift "+hex(a))
+    actual_task_relocations=((0x4ab46a0,0x54a1bb0),(0x4ab5050,0x728c98),
+        (0x4ab5068,0x4817c60),(0x4adf1b8,0x4aa92e0),(0x4adf1b0,0x4aa9258),
+        (0x4817c70,0x728db4))
+    for a,t in actual_task_relocations:
+        if ptr(a)!=t:raise ValueError("actual task relocation drift "+hex(a))
+    actual_task_ap=0x4aa9268
+    actual_task_slots=((0x28,0x3e44284),(0x30,0x3e44294),(0x38,0x3e442dc),
+        (0x40,0x3e442e0),(0x48,0x3e443dc),(0x60,0x3e444fc),(0x68,0x3e44500))
+    for off,t in actual_task_slots:
+        if ptr(actual_task_ap+off)!=t:raise ValueError("actual task slot drift "+hex(off))
+    ctor_rows=window(0x728c98,0x11c)
+    ctor_map={int(q["rva"],16):q for q in ctor_rows}
+    ctor_controls={0x728cec:"mov w1, #0xb0",0x728d00:"mov w0, #0xb0",
+        0x728d20:"ldr x8, [x8, #0x1b8]",0x728d38:"add x8, x8, #0x10",
+        0x728d44:"str x8, [x20]",0x728d8c:"ldr x8, [x8, #0x1b0]",
+        0x728d90:"strb w9, [x20, #0x98]",0x728d9c:"add x8, x8, #0x10",
+        0x728da0:"str x8, [x20]",0x728da4:"str x20, [x19]"}
+    for a,expected in ctor_controls.items():
+        if ctor_map.get(a,{}).get("instruction")!=expected:
+            raise ValueError("actual task constructor instruction drift "+hex(a))
+    actual_task_report={"schema":"acnh303-cache-actual-task-vtable-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in actual_task_checks],
+        "relocations":[{"rva":hex(a),"target":hex(t)} for a,t in actual_task_relocations],
+        "constructor":{"entry":"0x728c98","size":0xb0,"initial_vptr":"0x4aa92f0",
+            "final_vptr":"0x4aa9268","final_store":"0x728da0","output_store":"0x728da4",
+            "controls":[ctor_map[a] for a in ctor_controls],"window":ctor_rows},
+        "task_slots":[{"offset":off,"target":hex(t),"window":window(t,0x100)}
+            for off,t in actual_task_slots],
+        "receiver_execution":{"task_offset":0x10,"entry":"0x3e44294","load":"0x3e442a4",
+            "null_gate":"0x3e442a8","vptr_load":"0x3e442b8","slot_zero_load":"0x3e442bc",
+            "call":"0x3e442c0","callback_primary_slot_zero":"0x723514",
+            "callback_member":"0x723430","callback_clear":"0x723450"},
+        "root_initialization":{"root":"0x54a1bb0","allocation_size":0x48,"publish":"0x6baab4",
+            "initialize_call":"0x6baae4","initializer":"0x72c840","executor_member":0x20,
+            "factory_call":"0x72ce80","consumer_executor_load":"0x2733718",
+            "initializer_window":window(0x72c840,0x650)},
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Static conditional dispatch chain for the observed factory and receiver, not proof of runtime success. Worker initializer C export independently supports the executor association; runtime creation, cancellation, request generation and island identity remain unresolved."}
+    (out/"arrival_cache_actual_task_vtable.json").write_text(json.dumps(actual_task_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_ACTUAL_TASK_VTABLE",json.dumps({"opcode_checks":len(actual_task_checks),
+        "constructor_controls":len(ctor_controls),"relocations":len(actual_task_relocations),
+        "slots":len(actual_task_slots)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
