@@ -4869,6 +4869,51 @@ def run(root,out):
     print("ARRIVAL_CACHE_RECEIVER_VTABLE",json.dumps({"checks":len(receiver_checks),
         "address_points":len(receiver_points),"callback_methods":len(receiver_methods),
         "rejected_prior_candidates":len(rejected)}))
+    # ARRIVAL-431/432: exact receiver member callback, from verified artifact 15555279167.
+    execute_opcodes=("fd7bbea9","f30b00f9","fd030091","081040f9","f30300aa",
+        "680000b4","602a40b9","00013fd6","7f1200f9","f30b40f9",
+        "20008052","fd7bc2a8","c0035fd6")
+    for j,h in enumerate(execute_opcodes):
+        if matched(0x723430+4*j,4)!=bytes.fromhex(h):
+            raise ValueError("cache execute opcode drift "+hex(0x723430+4*j))
+    if receiver_gots["0x4ab4fd8"]!=0x723430:
+        raise ValueError("cache member callback constructor binding drift")
+    actual_slots={"callback_primary":(0x4817b08,0x723514,0x723548,0x3e45a54),
+        "callback_secondary":(0x4817ae8,0x723254,0x72331c)}
+    for label,(base,*targets) in actual_slots.items():
+        if receiver_points[label]!=base:raise ValueError("callback address point drift")
+        for j,t in enumerate(targets):
+            if ptr(base+8*j)!=t:raise ValueError("callback slot drift")
+    entry_targets={0x723430:"execute",0x723514:"member_dispatch",0x723548:"clone",
+        0x723254:"secondary_cleanup",0x72331c:"secondary_delete"}
+    execute_direct={v:[] for v in entry_targets.values()}
+    for j,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*j;t=branch_target(w,a)
+        if t in entry_targets:
+            execute_direct[entry_targets[t]].append({"rva":hex(a),"window":window(a-0x20,0x50)})
+    execute_reloc={v:[] for v in entry_targets.values()}
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in entry_targets and ptr(a)==t:
+            execute_reloc[entry_targets[t]].append(hex(a))
+    execute_report={"schema":"acnh303-cache-member-execution-v1",
+        "entry_rva":"0x723430","constructor_member_got":"0x4ab4fd8",
+        "callback_load":"0x72343c","null_branch":"0x723444","mode_load":"0x723448",
+        "indirect_call":"0x72344c","full_pointer_clear":"0x723450",
+        "clear_after_nonnull_return":True,"clear_also_on_initial_null":True,
+        "constant_return":1,"window":window(0x723430,0x34),
+        "direct_edges":execute_direct,"relocation_references":execute_reloc,
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Receiver member execution is statically proven. Scheduling-to-invocation provenance, completion result, request generation and cancellation classification remain unresolved."}
+    (out/"arrival_cache_member_execution.json").write_text(json.dumps(execute_report,indent=2)+chr(10),encoding="utf-8")
+    from acnh303_arrival_receiver_prefix_audit import audit as receiver_prefix_audit, selftest as receiver_prefix_selftest
+    receiver_prefix_selftest()
+    (out/"arrival_cache_receiver_prefix_audit.json").write_text(
+        json.dumps(receiver_prefix_audit(receiver_report),indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_MEMBER_EXECUTION",json.dumps({"opcode_checks":len(execute_opcodes),
+        "verified_slots":5,"direct_edges":{k:len(v) for k,v in execute_direct.items()},
+        "relocations":{k:len(v) for k,v in execute_reloc.items()}}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
