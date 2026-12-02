@@ -5598,6 +5598,43 @@ def run(root,out):
         "limits":"Bounded original windows can cross function boundaries. Ownership guard does not establish backlink lifetime or atomicity. No claim of global admission or actual map arrival."}
     (out/"arrival_result_owner_guard.json").write_text(json.dumps(owner_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_RESULT_OWNER_GUARD",json.dumps({"checks":len(owner_controls),"third_request_edges":len(request_edges["third_request"])}))
+    # ARRIVAL-443: narrow byte-selector audit plus known Registry class methods.
+    backend_gate_controls=((0x25f5064,"a0020054"),(0x25f5084,"fb3c6494"),
+        (0x25f50b8,"684e5139"),(0x25f50bc,"08010032"),(0x25f50c0,"684e1139"),
+        (0x2569308,"094d5139"),(0x2569314,"09010037"),(0x2569338,"009940f9"),
+        (0x1c966d0,"094d5139"),(0x1c966dc,"49010037"),(0x1c96708,"009940f9"),
+        (0x275f39c,"094d5139"),(0x275f3a8,"09010037"),(0x275f3cc,"009940f9"))
+    for a,h in backend_gate_controls:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("backend gate drift "+hex(a))
+    # Offset-byte stores are candidates. Do not infer receiver ownership from offset.
+    backend_gate_accesses=[]
+    for j,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if (w&0xffc00000) not in (0x39000000,0x39400000):continue
+        if (w>>10)&0xfff!=0x453:continue
+        a=start+4*j
+        backend_gate_accesses.append({"site":hex(a),"kind":"load" if w&0x00400000 else "store",
+            "base_register":(w>>5)&31,"value_register":w&31,"window":window(a-0x18,0x38)})
+    if not any(x["site"]=="0x25f50c0" and x["kind"]=="store" for x in backend_gate_accesses):
+        raise ValueError("backend gate store control missing")
+    registry_gate_slots=((0x30,0x377fc24),(0x38,0x377fc4c),(0x40,0x377fc70),
+        (0x48,0x3780204),(0x58,0x377e5d0),(0x78,0x377e994),
+        (0x80,0x377ea24),(0x88,0x377eab4))
+    registry_gate_methods=[]
+    for off,t in registry_gate_slots:
+        if ptr(0x4a60680+off)!=t:raise ValueError("registry consumer slot drift "+hex(off))
+        registry_gate_methods.append({"slot":hex(off),"entry":hex(t),"window":window(t,0x140 if off==0x58 else 0x90)})
+    backend_gate_report={"schema":"acnh303-arrival-backend-gate-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in backend_gate_controls],
+        "gate_offset":0x453,"access_candidates":backend_gate_accesses,
+        "registry_methods":registry_gate_methods,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,s)} for n,a,s in (
+            ("copy",0x25f5030,0xf0),("backend_compare",0x25692d0,0x154),
+            ("external_compare_caller",0x1c9da80,0xc0),("player_copy",0x275f270,0x280))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Byte access candidates require receiver provenance; bounded method windows may cross boundaries. Registry slot offsets are not owner member offsets. Gate does not prove completed copy or a unique map epoch."}
+    (out/"arrival_backend_gate_provenance.json").write_text(json.dumps(backend_gate_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_BACKEND_GATE_PROVENANCE",json.dumps({"checks":len(backend_gate_controls),
+        "byte_access_candidates":len(backend_gate_accesses),"registry_slots":len(registry_gate_slots)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
