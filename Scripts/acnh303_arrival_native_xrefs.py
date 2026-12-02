@@ -4978,6 +4978,127 @@ def run(root,out):
         "limits":"Verified static field copies and generic indirect call, not end-to-end callback invocation. Task +0x10 receiver use and dynamic task vtable remain unresolved. Inline flag initially zero; task virtual +0x28 may modify state. Worker caller context is bounded."}
     (out/"arrival_cache_task_handoff.json").write_text(json.dumps(handoff_report,indent=2)+chr(10),encoding="utf-8")
     print("ARRIVAL_CACHE_TASK_HANDOFF",json.dumps({"checks":len(handoff_checks),"producers":len(handoff_producers),"executor_callers":3}))
+    # ARRIVAL-434D/E: pool factory and task virtual receiver candidates.
+    # Controls transcribed from authenticated artifact 15558478489, not guessed vptrs.
+    pool_factory_checks=(
+        (0x2733618,"160140f9"),(0x2733620,"d50640f9"),(0x2733718,"c01240f9"),
+        (0x2733760,"ff0700f9"),(0x2733798,"7b465c94"),
+        
+        (0x3e45350,"082841b9"),(0x3e45394,"a3000094"),
+        (0x3e45398,"f90300aa"),(0x3e453a8,"790200f9"),
+        (0x3e45528,"952a01b9"),(0x3e4552c,"809a00f9"),
+        (0x3e45554,"9a9a40f9"),(0x3e45594,"5677888b"),
+        (0x3e45598,"680240f9"),(0x3e4559c,"e10316aa"),
+        (0x3e455a0,"080140f9"),(0x3e455a4,"00013fd6"),
+        (0x3e455a8,"c80240f9"),(0x3e455ac,"145100f9"),
+        (0x3e455b0,"c80240f9"),(0x3e455b4,"691780b9"),
+        (0x3e455c0,"680300f9"),(0x3e455c4,"096d00a9"),
+        (0x3e455d4,"680240f9"),(0x3e455d8,"81420091"),
+        (0x3e455e4,"00013fd6"),(0x3e456dc,"750108cb"),
+        (0x3e456e4,"ab624239"),(0x3e45718,"750108cb"),
+        (0x3e45720,"ab624239"),(0x3e45764,"a902098b"),
+        (0x3e45788,"3f7d00a9"),(0x3e45798,"091100b9"),
+        (0x3e457a8,"e00315aa"),(0x3e44ac4,"00013fd6"),(0x3e44af0,"00013fd6"))
+    for a,h in pool_factory_checks:
+        if matched(a,4)!=bytes.fromhex(h):
+            raise ValueError("cache pool factory opcode drift "+hex(a))
+    # Direct references to the initializer and factory helper, plus root pointer aliases.
+    pool_targets={0x3e45490:"pool_initialize",0x3e45620:"pool_acquire",0x3e45350:"acquire_wrapper"}
+    pool_edges={v:[] for v in pool_targets.values()}
+    pool_relocs={v:[] for v in pool_targets.values()}
+    for j,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*j;t=branch_target(w,a)
+        if t in pool_targets:
+            pool_edges[pool_targets[t]].append({"rva":hex(a),"target":hex(t),"window":window(a-0x80,0xc0)})
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in pool_targets and ptr(a)==t:pool_relocs[pool_targets[t]].append(hex(a))
+    pool_root_targets={0x54a1bb0:"worker_group_root"}
+    pool_root_aliases={name:[] for name in pool_root_targets.values()}
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if t in pool_root_targets and ptr(a)==t:
+            pool_root_aliases[pool_root_targets[t]].append(hex(a))
+    root_addresses=set(pool_root_targets)
+    root_addresses.update(int(a,16) for aa in pool_root_aliases.values() for a in aa)
+    root_pages={a&~0xfff for a in root_addresses}
+    root_refs=[]
+    for j,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x9f000000!=0x90000000:continue
+        a=start+4*j;page=adrp_target(w,a)
+        if page not in root_pages:continue
+        for d in range(1,13):
+            if 4*(j+d)+4>len(code):break
+            lw=struct.unpack_from("<I",code,4*(j+d))[0]
+            ad=add_imm(lw);ld=ldr_uimm(lw);t=None
+            if ad and ad["rn"]==(w&31):t=page+ad["imm"]
+            elif ld and ld["rn"]==(w&31) and lw&0xffc00000==0xf9400000:t=page+ld["imm"]
+            if t in root_addresses:root_refs.append({"adrp":hex(a),"formation":hex(a+4*d),
+                "target":hex(t),"window":window(a-0x20,4*d+0x80)})
+    # Enumerate bounded method-entry patterns: load object +10, load its vptr,
+    # load first slot, then branch through that slot. Candidate only: not all
+    # intervening instructions or receiver liveness are proven.
+    receiver_candidates=[]
+    for j,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0xffc00000!=0xf9400000 or ((w>>10)&0xfff)!=2:continue
+        obj=w&31; owner=(w>>5)&31
+        if obj==31 or owner==31:continue
+        for d in range(1,5):
+            if j+d>=len(code)//4:break
+            v=struct.unpack_from("<I",code,4*(j+d))[0]
+            if v&0xfffffc00!=0xf9400000 or (v>>5)&31!=obj:continue
+            vp=v&31
+            if vp==31:continue
+            for e in range(d+1,d+5):
+                if j+e>=len(code)//4:break
+                u=struct.unpack_from("<I",code,4*(j+e))[0]
+                if u&0xfffffc00!=0xf9400000 or (u>>5)&31!=vp:continue
+                fn=u&31
+                if fn==31:continue
+                for k in range(e+1,e+5):
+                    if j+k>=len(code)//4:break
+                    b=struct.unpack_from("<I",code,4*(j+k))[0]
+                    if b&0xfffffc1f not in (0xd61f0000,0xd63f0000) or (b>>5)&31!=fn:continue
+                    a=start+4*j
+                    receiver_candidates.append({"load":hex(a),"vptr":hex(a+4*d),"slot":hex(a+4*e),
+                        "branch":hex(a+4*k),"base_register":owner,"object_register":obj,
+                        "window":window(a-0x20,4*k+0x40)})
+    # Link candidate instructions to nearby executable relocation targets for prioritization.
+    # Distance is not a method boundary or an ownership proof.
+    import bisect
+    entry_refs={}
+    for a in sorted(rel):
+        t=rel[a].get("addend")
+        if isinstance(t,int) and start<=t<end and t%4==0 and ptr(a)==t:
+            entry_refs.setdefault(t,[]).append(a)
+    entries=sorted(entry_refs)
+    for q in receiver_candidates:
+        a=int(q["load"],16);i=bisect.bisect_right(entries,a)-1
+        near=[]
+        for t in reversed(entries[max(0,i-3):i+1]):
+            if 0<=a-t<=0x100:
+                near.append({"entry":hex(t),"distance":a-t,"relocation_slots":[hex(x) for x in entry_refs[t]]})
+        q["nearby_relocation_entries"]=near
+    pool_report={"schema":"acnh303-cache-task-pool-factory-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in pool_factory_checks],
+        "factory":{"initializer":"0x3e45490","factory_argument":"x3","factory_call":"0x3e455a4",
+            "array_member":0x130,"pool_count_member":0x128,"task_owner_member":0xa0,
+            "extra_factory_call":"0x3e455e4","dynamic_factory_identity_proven":False},
+        "acquire":{"entry":"0x3e45620","available_flag":0x98,"list_base":0xf8,
+            "node_offset_member":0x14,"return_receiver":"x21","wrapper_store":"0x3e453a8"},
+        "direct_edges":pool_edges,"relocation_references":pool_relocs,
+        "worker_root_aliases":pool_root_aliases,"worker_root_candidates":root_refs,
+        "task_receiver_slot0_candidates":receiver_candidates,
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("pool_initializer",0x3e45490,0x18c),("pool_acquire",0x3e45620,0x190),
+            ("worker_executor",0x3e35f40,0x440),("queue_submit",0x2733718,0x88))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Factory virtual invocation and pool handoff verified; dynamic factory identity and task vptr not established. Pattern and nearby relocation entries are ranking candidates, not control-flow or receiver ownership evidence. No end-to-end callback or network success proof."}
+    (out/"arrival_cache_task_pool_factory.json").write_text(json.dumps(pool_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_TASK_POOL_FACTORY",json.dumps({"checks":len(pool_factory_checks),
+        "direct_edges":{k:len(v) for k,v in pool_edges.items()},"worker_root_candidates":len(root_refs),
+        "receiver_candidates":len(receiver_candidates)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
