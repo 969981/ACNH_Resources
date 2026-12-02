@@ -62,6 +62,12 @@ def scan_prefix(rows, initial_offset):
                 if int(k[1:]) <= 18 or k == "x30": aliases.pop(k)
             for k in list(loaded):
                 if int(k[1:]) <= 18 or k == "x30": loaded.pop(k)
+        elif mnemonic == "mov" and re.fullmatch(REG+r", sp", operands):
+            assign(operands.split(",")[0])
+        elif mnemonic in ("stp", "str", "stur") and re.fullmatch(r"(?:x(?:[0-9]|[12][0-9]|30)|xzr)(?:, (?:x(?:[0-9]|[12][0-9]|30)|xzr))?, \[sp(?:, #-?(?:0x[0-9a-f]+|[0-9]+))?\]!?", operands):
+            pass  # Stack save only; no receiver alias is modified.
+        elif mnemonic in ("add", "sub") and re.fullmatch(r"sp, sp, #(?:0x[0-9a-f]+|[0-9]+)", operands):
+            pass
         elif mnemonic == "nop":
             pass
         else:
@@ -88,6 +94,9 @@ def audit(report):
             rows = windows[target]
             if not rows or rows[0]["rva"] != target:
                 raise ValueError("method window entry mismatch")
+            # Bound at the next observed entry; this is not a full function boundary proof.
+            later = [int(k, 16) for k in windows if int(k, 16) > int(target, 16)]
+            if later: rows = [r for r in rows if int(r["rva"], 16) < min(later)]
             results.append({"table": name, "slot": slot["offset"], "entry_rva": target,
                             "entry_receiver_offset_assumption": offset, **scan_prefix(rows, offset)})
     return {"schema": "acnh303-cache-receiver-prefix-audit-v1", "slots": results,
@@ -111,7 +120,10 @@ def selftest():
     assert not d["full_callback_zero_stores"]
     e = scan_prefix(rows("str wzr, [x0, #0x20]", "stp xzr, xzr, [x0, #0x18]"), 0)
     assert len(e["full_callback_zero_stores"]) == 1
-    print("receiver prefix selftest: 5/5")
+    f = scan_prefix(rows("stp x29, x30, [sp, #-0x10]!", "mov x29, sp",
+                         "mov x19, x0", "str xzr, [x19, #0x20]"), 0)
+    assert len(f["full_callback_zero_stores"]) == 1
+    print("receiver prefix selftest: 6/6")
 
 
 if __name__ == "__main__":
