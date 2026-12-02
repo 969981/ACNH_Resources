@@ -5099,6 +5099,106 @@ def run(root,out):
     print("ARRIVAL_CACHE_TASK_POOL_FACTORY",json.dumps({"checks":len(pool_factory_checks),
         "direct_edges":{k:len(v) for k,v in pool_edges.items()},"worker_root_candidates":len(root_refs),
         "receiver_candidates":len(receiver_candidates)}))
+    # ARRIVAL-434D3: constrain the two member-pointer factory descriptors.
+    # Exact windows from authenticated artifact 15560709401.
+    factory_descriptor_checks=(
+        (0x72892c,"681c02b0"),(0x728930,"690702f0"),(0x728934,"29c13191"),
+        (0x728938,"082940f9"),(0x72893c,"750200f9"),(0x728940,"e3030091"),
+        (0x728944,"810a40b9"),(0x728948,"820240f9"),(0x72894c,"e00315aa"),
+        (0x728950,"e95700a9"),(0x728954,"e87f01a9"),(0x728958,"ce72dc94"),
+        (0x72ce50,"951200f9"),(0x72ce54,"481c02b0"),(0x72ce58,"e3c30091"),
+        (0x72ce5c,"082940f9"),(0x72ce60,"a1835fb8"),(0x72ce64,"e00315aa"),
+        (0x72ce68,"620240f9"),(0x72ce6c,"e87f04a9"),(0x72ce70,"481c02b0"),
+        (0x72ce74,"083540f9"),(0x72ce78,"08410091"),(0x72ce7c,"e85703a9"),
+        (0x72ce80,"8461dc94"),(0x6ba9f8,"9c5343f9"),(0x6ba9fc,"970340f9"),
+        (0x6baa00,"f70500b5"),(0x2733614,"08c12e91"),(0x2733618,"160140f9"),
+        (0x2733620,"d50640f9"),(0x2741808,"80da45f9"),(0x274180c,"8dab7f97"),
+        (0x2741810,"9fda05f9"))
+    for a,h in factory_descriptor_checks:
+        if matched(a,4)!=bytes.fromhex(h):raise ValueError("factory descriptor drift "+hex(a))
+    shared_member=ptr(0x4ab5050); factory_b_base=ptr(0x4ab5068)
+    if shared_member is None or not start<=shared_member<end or shared_member%4:
+        raise ValueError("shared factory member relocation is not executable")
+    if factory_b_base is None:raise ValueError("factory B table relocation absent")
+    factory_aps={"A":0x4817c70,"B":factory_b_base+0x10}
+    factory_slots={}
+    for name,ap in factory_aps.items():
+        rows=[]
+        for off in range(-0x10,0x60,8):
+            a=ap+off;t=ptr(a);raw_bytes=matched(a,8)
+            executable=t is not None and start<=t<end and t%4==0
+            rows.append({"offset":off,"rva":hex(a),"target":hex(t) if t is not None else None,
+                "raw":raw_bytes.hex() if raw_bytes is not None else None,"executable":executable,
+                "window":window(t,0x180) if executable else []})
+            if off>=0 and not executable:break
+        if not any(q["offset"]==0 and q["executable"] for q in rows):
+            raise ValueError("factory slot zero unresolved "+name)
+        factory_slots[name]=rows
+    # Collect direct calls reachable in the member's bounded window. These are
+    # candidates, not function boundaries or proof of an actually executed path.
+    member_rows=ins(shared_member,0x480)
+    member_direct=[]
+    member_formations=[]
+    for j,i in enumerate(member_rows):
+        w=int.from_bytes(i.bytes,"little")
+        t=branch_target(w,i.address)
+        if t is not None and start<=t<end and t%4==0 and i.mnemonic in ("b","bl"):
+            member_direct.append({"site":hex(i.address),"kind":i.mnemonic,"target":hex(t),
+                "window":window(t,0x140)})
+        page=adrp_target(w,i.address)
+        if page is None:continue
+        for f in member_rows[j+1:j+9]:
+            fw=int.from_bytes(f.bytes,"little");ad=add_imm(fw);ld=ldr_uimm(fw)
+            loc=None;kind=None
+            if ad and ad["rn"]==(w&31):loc=page+ad["imm"];kind="add"
+            elif ld and ld["rn"]==(w&31) and fw&0xffc00000==0xf9400000:loc=page+ld["imm"];kind="ldr"
+            if loc is None:continue
+            value=ptr(loc)
+            target=value if kind=="ldr" else loc
+            if target is None:continue
+            # Try address point and base+16 interpretations independently.
+            points=[]
+            for ap in (target,target+0x10):
+                first=ptr(ap)
+                if first is not None and start<=first<end and first%4==0:
+                    slots_found=[]
+                    for off in range(0,0x70,8):
+                        method=ptr(ap+off)
+                        if method is None or not start<=method<end or method%4:break
+                        slots_found.append({"offset":off,"target":hex(method),
+                            "window":window(method,0x100)})
+                    points.append({"address_point":hex(ap),"slots":slots_found})
+            if points:member_formations.append({"adrp":hex(i.address),"formation":hex(f.address),
+                "kind":kind,"location":hex(loc),"relocation_target":hex(value) if value is not None else None,
+                "candidate_address_points":points})
+            if f.mnemonic in ("b","bl","blr","ret","br"):break
+    root_destroy_edges=[]
+    for j,(w,) in enumerate(struct.iter_unpack("<I",code)):
+        if w&0x7c000000!=0x14000000:continue
+        a=start+4*j;t=branch_target(w,a)
+        if t==0x72c640:root_destroy_edges.append({"site":hex(a),"window":window(a-0x20,0x50)})
+    factory_descriptor_report={"schema":"acnh303-cache-factory-descriptor-v1",
+        "checks":[{"rva":hex(a),"bytes":h} for a,h in factory_descriptor_checks],
+        "factory_descriptors":[{"name":"A","call":"0x728958","stack_base":0,
+            "address_point":hex(factory_aps["A"]),"member_got":"0x4ab5050"},
+            {"name":"B","call":"0x72ce80","stack_base":0x30,
+            "address_point":hex(factory_aps["B"]),"vtable_got":"0x4ab5068","member_got":"0x4ab5050",
+            "owner_executor_store":"0x72ce50","owner_executor_offset":0x20}],
+        "shared_member_target":hex(shared_member),"factory_slots":factory_slots,
+        "shared_member_window":[row(i) for i in member_rows],
+        "member_direct_candidates":member_direct,"member_table_candidates":member_formations,
+        "worker_root_destroy":{"root":"0x54a1bb0","destroy_call":"0x274180c",
+            "destroy_method":"0x72c640","root_clear":"0x2741810","direct_edges":root_destroy_edges},
+        "focus":[{"name":n,"rva":hex(a),"window":window(a,size)} for n,a,size in (
+            ("worker_root_initialization",0x6ba9e4,0x220),("factory_A",0x728928,0x70),
+            ("factory_B",0x72ce50,0xd0),("worker_group_destroy",0x72c640,0x420),
+            ("worker_group_executor_consumer",0x2733610,0x1b0))],
+        "runtime_verified":False,"production_eligible":False,
+        "limits":"Factory member pointer provenance is authenticated when controls pass. Bounded member windows and address formations can cross functions and do not establish vptr stores or receiver ownership. Worker root construction and its association with factory B remain to be proven."}
+    (out/"arrival_cache_factory_descriptor.json").write_text(json.dumps(factory_descriptor_report,indent=2)+chr(10),encoding="utf-8")
+    print("ARRIVAL_CACHE_FACTORY_DESCRIPTOR",json.dumps({"checks":len(factory_descriptor_checks),
+        "shared_member":hex(shared_member),"address_points":{k:hex(v) for k,v in factory_aps.items()},
+        "member_table_candidates":len(member_formations),"root_destroy_edges":len(root_destroy_edges)}))
     # State name pointer audit, independent of behavioral registry decoding.
     # Session constructor registers 47 names into a separate 16-byte descriptor
     # table. Resolve literal address formation before each registration call.
