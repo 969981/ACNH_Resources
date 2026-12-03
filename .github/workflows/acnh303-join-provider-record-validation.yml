@@ -1,0 +1,41 @@
+name: ACNH 3.0.3 join provider record validation
+on:
+  push:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/acnh303_join_provider_record_validation.py'
+      - '.github/workflows/acnh303-join-provider-record-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /derived/3.0.3/ghidra12.2/c/12/00241240.c
+            /derived/3.0.3/ghidra12.2/c/12/00241220.c
+            /derived/3.0.3/ghidra12.2/c/ff/0022ffbc.c
+            /derived/3.0.3/ghidra12.2/c/d4/0024d44c.c
+            /derived/3.0.3/ghidra12.2/c/12/00241258.c
+            /derived/3.0.3/ghidra12.2/c/15/002415c4.c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python -m py_compile Scripts/acnh303_join_provider_record_validation.py
+      - run: python Scripts/acnh303_join_provider_record_validation.py --root . --out artifacts/arrival_join_provider_record_validation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acnh303-join-provider-record-validation
+          path: artifacts/
+          if-no-files-found: error
