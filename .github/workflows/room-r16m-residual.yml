@@ -1,0 +1,55 @@
+name: R16M residual resource inventory
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16m_residual_resources.py'
+      - '.github/workflows/room-r16m-residual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16l-converted-and-readiness
+          run-id: 46581634142
+          github-token: ${{ github.token }}
+          path: artifacts/current
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15k-candidates-and-renders
+          run-id: 46365736631
+          github-token: ${{ github.token }}
+          path: artifacts/req
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15l-asset-paths
+          run-id: 46371009779
+          github-token: ${{ github.token }}
+          path: artifacts/paths
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16l-wall-display-transform-gaps
+          run-id: 46581634125
+          github-token: ${{ github.token }}
+          path: artifacts/wall
+      - run: python Scripts/room_r16m_residual_resources.py --ready artifacts/current/readiness --req artifacts/req/inventory --paths artifacts/paths --wall artifacts/wall --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16m-residual-resources
+          path: artifacts/result/
+          if-no-files-found: error

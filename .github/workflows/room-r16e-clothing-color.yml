@@ -1,0 +1,56 @@
+name: R16E exact clothing color previews
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16e_clothing_color.py'
+      - '.github/workflows/room-r16e-clothing-color.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  color:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==12.3.0 scipy trimesh zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16e-shared-display-core
+          run-id: 46550974395
+          github-token: ${{ github.token }}
+          path: artifacts/core
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16d-shared-display-original
+          run-id: 46549880870
+          github-token: ${{ github.token }}
+          path: artifacts/raw
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16d-shared-material-and-texture-audit
+          run-id: 46550170403
+          github-token: ${{ github.token }}
+          path: artifacts/audit
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15k-candidates-and-renders
+          run-id: 46365736631
+          github-token: ${{ github.token }}
+          path: artifacts/requirements
+      - run: python Scripts/room_r16e_clothing_color.py --core artifacts/core --raw artifacts/raw --audit artifacts/audit --req artifacts/requirements/inventory --out artifacts/color
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16e-clothing-color-preview
+          path: artifacts/color/
+          if-no-files-found: error

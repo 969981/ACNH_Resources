@@ -1,0 +1,72 @@
+name: R16S photo display component previews
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16s_photo_components.py'
+      - '.github/workflows/room-r16s-photo-components.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /Scripts/
+            /derived/3.0.3/ghidra12.2/c/e3/01afe3e0.c
+            /derived/3.0.3/ghidra12.2/c/81/015281a0.c
+            /derived/3.0.3/ghidra12.2/c/df/0152df00.c
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==12.3.0 scipy trimesh
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16r-photo-native-source
+          run-id: 46587029664
+          github-token: ${{ github.token }}
+          path: artifacts/photo
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16p-native-model-remake
+          run-id: 46585380723
+          github-token: ${{ github.token }}
+          path: artifacts/meta
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14u-native-layout
+          run-id: 46348569146
+          github-token: ${{ github.token }}
+          path: artifacts/rooms
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14t-placement-core
+          run-id: 46346846007
+          github-token: ${{ github.token }}
+          path: artifacts/cat
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16e-shared-display-core
+          run-id: 46550974395
+          github-token: ${{ github.token }}
+          path: artifacts/shared
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16d-shared-material-and-texture-audit
+          run-id: 46550170403
+          github-token: ${{ github.token }}
+          path: artifacts/audit
+      - run: python Scripts/room_r16s_photo_components.py --photo artifacts/photo --meta artifacts/meta --rooms artifacts/rooms --cat artifacts/cat --shared artifacts/shared --audit artifacts/audit --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16s-photo-display-components
+          path: artifacts/result/
+          if-no-files-found: error

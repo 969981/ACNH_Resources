@@ -1,0 +1,86 @@
+name: R15O second batch and special surface color
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r15o_*.py'
+      - '.github/workflows/room-r15o-batch02.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==12.3.0 scipy trimesh zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15n-readiness-expansion
+          run-id: 46375560771
+          github-token: ${{ github.token }}
+          path: artifacts/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15n-batch02-original
+          run-id: 46375560771
+          github-token: ${{ github.token }}
+          path: artifacts/raw02
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15l-batch01
+          run-id: 46371009779
+          github-token: ${{ github.token }}
+          path: artifacts/raw01
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15l-asset-paths
+          run-id: 46371009779
+          github-token: ${{ github.token }}
+          path: artifacts/paths
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15k-candidates-and-renders
+          run-id: 46365736631
+          github-token: ${{ github.token }}
+          path: artifacts/requirements
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15h-texture-core
+          run-id: 46361546766
+          github-token: ${{ github.token }}
+          path: artifacts/pilot
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15m-batch01-converted
+          run-id: 46372564689
+          github-token: ${{ github.token }}
+          path: artifacts/converted01
+      - run: python Scripts/room_r15o_batch02_convert.py --paths artifacts/prior/readiness --raw artifacts/raw02 --req artifacts/requirements/inventory/model_requirements.json --out artifacts/converted02
+      - run: python Scripts/room_r15o_special_color.py --raw artifacts/raw01 artifacts/raw02 --out artifacts/special_color
+      - run: python Scripts/room_r15o_readiness.py --req artifacts/requirements/inventory --paths artifacts/paths --prior artifacts/prior/readiness --batch02 artifacts/converted02 --textures artifacts/pilot/texture_catalog.json artifacts/converted01/texture_catalog.json artifacts/converted02/texture_catalog.json --out artifacts/readiness
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r15o-converted-and-readiness
+          path: |
+            artifacts/converted02/
+            artifacts/special_color/
+            artifacts/readiness/
+          if-no-files-found: error
+      - run: git sparse-checkout add --stdin < artifacts/readiness/selected_paths.txt
+      - run: python Scripts/room_r15l_batch01.py --batch artifacts/readiness/batch03.json --out artifacts/batch03
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r15o-batch03-original
+          path: artifacts/batch03/
+          if-no-files-found: error

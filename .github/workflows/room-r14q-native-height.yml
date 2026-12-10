@@ -1,0 +1,40 @@
+name: R14Q native height-provider evidence
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r14q_native_height_windows.py'
+      - '.github/workflows/room-r14q-native-height.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /UnPack/1/Bcsv/ItemParam.csv
+            /UnPack/1/Bcsv/ItemParam.json
+            /UnPack/1/Bcsv/ItemSize.csv
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+            /e10617820db06889e1638499478da0de_NCA/1/Bcsv/ItemParam.bcsv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - run: python -m py_compile Scripts/room_r14q_native_height_windows.py
+      - run: python Scripts/room_r14q_native_height_windows.py --root . --out artifacts/room-r14q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-r14q-native-height
+          path: artifacts/room-r14q/
+          if-no-files-found: error
