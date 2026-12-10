@@ -1,0 +1,52 @@
+flow PreEv_AfterXmas():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AnnounceChristmasEve')
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_10_09')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_10_10')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_10_11')
+
+flow PreEv_Easter():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnouncePreEaster')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AnnounceEasterReady')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='Easter', StartDays=1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:041_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:041_01')
+    elif EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='Easter', StartDays=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_01_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_01_01')
+
+flow PreEv_Snow():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:005')
+
+flow PreEv_Xmas():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AnnouncePreChristmas')
+    if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='XmasReady1') == 0:
+        if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=1, Month0=12, Month1=12, TimeType='cGrowUpTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_10_05')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_10_06')
+    elif EventFlowSystemActor.EnvCheckBetweenDate(Day0=15, Day1=15, Month0=12, Month1=12, TimeType='cGrowUpTime') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_10_07')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_10_08')
+
+flow Root():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=22):
+            case 1:
+                run PreEv_Xmas()
+            case 2:
+                run PreEv_AfterXmas()
+            case 3:
+                run PreEv_Easter()
+            case 4:
+                run PreEv_Snow()
+            default:
+                return
+    elif EventFlowSystemActor.SubflowResultChoice5(SetIndex=22) == 3:
+        run PreEv_Easter()
+

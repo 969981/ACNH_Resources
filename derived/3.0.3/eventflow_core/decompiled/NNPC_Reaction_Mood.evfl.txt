@@ -1,0 +1,264 @@
+flow FreeA_Clear():
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkWeekNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:BanClothesN1Now')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:BanClothesN2Now')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkQuestionsNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkAlwaysNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkAlwaysABNow')
+
+flow FreeB_Clear():
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkItemPNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkItemNNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkSpotSPNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkWeatherSPNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkSeasonsNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkSpotNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkWeatherNow')
+
+flow FreeDEFG_Clear():
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkFreeMovingNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkFreeFNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkFreeGNow')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:TalkFreeZodiacNow')
+
+flow Mood_Etc():
+    switch MainNpc.CheckNowNpcFeel():
+        case 0:
+            if (MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:Again2Count', Border=4, FlagCheckType=3) == 0) and (MainNpc.IsDisableWorry() == 1) and (EventFlowSystemActor.EventCheck(EventLabelString='XmasEve') == 3) and (MainNpc.IsVisitOtherNpc() == 1):
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Talkative:001')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Talkative:002')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Talkative:003')
+                MainNpc.SetNpcFeel(Feel='cWorry', Force=false, Second=120)
+                MainNpc.NpcSetFeelSource(FeelSource=10)
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:Again2Count', SetNum=0)
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:ContinuousTalkCount', SetNum=0)
+                run TalkFlag_Clear()
+                EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:001')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:002')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:003')
+                    EventFlowSystemActor.ExitFlowchart()
+        case 3:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:001')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:002')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:003')
+                    EventFlowSystemActor.ExitFlowchart()
+        default:
+            return
+
+flow Mood_NPC():
+    MainNpc.NpcSetFeelSourceActorName()
+    switch MainNpc.CheckNowNpcFeel():
+        case 1:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Happy:100')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Happy:101')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Happy:102')
+            MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+            EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            if MainNpc.CheckNpcFavorLevel() in (0, 1, 2):
+                if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                    run Sub_Event40()
+                else:
+                    run Sub_Event41()
+            else:
+                if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                    run Sub_Event41()
+                else:
+                    run Sub_Event40()
+            EventFlowSystemActor.ExitFlowchart()
+        case 3:
+            if MainNpc.CheckNpcFavorLevel() in (0, 1, 2):
+                if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                    run Sub_Event51()
+                else:
+                    run Sub_Event52()
+            else:
+                if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                    run Sub_Event52()
+                else:
+                    run Sub_Event51()
+            EventFlowSystemActor.ExitFlowchart()
+        default:
+            return
+
+flow Mood_Payer():
+    MainNpc.NpcSetFeelSourceActorName()
+    switch MainNpc.CheckNowNpcFeel():
+        case 1:
+            MainNpc.NpcSetReactionType(ReactionType='cHappy')
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Happy:200')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Happy:201')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Happy:202')
+            MainNpc.NpcAddFriendship(AddValue=3)
+            MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+            EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            MainNpc.NpcSetReactionType(ReactionType='cAnger')
+            if MainNpc.EventFlagNpcInt(AccessKey='cNpcTemp:ContinuousReactionTalkCount', Border=2, FlagCheckType=3) == 0:
+                if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+                    run Sub_Event71()
+                else:
+                    run Sub_Event70()
+            else:
+                if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                    run Sub_Event70()
+                else:
+                    run Sub_Event71()
+            EventFlowSystemActor.ExitFlowchart()
+        case 3:
+            MainNpc.NpcSetReactionType(ReactionType='cSad')
+            if MainNpc.EventFlagNpcInt(AccessKey='cNpcTemp:ContinuousReactionTalkCount', Border=2, FlagCheckType=3) == 0:
+                if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+                    run Sub_Event86()
+                else:
+                    run Sub_Event85()
+            else:
+                if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                    run Sub_Event85()
+                else:
+                    run Sub_Event86()
+            EventFlowSystemActor.ExitFlowchart()
+        case 4:
+            MainNpc.NpcSetReactionType(ReactionType='cWorry')
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Worry:001')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Worry:002')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Worry:003')
+            EventFlowSystemActor.ExitFlowchart()
+        default:
+            return
+
+flow Root():
+    switch MainNpc.NpcFeelSource():
+        case 0:
+            run Mood_NPC()
+        case 1:
+            run SharingCheck()
+            run Mood_Payer()
+        case 2:
+            run Mood_Etc()
+
+flow SharingCheck():
+    if MainNpc.IsFeelSourcePlayer() == 1:
+        MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Shocked')
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+        EventFlowSystemActor.WaitFrame(WaitFrame=60)
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event40():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:103')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:104')
+        MainNpc.NpcAddFriendship(AddValue=3)
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:105')
+
+local flow Sub_Event41():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:100')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:101')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:102')
+
+local flow Sub_Event51():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:103')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:104')
+        MainNpc.NpcAddFriendship(AddValue=3)
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:105')
+
+local flow Sub_Event52():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:100')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:101')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:102')
+
+local flow Sub_Event70():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:200')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:201')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:202')
+
+local flow Sub_Event71():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:203')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:204')
+        if EventFlowSystemActor.PercentChoice(Percent=20) == 0:
+            MainNpc.SetNpcFeel(Feel='cHappy', Force=false, Second=120)
+            MainNpc.NpcSetFeelSource(FeelSource=10)
+            MainNpc.NpcAddFriendship(AddValue=3)
+        else:
+            MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Anger:205')
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+
+local flow Sub_Event85():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:200')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:201')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:202')
+
+local flow Sub_Event86():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:203')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:204')
+        if EventFlowSystemActor.PercentChoice(Percent=20) == 0:
+            MainNpc.SetNpcFeel(Feel='cHappy', Force=false, Second=120)
+            MainNpc.NpcSetFeelSource(FeelSource=10)
+            MainNpc.NpcAddFriendship(AddValue=3)
+        else:
+            MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Sad:205')
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+
+flow TalkFlag_Clear():
+    run FreeA_Clear()
+    run FreeB_Clear()
+    run FreeDEFG_Clear()
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:TalkReSelectLast', SetNum=0)
+

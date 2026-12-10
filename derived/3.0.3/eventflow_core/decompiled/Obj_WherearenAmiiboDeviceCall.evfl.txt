@@ -1,0 +1,59 @@
+flow GoToNextSeq():
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=0.699999988079071)
+    EventFlowSystemActor.WaitFrame(WaitFrame=21)
+    run NNPC_Spot_WherearenMainFieldVisitor::SetOrderCamera()
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='ReturnFromAmiiboPhone', FadeHandleId=-1)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Demo_Oshigoto_Wipe', FadeHandleId=-1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=6)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cOrderWherearen', FadeInSpeed=1.0, FadeOutKindString='cOrderWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenOrderDemo')
+
+flow NewBuild():
+    if EventFlowSystemActor.CheckAmiiboNPC(Kind='cSNPC') == 0:
+        MainNpc.SetReplaceSNPCMsgLabel()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_CallSNPCAmiibo')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_Amiibo:101')
+    else:
+        if MainNpc.IsVillagerNpc() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenAmiibo:102')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenAmiibo:101')
+    MainNpc.WherearenTakeOnNpcOrder(MovingType='', NewType='', OrderType='cNewHouse', ReformType='', ThemeIndex='')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cStart')
+    run GoToNextSeq()
+
+flow Root():
+    switch MainNpc.CheckNpcCharacterSize():
+        case 0:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Small', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+        case 1:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Normal', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+        case 2:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Large', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+        case 3:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='ExtraLarge', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    if EventFlowSystemActor.WherearenOrderStatus() in (0, 2, 3, 4, 5, 6, 7):
+        run NewBuild()
+    else:
+        run ShareHouse()
+
+flow ShareHouse():
+    if MainNpc.WherearenIsNpcLiveTogether() == 0:
+        MainNpc.WherearenSetTagHousemateNpcName(ID=0)
+        if MainNpc.IsVillagerNpc() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenAmiibo:204')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenAmiibo:202')
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='ReturnFromAmiiboPhone', FadeHandleId=-1)
+        EventFlowSystemActor.ReturnStage(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=0.20000000298023224, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, NextInfoKey='')
+    else:
+        if MainNpc.IsVillagerNpc() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenAmiibo:203')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenAmiibo:201')
+        MainNpc.WherearenSetHousemate()
+        EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cFinishLookForHousemate')
+        EventFlowSystemActor.ReserveSkipSceneStartDemo()
+        run GoToNextSeq()
+

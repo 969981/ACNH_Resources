@@ -1,0 +1,46 @@
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AllowPcTentEntering') == 0:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:131')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:121')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueStartedCampfire') == 0:
+        if EventFlowSystemActor.RandomChoice4(ChoiceNumber=4) in (0, 1, 2):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:121')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:122')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueForCampfire2') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:111')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueForCampfire1') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:101')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueAfterBuiltTentTalk') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:100')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerPocketUIEnable') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Prologue4BuiltPlayer') == 0:
+            run Tutorials_Prologue_Rco::Prologue4_AfterBuiltTent()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:002')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueDone1stTalkAtPlaza') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMovingBelongings') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:1001_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:1001')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmRctTalkAboutMovingBelongings')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:1002')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:001_01')
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2750, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:001_02')
+        MainNpc.NpcDelivery(Command=2, Option='"Default"')
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=6058, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation2_Rcm:001_03')
+        MainNpc.NpcDelivery(Command=2, Option='"Default"')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerPocketUIEnable')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuMap')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=2)
+    else:
+        run Tutorials_Prologue3_Orientation1::Root()
+

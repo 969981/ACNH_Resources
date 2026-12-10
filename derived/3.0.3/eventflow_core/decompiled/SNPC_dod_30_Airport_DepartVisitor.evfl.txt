@@ -1,0 +1,30 @@
+flow EntryPoint_Depart():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='Cut0', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='cAutoWait', TargetX=160.0, TargetZ=165.0, UseStateAfterWait=false)
+    Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+    Player.PlayerWaitTurn()
+    EventFlowSystemActor.OpenVillageGate(IsColDisable=true)
+    Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='cAutoWait', TargetX=160.0, TargetZ=125.0, UseStateAfterWait=false)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    fork:
+        branch:
+            Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='cAutoWait', TargetX=190.0, TargetZ=125.0, UseStateAfterWait=false)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            Npc_1.NpcRailMove(IsReverse=false, IsWarp=true, MoveType=1, PointA=-1, PointB=-1, RailID=0)
+    fork:
+        branch:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=1)
+        branch:
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=25)
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='DodRoger')
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='DodRoger')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=75)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Airplane_Takeoff', FadeHandleId=-1)
+    EventFlowSystemActor.NetEnterVillage()
+

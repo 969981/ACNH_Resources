@@ -1,0 +1,42 @@
+flow PumpkinSeeding():
+    if (EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13227, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmExplainPumpkinFlag') == 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:132_01')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmExplainPumpkinFlag')
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloExplainPumpkinColorFlag') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ExplainPumpkinColorFlag') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:132_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:132_03')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ExplainPumpkinColorFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloExplainPumpkinColorFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:132_04')
+        run Select()
+
+flow Root():
+    run PumpkinSeeding()
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=2513, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:131_01')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Process()
+            case 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Process()
+            case 2:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Process()
+            case 3:
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Cancel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:131')
+entrypoint Event1:
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Process()
+            case 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Process()
+            case 2:
+                run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Cancel()
+
+flow Select():
+    run Event1()
+

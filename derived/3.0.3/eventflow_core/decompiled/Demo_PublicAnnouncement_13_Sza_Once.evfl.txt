@@ -1,0 +1,38 @@
+local flow Sub_Event18():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1303')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1304')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1305')
+
+flow TownNews_Heard1stTime():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:001_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:001_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:001_03')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:001_04')
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ThisPCcreatedbeforeOfficeUpgrading') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoOfficeBuiltLetter') != 0):
+        run Demo_PublicAnnouncement_Process::PostRcoLetter105()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:001_05')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    run Demo_PublicAnnouncement_00_Cmn::Root()
+
+flow TownNews_KK1stLive():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:302')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:303')
+
+flow TownNews_StartKppTour():
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=20) in (1, 2):
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=14) == 0:
+            if EventFlowSystemActor.SubflowResultChoice4(SetIndex=18) not in (0, 1):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1301_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1301_01')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=20):
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1302_01')
+                run Sub_Event18()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1302_02')
+                run Sub_Event18()
+            default:
+                return
+

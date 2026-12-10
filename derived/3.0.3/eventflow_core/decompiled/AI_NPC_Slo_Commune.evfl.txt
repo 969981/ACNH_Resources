@@ -1,0 +1,19 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=false, SettingType=17)
+    MainNpc.SetSightRange(Angle=0, Distance=20)
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        if MainNpc.NpcCommuneShopOpen() == 0:
+            if EventFlowSystemActor.CommuneShopEvent(ShopEvent='cSloShop') == 0:
+                run Demo_Common_Commune::SloOpen_SloPos()
+                MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+                MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='spn', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Slo_Shop_slo', TalkEventFlowName='SNPC_spn_12_Commune_ShopOpen')
+            else:
+                MainNpc.NpcChangeSpVisitorTurnState(ArgFlag0=true, ArgFlag1=true, ArgInt0=30, ArgInt1=1, ArgInt2=15, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=true, StateName='cSpVisitorTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_slo_02_Commune')
+        else:
+            MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=true, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_slo_02_Commune')
+    else:
+        MainNpc.NpcChangeSpVisitorTurnState(ArgFlag0=true, ArgFlag1=true, ArgInt0=30, ArgInt1=1, ArgInt2=15, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=true, StateName='cSpVisitorTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_slo_02_Commune')
+

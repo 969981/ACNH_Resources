@@ -1,0 +1,240 @@
+flow AmiiboConv():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:XctDoneAmiiboConv')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:XctBanAmiiboConv')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:XctCalledMessageBefore', Border=0, FlagCheckType=2) != 0:
+        switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+            case 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=1)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_01')
+            case 1:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=2)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_02')
+            case 2:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=3)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_03')
+            case 3:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=4)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_04')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:XctCalledMessageBefore', Border=1, FlagCheckType=0) == 0:
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=2)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_02')
+            case 1:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=3)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_03')
+            case 2:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=4)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_04')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:XctCalledMessageBefore', Border=2, FlagCheckType=0) == 0:
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=1)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_01')
+            case 1:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=3)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_03')
+            case 2:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=4)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_04')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:XctCalledMessageBefore', Border=3, FlagCheckType=0) == 0:
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=1)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_01')
+            case 1:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=2)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_02')
+            case 2:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=4)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_04')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:XctCalledMessageBefore', Border=4, FlagCheckType=0) == 0:
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=1)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_01')
+            case 1:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=2)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_02')
+            case 2:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:XctCalledMessageBefore', SetNum=3)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:021_03')
+
+flow ByeFirst():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:014')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctGetRewardThisIsland')
+
+flow Bye_Xct():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:210')
+    else:
+        run ByeFirst()
+
+flow ComChat():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious6(ChoiceNumber=6, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_00')
+            run Sub_grp_Event157()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_01')
+            run Sub_grp_Event157()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_02')
+            run Sub_grp_Event157()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_03')
+            run Sub_grp_Event157()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_04')
+            run Sub_grp_Event157()
+        case 5:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:XctBanAmiiboConv') == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:XctBanAmiiboConv')
+                run ComChat()
+            else:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_05')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_06')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_07')
+
+flow FinishedNoRewardPast():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:XctTalkMayDayTourNow') == 0:
+        run xctFreeTalk()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctGetRewardSec') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:206')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:207')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:208')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:209')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:XctTalkMayDayTourNow')
+            switch EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctGerReward'):
+                case 0, 1:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctGetRewardEveryYear')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:201')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:202')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:203')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:XctTalkMayDayTourNow')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctGerReward') == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctGetRewardSec')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctGerReward')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctGetRewardThisIsland')
+        run Bye_Xct()
+
+flow GetReward():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:205')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctFirstTalk')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:XctTalkMayDayTourNow')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctGetRewardSec')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctGetRewardThisIsland')
+
+flow NoReward():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:101')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctFirstTalk')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:XctTalkMayDayTourNow')
+
+flow Root():
+    EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_MaydayIsland_TalkXct')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctGerReward') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctFirstTalk') == 0:
+            run FinishedNoRewardPast()
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            run Xct_First()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctFirstTalk') == 0:
+        run FinishedNoRewardPast()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:XctTalkMayDayTourNow') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:013')
+        else:
+            run Xct_First()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:XctTalkMayDayTourNow')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctGerReward')
+        run ByeFirst()
+
+local flow Sub_grp_Event157():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:XctBanAmiiboConv') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:XctBanAmiiboConv')
+
+flow Xct_First():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:001')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:002')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:004')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                default:
+                    return
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:009')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                default:
+                    return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:003')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:005')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                default:
+                    return
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:010')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                default:
+                    return
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:007')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctGerReward') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:204')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctFirstTalk')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:XctGerReward')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctGetRewardSec') == 0:
+        run NoReward()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetMayDayTicketFirst') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctGetRewardPast') == 0:
+            run GetReward()
+        else:
+            run NoReward()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctGetRewardPast') == 0:
+        run GetReward()
+    else:
+        run NoReward()
+
+flow xctFreeTalk():
+    if not ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:XctGetRewardSec') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumCafe_Tel_CalledThisYearXct') == 0)):
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_00')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_01')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_02')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_03')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_04')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:XctDoneAmiiboConv') != 0:
+        run AmiiboConv()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumCafe_Telephone_Calledxct') == 0:
+        run ComChat()
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_00')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_01')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_02')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_03')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/xct/SP_xct:020_04')
+

@@ -1,0 +1,33 @@
+flow EnterUI_Commune():
+    Player.PlayerWorkbenchThinking()
+    EventFlowSystemActor.UIAtmHandling(BootMode=0)
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerLoanRepaying') == 0) and (EventFlowSystemActor.PlayerHasLoan() == 1):
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_FinishLoan', EventFileName='Player_GetDemo_Once', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+
+flow EnterUI_Visitor():
+    Player.PlayerWorkbenchThinking()
+    EventFlowSystemActor.UIAtmHandling(BootMode=1)
+
+flow Root():
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    if (EventFlowSystemActor.NetIsDreaming() == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol00') == 0):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_ATM:001')
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cPhotoStudioIsland') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneATMChkToday') != 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_ATM:004')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CommuneATMChkToday')
+        run EnterUI_Commune()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.PlayerHouseLevel() == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_ATM:003')
+        else:
+            run EnterUI_Commune()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerLoanRepaying') != 0:
+        run EnterUI_Visitor()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:NoticeATMOtherIsland') == 0:
+        run EnterUI_Visitor()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_ATM:002')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:NoticeATMOtherIsland')
+        run EnterUI_Visitor()
+

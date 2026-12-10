@@ -1,0 +1,100 @@
+flow Commentary_End():
+    MainNpc.NpcDelivery(Command=2, Option='"Default"')
+    run SNPC_owl_00_Common::Again()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FutaHeardCommentary') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:302')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:301')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlShowDiveFishReport') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Owl1stTalkMuseum2') == 0:
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='OwlCommentary3', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+        else:
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='OwlCommentary2', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Owl1stTalkMuseum2') == 0:
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='OwlCommentary1', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+        else:
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='OwlCommentary', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaHeardCommentary')
+        MainNpc.NpcDelivery(Command=14, Option='Keep')
+        switch MainNpc.OwlDonationItemType():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:304')
+                MainNpc.OwlOpenItemMessage()
+                if MainNpc.OwlIsDonation(DonationCheckItemType='cUISelect') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:352')
+                    run Commentary_End()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:353')
+                    run Commentary_End()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:308')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:310')
+                    run SNPC_owl_02_Museum_Judgment::Fossil_Check()
+                    run Sub_Event148()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:309')
+                    run Commentary_End()
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:313')
+                run Sub_Event148()
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:306')
+                MainNpc.OwlOpenItemMessage()
+                if MainNpc.OwlIsDonation(DonationCheckItemType='cUISelect') == 0:
+                    switch EventFlowSystemActor.MuseumLevel():
+                        case 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:366')
+                            run Commentary_End()
+                        case 1, 2, 4:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:367')
+                            run Commentary_End()
+                        default:
+                            return
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:368')
+                    run Commentary_End()
+            case 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:306')
+                if MainNpc.OwlIsDonation(DonationCheckItemType='cUISelect') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:315')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:316')
+                run Commentary_End()
+            case 6:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLifeSupportAchievement:DonateFake')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:307')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:351')
+                run Commentary_End()
+            default:
+                return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:303')
+
+local flow Sub_Event148():
+    MainNpc.OwlOpenItemMessage()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:361')
+    switch EventFlowSystemActor.MuseumLevel():
+        case 0:
+            if MainNpc.OwlIsDonation(DonationCheckItemType='cUISelect') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:362')
+                run Commentary_End()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:364')
+                run Commentary_End()
+        case 1, 2, 4:
+            if MainNpc.OwlIsDonation(DonationCheckItemType='cUISelect') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:363')
+                run Commentary_End()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:364')
+                run Commentary_End()
+        default:
+            return
+

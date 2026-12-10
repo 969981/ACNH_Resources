@@ -1,0 +1,257 @@
+flow BuySelect():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.SonkatsuBuyDone(SetBaggage=false)
+        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    else:
+        run ReChangeItem()
+
+flow ChkPocket40():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UpgradePocket30') == 0) and (EventFlowSystemActor.OfficeLevel() == 2):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SellPocket40')
+
+flow Cmn_AppUpdateDemo():
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_RcoMachine:061')
+    run RecipeReceiveing1_Receive()
+    if EventFlowSystemActor.SubflowResultChoice10(SetIndex=3) not in (0, 1, 2, 4, 5, 6, 7, 8, 9):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:064')
+    elif EventFlowSystemActor.SubflowResultChoice10(SetIndex=2) in (0, 1, 3, 4, 5, 6, 7, 8, 9):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:062')
+    else:
+        run Jump_RecipeGet()
+
+flow Cmn_PrintOutDemo():
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    fork:
+        branch:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_RcoMachine:025')
+        branch:
+            GeneralObject.StartAnimation(ActionName='PrintOut', ActionType='cHold')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+
+flow ExchangeCancel():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:015')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run ReChangeItem()
+    else:
+        run Obj_RcoMachine::SelExit()
+
+flow ExchangeDIYRecipeCard():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+        if EventFlowSystemActor.HasCraftRecipeSelectFlow(JudgeTarget='cItemSelect') == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:027')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:028')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            run ReChangeItem()
+        elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=5794) == 0:
+            EventFlowSystemActor.SonkatsuBuyDone(SetBaggage=true)
+            run Cmn_PrintOutDemo()
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_RcoMachine:029')
+            Player.PlayerChangeDemoState(ChangeDemoState='cTicketTake')
+            run RcoMachineMileExchangeAgain()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:024')
+    else:
+        run RcoMachine_Cmn_NoDIY()
+
+flow ExchangeHowToBook():
+    run Obj_RcoMachine_MileExchange_Process::MileExchange_SetHowtoItem()
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=9221, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+            run Not_MyDesignShowCase_v200()
+        else:
+            run RcoMachine_Cmn_NoDIY()
+    elif EventFlowSystemActor.SubflowResultChoice10(SetIndex=2) in (0, 1, 2, 3, 5, 6, 7, 8, 9):
+        run Not_MyDesignShowCase_v200()
+    else:
+        run MileExchange_MyDesignShowcase()
+
+flow ExchangeMilePlaneTicket():
+    if (EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=9964, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodExplainAboutMysteryTour') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMachineExplainAboutPlaneTicket') != 0):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:021')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMachineExplainAboutPlaneTicket')
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:012')
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        run ReChangeItem()
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=9964, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=9964) == 0:
+            EventFlowSystemActor.MessageSuspend()
+            EventFlowSystemActor.SonkatsuBuyDone(SetBaggage=true)
+            run Cmn_PrintOutDemo()
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_RcoMachine:026_02')
+            run Sub_Event71()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:024')
+    elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=5851) == 0:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.SonkatsuBuyDone(SetBaggage=true)
+        run Cmn_PrintOutDemo()
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_RcoMachine:026_01')
+        run Sub_Event71()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:024')
+
+flow Jump_ExistingItem():
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=2):
+        case 0:
+            run Cmn_PrintOutDemo()
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_RcoMachine:031')
+            Player.PlayerChangeDemoState(ChangeDemoState='cTicketTake')
+            switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=1):
+                case 0:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Hair_Pop', EventFileName='Player_GetDemo_MileExchange')
+                case 1:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Hair_Cool', EventFileName='Player_GetDemo_MileExchange')
+                case 2:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Hair_Color', EventFileName='Player_GetDemo_MileExchange')
+                case 3:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Pocket30', EventFileName='Player_GetDemo_MileExchange')
+                case 4:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Pocket40', EventFileName='Player_GetDemo_MileExchange')
+                case 5:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_ItemRing', EventFileName='Player_GetDemo_MileExchange')
+                case 6:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Body_Color', EventFileName='Player_GetDemo_MileExchange')
+                case 7:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Eye_Color', EventFileName='Player_GetDemo_MileExchange')
+                case 8:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Hair_Rock', EventFileName='Player_GetDemo_MileExchange')
+                case 9:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_ReactionSet1', EventFileName='Player_GetDemo_MileExchange')
+            EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            run MileExchange_GetApp_MyDesignPRO()
+        case 2:
+            run MileExchange_Get_ToolRecipesData()
+        case 3:
+            run MileExchange_MyDesignPRO2()
+
+flow Jump_RecipeGet():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:063')
+
+flow MileExchange_Cmn_Sel():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:012')
+    run BuySelect()
+
+flow MileExchange_GetApp_MyDesignPRO():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuUnlockMydesingPro')
+    run Cmn_AppUpdateDemo()
+    run RecipeReceiveing2_End()
+    EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_App_MydesignPRO', EventFileName='Player_GetDemo_MileExchange', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow MileExchange_Get_ToolRecipesData():
+    run Cmn_AppUpdateDemo()
+    run RecipeReceiveing2_End()
+    EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_Reipe_Tools', EventFileName='Player_GetDemo_MileExchange', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow MileExchange_MyDesignPRO2():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockMydesignPro2')
+    run Cmn_AppUpdateDemo()
+    run RecipeReceiveing2_End()
+    EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_MydesignPRO2', EventFileName='Player_GetDemo_MileExchange', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow MileExchange_MyDesignShowcase():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:590')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.SonkatsuBuyDone(SetBaggage=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuMydesignShowcase')
+        run Cmn_AppUpdateDemo()
+        run RecipeReceiveing2_End()
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_MydesignShowcase', EventFileName='Player_GetDemo_MileExchange', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+    else:
+        run ReChangeItem()
+
+flow Not_MyDesignShowCase_v200():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:012')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.SonkatsuBuyDone(SetBaggage=false)
+        if EventFlowSystemActor.SubflowResultChoice10(SetIndex=3) != 0:
+            run Obj_RcoMachine_MileExchange_v2_0_0::ME_GetProcess_v2_0_0()
+        elif EventFlowSystemActor.SubflowResultChoice10(SetIndex=2) in (0, 1, 2, 3, 4):
+            run Jump_ExistingItem()
+        else:
+            run Obj_RcoMachine_MileExchange_v2_0_0::ME_GetProcess_v2_0_0()
+    else:
+        run ReChangeItem()
+
+flow RcoMachineMileExchangeAgain():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:015')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run ReChangeItem()
+    else:
+        run Obj_RcoMachine::SelExit()
+
+flow RcoMachine_Cmn_NoDIY():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:030')
+    run RcoMachineMileExchangeAgain()
+
+flow ReChangeItem():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.UIShopBuyHandling(ItemBitType='cSonkatsuPoint')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cLifeSupportPoint')
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='MilePlaneTicket', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run ExchangeMilePlaneTicket()
+        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DummyHowtoBook', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run ExchangeHowToBook()
+        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DIYRecipe', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run ExchangeDIYRecipeCard()
+        else:
+            if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='LicenseItem', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:013')
+            else:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:012')
+            if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                run ReChangeItem()
+            elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='LicenseItem', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+                run ReceiveConstructionLisence()
+            else:
+                EventFlowSystemActor.SonkatsuBuyDone(SetBaggage=false)
+                EventFlowSystemActor.MilagePackageSend()
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:014')
+                run RcoMachineMileExchangeAgain()
+    else:
+        EventFlowSystemActor.UISonkatsuPointDisappear()
+        run Obj_RcoMachine::RcoSelSeq()
+
+flow ReceiveConstructionLisence():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.SonkatsuBuyDone(SetBaggage=false)
+    run Cmn_AppUpdateDemo()
+    run RecipeReceiveing2_End()
+    run Obj_RcoMachine_MileExchange_Process::ReceiveLisenceEnable()
+
+flow RecipeReceiveing1_Receive():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+    run Obj_RcoMachine_MileExchange_v2_0_0::Cmn_PhoneApp_InstallDemo()
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=5)
+
+flow RecipeReceiveing2_End():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=1)
+
+flow Root():
+    run ChkPocket40()
+    EventFlowSystemActor.UISonkatsuPointAppear()
+    run ReChangeItem()
+
+local flow Sub_Event71():
+    Player.PlayerChangeDemoState(ChangeDemoState='cTicketTake')
+    run RcoMachineMileExchangeAgain()
+

@@ -1,0 +1,70 @@
+flow End():
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountInHouseToday', Border=3, FlagCheckType=2) == 0:
+        MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:VisitQuestFurnitureTrade')
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:001')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:002')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:003')
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:IsPlayedQuestVisitN') == 0:
+            run NNPC_Quest_AllReward::Root()
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:100')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:101')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:102')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.NpcMoveToPlayer()
+                MainNpc.NpcDelivery(Command=1, Option='"Default"')
+                MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:103')
+                    case 1:
+                        MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:104')
+                    case 2:
+                        MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:105')
+            else:
+                MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:106')
+                MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_Quest_VisitN', LabelIndexBegin=1, LabelIndexEnd=3, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+            MainNpc.NpcQuestControl(Next='cFinish')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLifeSupportDaily:AchieveQuest')
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:AchieveVillagersQuest', AddNum=1)
+            EventFlowSystemActor.SetSharePlayChangeCondition(Lock=false)
+            MainNpc.NpcPlayReport(NpcPlayReportKind='cVisitNPCResult', Num0=0)
+        else:
+            run NNPC_Quest_AllReward::Music()
+            if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:200')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:201')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.NpcMoveToPlayer()
+                MainNpc.NpcDelivery(Command=1, Option='"Default"')
+                MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:202')
+                else:
+                    MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:203')
+            else:
+                MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:106')
+                MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_Quest_VisitN', LabelIndexBegin=1, LabelIndexEnd=3, Present='cVisitPresent', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+            MainNpc.NpcQuestControl(Next='cFinish')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLifeSupportDaily:AchieveQuest')
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:AchieveVillagersQuest', AddNum=1)
+            EventFlowSystemActor.SetSharePlayChangeCondition(Lock=false)
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:IsPlayedQuestVisitN')
+            MainNpc.NpcPlayReport(NpcPlayReportKind='cVisitNPCResult', Num0=0)
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:004')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:005')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_End:006')
+

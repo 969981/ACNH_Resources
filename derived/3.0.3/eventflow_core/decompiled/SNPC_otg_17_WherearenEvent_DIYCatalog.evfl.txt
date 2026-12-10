@@ -1,0 +1,89 @@
+flow EndTalk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncTalkDIYCatalog') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:111')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:111_01')
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='IdeaBulb')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+                run Demo_Common_Wherearen::Demo_OfficeOverlookRightCamera()
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:112')
+                Player.TurnNeck(IsFast=false, TurnTarget=1)
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:113')
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:114')
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:115')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqMncRecipeDone')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_MessageBottle')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqMncDIYRecipeOngoing')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqMncTalkDIYCatalog')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:105')
+
+flow EndTalk_Catalog():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncTalkDIYCatalog') == 0:
+entrypoint Event30:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:151')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:152')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:153')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_MargeCatalog_DIY')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqDIYCatalogOngoing')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqMncTalkDIYCatalog')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OtgTipsUnlockDIYFtrCatalog')
+                run `00_Demo_Fade`::FadeOut_Cmn(FadeColor='cBlack', SoundDucking='cWorldDucking', FadeType='cCircle', FadeSpeed='cNormal')
+                run Demo_Common_Wherearen::Demo_OfficeOverlookCamera()
+                EventFlowSystemActor.SetupActorPosition(Type=17)
+                Player.TurnBody(TurnAngle=0.0, TurnTarget=12)
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+                EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='MutterDemo', EventFileName='SNPC_otg_17_WherearenEvent_DIYCatalog', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:145')
+
+flow FromAmiiboReader():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncTalkDIYCatalog') == 0:
+        run Event30()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:146')
+
+flow MutterDemo():
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1305_01')
+
+flow Root():
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:101')
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:102')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:103')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqMncDIYRecipeOngoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+    run SNPC_otg_01_WherearenOffice::Otg_ReturnHomePos()
+
+flow Root_DIYCatalogMerge():
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:141')
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:142')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:143')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:144')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqDIYCatalogOngoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+    run SNPC_otg_01_WherearenOffice::Otg_ReturnHomePos()
+

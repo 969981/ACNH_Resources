@@ -1,0 +1,499 @@
+flow BGMChangeCheck():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:BuiltTownOffice') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SzaTaled1stTimeAnyPlayer')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=99)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:OpeningSeqBGMChangeCounter', Border=8, FlagCheckType=5) == 0:
+        if EventFlowSystemActor.PlayerHouseLevel() in (2, 3, 4, 5, 6, 7, 8):
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=9)
+    elif EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=3) != 0:
+        if EventFlowSystemActor.ShopLevel() in (1, 2):
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=11)
+    elif EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=4) != 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=12)
+    elif EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=5) != 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=13)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:OpeningSeqBGMChangeCounter', Border=14, FlagCheckType=5) == 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=14)
+
+flow BocKabuBuyCount():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BocAllowAddBuyCount') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:BocBuyCount', AddNum=1)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:BocAllowAddBuyCount')
+
+flow CanGiveMileTicketTrialForMoving():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:PlayerMovingEnableShopMaterialCollect')
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 1) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NotBuilt2PMyHomeAfterMoving') == 1)):
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CanGetMileTicketTrialForMoving')
+
+flow CheckPhoneCallIslandCreater():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuConstructLicense') == 0:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0) and (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 1) and (EventFlowSystemActor.PlayerHouseLevel() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByRcoVisitMyHomeAfterTkkFirstLive') == 0):
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4318, RemakePatternIndex=0, SetNum=1)
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cRco', LabelIndex=4, Present='cReward', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByRcoVisitMyHomeAfterTkkFirstLive')
+        elif EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByPhoneCallIslandCreater')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByGameStartPhoneCall')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByRcoVisitMyHomeAfterTkkFirstLive') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByPhoneCallIslandCreater')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByGameStartPhoneCall')
+        elif EventFlowSystemActor.PlayerHouseLevel() == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByRcoVisitMyHomeAfterTkkFirstLive')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByPhoneCallIslandCreater')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByGameStartPhoneCall')
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4318, RemakePatternIndex=0, SetNum=1)
+            EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cRco', LabelIndex=4, Present='cReward', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+
+flow CheckPhoneCallJuneBride():
+    if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnTalkAtHomelandToday') != 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:VisitedCommune') == 0)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallJuneBrideSpn') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnJuneBrideTalkEventFrag') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByPhoneCallJuneBride')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByGameStartPhoneCall')
+
+flow CheckPhoneCallPrintService():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallPrintService') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByGameStartPhoneCall')
+
+flow CheckPhoneCallPurchaseBox():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallPurchaseBox') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByGameStartPhoneCall')
+
+flow CheckPhoneCallSharePlay():
+    if (EventFlowSystemActor.PlayerVillagerCount(Count=2) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuCall') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByPhoneCallSharePlay')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByGameStartPhoneCall')
+
+flow CheckSendCommuneExpandLetter():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnPhotoStudioGuideDone') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallJuneBride') == 1):
+entrypoint Event337:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReserveCommuneExpansion') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnSendMailCommuneExpansion') == 1):
+            EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_spn', FromType='cSpn', LabelIndex=1, Present='', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReserveCommuneExpansion')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnSendMailCommuneExpansion')
+
+flow CheckSendCommuneExpandLetter_Already():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CompleteCommuneExpandEvent') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnFirstTalkedAtCommuneIsland') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneCompleteExpandEvent_Player') == 1):
+        run Event337()
+
+flow CheckSendVegetableBasket():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SloGetVegetableBasketDIY') == 1) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SloVegetableCount', Border=3, FlagCheckType=3) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ValidatePlayerSaveFlag') == 0):
+        EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13608)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_slo', FromType='cSlo', LabelIndex=2, Present='cReward', PrimaryItem=true, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SloGetVegetableBasketDIY')
+
+flow CheckUnlockIslandRegulation():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:v200_Enabled_ChangeRegulation')
+
+flow ChkDisableLoginTips():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OfficeConstruction1') == 0) or ((EventFlowSystemActor.OfficeLevel() == 2) and (EventFlowSystemActor.EnvSameDate(CheckDateType='cEndOfTheYear', TimeType='cGrowUpTime') == 0)):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoTipsDisableNoticeLoginBonus')
+
+flow ChkEnableLoginTips():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ObjRcoMachineCheck1st') == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoMachineDailyLoginDays', Border=0, FlagCheckType=0) == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTipsRcoMachineLoginBonus')
+
+flow ChkEndTipsPurchaseBox():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PhoneCallByRcm') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PhoneCallByRct') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTipsPurchaseBoxUsed')
+
+flow ChkGoldenToolRecipe_GoldenNet():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GoldenNetRecipeSent') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CompleteInsects') == 0):
+        EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=8179)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SP_FarawayMuseum', FromType='cFarwayMuseum', LabelIndex=1, Present='cReward', PrimaryItem=true, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GoldenNetRecipeSent')
+
+flow ChkGoldenToolRecipe_GoldenRod():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GoldenRodRecipeSent') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CompleteFish') == 0):
+        EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=8660)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SP_FarawayMuseum', FromType='cFarwayMuseum', LabelIndex=2, Present='cReward', PrimaryItem=true, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GoldenRodRecipeSent')
+
+flow ChkMayDayTour_PhoneCall_MailPost():
+    if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='MayDay') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceMayDayTour') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetMayDayTicket') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0):
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cNookInc', LabelIndex=7, Present='cNone', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceMayDayTour')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByPhoneCallMayDayTour')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByGameStartPhoneCall')
+
+flow ChkPhoneCallRcoNpcCoodinate():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_CoordinateNpcHouse') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCordinateNpcHouseSelEnable') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCoordinateUnlockWithPhoneCall') == 1) and (EventFlowSystemActor.OfficeLevel() == 2) and (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 1) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelIntroductionDone') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReserveHotelintroduction') == 1)):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByCallByRcoNpcHouseCoodinate')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByGameStartPhoneCall')
+
+flow ChkStartGamePhoneCall():
+    run CheckPhoneCallIslandCreater()
+    run CheckPhoneCallSharePlay()
+    run CheckPhoneCallPrintService()
+    run CheckPhoneCallPurchaseBox()
+    run CheckPhoneCallJuneBride()
+    run ChkPhoneCallRcoNpcCoodinate()
+    run ChkMayDayTour_PhoneCall_MailPost()
+
+flow ChkUnlockBuyATM():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockBuyATM') == 1) and (EventFlowSystemActor.PlayerHouseLevel() == 8) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PcHousingLoanFinish') == 0):
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cNookInc', LabelIndex=22, Present='', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyATM')
+
+flow ChkUnlockBuyStoreRoom():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockBuyStoreroom') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStorageExpansionLevel') == 0):
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cNookInc', LabelIndex=23, Present='', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyStoreroom')
+
+flow EnablePlayerMoving():
+    if EventFlowSystemActor.PlayerHouseLevel() in (2, 3, 4, 5, 6, 7, 8):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingEnable')
+
+flow EnableTailorBuild():
+    if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:CountTailorBuild', Border=3, FlagCheckType=3) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTalkBoforeFlag') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:EnableTailorBuild')
+
+flow Enable_BuildOfficeIntroduction():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestComplete') == 0) and (EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=5) == 0) and (EventFlowSystemActor.MuseumLevel() in (0, 1, 2)):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoNoticeBuildInfomationOffice')
+
+flow FixMcat11233():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4376, UnlockType='') == 1):
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_SummerShell')
+
+flow Flag_Autumn():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_AutumnMushroom')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_AutumnRedLeaf')
+
+flow Flag_Nuts():
+    if MainNpc.EnvPublicAnnouncement(EnvAnnounceQueryType='cEnvAnnounceQueryType_Acorn') == 1:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_AutumnNuts')
+
+flow Flag_Ornaments():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_WinterOrnament')
+
+flow Flag_Spring():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_SpringSakura')
+
+flow Flag_SpringBamboo():
+    if MainNpc.EnvPublicAnnouncement(EnvAnnounceQueryType='cEnvAnnounceQueryType_BambooSpring') == 1:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_SpringBamboo')
+
+flow Flag_Summer():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_SummerShell')
+
+flow Flag_Winter():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_WinterSnowFlake')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_WinterSnowball')
+
+flow HgsFriendship():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsAllowAddFriendship') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:HgsCloseness', AddNum=1)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:HgsAllowAddFriendship')
+
+flow HouseFacilityMoveReset():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMoveHousingSetSomeBuild') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoMoveHouseReserved')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoMoveSomeBuiding')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoMoveHousingSetSomeBuild')
+
+flow ImmQEndChk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Complete') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Complete') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Complete') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcmImmQuestComplete')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:RcmImmQuestRunning')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TodayImmQNotClear') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQClearNextDay')
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQRunningForPlayer') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQTalkAboutPrize') == 1):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoStayMyHouseImmQClear')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:TodayImmQNotClear')
+
+flow ImmQFtrChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestRunning') == 0:
+        run ImmQFtrChkA()
+        run ImmQFtrChkB()
+        run ImmQFtrChkC()
+    run ImmQEndChk()
+
+flow ImmQFtrChkA():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Complete') == 1) and (EventFlowSystemActor.IsSettlerQuestOutsideComplete(OutsideCheckType=3, SettlerType=0) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Interior1Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Interior2Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Interior3Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TodayImmQNotClear') == 1):
+        EventFlowSystemActor.CompleteSettlerQuestSubject(SettlerType=0)
+        EventFlowSystemActor.DecideSettlerNpc(SettlerType=0)
+
+flow ImmQFtrChkB():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Complete') == 1) and (EventFlowSystemActor.IsSettlerQuestOutsideComplete(OutsideCheckType=3, SettlerType=1) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Interior1Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Interior2Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Interior3Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TodayImmQNotClear') == 1):
+        EventFlowSystemActor.CompleteSettlerQuestSubject(SettlerType=1)
+        EventFlowSystemActor.DecideSettlerNpc(SettlerType=1)
+
+flow ImmQFtrChkC():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Complete') == 1) and (EventFlowSystemActor.IsSettlerQuestOutsideComplete(OutsideCheckType=3, SettlerType=2) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Interior1Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Interior2Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Interior3Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TodayImmQNotClear') == 1):
+        EventFlowSystemActor.CompleteSettlerQuestSubject(SettlerType=2)
+        EventFlowSystemActor.DecideSettlerNpc(SettlerType=2)
+
+flow IslandEvaluationUpdateChk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandEvaluationUnlock') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SzaIslandEvaluationTodayRankUpdate') == 1):
+        run System_IslandEvaluationCheck::ChkEvaluationImprovement()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SzaIslandEvaluationTodayRankUpdate')
+
+flow MuseumGrouUpChk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumConstructionToday') == 0) or (EventFlowSystemActor.MuseumLevel() in (1, 2, 4)):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MarketSellRecipeScoopStick')
+        if EventFlowSystemActor.ShopLevel() in (1, 2):
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:UnlockBuyRecipePitfallSeed')
+
+flow MyHomeChk():
+    if EventFlowSystemActor.PlayerHouseLevel() in (2, 3, 4, 5, 6, 7, 8):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BuiltMyHome')
+
+flow NoticePriceDownBuildMoving():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SendLetterBuildMovingPricedown') == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SendLetterBuildMovingPricedown')
+        if (EventFlowSystemActor.OfficeLevel() == 2) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMoveMyHome') == 0):
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cNookInc', LabelIndex=27, Present='cNone', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+            else:
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cNookInc', LabelIndex=28, Present='cNone', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+
+flow OwsChkMonthlyFlag():
+    switch EventFlowSystemActor.EnvConstellation(ConstellationCheckType='cGrowUpTime'):
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=1, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=1)
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=2, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=2)
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=3, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=3)
+        case 3:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=4, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=4)
+        case 4:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=5, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=5)
+        case 5:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=6, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=6)
+        case 6:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=7, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=7)
+        case 7:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=8, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=8)
+        case 8:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=9, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=9)
+        case 9:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=10, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=10)
+        case 10:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=11, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=11)
+        case 11:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:OwsThisZodiac', Border=12, FlagCheckType=1) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:OwsThisZodiac', SetNum=12)
+
+flow PostRcoLetter105():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=5851, RemakePatternIndex=0, SetNum=1)
+    else:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=9561, RemakePatternIndex=0, SetNum=1)
+    EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cNookInc', LabelIndex=5, Present='cReward', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoOfficeBuiltLetter')
+
+flow Process_Anytime():
+    run MyHomeChk()
+    run ChkGoldenToolRecipe_GoldenNet()
+    run ChkGoldenToolRecipe_GoldenRod()
+    run RemakeUnlock()
+    run EnableTailorBuild()
+    run Obj_RcoMachine_MileExchange_v2_0_0_UnlockDisplay::UnlockDisplayChk()
+    run CheckSendCommuneExpandLetter_Already()
+    run RcoOfficeBuiltLetter()
+    run ChkEndTipsPurchaseBox()
+    run SendCloudIslandLetter()
+    run SendMegaphoneLetter()
+    run UnlockKpp2ndTourTips()
+
+flow Process_Daily():
+    run HgsFriendship()
+    run BocKabuBuyCount()
+    run RcoMachineDailyLoginChk()
+    run OwsChkMonthlyFlag()
+    run HouseFacilityMoveReset()
+    run System_AirlineNoveltySendCheck::Root()
+    run FixMcat11233()
+    run SendTapBedLetter()
+    run SendTapThankyouLetter()
+    run CanGiveMileTicketTrialForMoving()
+    run EnablePlayerMoving()
+    run SendTapNoticeLeaveTap()
+    run ChkUnlockBuyATM()
+    run ChkUnlockBuyStoreRoom()
+    run Obj_Radio_RadioGymnastics::AddRewardCount()
+
+flow Process_Only_PAnnounce():
+    run SeasonMaterialHintReset()
+    run ChkStartGamePhoneCall()
+    run BGMChangeCheck()
+    run ImmQFtrChk()
+    run Enable_BuildOfficeIntroduction()
+    run ShopGrowUpCheck()
+    run IslandEvaluationUpdateChk()
+    run MuseumGrouUpChk()
+    run CheckUnlockIslandRegulation()
+    run CheckSendCommuneExpandLetter()
+    run ChkUnlockBuyATM()
+    run ChkUnlockBuyStoreRoom()
+    run Obj_Radio_RadioGymnastics::SendReward()
+    run CheckSendVegetableBasket()
+    run NoticePriceDownBuildMoving()
+
+flow RcoMachineDailyLoginChk():
+    run ChkDisableLoginTips()
+    if EventFlowSystemActor.PlayerPastDaysFromLastPlay(Border=2) == 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:RcoMachineDailyLoginDays', SetNum=0)
+        run Sub_Event47()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMachineDailyLoginCheck') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:RcoMachineDailyLoginDays', AddNum=1)
+        run Sub_Event47()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') != 0:
+        run SkipResetLoginChk()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ValidatePlayerSaveFlag') == 0):
+        run SkipResetLoginChk()
+
+flow RcoOfficeBuiltLetter():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ThisPCcreatedbeforeOfficeUpgrading') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WatchedRcoAnnouceAfter200ver') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoOfficeBuiltLetter') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TownNewsHeardTownHallOpenFlag') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:BuiltTownOffice') == 0):
+        run PostRcoLetter105()
+
+flow RemakeUnlock():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQClearNextDay') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') != 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoHeardInviteRemakeWS') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutRemakeTrial')
+
+flow ResetFlag_Autumn():
+    run Flag_Spring()
+    run Flag_Summer()
+    run Flag_Winter()
+    run Flag_SpringBamboo()
+
+flow ResetFlag_Spring():
+    run Flag_Summer()
+    run Flag_Autumn()
+    run Flag_Winter()
+    run Flag_Nuts()
+
+flow ResetFlag_Summer():
+    run Flag_Spring()
+    run Flag_Autumn()
+    run Flag_Winter()
+    run Flag_Nuts()
+    run Flag_SpringBamboo()
+
+flow ResetFlag_Winter():
+    run Flag_Spring()
+    run Flag_Summer()
+    run Flag_Autumn()
+    run Flag_Nuts()
+    run Flag_SpringBamboo()
+
+flow Root():
+    run Process_Anytime()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnouceProcessDoneToday') != 0:
+        run Process_Daily()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnouceProcessDoneToday')
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PAnnounceToday') != 0) or (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 1):
+        run Process_Only_PAnnounce()
+
+flow SeasonMaterialHintReset():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        switch EventFlowSystemActor.EnvMonth():
+            case 0:
+                run ResetFlag_Winter()
+            case 1:
+                run Flag_Ornaments()
+                run ResetFlag_Winter()
+            case 2, 3, 4:
+                run ResetFlag_Spring()
+                run Flag_Ornaments()
+            case 5, 6, 7:
+                run ResetFlag_Summer()
+                run Flag_Ornaments()
+            case 8, 9, 10:
+                run ResetFlag_Autumn()
+                run Flag_Ornaments()
+            case 11:
+                run ResetFlag_Winter()
+    else:
+        switch EventFlowSystemActor.EnvMonth():
+            case 0:
+                run ResetFlag_Summer()
+            case 1:
+                run Flag_Ornaments()
+                run ResetFlag_Summer()
+            case 2, 3, 4:
+                run ResetFlag_Autumn()
+                run Flag_Ornaments()
+            case 5, 6, 7:
+                run ResetFlag_Winter()
+                run Flag_Ornaments()
+            case 8, 9, 10:
+                run ResetFlag_Spring()
+                run Flag_Ornaments()
+            case 11:
+                run ResetFlag_Summer()
+
+flow SendCloudIslandLetter():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockCloudIsland') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDreamFirstTalk') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:v200_Enabled_ChangeRegulation') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockCloudIsland')
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_tap', FromType='cTap', LabelIndex=5, Present='cNone', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+
+flow SendMegaphoneLetter():
+    if (EventFlowSystemActor.IsSwitch2Edition() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayOnceAfterUpdateAOC') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MarketConstruction2') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayOnceAfterUpdateAOC')
+        if (EventFlowSystemActor.ShopLevel() in (1, 2)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MarketOpen1stDay1') == 1):
+            EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SP_NooksCranny', FromType='cRcm', LabelIndex=1, Present='cNone', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+
+flow SendTapBedLetter():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReceiveTapBedLetter') == 1) and (EventFlowSystemActor.PlayerHouseLevel() in (2, 3, 4, 5, 6, 7, 8)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerHouseBuiltToday') == 1) and (EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=5) == 0):
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13221, RemakePatternIndex=0, SetNum=1)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDreamFirstTalk') == 0:
+            EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_tap', FromType='cTap', LabelIndex=3, Present='cReward', PrimaryItem=true, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+        else:
+            EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_tap', FromType='cTap', LabelIndex=2, Present='cReward', PrimaryItem=true, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReceiveTapBedLetter')
+
+flow SendTapNoticeLeaveTap():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUpdatedDreamFirstTalk') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDreamFirstTalk') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUnlockLeaveTap') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReceiveLeaveTapLetter') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ValidatePlayerSaveFlag') == 0):
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_tap', FromType='cTap', LabelIndex=4, Present='cNone', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReceiveLeaveTapLetter')
+
+flow SendTapThankyouLetter():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapSendThankyouLetter') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ValidatePlayerSaveFlag') == 0):
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13228, RemakePatternIndex=0, SetNum=1)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_tap', FromType='cTap', LabelIndex=1, Present='cReward', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:TapSendThankyouLetter')
+
+flow ShopGrowUpCheck():
+    if EventFlowSystemActor.ShopLevel() == 2:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:Market2Built')
+
+flow SkipResetLoginChk():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:RcoMachineDailyLoginDays', SetNum=0)
+    run ChkEnableLoginTips()
+
+local flow Sub_Event47():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoMachineDailyLoginCheck')
+    run ChkEnableLoginTips()
+
+flow UnlockKpp2ndTourTips():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomIntroductionDone') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppTourExplain1st') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Kpp2ndBoatTourTips')
+

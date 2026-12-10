@@ -1,0 +1,257 @@
+flow Flow_Amiibo():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampFirstTalk') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampInvite') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:201')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampFirstTalk')
+        else:
+            EventFlowSystemActor.SetPlayerNameCallCamperNpc()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:202')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampFirstTalk')
+    elif MainNpc.CheckNpcMoveIn(MoveInCheckType='cDefault') == 0:
+        if EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+            run Talk_Move()
+        else:
+            run Talk_Free()
+    elif MainNpc.CheckCamperNpcMovePoint() not in (0, 1, 2):
+        if (EventFlowSystemActor.NetIsConnected() == 0) or (MainNpc.IsSameNpcLiving() == 0) or (EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0):
+            run Talk_Free()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Camp_InduceFailFlag') == 0:
+            run NNPC_Spot_Camp_Invite::Flow_ReInvite()
+        else:
+            run Talk_Invite_Amiibo()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampQuestClear') == 0:
+        if MainNpc.CheckCamperNpcMovePoint() in (1, 2):
+            if (EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Camp_InduceFailFlag') != 0):
+                run Talk_Invite_Amiibo()
+            elif EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                run NNPC_Spot_Camp_Quest::Talk_Ftr()
+            else:
+                run Talk_Free()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampQuestInProgress') == 0:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampQuestAccept') == 0) and (MainNpc.HasCamperQuestItem() == 0):
+            run NNPC_Spot_Camp_Quest::Talk_QuestClear()
+        elif EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+            run NNPC_Spot_Camp_Quest::Talk_QuestProgress()
+        else:
+            run Talk_Free()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampQuestRecipiFailed') == 0:
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=5794) == 0:
+            run NNPC_Spot_Camp_Quest::Talk_QuestStart_Re()
+        else:
+            run Talk_Free()
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        run NNPC_Spot_Camp_Quest::Talk_QuestStart()
+    else:
+        run Talk_Free()
+
+flow Flow_FirstCamperZK():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') != 0:
+        run Flow_FirstCamperZK_2P()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampFirstTalk_FirstVisitor') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampFirstTalk_FirstVisitor')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:001')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:001_01')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildFirstVisitorsHousingKitOngoing') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildFirstVisitorsHousingKitComplete') != 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkFirstCamperAfterRequestSetHousing') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:004_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:004_01')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkFirstCamperAfterRequestSetHousing')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ReportFirstCamperAboutSetHousing') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:007')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkFirstCamperAfterRequestSetHousing') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:005_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:005')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ReportFirstCamperAboutSetHousing')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkFirstCamperAfterSetHousing')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoMeetFirstVisitorComplete') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:004')
+    elif EventFlowSystemActor.NetHasVisitor() != 0:
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:002_01')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:002_02')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:002_03')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:003')
+                switch EventFlowSystemActor.GeneralTalkChoice2():
+                    case 0, 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:003_01')
+                        EventFlowSystemActor.Set6thVillager(Step=0)
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IslandDevQuestOrderFirstCamperMyself')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoMeetFirstVisitorComplete')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Talk1stCamperMultiplay') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp:301')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:101')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Talk1stCamperMultiplay')
+
+flow Flow_FirstCamperZK_2P():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampFirstTalk_FirstVisitor') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampFirstTalk_FirstVisitor')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:101')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoMeetFirstVisitorComplete') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp:301')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ReportFirstCamperAboutSetHousing') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:006')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkFirstCamperAfterSetHousing') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:007')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B4_Zk/Spot/ZK_Spot_Camp_First:008')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkFirstCamperAfterSetHousing')
+
+flow Flow_Normal():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampFirstCamperVisit') == 0:
+        run Flow_FirstCamperZK()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampFirstTalk') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:101')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampFirstTalk')
+    elif MainNpc.CheckNpcMoveIn(MoveInCheckType='cDefault') == 0:
+        if (EventFlowSystemActor.PercentChoice(Percent=30) == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CampGameClear', Border=3, FlagCheckType=0) != 0) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:CampGameStartFailed') != 0) or (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0)):
+            run NNPC_Spot_Camp_Game::Root()
+        elif EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+            run Talk_Move()
+        else:
+            run Talk_Free()
+    elif (EventFlowSystemActor.CheckMoveOutNpcIsMoveKitVillager() == 0) or (MainNpc.IsSameNpcLiving() == 0):
+        if (EventFlowSystemActor.PercentChoice(Percent=38) == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CampGameClear', Border=3, FlagCheckType=0) != 0) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:CampGameStartFailed') != 0) or (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0)):
+            run NNPC_Spot_Camp_Game::Root()
+        else:
+            run Talk_Free()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Camp_InduceFailFlag') == 0:
+        switch EventFlowSystemActor.PercentChoice3(PercentA=50, PercentB=20, PercentC=30):
+            case 0:
+                if EventFlowSystemActor.NetIsConnected() == 0:
+                    run Talk_Free()
+                else:
+                    run NNPC_Spot_Camp_Invite::Flow_ReInvite()
+            case 1:
+                run Talk_Free()
+            case 2:
+                if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CampGameClear', Border=3, FlagCheckType=0) != 0) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:CampGameStartFailed') != 0) or (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0)):
+                    run NNPC_Spot_Camp_Game::Root()
+                else:
+                    if EventFlowSystemActor.PercentChoice(Percent=70) == 0:
+                        if EventFlowSystemActor.NetIsConnected() == 0:
+                            run Talk_Free()
+                        else:
+                            run NNPC_Spot_Camp_Invite::Flow_ReInvite()
+                    else:
+                        run Talk_Free()
+    else:
+        switch EventFlowSystemActor.PercentChoice3(PercentA=20, PercentB=50, PercentC=30):
+            case 0:
+                if EventFlowSystemActor.NetIsConnected() == 0:
+                    run Talk_Free()
+                else:
+                    run Talk_Invite_Normal()
+            case 1:
+                run Talk_Free()
+            case 2:
+                if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CampGameClear', Border=3, FlagCheckType=0) != 0) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:CampGameStartFailed') != 0) or (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0)):
+                    run NNPC_Spot_Camp_Game::Root()
+                else:
+                    if EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+                        if EventFlowSystemActor.NetIsConnected() == 0:
+                            run Talk_Free()
+                        else:
+                            run Talk_Invite_Normal()
+                    else:
+                        run Talk_Free()
+
+flow Root():
+    MainNpc.AddMemoryEventPlayerForNpc(Key='NNPC_CampSiteTalk')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:CampCurrentSceneTalkDone')
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:AmiiboCampSiteCall') == 0:
+            run Flow_Amiibo()
+        else:
+            run Flow_Normal()
+    elif MainNpc.CheckNpcMoveIn(MoveInCheckType='cDefault') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:003')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:AmiiboCampSiteCall') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:002')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:001')
+
+flow Talk_Free():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:AmiiboCampSiteCall') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:302')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:301')
+
+flow Talk_Invite_Amiibo():
+    switch MainNpc.CheckCamperNpcMovePoint():
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Invite:504')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Invite:505')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Camp_InduceFailFlag')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Invite:506')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Invite:507')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Invite:508')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Camp_InduceFailFlag')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Invite:509')
+        case 3:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:601_01')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run NNPC_Spot_Camp_Invite::Flow_Invite()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:602_01')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:601_02')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run NNPC_Spot_Camp_Invite::Flow_Invite()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:602_02')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:601_03')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run NNPC_Spot_Camp_Invite::Flow_Invite()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:602_03')
+        default:
+            return
+
+flow Talk_Invite_Normal():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:501_01')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run NNPC_Spot_Camp_Invite::Flow_Invite()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:502_01')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:501_02')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run NNPC_Spot_Camp_Invite::Flow_Invite()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:502_02')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:501_03')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run NNPC_Spot_Camp_Invite::Flow_Invite()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:502_03')
+
+flow Talk_Move():
+    if MainNpc.CheckNpcMoveIn(MoveInCheckType='cMainPlayer') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:401')
+    elif MainNpc.InducePlayerExist() == 0:
+        MainNpc.SetInvitePlayerName()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:402')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp:403')
+

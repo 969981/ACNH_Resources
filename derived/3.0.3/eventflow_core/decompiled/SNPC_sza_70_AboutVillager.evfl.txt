@@ -1,0 +1,45 @@
+flow AboutVillager_CmnCancel1():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:015')
+    run SNPC_sza_00_Common::Sza_CmnSel_Again()
+
+flow AboutVillager_CmnCancel2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:021')
+    run SNPC_sza_00_Common::Sza_CmnSel_Again()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ShizueCmnExplanationComplaint') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:014')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ShizueCmnExplanationComplaint')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:013')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:016')
+        EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cTroubleList')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cSelectNpcName')
+            EventFlowSystemActor.SetUISelectedNpcVillagerIndex()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:UnlockSzaResetHouse') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:021')
+                switch EventFlowSystemActor.GeneralTalkChoice4():
+                    case 0:
+                        run SNPC_sza_70_AboutVillager_01_ResetHabit::Root()
+                    case 1:
+                        run SNPC_sza_70_AboutVillager_02_ResetCloth::Root()
+                    case 2:
+                        run SNPC_sza_70_AboutVillager_03_ResetHouse::Root()
+                    case 3:
+                        run AboutVillager_CmnCancel1()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:017')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        run SNPC_sza_70_AboutVillager_01_ResetHabit::Root()
+                    case 1:
+                        run SNPC_sza_70_AboutVillager_02_ResetCloth::Root()
+                    case 2:
+                        run AboutVillager_CmnCancel1()
+        else:
+            run AboutVillager_CmnCancel1()
+    else:
+        run AboutVillager_CmnCancel1()
+

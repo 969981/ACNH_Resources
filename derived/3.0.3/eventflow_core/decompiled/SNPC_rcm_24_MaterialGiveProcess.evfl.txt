@@ -1,0 +1,114 @@
+flow DeleteHardWood():
+    EventFlowSystemActor.DeleteTargetItem(DeleteNum=30, IsPriorityFewItems=false, ItemUniqueId=2769)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcmShopMaterial_HardWood')
+
+flow DeleteIron():
+    EventFlowSystemActor.DeleteTargetItem(DeleteNum=30, IsPriorityFewItems=false, ItemUniqueId=2511)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcmShopMaterial_Iron')
+
+flow DeleteSoftWood():
+    EventFlowSystemActor.DeleteTargetItem(DeleteNum=30, IsPriorityFewItems=false, ItemUniqueId=2767)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcmShopMaterial_SoftWood')
+
+flow DeleteWood():
+    EventFlowSystemActor.DeleteTargetItem(DeleteNum=30, IsPriorityFewItems=false, ItemUniqueId=2768)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcmShopMaterial_Wood')
+
+flow RewardProcess():
+    MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=5, NotCollect=true, Price=3000)
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+
+flow RewardProcess2():
+    MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=5, NotCollect=true, Price=3000)
+    MainNpc.SetItemName(ID=1, ItemTarget=1, TagType=0)
+    MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+    run RewardProcess()
+
+flow RewardProcess3():
+    MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=5, NotCollect=true, Price=3000)
+    MainNpc.SetItemName(ID=2, ItemTarget=1, TagType=0)
+    MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+    run RewardProcess2()
+
+flow Root():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.NpcDelivery(Command=0, Option='Default')
+        switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=6):
+            case 0:
+                switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=11):
+                    case 0:
+                        run DeleteWood()
+                    case 1:
+                        run DeleteHardWood()
+                    case 2:
+                        run DeleteSoftWood()
+                    case 3:
+                        run DeleteIron()
+                run SNPC_rcm_22_MaterialProgressChk::Root()
+                if EventFlowSystemActor.SubflowResultChoice5(SetIndex=0) in (1, 2, 3):
+                    run RewardProcess()
+            case 1:
+                switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=12):
+                    case 0:
+                        run DeleteWood()
+                        run DeleteHardWood()
+                    case 1:
+                        run DeleteWood()
+                        run DeleteSoftWood()
+                    case 2:
+                        run DeleteWood()
+                        run DeleteIron()
+                    case 3:
+                        run DeleteHardWood()
+                        run DeleteSoftWood()
+                    case 4:
+                        run DeleteHardWood()
+                        run DeleteIron()
+                    case 5:
+                        run DeleteSoftWood()
+                        run DeleteIron()
+                run SNPC_rcm_22_MaterialProgressChk::Root()
+                switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+                    case 2, 3:
+                        run RewardProcess2()
+                    case 4:
+                        run RewardProcess()
+                    default:
+                        return
+            case 2:
+                switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=13):
+                    case 0:
+                        run DeleteHardWood()
+                        run DeleteSoftWood()
+                        run DeleteIron()
+                    case 1:
+                        run DeleteWood()
+                        run DeleteSoftWood()
+                        run DeleteIron()
+                    case 2:
+                        run DeleteWood()
+                        run DeleteHardWood()
+                        run DeleteIron()
+                    case 3:
+                        run DeleteWood()
+                        run DeleteHardWood()
+                        run DeleteSoftWood()
+                run SNPC_rcm_22_MaterialProgressChk::Root()
+                switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+                    case 3:
+                        run RewardProcess3()
+                    case 4:
+                        run RewardProcess2()
+                    default:
+                        return
+            case 3:
+                run DeleteWood()
+                run DeleteHardWood()
+                run DeleteSoftWood()
+                run DeleteIron()
+                run RewardProcess3()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_02_TentRequest:054')
+        EventFlowSystemActor.ExitFlowchart()
+

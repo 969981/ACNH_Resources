@@ -1,0 +1,248 @@
+flow ChangeStage(FadeOutKindString: str, FadeOutSpeed: float, TargetStage: any, FadeInKindString: any, FadeColorString: any, FadeInSpeed: any):
+    if EventFlowSystemActor.FaderKindCheck(CheckValue='cCircle', FaderKind=FadeOutKindString) == 0:
+        EventFlowSystemActor.NextLPFadeFollowUI()
+        if EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=0.0, Value=FadeOutSpeed) == 0:
+            run ChangeStage_FadeIn(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed, FadeInSpeed=FadeInSpeed)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-1.0, Value=FadeOutSpeed) == 0:
+            run ChangeStage_FadeIn(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.0)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-2.0, Value=FadeOutSpeed) == 0:
+            run ChangeStage_FadeIn(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.5)
+        else:
+            run ChangeStage_FadeIn(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=0.75)
+    elif EventFlowSystemActor.FaderKindCheck(CheckValue='cNormalFader', FaderKind=FadeOutKindString) == 0:
+        EventFlowSystemActor.NextLPFadeFollowUI()
+        if EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=0.0, Value=FadeOutSpeed) == 0:
+            run ChangeStage_FadeIn(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed, FadeInSpeed=FadeInSpeed)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-1.0, Value=FadeOutSpeed) == 0:
+            run ChangeStage_FadeIn(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=0.5)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-2.0, Value=FadeOutSpeed) == 0:
+            run ChangeStage_FadeIn(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.0)
+        else:
+            run ChangeStage_FadeIn(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=0.10000000149011612)
+    else:
+        run ChangeStage_FadeIn(TargetStage=TargetStage, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.0, FadeOutKindString='cCircle')
+
+flow ChangeStage_FadeIn(FadeOutSpeed: float, FadeOutKindString: str, TargetStage: any, FadeInKindString: any, FadeColorString: any, FadeInSpeed: any):
+    if EventFlowSystemActor.FaderKindCheck(CheckValue='cCircle', FaderKind=FadeInKindString) == 0:
+        if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cNormal', FadeSpeedLevelType=FadeInSpeed) == 0:
+            run Sub_Event26(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+        else:
+            if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cFast', FadeSpeedLevelType=FadeInSpeed) == 0:
+                EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=5)
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.5, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, TargetStage=TargetStage)
+            else:
+                if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cSlow', FadeSpeedLevelType=FadeInSpeed) == 0:
+                    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=7)
+                    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.75, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, TargetStage=TargetStage)
+                else:
+                    run Sub_Event26(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+    elif EventFlowSystemActor.FaderKindCheck(CheckValue='cNormalFader', FaderKind=FadeInKindString) != 0:
+        EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=6)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString=FadeColorString, FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, TargetStage=TargetStage)
+    elif (EventFlowSystemActor.FaderColorCheck(CheckValue='cBlack', FaderColor=FadeColorString) != 0) and (EventFlowSystemActor.FaderColorCheck(CheckValue='cWhite', FaderColor=FadeColorString) == 0):
+        if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cNormal', FadeSpeedLevelType=FadeInSpeed) == 0:
+            run Sub_Event32(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+        else:
+            if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cFast', FadeSpeedLevelType=FadeInSpeed) == 0:
+                EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=2)
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, TargetStage=TargetStage)
+            else:
+                if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cSlow', FadeSpeedLevelType=FadeInSpeed) == 0:
+                    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=4)
+                    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.10000000149011612, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, TargetStage=TargetStage)
+                else:
+                    run Sub_Event32(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+    elif EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cNormal', FadeSpeedLevelType=FadeInSpeed) == 0:
+        run Sub_Event28(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+    else:
+        if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cFast', FadeSpeedLevelType=FadeInSpeed) == 0:
+            EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=2)
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, TargetStage=TargetStage)
+        else:
+            if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cSlow', FadeSpeedLevelType=FadeInSpeed) == 0:
+                EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=4)
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.10000000149011612, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, TargetStage=TargetStage)
+            else:
+                run Sub_Event28(TargetStage=TargetStage, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+
+flow NextGoTo(NextInfoKey: any):
+    EventFlowSystemActor.NextLPFadeFollowUI()
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=6)
+    EventFlowSystemActor.NextGoTo(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, NextInfoKey=NextInfoKey)
+
+flow ReEnterStage(FadeOutKindString: str, FadeOutSpeed: float, Type: any, FadeInKindString: any, FadeColorString: any, FadeInSpeed: any):
+    if EventFlowSystemActor.FaderKindCheck(CheckValue='cCircle', FaderKind=FadeOutKindString) == 0:
+        EventFlowSystemActor.NextLPFadeFollowUI()
+        if EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=0.0, Value=FadeOutSpeed) == 0:
+            run ReEnterStage_FadeIn(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed, FadeInSpeed=FadeInSpeed)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-1.0, Value=FadeOutSpeed) == 0:
+            run ReEnterStage_FadeIn(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.0)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-2.0, Value=FadeOutSpeed) == 0:
+            run ReEnterStage_FadeIn(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.5)
+        else:
+            run ReEnterStage_FadeIn(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=0.75)
+    elif EventFlowSystemActor.FaderKindCheck(CheckValue='cNormalFader', FaderKind=FadeOutKindString) == 0:
+        EventFlowSystemActor.NextLPFadeFollowUI()
+        if EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=0.0, Value=FadeOutSpeed) == 0:
+            run ReEnterStage_FadeIn(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed, FadeInSpeed=FadeInSpeed)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-1.0, Value=FadeOutSpeed) == 0:
+            run ReEnterStage_FadeIn(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=0.5)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-2.0, Value=FadeOutSpeed) == 0:
+            run ReEnterStage_FadeIn(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.0)
+        else:
+            run ReEnterStage_FadeIn(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=0.10000000149011612)
+    else:
+        run ReEnterStage_FadeIn(Type=Type, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.0, FadeOutKindString='cCircle')
+
+flow ReEnterStage_FadeIn(FadeOutSpeed: float, FadeOutKindString: str, Type: any, FadeInKindString: any, FadeColorString: any, FadeInSpeed: any):
+    if EventFlowSystemActor.FaderKindCheck(CheckValue='cCircle', FaderKind=FadeInKindString) == 0:
+        if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cNormal', FadeSpeedLevelType=FadeInSpeed) == 0:
+            run Sub_Event83(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+        else:
+            if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cFast', FadeSpeedLevelType=FadeInSpeed) == 0:
+                EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=5)
+                EventFlowSystemActor.SystemReenterStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.5, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, Type=Type)
+            else:
+                if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cSlow', FadeSpeedLevelType=FadeInSpeed) == 0:
+                    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=7)
+                    EventFlowSystemActor.SystemReenterStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.75, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, Type=Type)
+                else:
+                    run Sub_Event83(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+    elif EventFlowSystemActor.FaderKindCheck(CheckValue='cNormalFader', FaderKind=FadeInKindString) != 0:
+        EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=6)
+        EventFlowSystemActor.SystemReenterStage(FadeColorString=FadeColorString, FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, Type=Type)
+    elif (EventFlowSystemActor.FaderColorCheck(CheckValue='cBlack', FaderColor=FadeColorString) != 0) and (EventFlowSystemActor.FaderColorCheck(CheckValue='cWhite', FaderColor=FadeColorString) == 0):
+        if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cNormal', FadeSpeedLevelType=FadeInSpeed) == 0:
+            run Sub_Event87(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+        else:
+            if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cFast', FadeSpeedLevelType=FadeInSpeed) == 0:
+                EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=2)
+                EventFlowSystemActor.SystemReenterStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, Type=Type)
+            else:
+                if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cSlow', FadeSpeedLevelType=FadeInSpeed) == 0:
+                    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=4)
+                    EventFlowSystemActor.SystemReenterStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.10000000149011612, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, Type=Type)
+                else:
+                    run Sub_Event87(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+    elif EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cNormal', FadeSpeedLevelType=FadeInSpeed) == 0:
+        run Sub_Event85(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+    else:
+        if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cFast', FadeSpeedLevelType=FadeInSpeed) == 0:
+            EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=2)
+            EventFlowSystemActor.SystemReenterStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, Type=Type)
+        else:
+            if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cSlow', FadeSpeedLevelType=FadeInSpeed) == 0:
+                EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=4)
+                EventFlowSystemActor.SystemReenterStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.10000000149011612, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, Type=Type)
+            else:
+                run Sub_Event85(Type=Type, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+
+flow ReturnPreStage(FadeOutKindString: str, FadeOutSpeed: float, NextInfoKey: any, FadeInKindString: any, FadeColorString: any, FadeInSpeed: any):
+    if EventFlowSystemActor.FaderKindCheck(CheckValue='cCircle', FaderKind=FadeOutKindString) == 0:
+        EventFlowSystemActor.NextLPFadeFollowUI()
+        if EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=0.0, Value=FadeOutSpeed) == 0:
+            run ReturnPreStage_FadeIn(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed, FadeInSpeed=FadeInSpeed)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-1.0, Value=FadeOutSpeed) == 0:
+            run ReturnPreStage_FadeIn(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.0)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-2.0, Value=FadeOutSpeed) == 0:
+            run ReturnPreStage_FadeIn(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.5)
+        else:
+            run ReturnPreStage_FadeIn(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=0.75)
+    elif EventFlowSystemActor.FaderKindCheck(CheckValue='cNormalFader', FaderKind=FadeOutKindString) == 0:
+        EventFlowSystemActor.NextLPFadeFollowUI()
+        if EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=0.0, Value=FadeOutSpeed) == 0:
+            run ReturnPreStage_FadeIn(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed, FadeInSpeed=FadeInSpeed)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-1.0, Value=FadeOutSpeed) == 0:
+            run ReturnPreStage_FadeIn(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=0.5)
+        elif EventFlowSystemActor.FadeSpeedCheck(CheckType=2, CheckValue=-2.0, Value=FadeOutSpeed) == 0:
+            run ReturnPreStage_FadeIn(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.0)
+        else:
+            run ReturnPreStage_FadeIn(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=0.10000000149011612)
+    else:
+        run ReturnPreStage_FadeIn(NextInfoKey=NextInfoKey, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeInSpeed=FadeInSpeed, FadeOutSpeed=1.0, FadeOutKindString='cCircle')
+
+flow ReturnPreStage_FadeIn(FadeOutSpeed: float, FadeOutKindString: str, NextInfoKey: any, FadeInKindString: any, FadeColorString: any, FadeInSpeed: any):
+    if EventFlowSystemActor.FaderKindCheck(CheckValue='cCircle', FaderKind=FadeInKindString) == 0:
+        if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cNormal', FadeSpeedLevelType=FadeInSpeed) == 0:
+            run Sub_Event42(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+        else:
+            if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cFast', FadeSpeedLevelType=FadeInSpeed) == 0:
+                EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=5)
+                EventFlowSystemActor.ReturnStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.5, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, NextInfoKey=NextInfoKey)
+            else:
+                if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cSlow', FadeSpeedLevelType=FadeInSpeed) == 0:
+                    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=7)
+                    EventFlowSystemActor.ReturnStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.75, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, NextInfoKey=NextInfoKey)
+                else:
+                    run Sub_Event42(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+    elif EventFlowSystemActor.FaderKindCheck(CheckValue='cNormalFader', FaderKind=FadeInKindString) != 0:
+        EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=6)
+        EventFlowSystemActor.ReturnStage(FadeColorString=FadeColorString, FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, NextInfoKey=NextInfoKey)
+    elif (EventFlowSystemActor.FaderColorCheck(CheckValue='cBlack', FaderColor=FadeColorString) != 0) and (EventFlowSystemActor.FaderColorCheck(CheckValue='cWhite', FaderColor=FadeColorString) == 0):
+        if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cNormal', FadeSpeedLevelType=FadeInSpeed) == 0:
+            run Sub_Event53(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+        else:
+            if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cFast', FadeSpeedLevelType=FadeInSpeed) == 0:
+                EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=2)
+                EventFlowSystemActor.ReturnStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, NextInfoKey=NextInfoKey)
+            else:
+                if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cSlow', FadeSpeedLevelType=FadeInSpeed) == 0:
+                    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=4)
+                    EventFlowSystemActor.ReturnStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.10000000149011612, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, NextInfoKey=NextInfoKey)
+                else:
+                    run Sub_Event53(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+    elif EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cNormal', FadeSpeedLevelType=FadeInSpeed) == 0:
+        run Sub_Event44(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+    else:
+        if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cFast', FadeSpeedLevelType=FadeInSpeed) == 0:
+            EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=2)
+            EventFlowSystemActor.ReturnStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, NextInfoKey=NextInfoKey)
+        else:
+            if EventFlowSystemActor.FadeSpeedLevelCheck(CheckValue='cSlow', FadeSpeedLevelType=FadeInSpeed) == 0:
+                EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=4)
+                EventFlowSystemActor.ReturnStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.10000000149011612, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, NextInfoKey=NextInfoKey)
+            else:
+                run Sub_Event44(NextInfoKey=NextInfoKey, FadeOutKindString=FadeOutKindString, FadeInKindString=FadeInKindString, FadeColorString=FadeColorString, FadeOutSpeed=FadeOutSpeed)
+
+flow StartAmiiboPhone(OverWriteFlow: any):
+    EventFlowSystemActor.NextLPFadeFollowUI()
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=3)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='GotoAmiiboPhone', FadeHandleId=-1)
+    EventFlowSystemActor.StartAmiiboPhone(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=0.5, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, OverWriteFlow=OverWriteFlow)
+
+local flow Sub_Event26(FadeOutKindString: str, FadeOutSpeed: float, TargetStage: any, FadeInKindString: any, FadeColorString: any):
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=6)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, TargetStage=TargetStage)
+
+local flow Sub_Event28(FadeOutKindString: str, FadeOutSpeed: float, TargetStage: any, FadeInKindString: any, FadeColorString: any):
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=3)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.5, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, TargetStage=TargetStage)
+
+local flow Sub_Event32(FadeOutKindString: str, FadeOutSpeed: float, TargetStage: any, FadeInKindString: any, FadeColorString: any):
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=3)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.5, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, TargetStage=TargetStage)
+
+local flow Sub_Event42(FadeOutKindString: str, FadeOutSpeed: float, NextInfoKey: any, FadeInKindString: any, FadeColorString: any):
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=6)
+    EventFlowSystemActor.ReturnStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, NextInfoKey=NextInfoKey)
+
+local flow Sub_Event44(FadeOutKindString: str, FadeOutSpeed: float, NextInfoKey: any, FadeInKindString: any, FadeColorString: any):
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=3)
+    EventFlowSystemActor.ReturnStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.5, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, NextInfoKey=NextInfoKey)
+
+local flow Sub_Event53(FadeOutKindString: str, FadeOutSpeed: float, NextInfoKey: any, FadeInKindString: any, FadeColorString: any):
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=3)
+    EventFlowSystemActor.ReturnStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.5, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, NextInfoKey=NextInfoKey)
+
+local flow Sub_Event83(FadeOutKindString: str, FadeOutSpeed: float, Type: any, FadeInKindString: any, FadeColorString: any):
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=6)
+    EventFlowSystemActor.SystemReenterStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=1.0, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, Type=Type)
+
+local flow Sub_Event85(FadeOutKindString: str, FadeOutSpeed: float, Type: any, FadeInKindString: any, FadeColorString: any):
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=3)
+    EventFlowSystemActor.SystemReenterStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.5, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, Type=Type)
+
+local flow Sub_Event87(FadeOutKindString: str, FadeOutSpeed: float, Type: any, FadeInKindString: any, FadeColorString: any):
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=3)
+    EventFlowSystemActor.SystemReenterStage(FadeColorString=FadeColorString, FadeInKindString=FadeInKindString, FadeInSpeed=0.5, FadeOutKindString=FadeOutKindString, FadeOutSpeed=FadeOutSpeed, Type=Type)
+

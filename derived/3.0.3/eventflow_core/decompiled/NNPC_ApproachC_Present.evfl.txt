@@ -1,0 +1,42 @@
+flow Root():
+    MainNpc.SetApproachTalkItem(SetType=0)
+    MainNpc.SetItemName(ID=0, ItemTarget=6, TagType=0)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=6)
+    if MainNpc.CheckNpcApproachType() == 0:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:001')
+            MainNpc.NpcDelivery(Command=1, Option='"Default"')
+            if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:100')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:101')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:002')
+            MainNpc.NpcDelivery(Command=1, Option='"Default"')
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:200')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:201')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:202')
+        MainNpc.RegistToReleaseItemList(Route=0)
+        MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+    else:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:003')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:300')
+                MainNpc.NpcDelivery(Command=1, Option='"Default"')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:302')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:301')
+                MainNpc.NpcDelivery(Command=1, Option='"Default"')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:303')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:004')
+            MainNpc.NpcDelivery(Command=1, Option='"Default"')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Present:400')
+        MainNpc.RegistToReleaseItemList(Route=0)
+        MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+

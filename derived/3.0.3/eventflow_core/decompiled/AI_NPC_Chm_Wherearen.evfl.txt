@@ -1,0 +1,30 @@
+flow Appear():
+    MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=3, ArgInt2=11, ArgInt3=11, IsChangePreState=true, IsChangeSameState=true, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_chm_Wherearen')
+
+flow Disappear():
+    MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenMainIsland') == 1:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+
+flow Root():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenMainIsland') != 0:
+        if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+            MainNpc.SetNpcSpeakFlow(EntryName='chm_Lesson', FlowName='Demo_SchoolEvent')
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cSchoolEvent', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        else:
+            MainNpc.NpcReservrForErase()
+    elif (EventFlowSystemActor.IsWherearenResumeFirstShareHouse() == 0) or (EventFlowSystemActor.WherearenLookForHousemateState() == 0):
+        run Disappear()
+    else:
+        if EventFlowSystemActor.WherearenOrderStatus() in (0, 2, 3, 4, 5, 6, 7):
+            run Appear()
+        else:
+            if EventFlowSystemActor.WherearenNpcOrderType() in (0, 2, 3):
+                run Appear()
+            else:
+                run Disappear()
+

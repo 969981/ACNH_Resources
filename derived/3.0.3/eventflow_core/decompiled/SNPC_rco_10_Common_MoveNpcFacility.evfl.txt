@@ -1,0 +1,460 @@
+flow CheckBellPocket(Type: int):
+    if EventFlowSystemActor.HasBellCount(Money=10000) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:031')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:021')
+                run Sub_Event170(Type=Type)
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:023')
+                run Sub_Event170(Type=Type)
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:022')
+                run Sub_Event170(Type=Type)
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:024')
+                run Sub_Event170(Type=Type)
+            case 4:
+                EventFlowSystemActor.BellCountDown(Money=10000, Reverse=true)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoBuildMovingPurchase_v200')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:025')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:026')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:032')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow HaveMoveHousingKit():
+    EventFlowSystemActor.UIMoneyAppear()
+    EventFlowSystemActor.StructureMoveSetTag(TagID=0, Type=0)
+    EventFlowSystemActor.StructureMoveSetTag(TagID=1, Type=1)
+    switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=1):
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:101')
+            run Sub_grp_Event21()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:103')
+            run Sub_grp_Event21()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:102')
+            run Sub_grp_Event21()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:104')
+            run Sub_grp_Event21()
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:105')
+            run Sub_grp_Event21()
+        default:
+            return
+
+flow MoveCampSite(ItemPrice: int = 0):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=3)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:015')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=6841, TagID=0)
+        run CheckBellPocket(Type=6)
+        EventFlowSystemActor.SetItemToPocket(ItemUniqueId=6841, SetNum=1)
+        EventFlowSystemActor.StructureMoveSaveIndex(IndexType=0)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=1)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedKind', SetNum=6)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveSomeBuiding')
+        EventFlowSystemActor.UIMoneyDisappear()
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        run MoveSelCancel()
+
+flow MoveFacilityChk():
+    if EventFlowSystemActor.MuseumLevel() in (3, 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TailorBuilt') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=2)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=2)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TailorBuilt') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=2)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=2)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=2)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+
+flow MoveMuseum(ItemPrice: int = 0):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:013')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=5361, TagID=0)
+        run CheckBellPocket(Type=8)
+        EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5361, SetNum=1)
+        EventFlowSystemActor.StructureMoveSaveIndex(IndexType=0)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=1)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedKind', SetNum=3)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveSomeBuiding')
+        EventFlowSystemActor.UIMoneyDisappear()
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        run MoveSelCancel()
+
+flow MoveNPCHouse(ItemPrice: int = 0):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    if Player.HasNoAcquaintance() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:034_01')
+        EventFlowSystemActor.UIMoneyDisappear()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:011')
+        EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cNpcRemoval')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cSelectNpcName')
+            if EventFlowSystemActor.IsSelectedNpcMoveInToday() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:033')
+                EventFlowSystemActor.UIMoneyDisappear()
+            elif EventFlowSystemActor.IsSelectedNpcMoveOutDecided() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:034')
+                EventFlowSystemActor.UIMoneyDisappear()
+            elif EventFlowSystemActor.IsUISelectNpcSick() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:034_02')
+                EventFlowSystemActor.UIMoneyDisappear()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:011_01')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run CheckBellPocket(Type=6)
+                    EventFlowSystemActor.UpdateUISelectedNpcLastTalkDate()
+                    EventFlowSystemActor.SetMovingItemNNPCToPokect()
+                    EventFlowSystemActor.StructureMoveSaveIndex(IndexType=0)
+                    EventFlowSystemActor.StructureMoveSaveIndex(IndexType=1)
+                    EventFlowSystemActor.NpcQuitMoveOutProposal()
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=1)
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedKind', SetNum=2)
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveSomeBuiding')
+                    EventFlowSystemActor.UIMoneyDisappear()
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    run MoveSelCancel()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:004')
+            EventFlowSystemActor.UIMoneyDisappear()
+
+flow MoveSelCancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:003')
+    EventFlowSystemActor.UIMoneyDisappear()
+
+flow MoveShop(ItemPrice: int = 0):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MarketRemodelingFlag2') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MarketConstruction2') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:012')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=5360, TagID=0)
+            run CheckBellPocket(Type=7)
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5360, SetNum=1)
+            EventFlowSystemActor.StructureMoveSaveIndex(IndexType=0)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=1)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedKind', SetNum=4)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveSomeBuiding')
+            EventFlowSystemActor.UIMoneyDisappear()
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            run MoveSelCancel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:035')
+        EventFlowSystemActor.UIMoneyDisappear()
+
+flow MoveTailor(ItemPrice: int = 0):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=3)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:014')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=5359, TagID=0)
+        run CheckBellPocket(Type=9)
+        EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5359, SetNum=1)
+        EventFlowSystemActor.StructureMoveSaveIndex(IndexType=0)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=1)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedKind', SetNum=5)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveSomeBuiding')
+        EventFlowSystemActor.UIMoneyDisappear()
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        run MoveSelCancel()
+
+flow PreProposalMoveHouse(Type: int):
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    EventFlowSystemActor.SoundDuckingOn(Id=71)
+    Player.PlayerChangeDemoState(ChangeDemoState='cSharePlaySubHideUntilDemoEnd')
+    EventFlowSystemActor.SetupActorPosition(Type=Type)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='LandReadjust', CameraTargetKey='Npc:rco', UseNearCulling=false)
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    Player.TurnBody(TurnAngle=45.0, TurnTarget=12)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    DynamicCast_LandReadjustNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.SmartPhone(ActionType=3)
+    MainNpc.SmartPhone(ActionType=1)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+
+flow ProposalMoveHouse():
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=3):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:051')
+            DynamicCast_LandReadjustNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Office:001')
+            run Sub_Event178()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:053')
+            DynamicCast_LandReadjustNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:062')
+            run Sub_Event178()
+        case 2:
+            DynamicCast_LandReadjustNpc.SetNpcName(ID=0, NpcNameType=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:052')
+            DynamicCast_LandReadjustNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:061')
+            run Sub_Event178()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:054')
+            DynamicCast_LandReadjustNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:063')
+            run Sub_Event178()
+        default:
+            return
+
+flow Root():
+    EventFlowSystemActor.UIMoneyAppear()
+    run SNPC_rco_10_Common_Move::MoveBuildStateChk()
+    run SNPC_rco_10_Common_Move::MoveBuildKindChk()
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 0:
+            run SelectBuilding()
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+                switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=1):
+                    case 1:
+                        run SNPC_rco_10_Common_Move::MoveBuildError()
+                    case 2, 3, 4, 5, 6:
+                        run HaveMoveHousingKit()
+                    default:
+                        return
+            else:
+                run SNPC_rco_10_Common_Move::MoveBuildError()
+        case 2:
+            run SNPC_rco_10_Common_Move::MoveBuildError()
+
+flow SelectBuilding():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=10000)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMoveBuilding') == 0:
+        run Sub_Event2()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:001')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutMoveBuilding')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:001_00_01')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMoveMyHome') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:001_00_02')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutMoveMyHome')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:001_01')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event2()
+        else:
+            run MoveSelCancel()
+
+local flow Sub_Event170(Type: int):
+    MainNpc.SmartPhone(ActionType=0)
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.SmartPhone(ActionType=2)
+    run PreProposalMoveHouse(Type=Type)
+    run ProposalMoveHouse()
+
+local flow Sub_Event178():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:071')
+    Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Assent')
+    EventFlowSystemActor.WaitFrame(WaitFrame=45)
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    EventFlowSystemActor.SoundDuckingOff(Id=71)
+    DynamicCast_LandReadjustNpc.NpcReservrForErase()
+    MainNpc.NpcAISetting(Flag=true, SettingType=4)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    fork:
+        branch:
+            Player.PlayerWaitTurn()
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:081')
+    EventFlowSystemActor.BellCountDown(Money=10000, Reverse=true)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoBuildMovingPurchase_v200')
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=3):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:082')
+        case 1, 2, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:082_01')
+        default:
+            return
+
+local flow Sub_Event18():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:111')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoBuildMovingPurchase_v200') == 0:
+        EventFlowSystemActor.BellCountDown(Money=10000, Reverse=false)
+    else:
+        EventFlowSystemActor.BellCountDown(Money=50000, Reverse=false)
+    switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=1):
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:112')
+            run Sub_Event24()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:112_01')
+            run Sub_Event24()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:112_02')
+            run Sub_Event24()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:112_03')
+            run Sub_Event24()
+        case 6:
+            run Sub_Event24()
+        default:
+            return
+
+local flow Sub_Event2():
+    run MoveFacilityChk()
+    switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=2):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:1000')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run MoveNPCHouse()
+                case 1:
+                    run MoveShop()
+                case 2:
+                    run MoveSelCancel()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:1001')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run MoveNPCHouse()
+                case 1:
+                    run MoveShop()
+                case 2:
+                    run MoveMuseum()
+                case 3:
+                    run MoveSelCancel()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:1002')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run MoveNPCHouse()
+                case 1:
+                    run MoveShop()
+                case 2:
+                    run MoveTailor()
+                case 3:
+                    run MoveSelCancel()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:1003')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run MoveNPCHouse()
+                case 1:
+                    run MoveShop()
+                case 2:
+                    run MoveCampSite()
+                case 3:
+                    run MoveSelCancel()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:1004')
+            switch EventFlowSystemActor.GeneralTalkChoice5():
+                case 0:
+                    run MoveNPCHouse()
+                case 1:
+                    run MoveShop()
+                case 2:
+                    run MoveMuseum()
+                case 3:
+                    run MoveTailor()
+                case 4:
+                    run MoveSelCancel()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:1005')
+            switch EventFlowSystemActor.GeneralTalkChoice5():
+                case 0:
+                    run MoveNPCHouse()
+                case 1:
+                    run MoveShop()
+                case 2:
+                    run MoveMuseum()
+                case 3:
+                    run MoveCampSite()
+                case 4:
+                    run MoveSelCancel()
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:1006')
+            switch EventFlowSystemActor.GeneralTalkChoice5():
+                case 0:
+                    run MoveNPCHouse()
+                case 1:
+                    run MoveShop()
+                case 2:
+                    run MoveTailor()
+                case 3:
+                    run MoveCampSite()
+                case 4:
+                    run MoveSelCancel()
+        case 7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:1007')
+            switch EventFlowSystemActor.GeneralTalkChoice6():
+                case 0:
+                    run MoveNPCHouse()
+                case 1:
+                    run MoveShop()
+                case 2:
+                    run MoveMuseum()
+                case 3:
+                    run MoveTailor()
+                case 4:
+                    run MoveCampSite()
+                case 5:
+                    run MoveSelCancel()
+
+local flow Sub_Event24():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:112_04')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=0)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedKind', SetNum=0)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoMoveSomeBuiding')
+    EventFlowSystemActor.StructureMoveSaveIndex(IndexType=2)
+    EventFlowSystemActor.UIMoneyDisappear()
+
+local flow Sub_grp_Event21():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=1):
+            case 2:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=5357)
+                run Sub_Event18()
+            case 3:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=5361)
+                run Sub_Event18()
+            case 4:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=5360)
+                run Sub_Event18()
+            case 5:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=5359)
+                run Sub_Event18()
+            case 6:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=6841)
+                run Sub_Event18()
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=1):
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:113')
+                EventFlowSystemActor.UIMoneyDisappear()
+            case 3, 4, 5, 6:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:113_01')
+                EventFlowSystemActor.UIMoneyDisappear()
+            default:
+                return
+

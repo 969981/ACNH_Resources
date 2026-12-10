@@ -1,0 +1,27 @@
+flow GetMyIdList():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:MyDesignExchangeCallMyIdList') == 1:
+        EventFlowSystemActor.UINetConnectWaitAppear()
+        EventFlowSystemActor.NetSearchMyDesign(Type='cMyIDList')
+        EventFlowSystemActor.UINetConnectWaitDisappear()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:MyDesignExchangeCallMyIdList')
+
+flow PreCheckConnection():
+    EventFlowSystemActor.MyDesignExchangeResetError()
+    EventFlowSystemActor.NetConnectInit(Command='cConnectInet', IsErrorHandling=true)
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0810')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+        else:
+            run PreCheckConnection()
+    else:
+        EventFlowSystemActor.NetCheckNSA(Command='cCheckNSA', IsErrorHandling=true)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+
+flow WaitForPreview():
+    EventFlowSystemActor.WaitDownloadMyDesignDataForPreview()
+

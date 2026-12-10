@@ -1,0 +1,51 @@
+name: ACNH EventFlow V4.4 scene move audit
+on:
+  pull_request:
+    paths:
+      - 'Scripts/acnh303_eventflow_scene_move.py'
+      - 'Scripts/test_acnh303_eventflow_scene_move.py'
+      - 'docs/ACNH303_EVENTFLOW_SCENE_MOVE.md'
+      - '.github/workflows/acnh303-eventflow-scene-move.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install evfl==1.2.0 bitstring==3.1.7 lz4==4.4.4 capstone==5.0.6
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46570950318
+          name: acnh303-eventflow-stage-fader
+          path: artifacts/v43
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46565889956
+          name: acnh303-eventflow-control-context
+          path: artifacts/v42
+      - run: python -m unittest discover -s Scripts -p test_acnh303_eventflow_scene_move.py
+      - run: python Scripts/acnh303_eventflow_scene_move.py --stage artifacts/v43 --control artifacts/v42
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-eventflow-scene-move
+          path: artifacts/eventflow-scene-move/
+          if-no-files-found: error
+          retention-days: 90

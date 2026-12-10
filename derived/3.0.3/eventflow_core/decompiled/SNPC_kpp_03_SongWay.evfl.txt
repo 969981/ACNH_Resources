@@ -1,0 +1,70 @@
+flow Root():
+    EventFlowSystemActor.SoundDuckingOn(Id=56)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='WayIn', CameraTargetKey='Npc:kpp', UseNearCulling=false)
+    EventFlowSystemActor.KappeiTourShowerTiming(Frame=1560)
+    EventFlowSystemActor.WaitFaderSleep()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='WayIn', CameraParamKey='WayInEnd', CameraTargetKey='KeepFollow', UseNearCulling=false)
+    if EventFlowSystemActor.KappeiTourType(TourKind='cStarPiece') == 0:
+        SubNpc.ChangeSeaWeather(ChangeFrameA=420, ChangeFrameB=600, ChangeFrameC=110, ChangeFrameD=360, ChangeFrameE=0, ChangeFrameF=600)
+    else:
+        SubNpc.ChangeSeaWeather(ChangeFrameA=420, ChangeFrameB=600, ChangeFrameC=110, ChangeFrameD=360, ChangeFrameE=0, ChangeFrameF=375)
+    SubNpc.SettingKppReactionPlayer(ReactionType='cEnable')
+    MainNpc.NpcRequestAction(ActionIdx=4)
+    MainNpc.KppBarcarollePrepare(SongType='WayA')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=128)
+    MainNpc.KppBarcarolleControl(SongType='WayA')
+    if MainNpc.KppBarcarolleCancel() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        run SongCancel()
+    else:
+        SubNpc.SettingKppReactionPlayer(ReactionType='cDisable')
+        MainNpc.NpcRequestAction(ActionIdx=0)
+        EventFlowSystemActor.MessageAutoPass(Fix=true, Frame=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/Song/SP_kpp_Song_Way2:001')
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        SubNpc.SettingKppReactionPlayer(ReactionType='cEnable')
+        MainNpc.NpcRequestAction(ActionIdx=4)
+        MainNpc.KppBarcarollePrepare(SongType='WayB')
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=129)
+        MainNpc.KppBarcarolleControl(SongType='WayB')
+        if MainNpc.KppBarcarolleCancel() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            run SongCancel()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppTakeTourTodayFlag') == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KppTakeTour2TodayFlag')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KppTakeTourTodayFlag')
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:VisitKappeiTour', AddNum=1)
+            EventFlowSystemActor.SoundDuckingOff(Id=56)
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='WayOut', CameraParamKey='WayOut', CameraTargetKey='KeepFollow', UseNearCulling=false)
+            EventFlowSystemActor.WaitFrame(WaitFrame=80)
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Boat_Stop', FadeHandleId=-1)
+            EventFlowSystemActor.WaitFrame(WaitFrame=60)
+            run `00_System_StageChange`::ChangeStage(FadeColorString='cBlack', TargetStage='cGoToKppTourIsland', FadeOutSpeed=0.0, FadeInSpeed='cNormal', FadeOutKindString='cNormalFader', FadeInKindString='cNormalFader')
+
+flow Root_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='NpcPlayer')
+
+flow SongCancel():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=130)
+    SubNpc.SettingKppReactionPlayer(ReactionType='cDisable')
+    MainNpc.NpcRequestAction(ActionIdx=0)
+    EventFlowSystemActor.AcceptFlowSwitchTag()
+    fork:
+        branch:
+            EventFlowSystemActor.MessageAutoPass(Fix=true, Frame=0)
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/Song/SP_kpp_Song_Cancel:001')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/Song/SP_kpp_Song_Cancel:002')
+        branch:
+            EventFlowSystemActor.WaitFlowSwitchTag()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppTakeTourTodayFlag') == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KppTakeTour2TodayFlag')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KppTakeTourTodayFlag')
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:VisitKappeiTour', AddNum=1)
+            run `00_System_StageChange`::ChangeStage(FadeColorString='cBlack', TargetStage='cGoToKppTourIsland', FadeOutKindString='cCircle', FadeInKindString='cCircle', FadeInSpeed='cNormal', FadeOutSpeed=-2.0)
+    EventFlowSystemActor.SoundDuckingOff(Id=56)
+

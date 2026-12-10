@@ -1,0 +1,472 @@
+flow `2dayMuseum2_Skip1_rco`():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:111_02')
+    run Event198()
+
+flow `2dayMuseum2_Skip1_sza`():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:111_02')
+    run Event210()
+
+flow About_Museum3_sza():
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=19):
+        case 1:
+            run NewsConnect()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1101')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1102')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1103')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1104')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+        case 2:
+            run NewsConnect()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1111')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1113')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+        case 3:
+            run NewsConnect()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1112')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1113')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+        default:
+            return
+
+flow MuseumTentToday():
+    run Event19()
+
+flow NewsCampsite():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=9):
+        case 1:
+            run NewsConnect()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:151_01')
+            run Sub_Event67()
+        case 2:
+            run NewsConnect()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:151_02')
+            run Sub_Event67()
+        default:
+            return
+
+flow NewsCampsiteGuest():
+    run NewsConnect()
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceHotelOpend') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:NoticeHotelOpenThisPAnnounce') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:303')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:301')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:302')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=9)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+
+flow NewsCeremony():
+    if (EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0) or (EventFlowSystemActor.EventCheck(EventLabelString='Countdown') == 3):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceExplainCeremony') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceExplainCeremony')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PAnnounceCeremony1st') == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PAnnounceCeremony1stToday') == 0:
+                    run Sub_grp_Event96()
+                else:
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:192_01')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:192_01')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:PAnnounceCeremony1st')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:PAnnounceCeremony1stToday')
+                run Sub_grp_Event96()
+        elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:192_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:192_02')
+
+flow NewsConnect():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=14) == 1:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:031')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:031')
+
+flow NewsHotel():
+    if EventFlowSystemActor.SubflowResultChoice7(SetIndex=24) in (1, 2, 3, 4, 5, 6):
+        run NewsConnect()
+        switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=24):
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1401')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HeardAnnounceHotelConstruction')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 2:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HeardAnnounceHotelConstruction') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1412_01')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1413')
+                    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1414_01')
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1414')
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1411')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1413')
+                    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1414_01')
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1414')
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1412_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1413')
+                if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1414_01')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1414')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1421')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1422')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1423')
+                if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelOpenDaysCount', Border=7, FlagCheckType=5) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyHotel') != 0):
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1421_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1422')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1423')
+                if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelOpenDaysCount', Border=7, FlagCheckType=5) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyHotel') != 0):
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 6:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1421_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1422')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1423')
+                if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelOpenDaysCount', Border=7, FlagCheckType=5) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyHotel') != 0):
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            default:
+                return
+
+flow NewsMarket():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=7):
+            case 1:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:121_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:122')
+                switch EventFlowSystemActor.EnvHourCompare(Hour=8, IsMidNight=true, IsOverGrowUpTime=true, Minute=0):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:123_02')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:123_01')
+                    case 2:
+                        if EventFlowSystemActor.EnvHourCompare(Hour=22, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:123_01')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:123_03')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:124')
+                if EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMarket1', Days=8) == 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 2:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:121_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:122')
+                switch EventFlowSystemActor.EnvHourCompare(Hour=8, IsMidNight=true, IsOverGrowUpTime=true, Minute=0):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:123_02')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:123_01')
+                    case 2:
+                        if EventFlowSystemActor.EnvHourCompare(Hour=22, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:123_01')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:123_03')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:124')
+                if EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMarket1', Days=8) == 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 3:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:126')
+                if EventFlowSystemActor.EnvHourCompare(Hour=22, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) in (0, 1):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:127_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:127_02')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHeardMarketUpgradeInfo')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 4:
+                run NewsConnect()
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceHeardMarketUpgradeInfo') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:129_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:129_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:130')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 5:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:131_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:132')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 6:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:131_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:132')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=7):
+            case 3:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:126')
+                if EventFlowSystemActor.EnvHourCompare(Hour=22, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:127_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:127_02')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHeardMarketUpgradeInfoSza')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 4:
+                run NewsConnect()
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceHeardMarketUpgradeInfoSza') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:129_01')
+                else:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceHeardMarketUpgradeInfo') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:129_03')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:129_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:130')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 5:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:131_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:132')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 6:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:131_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:132')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            default:
+                return
+
+flow NewsMuseum():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        switch EventFlowSystemActor.SubflowResultChoice9(SetIndex=6):
+            case 1:
+                run NewsConnect()
+entrypoint Event19:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:101_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:102')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumGrowupEnable1') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:103_02')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoPAnnounceMuseumSP')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:103_01')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 2:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:101_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:102')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumGrowupEnable1') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:103_02')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoPAnnounceMuseumSP')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:103_01')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 3:
+                run NewsConnect()
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoPAnnounceMuseumSP') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:104_02')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:104_01')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:FinishMuseumPreparation1stDay') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:105_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:105_02')
+                EventFlowSystemActor.WaitFrame(WaitFrame=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:106')
+                EventFlowSystemActor.WaitFrame(WaitFrame=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:107')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 4:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:111_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:112')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 5:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:111_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:112')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 6:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:113')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:114')
+                EventFlowSystemActor.WaitFrame(WaitFrame=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:115')
+                EventFlowSystemActor.WaitFrame(WaitFrame=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:116')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 7:
+                run NewsConnect()
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltSkippedMuseum1') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:111_01')
+entrypoint Event198:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:1201')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:117')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:119')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 8:
+                run NewsConnect()
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltSkippedMuseum1') == 0:
+                    run `2dayMuseum2_Skip1_rco`()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:118')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:119')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            default:
+                return
+    elif EventFlowSystemActor.SubflowResultChoice10(SetIndex=6) in (0, 1, 2, 3, 4, 5, 6, 7, 8):
+        switch EventFlowSystemActor.SubflowResultChoice9(SetIndex=6):
+            case 3:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:104_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:105_02')
+                EventFlowSystemActor.WaitFrame(WaitFrame=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:106')
+                EventFlowSystemActor.WaitFrame(WaitFrame=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:107')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 4:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:111_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:112')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 5:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:111_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:112')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 6:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:113')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:114')
+                EventFlowSystemActor.WaitFrame(WaitFrame=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:115')
+                EventFlowSystemActor.WaitFrame(WaitFrame=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:116')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 7:
+                run NewsConnect()
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltSkippedMuseum1') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:111_01')
+entrypoint Event210:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:1201')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:117')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:119')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            case 8:
+                run NewsConnect()
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltSkippedMuseum1') == 0:
+                    run `2dayMuseum2_Skip1_sza`()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:118')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:119')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+            default:
+                return
+    else:
+        run About_Museum3_sza()
+
+flow NewsTailor():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=8):
+            case 1:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:141_01')
+                run Sub_Event46()
+            case 2:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:141_02')
+                run Sub_Event46()
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=8):
+            case 1:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:141_01')
+                run Sub_Event50()
+            case 2:
+                run NewsConnect()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:141_02')
+                run Sub_Event50()
+            default:
+                return
+
+flow Root():
+    if (EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0) and (EventFlowSystemActor.SubflowResultChoice4(SetIndex=9) not in (0, 1, 2)):
+        run NewsCampsiteGuest()
+    run NewsMuseum()
+    run NewsMarket()
+    run NewsTailor()
+    run NewsHotel()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if (EventFlowSystemActor.SubflowResultChoice2(SetIndex=12) == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OfficeConstruction1') == 1):
+            run NewsCeremony()
+    else:
+        run NewsCampsite()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=12) == 1:
+            run NewsCeremony()
+
+local flow Sub_Event46():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:142')
+    run Sub_Event63()
+
+local flow Sub_Event50():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:142')
+    run Sub_Event63()
+
+local flow Sub_Event63():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+
+local flow Sub_Event67():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_11_Sza_Once:152')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=14)
+
+local flow Sub_grp_Event96():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:191')
+

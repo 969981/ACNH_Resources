@@ -1,0 +1,36 @@
+flow Root():
+    switch MainNpc.CheckNpcCharacterSize():
+        case 0:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Small', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+        case 1:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Normal', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+        case 2:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Large', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+        case 3:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='ExtraLarge', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    if EventFlowSystemActor.IsAmiiboNpcLiving() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Amiibo:301')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Amiibo:302')
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:AmiiboCall', DemoTarget='', UseNearCulling=false)
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='ReturnFromAmiiboPhone', FadeHandleId=-1)
+        EventFlowSystemActor.ReturnStage(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=0.20000000298023224, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, NextInfoKey='')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Amiibo:401')
+        if EventFlowSystemActor.AmiiboNpcIsIncludedCamperList() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Amiibo:102')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Amiibo:202')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:AmiiboCampSiteCall')
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Smiling')
+        EventFlowSystemActor.WaitFrame(WaitFrame=60)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampInvite')
+        EventFlowSystemActor.SetAmiiboCamperNPC()
+        EventFlowSystemActor.EventFlagOffAllLiver(AccessKey='cPlayer:CampFirstTalk')
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='ReturnFromAmiiboPhone', FadeHandleId=-1)
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:AmiiboCall', DemoTarget='', UseNearCulling=false)
+        EventFlowSystemActor.ReturnStage(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=0.20000000298023224, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, NextInfoKey='')
+

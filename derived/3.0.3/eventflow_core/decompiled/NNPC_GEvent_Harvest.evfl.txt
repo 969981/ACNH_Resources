@@ -1,0 +1,386 @@
+flow After_EV():
+    if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HarvestProgress', Border=0, FlagCheckType=5) == 0) or (EventFlowSystemActor.PercentChoice(Percent=30) == 0):
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:2004')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:2005')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HarvestProgress', Border=3, FlagCheckType=5) != 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:2008')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:2009')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:2010')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:2006')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:2007')
+
+flow Chk_DeliverFoodStuff(ItemPrice: int = 0):
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+        case 0:
+            run NormalOutdoor_Msg()
+            EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            run Sub_Event50(ItemPrice=ItemPrice)
+        case 2:
+            if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                run Sub_Event50(ItemPrice=ItemPrice)
+            else:
+                if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                    MainNpc.SetItemName(ID=0, ItemTarget=41, TagType=9)
+                else:
+                    MainNpc.SetItemName(ID=0, ItemTarget=42, TagType=9)
+                EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13782, SetNum=1, TagId=1, TagType=8)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:007')
+        case 3:
+            if EventFlowSystemActor.RandomChoice3(ChoiceNumber=3) in (0, 1):
+                if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                    run Sub_Event50(ItemPrice=ItemPrice)
+                else:
+                    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                        MainNpc.SetItemName(ID=0, ItemTarget=41, TagType=9)
+                    else:
+                        MainNpc.SetItemName(ID=0, ItemTarget=42, TagType=9)
+                    EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13782, SetNum=1, TagId=1, TagType=8)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:007')
+            else:
+                if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                    MainNpc.SetItemName(ID=0, ItemTarget=43, TagType=9)
+                else:
+                    MainNpc.SetItemName(ID=0, ItemTarget=44, TagType=9)
+                EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13780, SetNum=1, TagId=1, TagType=8)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:007')
+        case 4:
+            if EventFlowSystemActor.RandomChoice4(ChoiceNumber=4) in (0, 1, 2):
+                if EventFlowSystemActor.RandomChoice3(ChoiceNumber=3) in (0, 1):
+                    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                        run Sub_Event50(ItemPrice=ItemPrice)
+                    else:
+                        if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                            MainNpc.SetItemName(ID=0, ItemTarget=41, TagType=9)
+                        else:
+                            MainNpc.SetItemName(ID=0, ItemTarget=42, TagType=9)
+                        EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13782, SetNum=1, TagId=1, TagType=8)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:007')
+                else:
+                    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                        MainNpc.SetItemName(ID=0, ItemTarget=43, TagType=9)
+                    else:
+                        MainNpc.SetItemName(ID=0, ItemTarget=44, TagType=9)
+                    EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13780, SetNum=1, TagId=1, TagType=8)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:007')
+            else:
+                if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                    MainNpc.SetItemName(ID=0, ItemTarget=45, TagType=9)
+                else:
+                    MainNpc.SetItemName(ID=0, ItemTarget=46, TagType=9)
+                EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13779, SetNum=1, TagId=1, TagType=8)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:007')
+
+flow Chk_Hint1_Never():
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint1', ChoiceNumber=3) == 0:
+        run Jump_Hint1_Root()
+
+flow Chk_Hint1_OnlyLow():
+    if (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint1', ChoiceNumber=3) in (0, 1)) and (MainNpc.FlagNpcIntValue3(AccessKey='cNpcSave:HarvestGiveHint1', ChoiceNumber=3) in (0, 2)):
+        run Jump_Hint1_High()
+
+flow Chk_Hint2_Never():
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint2', ChoiceNumber=3) == 0:
+        run Jump_Hint2_Root()
+
+flow Chk_Hint2_OnlyLow():
+    if (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint2', ChoiceNumber=3) in (0, 1)) and (MainNpc.FlagNpcIntValue3(AccessKey='cNpcSave:HarvestGiveHint2', ChoiceNumber=3) in (0, 2)):
+        run Jump_Hint2_High()
+
+flow Chk_Hint3_Never():
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint3', ChoiceNumber=3) == 0:
+        run Jump_Hint3_Root()
+
+flow Chk_Hint3_OnlyLow():
+    if (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint3', ChoiceNumber=3) in (0, 1)) and (MainNpc.FlagNpcIntValue3(AccessKey='cNpcSave:HarvestGiveHint3', ChoiceNumber=3) in (0, 2)):
+        run Jump_Hin3_High()
+
+flow Chk_Hint4_Never():
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint4', ChoiceNumber=3) == 0:
+        run Jump_Hint4_Root()
+
+flow Chk_Hint4_OnlyLow():
+    if (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint4', ChoiceNumber=3) in (0, 1)) and (MainNpc.FlagNpcIntValue3(AccessKey='cNpcSave:HarvestGiveHint4', ChoiceNumber=3) in (0, 2)):
+        run Jump_Hin4_High()
+
+flow Indoor_Root(ItemPrice: int = 0):
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1061')
+    elif (EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5) not in (0, 1, 2, 3)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish1P') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish2P') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish3P') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish4P') == 0):
+        if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HarvestItemExchangeToday') == 0) and (EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1041')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1042')
+    elif MainNpc.NpcHarvestIsDecideWantItem() == 0:
+        MainNpc.NpcSetFishExchangeWantItem()
+        MainNpc.SetItemName(ID=0, ItemTarget=39, TagType=9)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1011')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='HarvestFoodStuff1', ItemKindType='', ItemUniqueID=65534, Mode='')
+            if EventFlowSystemActor.UIResultMenuDecide() != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1013')
+            elif MainNpc.NpcHarvestFishExchangeSelectItem() == 0:
+                MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=4)
+entrypoint Event52:
+                MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+                MainNpc.NpcDelivery(Command=0, Option='Keep')
+                MainNpc.NpcSetHarvestFishExchangeGiveItem()
+                MainNpc.SetItemName(ID=1, ItemTarget=1, TagType=9)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1015')
+                MainNpc.NpcDelivery(Command=3, Option='Keep')
+                MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=1)
+                MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+                MainNpc.NpcDelivery(Command=1, Option='Default')
+                MainNpc.NpcResetHarvestFishExchangeWantItem()
+                MainNpc.NpcChangeHandTool(HandToolItemID=13443, IsImmediately=false, SpecificToolKindString='cNone')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1016')
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HarvestItemExchangeToday')
+                if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                    switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+                        case 0:
+                            run Chk_Hint1_Never()
+                            run Chk_Hint2_Never()
+                            run Chk_Hint3_Never()
+                            run Chk_Hint4_Never()
+                        case 1:
+                            run Chk_Hint4_Never()
+                            run Chk_Hint1_Never()
+                            run Chk_Hint2_Never()
+                            run Chk_Hint3_Never()
+                        case 2:
+                            run Chk_Hint3_Never()
+                            run Chk_Hint4_Never()
+                            run Chk_Hint1_Never()
+                            run Chk_Hint2_Never()
+                        case 3:
+                            run Chk_Hint2_Never()
+                            run Chk_Hint3_Never()
+                            run Chk_Hint4_Never()
+                            run Chk_Hint1_Never()
+                    switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+                        case 0:
+                            run Chk_Hint1_OnlyLow()
+                            run Chk_Hint2_OnlyLow()
+                            run Chk_Hint3_OnlyLow()
+                            run Chk_Hint4_OnlyLow()
+                        case 1:
+                            run Chk_Hint4_OnlyLow()
+                            run Chk_Hint1_OnlyLow()
+                            run Chk_Hint2_OnlyLow()
+                            run Chk_Hint3_OnlyLow()
+                        case 2:
+                            run Chk_Hint3_OnlyLow()
+                            run Chk_Hint4_OnlyLow()
+                            run Chk_Hint1_OnlyLow()
+                            run Chk_Hint2_OnlyLow()
+                        case 3:
+                            run Chk_Hint2_OnlyLow()
+                            run Chk_Hint3_OnlyLow()
+                            run Chk_Hint4_OnlyLow()
+                            run Chk_Hint1_OnlyLow()
+                    run Jump_Random()
+                else:
+                    run Jump_Random()
+            else:
+                MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+                MainNpc.NpcDelivery(Command=0, Option='Keep')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1014')
+                MainNpc.NpcDelivery(Command=10, Option='Default')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1012')
+    else:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HarvestItemExchangeToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1002')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1001')
+        MainNpc.NpcSetHarvestFishExchange()
+        MainNpc.NpcSetFishExchangeWantItem()
+        MainNpc.SetItemName(ID=0, ItemTarget=39, TagType=9)
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:HarvestNpcAttentionPPocket') == 0:
+            run Skip_AttentionPlayerPocket()
+        elif MainNpc.NpcHarvestIsHaveWantItem() == 0:
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:HarvestNpcAttentionPPocket')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1004')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Jump_ExchangeFoodStuff()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1005')
+        else:
+            run Skip_AttentionPlayerPocket()
+
+flow Jump_ExchangeFoodStuff():
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=39)
+    run Event52()
+
+flow Jump_Hin3_High():
+    run Event92()
+
+flow Jump_Hin3_Low():
+    run Event93()
+
+flow Jump_Hin4_High():
+    run Event94()
+
+flow Jump_Hin4_Low():
+    run Event95()
+
+flow Jump_Hint1_High():
+    run Event88()
+
+flow Jump_Hint1_Low():
+    run Event89()
+
+flow Jump_Hint1_Root():
+    switch MainNpc.FlagNpcIntValue3(AccessKey='cNpcSave:HarvestGiveHint1', ChoiceNumber=3):
+        case 0:
+            if EventFlowSystemActor.PercentChoice(Percent=60) == 0:
+entrypoint Event88:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1021')
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcSave:HarvestGiveHint1', SetNum=2)
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestGetHint1', SetNum=2)
+            else:
+entrypoint Event89:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1022')
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcSave:HarvestGiveHint1', SetNum=1)
+                if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint1', ChoiceNumber=3) in (0, 1):
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestGetHint1', SetNum=1)
+            EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            run Jump_Hint1_Low()
+        case 2:
+            run Jump_Hint1_High()
+
+flow Jump_Hint2_High():
+    run Event90()
+
+flow Jump_Hint2_Low():
+    run Event91()
+
+flow Jump_Hint2_Root():
+    switch MainNpc.FlagNpcIntValue3(AccessKey='cNpcSave:HarvestGiveHint2', ChoiceNumber=3):
+        case 0:
+            if EventFlowSystemActor.PercentChoice(Percent=60) == 0:
+entrypoint Event90:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1023')
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcSave:HarvestGiveHint2', SetNum=2)
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestGetHint2', SetNum=2)
+            else:
+entrypoint Event91:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1024')
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcSave:HarvestGiveHint2', SetNum=1)
+                if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint2', ChoiceNumber=3) in (0, 1):
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestGetHint2', SetNum=1)
+            EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            run Jump_Hint2_Low()
+        case 2:
+            run Jump_Hint2_High()
+
+flow Jump_Hint3_Root():
+    switch MainNpc.FlagNpcIntValue3(AccessKey='cNpcSave:HarvestGiveHint3', ChoiceNumber=3):
+        case 0:
+            if EventFlowSystemActor.PercentChoice(Percent=60) == 0:
+entrypoint Event92:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1025')
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcSave:HarvestGiveHint3', SetNum=2)
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestGetHint3', SetNum=2)
+            else:
+entrypoint Event93:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1026')
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcSave:HarvestGiveHint3', SetNum=1)
+                if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint3', ChoiceNumber=3) in (0, 1):
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestGetHint3', SetNum=1)
+            EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            run Jump_Hin3_Low()
+        case 2:
+            run Jump_Hin3_High()
+
+flow Jump_Hint4_Root():
+    switch MainNpc.FlagNpcIntValue3(AccessKey='cNpcSave:HarvestGiveHint4', ChoiceNumber=3):
+        case 0:
+            if EventFlowSystemActor.PercentChoice(Percent=60) == 0:
+entrypoint Event94:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1027')
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcSave:HarvestGiveHint4', SetNum=2)
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestGetHint4', SetNum=2)
+            else:
+entrypoint Event95:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1028')
+                MainNpc.EventFlagNpcSet(AccessKey='cNpcSave:HarvestGiveHint4', SetNum=1)
+                if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HarvestGetHint4', ChoiceNumber=3) in (0, 1):
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestGetHint4', SetNum=1)
+            EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            run Jump_Hin4_Low()
+        case 2:
+            run Jump_Hin4_High()
+
+flow Jump_Random():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+        case 0:
+            run Jump_Hint1_Root()
+        case 1:
+            run Jump_Hint2_Root()
+        case 2:
+            run Jump_Hint3_Root()
+        case 3:
+            run Jump_Hint4_Root()
+
+flow NormalOutdoor_Msg():
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cLand:HarvestProgress', ChoiceNumber=5):
+        case 0:
+            if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TukCancel1stRequest') == 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:002')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:001')
+        case 1, 2, 3:
+            if MainNpc.CheckHarvestSpecificPlace(HarvetPlace=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:005')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:003')
+        case 4:
+            if MainNpc.CheckHarvestSpecificPlace(HarvetPlace=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:006')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:004')
+
+flow Outdoor_Root():
+    if EventFlowSystemActor.PercentChoice(Percent=20) != 0:
+        run NormalOutdoor_Msg()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        run Chk_DeliverFoodStuff()
+    else:
+        run NormalOutdoor_Msg()
+
+flow Root():
+    switch EventFlowSystemActor.EventCheck(EventLabelString='HarvestFestival'):
+        case 1:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+                run Outdoor_Root()
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                run Indoor_Root()
+                EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            run After_EV()
+            EventFlowSystemActor.ExitFlowchart()
+        default:
+            return
+
+flow Skip_AttentionPlayerPocket():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:1003')
+
+local flow Sub_Event50(ItemPrice: int):
+    MainNpc.SetItemName(ID=0, ItemTarget=40, TagType=9)
+    EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13781, SetNum=1, TagId=1, TagType=8)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Harvest:008')
+

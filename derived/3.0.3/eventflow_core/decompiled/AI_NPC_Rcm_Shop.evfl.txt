@@ -1,0 +1,80 @@
+flow Check_Goods():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.SetNpcSpeakFlow(EntryName='Root', FlowName='SNPC_rcm_00_Groceries')
+
+flow Check_rcm():
+    if MainNpc.NpcBlackBoard(Border=0, Key='CheckItemIndex') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=9)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.SetNpcSpeakFlow(EntryName='Check', FlowName='SNPC_rcm')
+
+flow Close_rcm():
+    run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_rcm_00_Close')
+
+flow Enter_rcm():
+    MainNpc.NpcAISetting(Flag=true, SettingType=13)
+    MainNpc.NpcAISetting(Flag=true, SettingType=18)
+    run AI_NPC_Common::Speak(EntryName='Root', FlowName='SNPC_rcm_00_In')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:RcmEnterBalloon')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ShopEnterMessageFlag')
+
+flow Init():
+    MainNpc.SetSightRange(Angle=0, Distance=64)
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckItemIndex', Value=-1)
+    MainNpc.NpcRegistAIBlackBoard(Key='DemoSpeak', Value=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cItemCheck')
+    MainNpc.NpcRegistAIBlackBoard(Key='GoodsRail', Value=2)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cLeaveRcm')
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cEnterRcm')
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        MainNpc.NpcAISetting(Flag=true, SettingType=8)
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=false)
+        switch EventFlowSystemActor.ShopLevel():
+            case 1:
+                MainNpc.NpcAISetPosByRail(IsSetAngle=true, PointIdx=0, RailID=6, SetAngle=-80.0)
+                run Sub_grp_Event24()
+            case 2:
+                MainNpc.NpcAISetPosByRail(IsSetAngle=true, PointIdx=0, RailID=3, SetAngle=0.0)
+                run Sub_grp_Event24()
+            default:
+                return
+    else:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cShopClose')
+        MainNpc.NpcAISetting(Flag=false, SettingType=8)
+        run Sub_grp_Event24()
+
+flow Leave_rcm():
+    run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_rcm_00_Out')
+
+flow Rcm_Wait():
+    MainNpc.NpcAISetting(Flag=true, SettingType=19)
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cRcm', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rcm')
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=false)
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        if EventFlowSystemActor.ShopLevel() in (0, 2):
+            run Rcm_Wait()
+        elif (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.HghFreeQuery2(HghQueryType='cHghQueryType_HghStayMarket') == 0):
+            MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='hgh', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rcm')
+        else:
+            run Rcm_Wait()
+    elif MainNpc.NpcBlackBoard(Border=1, Key='DemoSpeak') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcSetAIBlackBoard(Key='DemoSpeak', Value=0)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        run AI_NPC_Common::Speak(EntryName='ForceRenualOpen', FlowName='SNPC_rcm')
+    else:
+        MainNpc.NpcAISetting(Flag=true, SettingType=4)
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cRcm', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rcm')
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=false)
+
+local flow Sub_grp_Event24():
+    if MainNpc.HghFreeQuery2(HghQueryType='cHghQueryType_HghStayMarket') == 0:
+        MainNpc.NpcAISetPosByRail(IsSetAngle=false, PointIdx=0, RailID=5, SetAngle=0.0)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:HghStayMarketNow')
+

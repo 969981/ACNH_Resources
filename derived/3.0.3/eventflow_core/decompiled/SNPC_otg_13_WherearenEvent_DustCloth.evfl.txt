@@ -1,0 +1,68 @@
+flow Root():
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:071')
+    Player.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    SubNpc.NpcMoveDirection(Angle=90.0, Distance=30.0, IsEndWaitAction=true, IsUseFollower=false, MoveType=1)
+    Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+    Npc_2.NpcStartAS(ASType='NpcSpManCloth', IsContinueEmot=true, IsWaitEnd=true)
+    SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=2)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='OverlookDustCloth', CameraTargetKey='CameraTag:RoomCenter', UseNearCulling=false)
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:072')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Shocked')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            Npc_2.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+            Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=1)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:073')
+    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Hesitate')
+    EventFlowSystemActor.WaitFrame(WaitFrame=64)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:074')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    Player.TurnNeck(IsFast=false, TurnTarget=2)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:075')
+    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Blushing')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=64)
+    Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+    Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    Npc_2.NpcWaitTurn(IsWaitSkip=false)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='OverlookRight', CameraTargetKey='CameraTag:RoomCenter', UseNearCulling=false)
+    fork:
+        branch:
+            Npc_2.NpcStartAS(ASType='NpcSpManCloth', IsContinueEmot=true, IsWaitEnd=true)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+            Npc_2.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=20)
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='AddExcited')
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=90)
+            SubNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            EventFlowSystemActor.WaitFrame(WaitFrame=12)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:076')
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:077')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:078')
+    run Demo_Common_Wherearen::Demo_SetNormalPositionInOffice()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:NpcGeneratePreDustClothTemp')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqIntimateDustCloth')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+
+flow Root_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+

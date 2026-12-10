@@ -1,0 +1,180 @@
+flow Draw_Lottery():
+    EventFlowSystemActor.SetLookAtTargetObject(LookAtTargetObject='cCommuneFoxBox')
+    Player.TurnNeck(IsFast=false, TurnTarget=13)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=13)
+    Player.PlayerWaitTurn()
+    Player.PlayerRequestSimple(AsCommand='PlayerDrawLots', WaitFinish=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=35)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+
+flow FoodComment():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=2):
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommuneTalkIceTodayFlag') == 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:115')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxCommuneTalkIceTodayFlag')
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommuneTalkJuiceTodayFlag') == 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:124')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxCommuneTalkJuiceTodayFlag')
+        default:
+            return
+
+flow Item_Set():
+    if (EventFlowSystemActor.CatalogItemFrom(ItemFromType='FoxCommuneSubtool') == 0) and (EventFlowSystemActor.CatalogItemFrom(ItemFromType='FoxCommuneBook') == 0) and (EventFlowSystemActor.CatalogItemFrom(ItemFromType='FoxCommuneFood') == 0):
+        run Sub_Event9()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommunePlayLotteryTodayFlag') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxCommunePlayLotteryTodayFlag')
+            MainNpc.DecideEventReward(RewardType='cFoxCommune')
+        elif EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+            run Sub_Event9()
+        else:
+            MainNpc.DecideEventReward(RewardType='cFoxCommune')
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+
+flow PlayAgain():
+    if EventFlowSystemActor.HasBellCount(Money=500) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:007')
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        EventFlowSystemActor.BellCountDown(Money=500, Reverse=true)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:HowmuchBuyItem', AddNum=500)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:009')
+        run Draw_Lottery()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:010')
+        run Item_Set()
+        run PrizeComment()
+        MainNpc.MessageSuspend()
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+        run FoodComment()
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:011')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:012')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:013')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run PlayAgain()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:005')
+            EventFlowSystemActor.UIMoneyDisappear()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:008')
+
+flow PrizeComment():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    if MainNpc.EventRewardItem(ItemUniqueID=14627) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:100')
+    elif MainNpc.EventRewardItem(ItemUniqueID=323) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:101')
+    elif MainNpc.EventRewardItem(ItemUniqueID=321) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:102')
+    elif MainNpc.EventRewardItem(ItemUniqueID=322) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:103')
+    elif MainNpc.EventRewardItem(ItemUniqueID=14635) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:104')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14836) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:105')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14837) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:106')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14734) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:107')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14852) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:108')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14853) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:109')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14636) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:110')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=327) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:111')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=326) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:112')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=325) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:113')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=324) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:114')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14638) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:116')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14775) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:117')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14776) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:118')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14777) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:119')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14778) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:120')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14779) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:121')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14780) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:122')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14781) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:123')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14641) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:125')
+    elif MainNpc.EventRewardItem(ItemUniqueID=332) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:126')
+    elif MainNpc.EventRewardItem(ItemUniqueID=334) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:127')
+    elif MainNpc.EventRewardItem(ItemUniqueID=337) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:128')
+    elif MainNpc.EventRewardItem(ItemUniqueID=14639) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:129')
+    elif MainNpc.EventRewardItem(ItemUniqueID=14640) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:130')
+    elif MainNpc.EventRewardItem(ItemUniqueID=14504) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:131')
+
+flow Root():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=9)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=500)
+    run TalkBranch()
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run PlayAgain()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommunePlayLotteryTodayFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:005')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:004')
+
+local flow Sub_Event9():
+    switch EventFlowSystemActor.PercentChoice3(PercentA=10, PercentB=75, PercentC=15):
+        case 0:
+            MainNpc.DecideEventReward(RewardType='cFoxCommuneTool')
+        case 1:
+            MainNpc.DecideEventReward(RewardType='cFoxCommuneFood')
+        case 2:
+            MainNpc.DecideEventReward(RewardType='cFoxCommuneBook')
+
+flow TalkBranch():
+    if EventFlowSystemActor.EnvHourCompare(Hour=1, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        EventFlowSystemActor.UIMoneyAppear()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommunePlayLotteryTodayFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_03_Commune_Lorrery:003')
+        else:
+            run SNPC_fox_11_Commune::CommonTalk()
+    else:
+        run SNPC_fox_11_Commune::CommonTalk()
+

@@ -1,0 +1,343 @@
+flow AdviceAboutFtr():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:021')
+    run AdviceAboutFtr_AfterHalf()
+
+flow AdviceAboutFtr_AfterHalf():
+    switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:024')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:024_01')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:024_02')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:024_03')
+
+flow AdviceAboutNatural_AfterHalf():
+    if EventFlowSystemActor.VillageScoreCheckTreeNum(BorderNum=180) == 0:
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:025')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:025_01')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:025_02')
+    else:
+        if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:025')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:025_01')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=7) == 1:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaTalkAboutFutureNature') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:028')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:027')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaTalkAboutFutureNature')
+
+flow AdviceForLife():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaIslandEvaluationHeardToday') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaIslandEvaluationHeardToday')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SzaIslandEvaluationImprovementLifeToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:021_01')
+            run AdviceAboutFtr_AfterHalf()
+        else:
+            run AdviceForLife()
+    elif EventFlowSystemActor.PercentChoice(Percent=60) == 0:
+        run AdviceAboutFtr()
+    else:
+        switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+            case 0:
+                if EventFlowSystemActor.MuseumLevel() in (3, 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:023')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:026')
+                else:
+                    run AdviceAboutFtr()
+            case 1:
+                if (EventFlowSystemActor.BridgeNum(BridgeJudgeType='cNoReserve', Num=3) == 0) and (EventFlowSystemActor.BridgeNum(BridgeJudgeType='cNoReserve', Num=2) == 0):
+                    run AdviceAboutFtr()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:023')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:026_01')
+            case 2:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TailorBuilt') == 0:
+                    run AdviceAboutFtr()
+                else:
+                    run Sub_Event183()
+            case 3:
+                if EventFlowSystemActor.ShopLevel() in (0, 1):
+                    run Sub_Event183()
+                else:
+                    run AdviceAboutFtr()
+
+flow AdviceForMinusPoint():
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=4):
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:032')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:033')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:034')
+        default:
+            return
+
+flow AdviceForNatural():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaIslandEvaluationHeardToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:022')
+        run AdviceAboutNatural_AfterHalf()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaIslandEvaluationHeardToday')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SzaIslandEvaluationImprovementNaturalToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:022_01')
+            run AdviceAboutNatural_AfterHalf()
+        else:
+            run AdviceForNatural()
+
+flow ChkSellLand():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') != 0:
+        run Evaluation2ndTime()
+    elif EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=7) == 0:
+        if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cExist', Num=8) == 0:
+            run Evaluation2ndTime()
+        else:
+            run RecommendSearchLand()
+    elif EventFlowSystemActor.NpcHouseNum(NpcHouseType='cExist', Num=7) == 0:
+        run Evaluation2ndTime()
+    else:
+        run RecommendSearchLand()
+
+flow ChkTalkAboutSearchLand():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=7) == 0:
+            if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cExist', Num=8) == 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:801_01')
+        else:
+            if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cExist', Num=7) == 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:801_01')
+
+flow ClearTkkFirstLiveScore():
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:501')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:502')
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:503')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:504')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:505')
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:506')
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:507')
+    DynamicCast_rco.RcoStandUpChair()
+    DynamicCast_rco.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    DynamicCast_rco.NpcWaitTurn(IsWaitSkip=false)
+    DynamicCast_rco.TurnNeck(IsFast=false, TurnTarget=11)
+    run Demo_Common_PhoneCall::MakingPhoneCall()
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:508_01')
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:508_02')
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:508_03')
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:508_04')
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:508_05')
+    run Demo_Common_PhoneCall::FinishingPhoneCall()
+    DynamicCast_rco.SmartPhone(ActionType=5)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:509')
+    DynamicCast_rco.TurnNeck(IsFast=false, TurnTarget=0)
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:510')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:511')
+    switch EventFlowSystemActor.EventBranch(AddDay=1, CheckNowTime=false):
+        case 0:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:512_01')
+        case 1:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:512_02')
+        case 2:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:512_03')
+        case 3:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:512_04')
+        case 4, 5, 6, 7, 8, 9:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:512_05')
+    DynamicCast_rco.SmartPhone(ActionType=1)
+    DynamicCast_rco.TurnNeck(IsFast=false, TurnTarget=11)
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:513_01')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IslandEvaluationClearTkkLive')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:IslandDevQuestRunning')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IslandDevQuestComplete')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow EntryMemories():
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=6) == 0:
+        EventFlowSystemActor.SetMemoryEventLandEvaluation()
+
+flow Evaluation2ndTime():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaIslandEvaluationHeardToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:802')
+        run NoImprovement()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaIslandEvaluationHeardToday')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:804')
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=5) == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SzaIslandEvaluationImprovementLifeToday') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:805_01')
+            else:
+                run NoImprovement()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SzaIslandEvaluationImprovementNaturalToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:805_02')
+        else:
+            run NoImprovement()
+
+flow FirstSeq():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:SzaIslandEvaluationUnlockNow') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:101_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:101_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:102')
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:002_01')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:002_02')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:002_03')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:002_04')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:002_05')
+
+flow Get_GoldenWateringRecipe():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:201')
+    run Demo_Common_PhoneCall::SendingDataWithP_Owl()
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=8533, UnlockType='')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:202')
+    run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+    run SNPC_sza_00_Common::Sza_CmnSel_Again()
+    EventFlowSystemActor.ExitFlowchart()
+
+flow NoImprovement():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=5) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:803')
+        run AdviceAboutFtr_AfterHalf()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:803_01')
+        run AdviceAboutNatural_AfterHalf()
+
+flow NormalSeq():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:000_04')
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:003_01')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:003_02')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:003_03')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:003_04')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:003_05')
+
+flow RecommendSearchLand():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:801')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaIslandEvaluationTalkAbout1Star')
+    run ChkTalkAboutSearchLand()
+
+flow Root():
+    run System_IslandEvaluationCheck::IslandEvaluationChk()
+    run System_IslandEvaluationCheck::Compare_BeforeEvaluation()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IslandEvaluationUnlockMyself')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaHeardAboutIslandEvaluation')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaHeardAboutEvaluationDetail') == 0:
+        run NormalSeq()
+        run EntryMemories()
+        run Sza_Evaluation_CmnImpression()
+    else:
+        run FirstSeq()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaHeardAboutEvaluationDetail')
+        run Sza_Evaluation_CmnImpression()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:000_05')
+    run SNPC_sza_00_Common::Sza_CmnSel_Again()
+
+local flow Sub_Event183():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:023')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:026_02')
+
+local flow Sub_grp_Event210():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandDevQuestComplete') == 0) and (EventFlowSystemActor.SubflowResultChoice4(SetIndex=4) in (1, 2, 3)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:031')
+        run AdviceForMinusPoint()
+
+flow Sza_Evaluation_CmnImpression():
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=6) in (0, 1):
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:001_01')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:001_02')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:001_03')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:001_04')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:001_05')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:001_06')
+    if EventFlowSystemActor.SubflowResultChoice5(SetIndex=0) in (0, 1, 2):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Experienced3starEvaluation')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:900_01')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandDevQuestComplete') == 0:
+        run Sza_Evaluation_NmlSeq()
+    elif EventFlowSystemActor.SubflowResultChoice5(SetIndex=0) in (0, 1):
+        run Sza_Evaluation_NmlSeq()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:909')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:900_02')
+        run ClearTkkFirstLiveScore()
+    else:
+        run Sza_Evaluation_NmlSeq()
+
+flow Sza_Evaluation_NmlSeq():
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:901')
+        case 1:
+            if EventFlowSystemActor.SubflowResultChoice4(SetIndex=1) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:901')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:902')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:903')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:904')
+        case 4:
+            if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:905')
+            elif EventFlowSystemActor.EnvSeason() in (0, 1, 2):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:906_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:906_01')
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=false, SwapSpeaker='cNone')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:900_02')
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=1):
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaIslandEvaluationTalkAbout1Star') == 0:
+                run ChkSellLand()
+            else:
+                run RecommendSearchLand()
+        case 1:
+            run AdviceForLife()
+            run Sub_grp_Event210()
+        case 2:
+            run AdviceForNatural()
+            run Sub_grp_Event210()
+        case 3:
+            switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:031_01')
+                    run AdviceForMinusPoint()
+                case 4:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaIslandEvaluation5star1st') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:011')
+                    else:
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaIslandEvaluation5star1st')
+                        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Experienced3starEvaluation') == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:012')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_50_IslandEvaluation:011')
+                    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=8533, UnlockType='') == 1):
+                        run Get_GoldenWateringRecipe()
+                default:
+                    return
+

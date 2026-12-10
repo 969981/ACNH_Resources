@@ -1,0 +1,57 @@
+flow FacilityName_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cCafe') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        if EventFlowSystemActor.ExistWherearenFacilityRoomName(FacilityType='cCafe') == 0:
+            EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cCafe', GetFrom='cSelectFacilityRoom', TagID=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Cafe:204')
+        else:
+            EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cCafe', GetFrom='cSelectFacility', TagID=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Cafe:203')
+        run NNPC_RestaurantCustomer::TalkChk()
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=1) not in (0, 2):
+            run NewBuildOrder()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow LookFtr():
+    run NNPC_RestaurantCustomer::TalkChk()
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+        case 0:
+            MainNpc.WherearenGalleryWatchItem(TagID=0)
+            run FacilityName_Chk()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Cafe:202')
+        case 1:
+            MainNpc.WherearenGalleryWatchItem(TagID=0)
+            run FacilityName_Chk()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Cafe:202')
+            run NewBuildOrder()
+        case 2:
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+
+flow NewBuildOrder():
+    if EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::NewBuildInFacility()
+
+flow Root():
+    run NNPC_RestaurantCustomer::TalkChk()
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+        case 0:
+            run FacilityName_Chk()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Cafe:201')
+        case 1:
+            run FacilityName_Chk()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Cafe:201')
+            run NewBuildOrder()
+        case 2:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+
+flow StandSleep():
+    run NNPC_RestaurantCustomer::`StandSleep_2.1`()
+
+flow Walk():
+    run Root()
+

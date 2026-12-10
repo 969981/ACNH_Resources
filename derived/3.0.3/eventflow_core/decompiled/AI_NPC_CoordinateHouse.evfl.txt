@@ -1,0 +1,25 @@
+flow Init():
+    if MainNpc.NpcLabel(NpcLabel='rco') == 0:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cLeaveNpcRoomCoodinate')
+
+flow Leave():
+    run AI_NPC_Common::ContinueSpeak(EntryName='Gate', FlowName='SNPC_rco_12_CoordinateNpcHouse_NpcHouse')
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    if MainNpc.NpcLabel(NpcLabel='rco') != 0:
+        if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0) and (EventFlowSystemActor.SystemCheckPreStage(PreStage='cIdrOffice') == 0):
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cCoordinateInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_CoordinateHouse')
+        else:
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cCoordinateWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_CoordinateHouse')
+    elif (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0) and (EventFlowSystemActor.SystemCheckPreStage(PreStage='cUIStage') != 0):
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=9)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+        run AI_NPC_Common::ContinueSpeak(EntryName='ForceTalk', FlowName='SNPC_rco_12_CoordinateNpcHouse_NpcHouse')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cCoordinateRcoWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rco_12_CoordinateNpcHouse_NpcHouse')
+

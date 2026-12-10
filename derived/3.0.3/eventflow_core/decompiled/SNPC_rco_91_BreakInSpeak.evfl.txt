@@ -1,0 +1,107 @@
+flow ObjRcoMachineCheck1st():
+    run ObjRcoStandChair()
+    run AI_NPC_Rco::CheckRob_ATM_Direction()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoMachineTalkCntl')
+    if EventFlowSystemActor.PlayerHouseLevel() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:002')
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoHeardOfficeOBJ') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:001_00_02')
+                else:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoHeardOfficeOBJ')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:001_00_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:001_01')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ObjRcoMachineHeardExplanation')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoPaid1stCharge') == 0:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TanuportAmiiboCampUnlock') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:001_05')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMachineAmiiboCamperUnlock')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:001_03')
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestComplete') == 0:
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ObjRcoMachineHeardFenceRecipe')
+                else:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TanuportAmiiboCampUnlock') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:001_04')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMachineAmiiboCamperUnlock')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:001_02')
+            case 2:
+                run ObjRcoMachineCheck_2PUnlockFence()
+            case 3:
+                run ObjRcoMachineCheck_UnlockAmiibo()
+            default:
+                return
+
+flow ObjRcoMachineCheck1st_Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+
+flow ObjRcoMachineCheck_2PUnlockFence():
+    run ObjRcoStandChair()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoMachineTalkCntl')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:031')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:032')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ObjRcoMachineHeardFenceRecipe')
+
+flow ObjRcoMachineCheck_2PUnlockFence_Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+
+flow ObjRcoMachineCheck_UnlockAmiibo():
+    run ObjRcoStandChair()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoMachineTalkCntl')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:021')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:022')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:023')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:024')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMachineAmiiboCamperUnlock')
+
+flow ObjRcoMachineCheck_UnlockAmiibo_Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+
+flow ObjRcoRecycleBox1st():
+    run ObjRcoStandChair()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AccessLostPropertyBox1st')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoHeardOfficeOBJ') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:011_02')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoHeardOfficeOBJ')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:011_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:012')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuCall') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:013_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:013_01')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') != 0:
+        run TalkAboutRecycleBox_NormalSeq()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PocketItemSendRecycleBoxByMoving') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:015')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:016_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:017')
+        else:
+            run TalkAboutRecycleBox_NormalSeq()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PocketItemSendRecycleBoxByMoving') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:015')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:016')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:017')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PocketItemSendRecycleBoxByMoving') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:015')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:016_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:017')
+    else:
+        run TalkAboutRecycleBox_NormalSeq()
+
+flow ObjRcoRecycleBox1st_Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+
+flow ObjRcoStandChair():
+    MainNpc.RcoStandUpChair()
+    MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+
+flow TalkAboutRecycleBox_NormalSeq():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_91_BreakInSpeak:014')
+

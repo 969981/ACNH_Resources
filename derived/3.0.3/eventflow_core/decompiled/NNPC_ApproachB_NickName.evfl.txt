@@ -1,0 +1,81 @@
+flow Cancell():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:110')
+    run Event21()
+
+flow CopyName():
+    MainNpc.NpcSetNicknameToTag(From='cOtherNpc')
+    if MainNpc.CheckNpcApproachType() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:003')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:006')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.NpcSaveNickname(From='cOtherNpc')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:200')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:InputNickname')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:InputApproachBanCount', SetNum=1)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:201')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:InputApproachBanCount', SetNum=2)
+
+flow NewName():
+    fork:
+        branch:
+            EventFlowSystemActor.CandNicknamePattern()
+        branch:
+            if MainNpc.CheckNpcApproachType() == 0:
+                if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:InputNickname') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:002')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:001')
+            elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:InputNickname') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:005')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:004')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.NpcSetNicknameToTag(From='cPattern')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:100')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:102')
+            MainNpc.NpcSaveNickname(From='cPattern')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:InputNickname')
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:InputApproachBanCount', SetNum=1)
+        elif EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:103')
+entrypoint Event21:
+            EventFlowSystemActor.UISoftwareKeyboardHandling(FormType='cNicname', IsClearString=true)
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cNickname')
+                if MainNpc.NpcCheckSameWordFromSwkbd(CheckType='cNickname') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:105')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:108')
+                        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:InputApproachBanCount', SetNum=1)
+                    else:
+                        run Retype()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:106')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        if MainNpc.IsEqualPlayerNameAndSwkbdInput() == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:111')
+                            EventFlowSystemActor.SaveSetFromUIResult(SaveType='cNickname')
+                            MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:InputNickname')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:109')
+                            EventFlowSystemActor.SaveSetFromUIResult(SaveType='cNickname')
+                            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:InputNickname')
+                        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:InputApproachBanCount', SetNum=1)
+                    else:
+                        run Retype()
+            else:
+                run Cancell()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:104')
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:InputApproachBanCount', SetNum=2)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:101')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:InputApproachBanCount', SetNum=2)
+
+flow Retype():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachB_NickName:107')
+    run Event21()
+

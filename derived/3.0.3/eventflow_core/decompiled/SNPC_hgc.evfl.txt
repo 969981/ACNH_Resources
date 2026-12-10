@@ -1,0 +1,27 @@
+flow Hgc_Chk_Closeness():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:KotonoQuestCount', Border=20, FlagCheckType=3) != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:KotonoQuestCount', Border=50, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        run Hgc_Chk_Closeness()
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFashionTheme', Value=0)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KotonoQuestClearFlag') == 0:
+            run SNPC_hgc_02_AfterQuest::Root()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KotonoQuestStartFlag') == 0:
+            run SNPC_hgc_01_NowQuest::Root()
+        else:
+            run SNPC_hgc_00_BeforeQuest::Root()
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:150')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:151')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:152')
+

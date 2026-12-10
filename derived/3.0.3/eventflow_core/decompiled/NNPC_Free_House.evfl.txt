@@ -1,0 +1,130 @@
+flow BestFriend():
+    if EventFlowSystemActor.PercentChoice(Percent=26) == 0:
+        run NNPC_FreeC::Furniture_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=21) == 0:
+        run NNPC_FreeC::Room_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=9) == 0:
+        run NNPC_FreeA::Week_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=20) == 0:
+        run NNPC_FreeA::ClothesN2_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeA::AlwaysAB_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=75) == 0:
+        run NNPC_FreeA::Always_Chk()
+    run NNPC_FreeA::HouseQuestions_Chk()
+
+flow Free_House1():
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::Rumor_Action_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::RumorN_Chk()
+    run Free_House2()
+
+flow Free_House2():
+    if EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+        run NNPC_FreeEF::Snpc_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+        run NNPC_FreeA::ClothesN1_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+        run NNPC_FreeA::ClothesP_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeEF::HHA_Chk()
+    run Free_House3()
+
+flow Free_House3():
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::RumorO_Favorite_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::RumorP_Favorite_Chk()
+    if MainNpc.NpcIsSitting() not in (0, 1, 2, 3, 5):
+        if EventFlowSystemActor.PercentChoice(Percent=20) == 0:
+            run NNPC_FreeA::Want_Chk()
+        if (MainNpc.NpcIsSitting() not in (0, 1, 2, 3, 5)) and (EventFlowSystemActor.PercentChoice(Percent=20) == 0):
+            run NNPC_FreeI::Present_Chk()
+    run Free_House4()
+
+flow Free_House4():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:NnpcTalkSelectCount', SetNum=0)
+    run ReSelection()
+
+flow Free_HouseG():
+    MainNpc.SetNpcName(ID=0, NpcNameType=15)
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomG:006')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomG:007')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeC_RoomG:008')
+
+flow Free_HouseH():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        run NNPC_FreeC::RoomN_withG()
+    else:
+        run NNPC_FreeC::FunitureN_Chk()
+
+flow Friend():
+    if EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+        run NNPC_FreeC::Furniture_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=33) == 0:
+        run NNPC_FreeC::Room_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+        run NNPC_FreeA::Week_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=57) == 0:
+        run NNPC_FreeA::ClothesN2_Chk()
+    run NNPC_FreeA::HouseQuestions_Chk()
+
+flow GoodFriend():
+    if EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+        run NNPC_FreeC::Furniture_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=27) == 0:
+        run NNPC_FreeC::Room_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=18) == 0:
+        run NNPC_FreeA::Week_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=18) == 0:
+        run NNPC_FreeA::ClothesN2_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=67) == 0:
+        run NNPC_FreeA::Always_Chk()
+    run NNPC_FreeA::HouseQuestions_Chk()
+
+flow ReSelect1():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkReSelectLast', Border=2, FlagCheckType=0) == 0:
+            run ReSelect2()
+        else:
+            run NNPC_FreeA::ReSelection_Week()
+    elif MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkReSelectLast', Border=4, FlagCheckType=0) == 0:
+        run ReSelect2()
+    else:
+        run NNPC_FreeC::Room_Chk()
+
+flow ReSelect2():
+    run ReSelect1()
+
+flow ReSelection():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:NnpcTalkSelectCount', Border=10, FlagCheckType=3) == 0:
+        run ReSelect1()
+    else:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:NnpcTalkSelectCount', AddNum=1)
+        switch MainNpc.CheckNpcFavorLevel():
+            case 0, 1:
+                run BestFriend()
+            case 2, 3, 4:
+                run GoodFriend()
+            case 5:
+                run Friend()
+
+flow Root():
+    run NNPC_FreeD::Moving_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeH::Progress_InHouse_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeEF::FreeF_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeEF::Event_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::KeywordB()
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run NNPC_FreeD::KeywordA()
+    run Free_House1()
+

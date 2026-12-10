@@ -1,0 +1,30 @@
+flow Pumpking_Look():
+    if (EventFlowSystemActor.EventCheck(EventLabelString='Halloween') == 1) and (EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=12987, ItemUniqueID2=13002, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=false, ReferenceLook=true) == 0) and (MainNpc.NpcIsSitting() == 4) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HalloweenTerrifyFlag') == 1) and (MainNpc.NpcIsMovingRoom() == 2):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:200')
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13197, RemakePatternIndex=0, SetNum=1)
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=13197) == 0:
+            EventFlowSystemActor.MessageSuspend()
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13197, RemakePatternIndex=0)
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:201')
+                if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage') != 0:
+                    run Sub_Event19()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:201_01')
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HasAcquaintanceship')
+                run Sub_Event19()
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HalloweenTerrifyFlag')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HaloweenGetCandyThisSceneFalg')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HaloweenTalkThisSceneFalg')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcHalloweenCandyHelpFlag')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Halloween:202')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:AcquaintanceshipFlagOff')
+            EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event19():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday')
+

@@ -1,0 +1,73 @@
+flow Root():
+    SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:005')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlpCommuneTalkBeforeFlag') == 0:
+        EventFlowSystemActor.UIRemakeOrderCreate()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:004')
+        elif MainNpc.AlpCanRemake() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:008')
+entrypoint Event7:
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cAlpRemake', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelectRemakeAlp')
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='FaintSmile')
+                EventFlowSystemActor.UIRemakeOrderHandling()
+                if EventFlowSystemActor.UIResultMenuDecide() != 0:
+                    run SelectOrder()
+                elif MainNpc.ShopHasBellCount(Rate=1.0) == 0:
+                    MainNpc.AlpRemakePayment()
+                    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+                    EventFlowSystemActor.SaveSetFromUIResult(SaveType='cAlpRemake')
+                    MainNpc.NpcAISetPos(IsUseCreateOffset=true, SetAngle=0.0, SetPosX=0.0, SetPosZ=0.0, isUseEventPlazaOffset=false)
+                    MainNpc.NpcStartAS(ASType='AlpMotorcycleKeep', IsContinueEmot=true, IsWaitEnd=false)
+                    EventFlowSystemActor.SoundDuckingOff(Id=65)
+                    EventFlowSystemActor.UIDisappearAlpRemakeWipe()
+                    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                    MainNpc@Sub.NpcStartAS(ASType='AlpMotorcycle', IsContinueEmot=true, IsWaitEnd=false)
+                    fork:
+                        branch:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:016')
+                        branch:
+                            EventFlowSystemActor.WaitFrame(WaitFrame=40)
+                            if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                                SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+                            else:
+                                SubNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Love')
+                    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+                    EventFlowSystemActor.BGMPropertyControl(BGMProperty=176)
+                    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+                    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+                    MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=54)
+                    MainNpc.NpcDelivery(Command=1, Option='Keep')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/alp/SP_alp_02_Commune:017')
+                    MainNpc.NpcDelivery(Command=2, Option='Default')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:014')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:009')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:007')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkAlpCommuneOpenEvent') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:012_1')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlpJuneBrideTalkBeforeFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:011')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:010')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:012')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_02_Commune:013')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlpCommuneTalkBeforeFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneAlpOpenEvent')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlpJuneBrideTalkBeforeFlag')
+
+flow Root_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='alw')
+
+flow SelectOrder():
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+    run Event7()
+

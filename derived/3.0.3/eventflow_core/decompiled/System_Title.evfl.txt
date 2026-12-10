@@ -1,0 +1,33 @@
+flow Root():
+    EventFlowSystemActor.UIVersionGuideAppear(InType='cBackOfFader', Mount='cOff')
+    EventFlowSystemActor.RequestRecreateFtr()
+    EventFlowSystemActor.WaitFrame(WaitFrame=120)
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.WaitFaderSleep()
+    if EventFlowSystemActor.PlayAccountIsPlayerVillager() == 0:
+        run System_Controller::SetupSoloController()
+    EventFlowSystemActor.UITitleHandling()
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cBackOfFader')
+    switch EventFlowSystemActor.UITitleResult():
+        case 0:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:EntryGame')
+            if EventFlowSystemActor.PlayAccountIsPlayerVillager() == 0:
+                EventFlowSystemActor.NoticeGameStartForPlayReport()
+            if EventFlowSystemActor.PlayAccountIsPlayerVillager() != 0:
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cNormalFader', FadeInSpeed=0.800000011920929, FadeOutKindString='cNormalFader', FadeOutSpeed=0.800000011920929, TargetStage='cDateCheck')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TownNewsReserve') != 0:
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.800000011920929, FadeOutKindString='cCircle', FadeOutSpeed=0.800000011920929, TargetStage='cGrowUp')
+            elif ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:BuiltTownOffice') != 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:BuiltTownOfficeToday') == 0)) and (EventFlowSystemActor.PassDaysSincePreviousGrowUp() != 0):
+                EventFlowSystemActor.SoundDuckingOn(Id=32)
+                EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.800000011920929, FadeOutKindString='cNormalFader', FadeOutSpeed=0.800000011920929, IsUseDucking=true)
+                EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='Speak', NpcLabel='rco', Option=1, Value=1)
+            else:
+                EventFlowSystemActor.SoundDuckingOn(Id=32)
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.800000011920929, FadeOutKindString='cNormalFader', FadeOutSpeed=0.800000011920929, TargetStage='cGrowUp')
+        case 1:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cNormalFader', FadeInSpeed=0.800000011920929, FadeOutKindString='cNormalFader', FadeOutSpeed=0.800000011920929, TargetStage='cCharacterOrder')
+        case 2:
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.800000011920929, FadeOutKindString='cCircle', FadeOutSpeed=0.800000011920929, TargetStage='cGrowUp')
+

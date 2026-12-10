@@ -1,0 +1,47 @@
+flow BecomeTalkCast():
+    run State_TalkCast()
+
+flow EndTalk():
+    return
+
+flow End_Hit():
+    if (MainNpc.NpcIsHitByNet() == 0) and (MainNpc.NpcIsFleaHolder() == 0):
+        run State_Speak(FlowName='NNPC_Talk_Force', EntryName='Flea')
+        MainNpc.NpcClearHitParam()
+    elif MainNpc.NpcHitNum(Border=3) == 0:
+        run State_Speak(FlowName='NNPC_Talk_Force', EntryName='Hit')
+        MainNpc.NpcClearHitParam()
+    else:
+        MainNpc.NpcSetHitTimer(Timer=60)
+        run Root()
+
+flow Push():
+    run State_Speak(FlowName='NNPC_Talk_Force', EntryName='Push')
+
+flow Root():
+    run State_Wait()
+
+flow StartTalk():
+    run State_Talk()
+
+flow State_Conversation():
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cConversation', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow State_Hit():
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cHit', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow State_Speak(FlowName: str, EntryName: str):
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cSpeak', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow State_Talk():
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cTalk', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow State_TalkCast():
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cTalkCast', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow State_Wait():
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow State_Wander():
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+

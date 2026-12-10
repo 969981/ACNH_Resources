@@ -1,0 +1,133 @@
+flow AmiiboInviting_OutOfService():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:526')
+    run Obj_Common_AmiiboProcess::NFC_AskUsingOtherAmiibo()
+
+flow AmiiboInviting_VoiceMail():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:524')
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cAmiiboPhone')
+    EventFlowSystemActor.AmiiboNpcOpenMessage(MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Amiibo:001')
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+    run Obj_Common_AmiiboProcess::NFC_AskUsingOtherAmiibo()
+
+flow AmiiboPhone_Camp(NpadId: int = 0, ReadPadId: int = 0):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=19)
+    run AmiiboPhone_Camp_PreCheck()
+    if EventFlowSystemActor.IsCampSiteOccupied() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:514')
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:512')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run AmiiboPhone_RetryFromUI(NpadId=NpadId, ReadPadId=ReadPadId)
+    else:
+        run AmiiboPhone_Exit_SeeYouNext()
+
+flow AmiiboPhone_Camp_PreCheck():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:AmiiboCampSiteCall') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:541')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:542')
+        run AmiiboPhone_Exit_SeeYouNext()
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        if EventFlowSystemActor.IsVillageGateOpened() == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:543')
+            run AmiiboPhone_Exit_SeeYouNext()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:543_01')
+            run AmiiboPhone_Exit_SeeYouNext()
+
+flow AmiiboPhone_Exit_SeeYouNext():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:515')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow AmiiboPhone_RetryFromUI(NpadId: int = 0, ReadPadId: int = 0):
+    run Obj_Common_AmiiboProcess::NFC_SettingChk()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:521')
+    run Obj_Common_AmiiboProcess::NFC_ReadProcess()
+    run Flow_NNPC()
+
+flow Flow_NNPC():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cAmiiboCallNpcName', Value=0)
+    EventFlowSystemActor.SetUnlockFlagCollaboAmiiboNPC()
+    if EventFlowSystemActor.CheckAmiiboNPC(Kind='cSpltMantaro') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:534')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                EventFlowSystemActor.ChangeAmiiboNPC(Kind='cSqu19')
+                run Sub_grp_Event55()
+            case 1:
+                EventFlowSystemActor.ChangeAmiiboNPC(Kind='cSqu20')
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cAmiiboCallNpcName', Value=0)
+                run Sub_grp_Event55()
+            case 2:
+                run Obj_Common_AmiiboProcess::NFC_AskUsingOtherAmiibo()
+    elif EventFlowSystemActor.CheckAmiiboNPC(Kind='cCollaboVer30000') == 0:
+        if EventFlowSystemActor.IsAlreadyCalledAmiiboNpc(Purpose='cCamp') == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:533')
+            run Obj_Common_AmiiboProcess::NFC_AskUsingOtherAmiibo()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:532')
+            run v3CollaboNPC()
+    elif EventFlowSystemActor.IsAlreadyCalledAmiiboNpc(Purpose='cCamp') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:525')
+        run Obj_Common_AmiiboProcess::NFC_AskUsingOtherAmiibo()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:522')
+        run v3CollaboNPC()
+
+flow Root():
+    run Obj_RcoMachine::ChkRcoMachineSel()
+    if EventFlowSystemActor.SubflowResultChoice8(SetIndex=0) in (2, 3):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AmiiboPhoneTalkFirst') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AmiiboPhoneTalkFirst')
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:501')
+        run AmiiboPhone_Camp()
+
+local flow Sub_Event19():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='GotoAmiiboPhone', FadeHandleId=-1)
+    EventFlowSystemActor.StartAmiiboPhone(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=0.5, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, OverWriteFlow='Obj_RcoMachine_AmiiboCall')
+
+local flow Sub_grp_Event21():
+    switch EventFlowSystemActor.IsAmiiboNpcMoveOut():
+        case 0:
+            if EventFlowSystemActor.IsAcquaintanceAmiiboNPC() == 0:
+                if EventFlowSystemActor.IsAmiiboNpcSick() == 0:
+                    run AmiiboInviting_OutOfService()
+                else:
+                    run Sub_Event19()
+            else:
+                run AmiiboInviting_OutOfService()
+        case 1:
+            run AmiiboInviting_VoiceMail()
+        case 2:
+            run AmiiboInviting_OutOfService()
+
+local flow Sub_grp_Event55():
+    if EventFlowSystemActor.IsAlreadyCalledAmiiboNpc(Purpose='cCamp') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:535')
+        run Obj_Common_AmiiboProcess::NFC_AskUsingOtherAmiibo()
+    else:
+        run v3Mantaro()
+
+flow v3CollaboNPC():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run v3Mantaro()
+    else:
+        run Obj_Common_AmiiboProcess::NFC_AskUsingOtherAmiibo()
+
+flow v3Mantaro():
+    if (EventFlowSystemActor.CheckHotelAmiiboNpc(AmiiboCheckTypeString='cStayHotel') == 0) or (EventFlowSystemActor.CheckHotelAmiiboNpc(AmiiboCheckTypeString='cWandering') == 0) or (EventFlowSystemActor.CheckHotelAmiiboNpc(AmiiboCheckTypeString='cWorkData') == 0):
+        run AmiiboInviting_OutOfService()
+    elif EventFlowSystemActor.IsCallableAmiiboNpc(Purpose='cCamp') != 0:
+        run AmiiboInviting_OutOfService()
+    elif EventFlowSystemActor.IsAmiiboNpcMigrated() == 0:
+        if EventFlowSystemActor.IsAmiiboNpcLiving() == 0:
+            run Sub_grp_Event21()
+        else:
+            run AmiiboInviting_VoiceMail()
+    else:
+        if EventFlowSystemActor.IsAmiiboNpcLiving() == 0:
+            run Sub_grp_Event21()
+        else:
+            run Sub_Event19()
+

@@ -1,0 +1,582 @@
+flow ChestNumOver():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:060')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoStorageExpansion_v300', Border=2, FlagCheckType=0) != 0:
+        switch EventFlowSystemActor.PlayerHouseLevel():
+            case 2, 3, 4, 5, 6, 7:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:060_01_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:060_02')
+            case 8:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:060_01_00')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:060_02')
+            default:
+                return
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:060_03')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow ExecuteTidying(EndPreview: bool, FieldTidyingTarget: str, IsTidyingMyDesign: bool, IsTidyingFlower: bool, IsToChestFgFlower: bool):
+    EventFlowSystemActor.UISetFlowDataTidying(FieldTidyingTargetString=FieldTidyingTarget)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:084')
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.SoundDuckingOn(Id=72)
+    EventFlowSystemActor.FadeOut(FadeColorString='cBrown', FadeInKindString='cTidyingMol', FadeInSpeed=1.0, FadeOutKindString='cTidyingMol', FadeOutSpeed=1.0, IsUseDucking=true)
+    EventFlowSystemActor.RequestRunAwayBeeFotTidying()
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=EndPreview) == 0:
+        EventFlowSystemActor.ControlFieldTidyingPreview(ControlType='cEnd', FieldTidyingTargetString=FieldTidyingTarget, IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign)
+    EventFlowSystemActor.ExecuteFieldTidying(FieldTidyingTargetString=FieldTidyingTarget, IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign, IsToChestFgFlower=IsToChestFgFlower)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyRequestBeforeFlag') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:300')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:301')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:302')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:303')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:304')
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:304_00')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:304_01')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:304_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:300')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:310')
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='レンジャー！', FadeHandleId=-1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:311')
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.StartTidyingLoadIcon()
+    EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_TidyUp')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=12)
+    Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.FinalizeFieldTidying()
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.AfterTidyingEffectEmit()
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='TidyingSparkle', FadeHandleId=-1)
+    run mol_AfterAct()
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+    MainNpc.TalkCamera(CameraInterpolateKey='AfterTidying', IsInterpolate=true, Option=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.SoundDuckingOff(Id=72)
+    fork:
+        branch:
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        branch:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    run mol_AfterTidying()
+    run mol_PaymentFee()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:096')
+    EventFlowSystemActor.RequestCameraIdlerNextUpdateSetTargetPos()
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        run mol_SetPrice()
+        run mol_HaveTransceiver()
+        run mol_FirstTalk()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:030')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:032')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run mol_Request()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:033')
+                run mol_Explain()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:031')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run mol_Request()
+                else:
+                    run mol_Cancel()
+            case 2:
+                run mol_Cancel()
+    else:
+        run mol_DC_Out()
+
+local flow Sub_Event137():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:037')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event247():
+    EventFlowSystemActor.UIMoneyDisappear()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:TidyingToday')
+    EventFlowSystemActor.SetTodayPayTidyingPlayer()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcTidyPayTodayFlag')
+
+local flow Sub_Event271(IsTidyingMyDesign: bool, IsTidyingFlower: bool, IsToChestFgFlower: bool, FieldTidyingTarget: str):
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:104')
+entrypoint Event10:
+    EventFlowSystemActor.FinalizeCalcFieldTidyingInfo()
+    if EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cCanToChest', IsTidyingFlower=false, IsTidyingMyDesign=false) != 0:
+        EventFlowSystemActor.SetTidyingMessageTag(TagID=0, TidyingTagTypeString='cNeedSpaceNum')
+        run ChestNumOver()
+    elif (EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistTidyingObject', IsTidyingFlower=true, IsTidyingMyDesign=true) != 0) and ((EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsToATMBell', IsTidyingFlower=false, IsTidyingMyDesign=false) != 0) or (EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cFailToATMBellAll', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0)):
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=2):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:068_00')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:068_01')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:068_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:069')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistFgFlower', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:064')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:065_00')
+                EventFlowSystemActor.EntryVariableOn(Key='IsTidyingFlower')
+                EventFlowSystemActor.EntryVariableOn(Key='IsToChestFgFlower')
+                if EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cCanToChestIncludeFgFlower', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0:
+                    run Sub_grp_Event15(IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower, FieldTidyingTarget=FieldTidyingTarget)
+                else:
+                    EventFlowSystemActor.SetTidyingMessageTag(TagID=0, TidyingTagTypeString='cNeedSpaceNumFlowerTidying')
+                    run ChestNumOver()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:065_01')
+                EventFlowSystemActor.EntryVariableOn(Key='IsTidyingFlower')
+                run Sub_grp_Event15(IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower, FieldTidyingTarget=FieldTidyingTarget)
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:066')
+                run Sub_grp_Event15(IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower, FieldTidyingTarget=FieldTidyingTarget)
+    else:
+        run Sub_grp_Event15(IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower, FieldTidyingTarget=FieldTidyingTarget)
+
+local flow Sub_Event361(IsTidyingMyDesign: bool, IsTidyingFlower: bool, IsToChestFgFlower: bool):
+    EventFlowSystemActor.UIMoneyAppear()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:104')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:038')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event15(IsTidyingMyDesign: bool, IsTidyingFlower: bool, IsToChestFgFlower: bool, FieldTidyingTarget: str):
+    if EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistMyDesign', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:061')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:062')
+            EventFlowSystemActor.EntryVariableOn(Key='IsTidyingMyDesign')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:063')
+    if (EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistTidyingObject', IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign) != 0) and ((EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsToATMBell', IsTidyingFlower=true, IsTidyingMyDesign=true) != 0) or (EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cFailToATMBellAll', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:067')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:069')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (0, 1):
+            EventFlowSystemActor.CalcFieldTidyingScore(FieldTidyingTargetString=FieldTidyingTarget, IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign)
+            switch EventFlowSystemActor.CheckWarpTidyingPos(FieldTidyingTargetString=FieldTidyingTarget):
+                case 0:
+                    if EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistAroundObject', IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign) != 0:
+                        run mol_MovePos()
+                case 1:
+                    run mol_MovePos()
+                default:
+                    return
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:082')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                EventFlowSystemActor.MessageSuspend()
+                EventFlowSystemActor.FadeOut(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=0.5, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, IsUseDucking=true)
+                switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=2):
+                    case 0:
+                        EventFlowSystemActor.ControlFieldTidyingPreview(ControlType='cCameraSet', FieldTidyingTargetString='cMainField', IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign)
+                    case 1:
+                        EventFlowSystemActor.ControlFieldTidyingPreview(ControlType='cCameraSet', FieldTidyingTargetString='cBeach', IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign)
+                    case 2:
+                        EventFlowSystemActor.ControlFieldTidyingPreview(ControlType='cCameraSet', FieldTidyingTargetString='cUserSelect', IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign)
+                Player.PlayerChangeDemoState(ChangeDemoState='cSharePlaySubHideUntilDemoEnd')
+                EventFlowSystemActor.WaitFtrDynamicCreate(MinWaitFrame=30)
+                if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (0, 1):
+                    EventFlowSystemActor.ControlFieldTidyingPreview(ControlType='cStart', FieldTidyingTargetString=FieldTidyingTarget, IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign)
+                else:
+                    EventFlowSystemActor.ControlFieldTidyingPreview(ControlType='cStart', FieldTidyingTargetString='cUserSelect', IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign)
+                EventFlowSystemActor.FadeIn(IsWait=true)
+                EventFlowSystemActor.WaitFrame(WaitFrame=60)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:083')
+                if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                    EventFlowSystemActor.MessageSuspend()
+                    EventFlowSystemActor.FadeOut(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=0.5, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, IsUseDucking=true)
+                    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (0, 1):
+                        EventFlowSystemActor.ControlFieldTidyingPreview(ControlType='cEnd', FieldTidyingTargetString=FieldTidyingTarget, IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign)
+                    else:
+                        EventFlowSystemActor.ControlFieldTidyingPreview(ControlType='cEnd', FieldTidyingTargetString='cUserSelect', IsTidyingFlower=IsTidyingFlower, IsTidyingMyDesign=IsTidyingMyDesign)
+                    MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=false, Option=2)
+                    EventFlowSystemActor.FadeIn(IsWait=true)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:085')
+                elif EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (0, 1):
+                    run ExecuteTidying(EndPreview=true, IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, FieldTidyingTarget=FieldTidyingTarget, IsToChestFgFlower=IsToChestFgFlower)
+                else:
+                    run ExecuteTidying(EndPreview=true, FieldTidyingTarget='cUserSelect', IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower)
+            case 1:
+                if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (0, 1):
+                    run ExecuteTidying(EndPreview=true, IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, FieldTidyingTarget=FieldTidyingTarget, IsToChestFgFlower=IsToChestFgFlower)
+                else:
+                    run ExecuteTidying(EndPreview=true, FieldTidyingTarget='cUserSelect', IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower)
+            case 2:
+                run mol_YappaCancel()
+
+flow Tidying_Filed(IsTidyingMyDesign: bool = false, IsTidyingFlower: bool = false, IsToChestFgFlower: bool = false, FieldTidyingTarget: str):
+    run Event10()
+
+flow Tidying_UserSelect(IsTidyingMyDesign: bool = false, IsTidyingFlower: bool = false, IsToChestFgFlower: bool = false, FieldTidyingTarget: str):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    run mol_SetPrice()
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=false, Option=0)
+    EventFlowSystemActor.CalcFieldTidyingInfo(FieldTidyingTargetString='cUserSelect')
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+        case 0:
+            if EventFlowSystemActor.HasBellCount(Money=60000) == 0:
+                run Sub_Event271(IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower, FieldTidyingTarget=FieldTidyingTarget)
+            else:
+                run Sub_Event361(IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower)
+        case 1:
+            if EventFlowSystemActor.HasBellCount(Money=30000) == 0:
+                run Sub_Event271(IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower, FieldTidyingTarget=FieldTidyingTarget)
+            else:
+                run Sub_Event361(IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower)
+        case 2, 3, 4, 5:
+            run Sub_Event271(IsTidyingMyDesign=IsTidyingMyDesign, IsTidyingFlower=IsTidyingFlower, IsToChestFgFlower=IsToChestFgFlower, FieldTidyingTarget=FieldTidyingTarget)
+
+flow mol_AfterAct():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyRequestBeforeFlag') == 0) and (EventFlowSystemActor.RandomChoiceExcludePrevious7(ChoiceNumber=7, IsSetSpeakerChoiceResult=true) == 0):
+        MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='AddStretch')
+        EventFlowSystemActor.WaitFrame(WaitFrame=50)
+    else:
+        MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+
+flow mol_AfterTidying():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:086')
+    if EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistTurnip', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:089_00')
+    if EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistWrapping', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:089_01')
+    if (EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistTreasureQuest', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0) or (EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistLostQuest', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:089_02')
+    if EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsToATMBell', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0:
+        if EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cFailToATMBellAll', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:088_04')
+        else:
+            if (EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistTurnip', IsTidyingFlower=false, IsTidyingMyDesign=false) != 0) and (EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistWrapping', IsTidyingFlower=false, IsTidyingMyDesign=false) != 0) and (EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistTreasureQuest', IsTidyingFlower=false, IsTidyingMyDesign=false) != 0) and (EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsExistLostQuest', IsTidyingFlower=false, IsTidyingMyDesign=false) != 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:088_00')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:088_01')
+            if EventFlowSystemActor.CheckFieldTidyingInfo(CheckType='cIsSuccessToATMBell', IsTidyingFlower=false, IsTidyingMyDesign=false) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:088_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:088_03')
+    if Player.IsExistCockroachInHouse() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:087')
+        Player.ClearCockroachInHouse()
+
+flow mol_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:035')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow mol_CheckPrice():
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+        case 0:
+            if EventFlowSystemActor.HasBellCount(Money=60000) == 1:
+                run Sub_Event137()
+        case 1:
+            if EventFlowSystemActor.HasBellCount(Money=30000) == 1:
+                run Sub_Event137()
+        default:
+            return
+
+flow mol_DC_Home():
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        if (EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) != 0) and (EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:205')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:204')
+            EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+        if (EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) != 0) and (EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:207')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:206')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow mol_DC_Out():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_xxxTalkTodayFlag') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:201')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:202')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:203')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:200')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_xxxTalkTodayFlag')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow mol_Explain():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:012')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:013')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:014')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:NpcTidyTalkTodayFee')
+            switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+                case 0:
+                    pass
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:014_03')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:014_01')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:014_02')
+                case 4:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:014_05')
+                case 5:
+                    EventFlowSystemActor.SetTidyingMessageTag(TagID=0, TidyingTagTypeString='cTodayPayTidyingPlayer')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:014_04')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:015')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:016')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:017')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:018')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:019')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:019')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:019')
+
+flow mol_FirstTalk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyFirstTalk') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyTalkToday') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:NpcTidyTalkTodayFee') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:010')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcTidyTalkToday')
+            switch EventFlowSystemActor.NpcTidyVisitType():
+                case 0:
+                    pass
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:010')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:006')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:007')
+                case 4:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyCall') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:008')
+                    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TidyingToday') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:009')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:010')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        run mol_DC_Home()
+        if EventFlowSystemActor.SubflowResultChoice6(SetIndex=1) in (0, 1):
+            EventFlowSystemActor.UIMoneyAppear()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:NpcTidyTalkTodayFee') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:NpcTidyTalkTodayFee')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:020')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:021')
+                case 2:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyRequestTodayFlag') == 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:023')
+                case 3:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyRequestTodayFlag') == 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:022')
+                case 4:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:024')
+                case 5:
+                    EventFlowSystemActor.SetTidyingMessageTag(TagID=0, TidyingTagTypeString='cTodayPayTidyingPlayer')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:025')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcTidyFirstTalk')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcTidyTalkToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcTidyFirstTalkToday')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:001')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:001_00')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:001_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:002')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:003')
+            run mol_Explain()
+            run mol_Mail()
+            if EventFlowSystemActor.NetHasVisitor() == 0:
+                EventFlowSystemActor.ExitFlowchart()
+            elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:004')
+            run mol_Mail()
+            EventFlowSystemActor.ExitFlowchart()
+
+flow mol_HaveTransceiver():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=1233, NeedNum=1) == 0:
+        if EventFlowSystemActor.NetIsConnected() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            run mol_DC_Home()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:100')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run mol_Request2()
+                    EventFlowSystemActor.ExitFlowchart()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:107')
+                    EventFlowSystemActor.MessageSuspend()
+                    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=1233, RemakePatternIndex=0)
+                    MainNpc.NpcDelivery(Command=0, Option='Default')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:103')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:106')
+                    EventFlowSystemActor.ExitFlowchart()
+
+flow mol_Mail():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:005')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:UnlockCallNpcTidy') == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:UnlockCallNpcTidy')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:UnlockCallNpcTidyToday')
+        EventFlowSystemActor.ResetNpcTidyVisitDay()
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_mol', FromType='cMol', LabelIndex=1, Present='cNone', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+        EventFlowSystemActor.SystemMailSendVillager(FileIndex='MAIL_SNpc_mol', FromType='cMol', LabelIndex=1, Present='cNone', Route='cFastTomorrow', TagType='cNone')
+
+flow mol_MovePos():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:080')
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.EscapeNpcForTidyingWarpMol(IsCallByTransceiver=false)
+    Player.PlayerChangeDemoState(ChangeDemoState='cSharePlaySubHideUntilDemoEnd')
+    fork:
+        branch:
+            MainNpc.NpcWarpTidyingPos(WarpTypeString='cTidyingPos')
+        branch:
+            Player.PlayerWarp(WarpType=9)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=false, Option=1)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:081')
+
+flow mol_PaymentFee():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:NpcTidyTalkFeeAfterTidying') == 1:
+        switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+            case 0:
+                EventFlowSystemActor.UIMoneyAppear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:090')
+                EventFlowSystemActor.MessageSuspend()
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2114, RemakePatternIndex=0)
+                MainNpc.NpcDelivery(Command=0, Option='Default')
+                EventFlowSystemActor.BellCountDown(Money=-60000, Reverse=false)
+                run Sub_Event247()
+            case 1:
+                EventFlowSystemActor.UIMoneyAppear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:091')
+                EventFlowSystemActor.MessageSuspend()
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2114, RemakePatternIndex=0)
+                MainNpc.NpcDelivery(Command=0, Option='Default')
+                EventFlowSystemActor.BellCountDown(Money=-30000, Reverse=false)
+                run Sub_Event247()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:092')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:093')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:094')
+            case 5:
+                EventFlowSystemActor.SetTidyingMessageTag(TagID=0, TidyingTagTypeString='cTodayPayTidyingPlayer')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:095')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcTidyRequestTodayFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:NpcTidyTalkFeeAfterTidying')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:NpcTidyTalkTodayFee')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyRequestBeforeFlag') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcTidyRequestBeforeFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcTidyFirstRequestTodayFlag')
+
+flow mol_Request():
+    if EventFlowSystemActor.PlayerHouseLevel() in (0, 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:036')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:060_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:060_03')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        run mol_CheckPrice()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:034')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:050')
+                if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                    EventFlowSystemActor.MessageSuspend()
+                    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=1233, RemakePatternIndex=0)
+                    MainNpc.NpcDelivery(Command=1, Option='Default')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:051')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:052')
+                EventFlowSystemActor.ExitFlowchart()
+            case 1:
+entrypoint Event141:
+                EventFlowSystemActor.CalcFieldTidyingInfo(FieldTidyingTargetString='cBeach')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:053')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+                run Tidying_Filed(FieldTidyingTarget='cBeach')
+                EventFlowSystemActor.ExitFlowchart()
+            case 2:
+entrypoint Event337:
+                EventFlowSystemActor.CalcFieldTidyingInfo(FieldTidyingTargetString='cMainField')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:054')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+                run Tidying_Filed(FieldTidyingTarget='cMainField')
+                EventFlowSystemActor.ExitFlowchart()
+            case 3:
+                run mol_YappaCancel()
+
+flow mol_Request2():
+    run mol_CheckPrice()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:108')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Event141()
+        case 1:
+            run Event337()
+        case 2:
+            run mol_YappaCancel()
+
+flow mol_SetPrice():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyFirstRequestTodayFlag') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyRequestBeforeFlag') != 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TidyingToday') != 0:
+        switch EventFlowSystemActor.NpcTidyVisitType():
+            case 2:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=30000)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            case 3:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+            case 4:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=60000)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            default:
+                return
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcTidyPayTodayFlag') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=1)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=1)
+
+flow mol_YappaCancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mol/SP_mol_FieldTidying:055')
+    EventFlowSystemActor.ExitFlowchart()
+

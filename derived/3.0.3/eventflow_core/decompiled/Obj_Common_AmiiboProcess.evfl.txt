@@ -1,0 +1,130 @@
+flow NFC_AirplaneMode():
+    run Event7()
+
+flow NFC_AskRetry():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:303')
+    run NFC_AskRetry_Select()
+
+flow NFC_AskRetry_Select():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=19):
+            case 0:
+                run Obj_Cafe_Telephone::Telephone_StartUsing()
+            case 1:
+                run Obj_RcoMachine_Amiibo::AmiiboPhone_RetryFromUI()
+            case 2:
+                run Obj_WherearenAmiiboDevice::StartAmiiboReading()
+            case 3:
+                run System_CastUI_Amiibo::Root()
+            case 4:
+                run Obj_HotelAmiiboDevice::StartAmiiboReading()
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=19):
+            case 0:
+                run Obj_Cafe_Telephone::Finish_UsingTelephone()
+            case 1:
+                run Obj_RcoMachine_Amiibo::AmiiboPhone_Exit_SeeYouNext()
+            case 2:
+                run Obj_WherearenAmiiboDevice::FinishUsingAmiiboReader()
+            case 3:
+                EventFlowSystemActor.ExitFlowchart()
+            case 4:
+                run Obj_HotelAmiiboDevice::FinishUsingAmiiboReader()
+
+flow NFC_AskUsingOtherAmiibo():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:302')
+    run NFC_AskRetry_Select()
+
+flow NFC_ReadError(NpadId: int = 0, ReadPadId: int = 0):
+    switch EventFlowSystemActor.NfpErrorType():
+        case 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:101')
+            run NFC_AskUsingOtherAmiibo()
+        case 1:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:102')
+            run NFC_AskRetry()
+        case 2:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:103')
+            run NFC_AskRetry()
+
+flow NFC_ReadProcess(NpadId: int = 0, ReadPadId: int = 0):
+    if EventFlowSystemActor.NfcDisabled() == 0:
+        run NFC_AirplaneMode()
+    else:
+        EventFlowSystemActor.CheckNfpController(EntryVariableKeyInt_NpadId='NpadId')
+        EventFlowSystemActor.EntryVariableSet(Key='ReadPadId', SetValue=NpadId)
+        EventFlowSystemActor.ReadAmiibo(EntryVariableKeyInt_ReadPadId='ReadPadId')
+        if EventFlowSystemActor.UIResultMenuDecide() != 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:301')
+            run NFC_AskRetry_Select()
+        elif EventFlowSystemActor.CheckErrorType(ErrorType=1) == 0:
+            run NFC_ReadError()
+        elif EventFlowSystemActor.IsAcceptableAmiibo() != 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:101')
+            run NFC_AskUsingOtherAmiibo()
+        elif EventFlowSystemActor.CheckAmiiboNPC(Kind='cVillager') == 0:
+            switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=19):
+                case 0:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:100_01')
+                    run NFC_AskUsingOtherAmiibo()
+                case 1:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:100_02')
+                    run NFC_AskUsingOtherAmiibo()
+                case 2:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:100_03')
+                    run NFC_AskUsingOtherAmiibo()
+                case 4:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:100_04')
+                    run NFC_AskUsingOtherAmiibo()
+                default:
+                    return
+        else:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cAmiiboCallNpcName', Value=0)
+            if EventFlowSystemActor.CheckAmiiboNPC(Kind='cNNPC') == 0:
+                if EventFlowSystemActor.SubflowResultChoice5(SetIndex=19) in (0, 2, 3, 4):
+                    if EventFlowSystemActor.CheckAmiiboNPC(Kind='cSpltMantaro') == 0:
+                        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:404')
+                    elif EventFlowSystemActor.CheckAmiiboNPC(Kind='cCollaboVer30000') == 0:
+                        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:403')
+                    else:
+                        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:201')
+            elif EventFlowSystemActor.CheckAmiiboNPC(Kind='cRcmAndRct') == 0:
+                if EventFlowSystemActor.SubflowResultChoice5(SetIndex=19) in (0, 2, 3, 4):
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:203')
+                else:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:203_01')
+                    run NFC_AskUsingOtherAmiibo()
+            elif EventFlowSystemActor.SubflowResultChoice5(SetIndex=19) in (0, 2, 3, 4):
+                if EventFlowSystemActor.AmiiboNameWithTitle() == 0:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:202')
+                else:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:201')
+            else:
+                if EventFlowSystemActor.AmiiboNameWithTitle() == 0:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:202_01')
+                else:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:201_01')
+                run NFC_AskUsingOtherAmiibo()
+
+flow NFC_SettingChk(NpadId: int = 0):
+    if EventFlowSystemActor.NfcDisabled() == 0:
+entrypoint Event7:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:001')
+        run Sub_grp_Event59(NpadId=NpadId)
+    else:
+        EventFlowSystemActor.CheckNfpController(EntryVariableKeyInt_NpadId='NpadId')
+        if EventFlowSystemActor.CheckEntryVariableInt(CheckType=3, CheckValue=0, Value=NpadId) == 1:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Common_AmiiboError:002')
+            run Sub_grp_Event59(NpadId=NpadId)
+
+local flow Sub_grp_Event59(NpadId: int):
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=19):
+        case 0:
+            Player.PlayerMuseumCafe(ActionType=5, IsSharePlay=false)
+        case 1, 3:
+            pass
+        case 2, 4:
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            GeneralObject.StartAnimation(ActionName='Off', ActionType='cTrigger')
+    EventFlowSystemActor.ExitFlowchart()
+

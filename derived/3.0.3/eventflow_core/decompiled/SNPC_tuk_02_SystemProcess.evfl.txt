@@ -1,0 +1,232 @@
+flow Chk_HaveSecretFood():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+        case 1:
+            run Chk_HaveSecretFood_Sub1()
+        case 2:
+            run Chk_HaveSecretFood_Sub2()
+            run Chk_HaveSecretFood_Sub1()
+        case 3:
+            run Chk_HaveSecretFood_Sub3()
+            run Chk_HaveSecretFood_Sub2()
+            run Chk_HaveSecretFood_Sub1()
+        case 4:
+            run Chk_HaveSecretFood_Sub4()
+            run Chk_HaveSecretFood_Sub3()
+            run Chk_HaveSecretFood_Sub2()
+            run Chk_HaveSecretFood_Sub1()
+        default:
+            return
+
+flow Chk_HaveSecretFood_Sub1():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish1P') == 1) and (Player.HaveTukHideFood(TukFood=7) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestRefuseGiveHQFood1') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish1Island') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=4)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+
+flow Chk_HaveSecretFood_Sub2():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish2P') == 1) and (Player.HaveTukHideFood(TukFood=8) == 0) and (Player.HaveTukHideFood(TukFood=9) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestRefuseGiveHQFood2') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish2Island') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=4)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+
+flow Chk_HaveSecretFood_Sub3():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish3P') == 1) and (Player.HaveTukHideFood(TukFood=10) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=2)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestRefuseGiveHQFood3') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish3Island') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=4)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+
+flow Chk_HaveSecretFood_Sub4():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish4P') == 1) and (Player.HaveTukHideFood(TukFood=11) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=2)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestRefuseGiveHQFood4') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish4Island') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=4)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+
+flow Chk_PlayerTuk_Move():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=5)
+    if EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cLand:HarvestProgress', ChoiceNumber=5) != 0:
+        run SkipNoWarp()
+    elif (EventFlowSystemActor.NetIsConnected() != 0) and (EventFlowSystemActor.IsSharePlay(TargetMode=0) != 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=5)
+    else:
+        run SkipNoWarp()
+
+flow Chk_ResultShowFood():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+        case 0:
+            if (EventFlowSystemActor.UIPocketMenuItemSelectHarvest(ItemNum=1, TukFood=0) == 0) and (EventFlowSystemActor.UIPocketMenuItemSelectHarvest(ItemNum=3, TukFood=0) == 0):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 1:
+            if (EventFlowSystemActor.UIPocketMenuItemSelectHarvest(ItemNum=1, TukFood=1) == 0) and (EventFlowSystemActor.UIPocketMenuItemSelectHarvest(ItemNum=1, TukFood=2) == 0):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 2:
+            if (EventFlowSystemActor.UIPocketMenuItemSelectHarvest(ItemNum=1, TukFood=3) == 0) and (EventFlowSystemActor.UIPocketMenuItemSelectHarvest(ItemNum=1, TukFood=4) == 0):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 3:
+            if (EventFlowSystemActor.UIPocketMenuItemSelectHarvest(ItemNum=1, TukFood=5) == 0) and (EventFlowSystemActor.UIPocketMenuItemSelectHarvest(ItemNum=1, TukFood=6) == 0):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        case 4:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+
+flow Chk_SecretFood_Island():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish1Island') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish2Island') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish3Island') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish4Island') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish1Island') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish2Island') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish3Island') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HarvestHQDish4Island') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow Chk_SecretFood_Player():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish1P') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish2P') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish3P') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish4P') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish1P') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish2P') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish3P') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish4P') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+
+flow Chk_SecretFood_Process():
+    run Chk_SecretFood_Island()
+    run Chk_SecretFood_Player()
+
+flow Delete_SecretFood_InPocket():
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+        case 1:
+            MainNpc.TukDeleteFood(TukFood=7)
+        case 2:
+            MainNpc.TukDeleteFood(TukFood=8)
+            MainNpc.TukDeleteFood(TukFood=9)
+        case 3:
+            MainNpc.TukDeleteFood(TukFood=10)
+        case 4:
+            MainNpc.TukDeleteFood(TukFood=11)
+        default:
+            return
+
+flow Set_NormalReward(ItemPrice: int = 0):
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+        case 1:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestKeepReward', SetNum=1)
+            run Set_RetryReward(ItemPrice=ItemPrice)
+        case 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestKeepReward', SetNum=2)
+            run Set_RetryReward(ItemPrice=ItemPrice)
+        case 3:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestKeepReward', SetNum=3)
+            run Set_RetryReward(ItemPrice=ItemPrice)
+        case 4:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestKeepReward', SetNum=4)
+            run Set_RetryReward(ItemPrice=ItemPrice)
+        default:
+            return
+
+flow Set_RefuseGiveSecretFoodFlag():
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+        case 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HarvestRefuseGiveHQFood1')
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HarvestRefuseGiveHQFood2')
+        case 3:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HarvestRefuseGiveHQFood3')
+        case 4:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HarvestRefuseGiveHQFood4')
+        default:
+            return
+
+flow Set_RequestFood_CookingDish_Name():
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+        case 0:
+            MainNpc.SetItemName(ID=0, ItemTarget=40, TagType=9)
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13781, SetNum=1, TagId=2, TagType=8)
+        case 1:
+            MainNpc.SetItemName(ID=0, ItemTarget=41, TagType=9)
+            MainNpc.SetItemName(ID=1, ItemTarget=42, TagType=9)
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13782, SetNum=1, TagId=2, TagType=8)
+        case 2:
+            MainNpc.SetItemName(ID=0, ItemTarget=43, TagType=9)
+            MainNpc.SetItemName(ID=1, ItemTarget=44, TagType=9)
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13780, SetNum=1, TagId=2, TagType=8)
+        case 3:
+            MainNpc.SetItemName(ID=0, ItemTarget=45, TagType=9)
+            MainNpc.SetItemName(ID=1, ItemTarget=46, TagType=9)
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13779, SetNum=1, TagId=2, TagType=8)
+        default:
+            return
+
+flow Set_RetryReward(ItemPrice: int = 0):
+    switch EventFlowSystemActor.FlagSystemIntValue9(AccessKey='cPlayer:HarvestKeepReward', ChoiceNumber=9):
+        case 1:
+            EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=13525, TagID=3)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13525, RemakePatternIndex=0)
+        case 2:
+            EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=13318, TagID=3)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13318, RemakePatternIndex=0)
+        case 3:
+            EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=13319, TagID=3)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13319, RemakePatternIndex=0)
+        case 4:
+            EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=931, TagID=3)
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=931, RemakePatternIndex=0)
+        case 5, 6, 7, 8:
+            MainNpc.SetTukSecretRewardItem()
+            MainNpc.SetItemName(ID=3, ItemTarget=1, TagType=0)
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        default:
+            return
+
+flow Set_SecretFood_Dish_Name():
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+        case 1:
+            MainNpc.SetItemName(ID=4, ItemTarget=47, TagType=9)
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=47)
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13781, SetNum=1, TagId=2, TagType=8)
+        case 2:
+            MainNpc.SetItemName(ID=4, ItemTarget=48, TagType=9)
+            MainNpc.SetItemName(ID=5, ItemTarget=49, TagType=9)
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=48)
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13782, SetNum=1, TagId=2, TagType=8)
+        case 3:
+            MainNpc.SetItemName(ID=4, ItemTarget=50, TagType=9)
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=50)
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13780, SetNum=1, TagId=2, TagType=8)
+        case 4:
+            MainNpc.SetItemName(ID=4, ItemTarget=51, TagType=9)
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=51)
+            EventFlowSystemActor.SetTagItemNameDirect(ItemUniqueId=13779, SetNum=1, TagId=2, TagType=8)
+        default:
+            return
+
+flow Set_SecretReward(ItemPrice: int = 0):
+    run Set_SecretReward_Sub()
+    run Set_RetryReward(ItemPrice=ItemPrice)
+
+flow Set_SecretReward_Sub():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestKeepReward', SetNum=4)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish1P') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:HarvestKeepReward', AddNum=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish2P') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:HarvestKeepReward', AddNum=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish3P') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:HarvestKeepReward', AddNum=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HarvestHQDish4P') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:HarvestKeepReward', AddNum=1)
+
+flow SkipNoWarp():
+    if EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=5)
+

@@ -1,0 +1,25 @@
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:004')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:003')
+    elif EventFlowSystemActor.PlayerHouseLevel() in (0, 1):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnTalkBeforeGotHouseToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:006')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:005')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkBeforeGotHouseToday')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:001_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:001_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:001_03')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:001_04')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:001_05')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CommuneIslandAvailable')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkAtHomelandToday')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CommuneExpanded') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:007')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_01_MainField:002')
+

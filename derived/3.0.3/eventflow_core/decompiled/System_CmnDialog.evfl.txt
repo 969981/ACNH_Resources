@@ -1,0 +1,47 @@
+flow NoticeAboutInteriorModeMouseDialog():
+    if (EventFlowSystemActor.IsSwitch2Edition() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeAboutMouseInteriorMode') == 1):
+        EventFlowSystemActor.UIInteriorModeMouseDialog()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeAboutMouseInteriorMode')
+
+flow NoticeAboutInteriorModePlus_playerHouse():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeAboutInteriorModePlus_RoomSize') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeAboutInteriorModePlus_playerHouse') != 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnPhotoStudioGuideDone') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5206_01')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5206')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeAboutInteriorModePlus_playerHouse')
+        run ToPostOpenNfp()
+    else:
+        run ToPostOpenNfp()
+
+flow TipsAccentWall():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5204')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HasLookMyHouseExplain_CeilingFtrAWall')
+
+flow TipsChat():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5203')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuChatLog')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TipsChatFlag')
+
+flow TipsEffectCloth():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cPhotoStudio') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnPhotoStudioGuideDone') != 0):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5205')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5205_01')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeAboutMagokoro_MainIsland')
+
+flow TipsMyHouse():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5202')
+
+flow ToPostOpenNfp():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cPhotoStudio') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:InJuneBrideStudio') == 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=6, FlagCheckType=3) != 0:
+                run NoticeAboutInteriorModeMouseDialog()
+            elif (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=7, FlagCheckType=0) == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') == 1):
+                run System_PhotoStudio_Call::PostOpenNFP()
+        else:
+            run System_PhotoStudio_Call::PostOpenNFP()
+    else:
+        run NoticeAboutInteriorModeMouseDialog()
+

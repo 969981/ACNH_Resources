@@ -1,0 +1,73 @@
+flow `1P_Lifestart_Conv`():
+    switch MainNpc.CheckNpcLook():
+        case 3:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4AnGetTent') == 0:
+                if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingNpcHouse') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:001_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:001_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:002')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=6840)
+                MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+                MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:003_01')
+                MainNpc.NpcDelivery(Command=1, Option='Default')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:003_02')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:003_04')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:003_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:004')
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=6840)
+                MainNpc.NpcMailSend(FileIndex='MAIL_XX_LifeStart', LabelIndex=1, Present='cReward', PrimaryItem=false, Route='cFastToday', TagType='cNone')
+        case 5:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4HaGetTent') == 0:
+                if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingNpcHouse') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/React/HA_React_1P_LifeStart:001_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/React/HA_React_1P_LifeStart:001_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/React/HA_React_1P_LifeStart:002')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                run RewardSetHA()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B2_Ha/React/HA_React_1P_LifeStart:003_01')
+                MainNpc.NpcDelivery(Command=1, Option='Keep')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/React/HA_React_1P_LifeStart:003_02')
+                MainNpc.NpcDelivery(Command=2, Option='Default')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B2_Ha/React/HA_React_1P_LifeStart:004')
+                run RewardSetHA()
+                MainNpc.NpcMailSend(FileIndex='MAIL_XX_LifeStart', LabelIndex=1, Present='cDeliveryItem', PrimaryItem=false, Route='cFastToday', TagType='cNone')
+        default:
+            return
+
+flow RewardSetHA():
+    switch EventFlowSystemActor.RandomChoice6(ChoiceNumber=6):
+        case 0:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5136, RemakePatternIndex=0)
+        case 1:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5128, RemakePatternIndex=0)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:1stPresentHatType', SetNum=1)
+        case 2:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5148, RemakePatternIndex=0)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:1stPresentHatType', SetNum=2)
+        case 3:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=11521, RemakePatternIndex=0)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:1stPresentHatType', SetNum=3)
+        case 4:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5258, RemakePatternIndex=0)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:1stPresentHatType', SetNum=4)
+        case 5:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5293, RemakePatternIndex=0)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:1stPresentHatType', SetNum=5)
+    MainNpc.SetItemName(ID=0, ItemTarget=14, TagType=6)
+
+flow Root():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) and (MainNpc.NpcBirthType(BirthType='cFirst') == 0) and (MainNpc.IsNnpcTent() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:TalkLifeStart1P1st') == 1) and (MainNpc.NpcIsSitting() == 4):
+        run `1P_Lifestart_Conv`()
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:TalkLifeStart1P1st')
+        EventFlowSystemActor.ExitFlowchart()
+

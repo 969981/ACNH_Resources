@@ -1,0 +1,75 @@
+flow FirstExplain():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3001')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Root()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3001_01')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:ReserveTapFirstTalkCloudIsland')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ForGuest_ExplainAboutIsland():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3013')
+    run Event9()
+
+flow ReturnSel_Explain():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3003')
+    run Event5()
+
+flow ReturnSel_ExplainAboutIsland():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3012')
+    run Event9()
+
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3002')
+entrypoint Event5:
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3011')
+entrypoint Event9:
+            switch EventFlowSystemActor.GeneralTalkChoice5():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3031')
+                    run ReturnSel_ExplainAboutIsland()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3032')
+                    run ReturnSel_ExplainAboutIsland()
+                case 2:
+                    if EventFlowSystemActor.NetCloudIslandInOwner() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3033')
+                        run ReturnSel_ExplainAboutIsland()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3033_01')
+                        run ReturnSel_ExplainAboutIsland()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3034')
+                    if EventFlowSystemActor.NetCloudIslandInOwner() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3035')
+                        run ReturnSel_ExplainAboutIsland()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3035_01')
+                        run ReturnSel_ExplainAboutIsland()
+                case 4:
+                    if EventFlowSystemActor.NetCloudIslandInOwner() == 0:
+                        run ReturnSel_Explain()
+                    else:
+                        run SNPC_tap_03_InCloudIsland::GoodBye_Guest()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3021')
+            run ReturnSel_Explain()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3022')
+            run ReturnSel_Explain()
+        case 3:
+            if EventFlowSystemActor.IsCloudIslandIdOverwrited() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3023_01')
+                run ReturnSel_Explain()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:3023')
+                run ReturnSel_Explain()
+        case 4:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:ReserveTapFirstTalkCloudIsland') == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:ReserveTapFirstTalkCloudIsland')
+                run SNPC_tap_03_InCloudIsland::GoodBye_AfterCancel()
+            else:
+                run SNPC_tap_03_InCloudIsland::ReturnSel_Root()
+

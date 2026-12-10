@@ -1,0 +1,23 @@
+flow Preparation():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockInterior_CeilingFurniture') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqCeilingEventReady')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqCeilingEventOrRepayDone') == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RepayMileInteriorModePro')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqCeilingEventOrRepayDone')
+
+flow Root():
+    run Player_StartGamePhoneCall::PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:301')
+    run Player_StartGamePhoneCall::PhoneUnlock()
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cOtg')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:302')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:303')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:304')
+    run Player_StartGamePhoneCall::PhoneTalkEnd1()
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+    run Player_StartGamePhoneCall::PhoneTalkEnd2()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Unlock_AccentWall')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockInterior_CeilingFurniture')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqCeilingEventReady')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqCeilingEventOrRepayDone')
+

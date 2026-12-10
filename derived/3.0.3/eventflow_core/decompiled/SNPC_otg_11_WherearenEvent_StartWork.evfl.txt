@@ -1,0 +1,76 @@
+flow Return_FirstVisitCustomer(Salary: int = 2000):
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:051')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:052')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:053')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:054')
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:055')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:056')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=Salary)
+    EventFlowSystemActor.UIPokiAppear()
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:057')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    run Demo_Common_Wherearen::SetSalaryAsDeliveryItem()
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    EventFlowSystemActor.PokiCountDown(Money=Salary, Reverse=false)
+    EventFlowSystemActor.UIPokiDisappear()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:058')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqFirstVistCustomerOngoing')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_MncBridgeBoat')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Unlock_ResortPlannerAppRevisit')
+    run Demo_Common_Wherearen::Demo_SetNormalPositionInOffice()
+    run SNPC_otg_01_WherearenOffice::CheckWorkContinue_Sub()
+
+flow Return_FirstVisitCustomer_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+
+flow Root_FirstVisitCustomer():
+    EventFlowSystemActor.WherearenSetFirstCustomerInfo(ID=0)
+    EventFlowSystemActor.WherearenResetVisitInfo()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVistCustomerOngoing') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:043')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:041')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:042')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqFirstVistCustomerOngoing')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+
+flow Root_TakeOder():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqOtgTalkTakeOrderTutorial') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:003')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqTakeOrderTutorialDone') == 1:
+            run Sub_Event44()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:001')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:002')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqTakeOrderTutorialOngoing')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqOtgTalkTakeOrderTutorial')
+        run Sub_Event44()
+
+local flow Sub_Event44():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=160)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_Bridge')
+
+flow Talk_TakeOder():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:011')
+
+flow Talk__FirstVisitCustomer():
+    EventFlowSystemActor.WherearenSetFirstCustomerInfo(ID=0)
+    EventFlowSystemActor.WherearenResetVisitInfo()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:044')
+

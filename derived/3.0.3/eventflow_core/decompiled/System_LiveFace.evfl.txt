@@ -1,0 +1,37 @@
+flow NoticeAboutLiveFace():
+    if EventFlowSystemActor.IsLiveFaceDialogFlagOn(Type=1) == 1:
+        EventFlowSystemActor.UILiveFaceDialogHandling(Mode=0)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:11001')
+        EventFlowSystemActor.LiveFaceDialogFlagOn(Type=1)
+        if EventFlowSystemActor.LiveFaceIsLocalCameraOn() == 0:
+            run NoticeAboutLiveFaceCameraOff()
+        else:
+            EventFlowSystemActor.LiveFaceDialogFlagOn(Type=2)
+
+flow NoticeAboutLiveFaceCameraOff():
+    if EventFlowSystemActor.LiveFaceIsOnlyFace() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:11004')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:11003')
+    EventFlowSystemActor.LiveFaceDialogFlagOn(Type=0)
+    EventFlowSystemActor.LiveFaceDialogFlagOn(Type=2)
+
+flow NoticeAboutLiveFaceGuideLine():
+    if EventFlowSystemActor.IsLiveFaceDialogFlagOn(Type=0) == 1:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:11002')
+        run NoticeAboutLiveFaceCameraOff()
+
+flow NoticeAboutLiveFaceIntroduce():
+    if EventFlowSystemActor.IsLiveFaceDialogFlagOn(Type=2) == 1:
+        EventFlowSystemActor.UILiveFaceDialogHandling(Mode=2)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:11005')
+        EventFlowSystemActor.LiveFaceDialogFlagOn(Type=2)
+        if (EventFlowSystemActor.LiveFaceIsLocalCameraOn() == 0) or (EventFlowSystemActor.LiveFaceIsSomeoneCameraOn() == 0):
+            run NoticeAboutLiveFace()
+
+flow NoticeAboutLiveFaceWithoutAoc():
+    if EventFlowSystemActor.IsLiveFaceDialogFlagOn(Type=0) == 1:
+        EventFlowSystemActor.UILiveFaceDialogHandling(Mode=1)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:11004')
+        EventFlowSystemActor.LiveFaceDialogFlagOn(Type=0)
+

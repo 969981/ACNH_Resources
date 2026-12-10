@@ -1,0 +1,926 @@
+flow About_DiscloseLeaveTap():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IsDisclosedMyDream') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3500')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=5)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=5)
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IsUploadDisclosedMyDream') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3506')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=5)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=5)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3501')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=5)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=5)
+    run Change_DiscloseLeaveTap()
+
+flow About_MyDream():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cCurrentDreamingAddress', Value=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3002')
+entrypoint Event494:
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            run Update_Dream()
+        case 1:
+            run About_PublishNo()
+        case 2:
+            run About_DiscloseLeaveTap()
+        case 3:
+            run Delete_Dream()
+        case 4:
+            run ReturnSelect()
+
+flow About_PublishNo():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDiscloseDreamLandID') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3401')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Stay_PublishNo()
+        else:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:TapDiscloseDreamLandID')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3404')
+            EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+            run Return_About_MyDream()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3402')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Stay_PublishNo()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapDiscloseDreamLandID')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3405')
+            EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+            run Return_About_MyDream()
+
+flow AskRetrySearch():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUnlockFavorite') == 0:
+        run ReturnSelectSearchMode()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUnlockLeaveTap') == 0:
+        run ReturnSelectMenuNoFavoriteLlist()
+    else:
+        run ReturnInputNo()
+
+flow Caution_Parental():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1041')
+            run ReturnSelect()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2041')
+            run ReturnSelect()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3341')
+            run Return_About_MyDream()
+
+flow Change_DiscloseLeaveTap():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=4) == 0:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=5):
+            case 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:IsDisclosedMyDream')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3503')
+                run RunSetting()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3505')
+                run RunSetting()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3505')
+                run OnlySaveSetting()
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=5):
+            case 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IsDisclosedMyDream')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3504')
+entrypoint Event559:
+                run Send_DiscloseSetting()
+entrypoint Event460:
+                EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+                run Return_About_MyDream()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3502')
+                run RunSetting()
+            case 2:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IsDisclosedMyDream')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:IsUploadDisclosedMyDream')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3504')
+                run ShortCutFirstLeaveTapUpload()
+                run Return_About_MyDream()
+
+flow CloseLeaveTap():
+    run Event469()
+
+flow ConnectionMsg_End():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+
+flow ConnectionMsg_Save():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:001')
+    EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+
+flow ConnectionMsg_Start():
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:001')
+
+flow DLStart_FavoriteList():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1006')
+    Player.PlayerStartAnimeBedWait()
+    EventFlowSystemActor.ChangeSwitchIdrDreamAromaPot(IsOn=true)
+    run ConnectionMsg_Start()
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=2):
+        case 0:
+            run DownloadDream_FavoriteList()
+        case 1:
+            run SearchDream_FavoriteList()
+        case 2:
+            run SearchDream_LeaveTap()
+        case 3:
+            run DownloadDream_SearchByIslandName()
+
+flow DLStart_LeaveTap():
+    run DLStart_FavoriteList()
+
+flow DLStart_SearchByIslandName():
+    run DLStart_FavoriteList()
+
+flow DL_NetErrorOccur():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1032')
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        run ReturnSelect()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUnlockFavorite') == 0:
+        run ReturnSelectSearchMode()
+    else:
+        run ReturnSelectMenuNoFavoriteLlist()
+
+flow Delete_Dream():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3301')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Return_Delete()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3306')
+        run Return_About_MyDream()
+
+flow Delete_NetErrorOccur():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3331')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Return_Delete()
+    else:
+        run Return_About_MyDream()
+
+flow DownloadDream_FavoriteList():
+    EventFlowSystemActor.NetDownloadDream()
+    run ConnectionMsg_End()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.ChangeSwitchIdrDreamAromaPot(IsOn=false)
+        Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+        run DL_NetErrorOccur()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap:1006_01')
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:InDreamZoomIn', DemoTarget='', UseNearCulling=false)
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='InIdrDreamZoomInOut', CameraParamKey='InIdrDreamZoomIn', CameraTargetKey='Player', UseNearCulling=false)
+        EventFlowSystemActor.TapSmoke(SmokeTypeString='cIdrDreamSmoke')
+        EventFlowSystemActor.WaitFrame(WaitFrame=90)
+        EventFlowSystemActor.NextLPFadeOff()
+        EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=2, FadeSec=10.0)
+        EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=0)
+        EventFlowSystemActor.NetGoToDream()
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=1.0, FadeOutKindString='cNormalFader', FadeOutSpeed=0.10000000149011612, TargetStage='cDreamDemo')
+
+flow DownloadDream_LeaveTapList():
+    run DownloadDream_FavoriteList()
+
+flow DownloadDream_SearchByIslandName():
+    run DownloadDream_FavoriteList()
+
+flow Download_Dream():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DreamFirstExplain') == 0:
+        run ReturnConnectInternet()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1011')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUnlockSearchByIslandName')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUnlockLeaveTap')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1000_01')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DreamFirstExplain')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1001')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run ReturnConnectInternet()
+        else:
+            run ReturnSelect()
+
+flow ErrOccur_AdressGet():
+    run ConnectionMsg_End()
+    EventFlowSystemActor.DreamUploadEffect(UploadEffectString='cOff')
+    Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+    run UL_NetErrorOccur()
+
+flow Error_MyIslandDream():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1033')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run AskRetrySearch()
+    else:
+        run ReturnSelect()
+
+flow Error_NotFound():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1057')
+    run Event69()
+
+flow Error_NotGotDream():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1063')
+    run Event69()
+
+flow Error_NotGotSearched():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1076')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run ReturnToSearchByIslandName()
+    else:
+        run ReturnSelect()
+
+flow Exit_ThisScene():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap:003')
+    EventFlowSystemActor.NextLPFadeOff()
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=4.5)
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=1)
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cDream', FadeInSpeed=1.0, FadeOutKindString='cDream', FadeOutSpeed=1.0, IsUseDucking=true)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cDream', FadeInSpeed=1.0, FadeOutKindString='cDream', FadeOutSpeed=1.0, TargetStage='cDreamDemo')
+
+flow Exit_ThisScene_ForCloud():
+    EventFlowSystemActor.NextLPFadeOff()
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=4.5)
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=1)
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCloudIslandDream', FadeInSpeed=1.0, FadeOutKindString='cCloudIslandDream', FadeOutSpeed=1.0, IsUseDucking=true)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCloudIslandDream', FadeInSpeed=1.0, FadeOutKindString='cCloudIslandDream', FadeOutSpeed=1.0, TargetStage='cDreamDemo')
+
+flow ExplainSearchByIslandName():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUnlockSearchByIslandName') == 1:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=6) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1074_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1074_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1074_03')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUnlockSearchByIslandName')
+
+flow FavoriteList_Error_Cmn():
+    run ConnectionMsg_End()
+    EventFlowSystemActor.ChangeSwitchIdrDreamAromaPot(IsOn=false)
+    Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+
+flow FirstLeaveTapSetting():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUnlockLeaveTap') == 1:
+        switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1060')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1066')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IsDisclosedMyDream')
+                    run FirstLeaveTapUpload()
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUnlockLeaveTap')
+                else:
+entrypoint Event469:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1070')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IsUploadDisclosedMyDream')
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:IsDisclosedMyDream')
+                    EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1071')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUnlockLeaveTap')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1066')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IsDisclosedMyDream')
+                    run FirstLeaveTapUpload()
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUnlockLeaveTap')
+                else:
+entrypoint Event469:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1070')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IsUploadDisclosedMyDream')
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:IsDisclosedMyDream')
+                    EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1071')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUnlockLeaveTap')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1060')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUnlockLeaveTap')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2100')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2101')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IsDisclosedMyDream')
+                    run UploadMetaLeaveTap()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2102')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUnlockLeaveTap')
+                else:
+                    run CloseLeaveTap()
+
+flow FirstLeaveTapUpload():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1067')
+    run ShortCutFirstLeaveTapUpload()
+
+flow FirstLeaveTapUploadError():
+    run ConnectionMsg_End()
+    EventFlowSystemActor.DreamUploadEffect(UploadEffectString='cOff')
+    Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+    if EventFlowSystemActor.YMD(Day=1, Month=1, TimeType='cNowTime', Year=2061) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2103')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3133')
+
+flow Go_About_MyDream5():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3002_02')
+    run Event494()
+
+flow LeaveTap_Error_Cmn():
+    run FavoriteList_Error_Cmn()
+
+flow Network_Signin():
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        run System_ServerRegistration::UserRegist(WithLogin=false, Terminate=false, WithSave=true)
+    else:
+        run Caution_Parental()
+
+flow Network_Signin_SkipSave():
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        run System_ServerRegistration::UserRegist(WithLogin=false, Terminate=false, WithSave=false)
+    else:
+        run Caution_Parental()
+
+flow OnlySaveSetting():
+    run Event460()
+
+flow Receive_Explanation():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapSelWhereAreHere')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:4000')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:4001')
+entrypoint Event209:
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:4002')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:4002_00')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:4011')
+            run Return_Select_Explanation()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:4003')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:4003_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MyDesignExchangeFirstAccess') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:4003_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:4003_03')
+            run Return_Select_Explanation()
+        case 2:
+            run ReturnSelect()
+
+flow ReturnConnectInternet():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1002')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    run Network_Signin()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1032')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run ReturnConnectInternet()
+        else:
+            run ReturnSelect()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUnlockFavorite') == 0:
+        run ReturnSelectSearchMode()
+    elif EventFlowSystemActor.NetHasDreamLogList() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1051')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUnlockFavorite')
+        run ReturnSelectSearchMode()
+    else:
+        run ReturnSelectMenuNoFavoriteLlist()
+
+flow ReturnInputNo():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1003')
+    EventFlowSystemActor.UISoftwareKeyboardHandling(FormType='cDreamSearchAddressId', IsClearString=true)
+    if EventFlowSystemActor.UIResultMenuDecide() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUnlockFavorite') == 0:
+            run ReturnSelectSearchMode()
+        else:
+            run ReturnSelect()
+    elif EventFlowSystemActor.IsMatchedOwnDreamIdAndInputDreamId() == 0:
+        run Error_MyIslandDream()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1004')
+        run ConnectionMsg_Start()
+        EventFlowSystemActor.NetSearchDream(Type='cDreamID')
+        run ConnectionMsg_End()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run DL_NetErrorOccur()
+        elif EventFlowSystemActor.NetIsFoundDreamLand(Type='cDreamID') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1005')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run DLStart_FavoriteList()
+            else:
+                run AskRetrySearch()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1031')
+entrypoint Event69:
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run AskRetrySearch()
+            else:
+                run ReturnSelect()
+
+flow ReturnIslandNameSearchList():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1009')
+    run Event614()
+
+flow ReturnSelect():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:EnableMyDream') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapULFirstExplain') == 0):
+        run ReturnSelect_HaveMyDream()
+    else:
+        run ReturnSelect_NoMyDream()
+
+flow ReturnSelectMenuNoFavoriteLlist():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=6)
+    run ExplainSearchByIslandName()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1073')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+            run ReturnInputNo()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=2)
+            run ReturnToSearchByIslandName()
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+            run ReturnToLeaveTap()
+        case 3:
+            run ReturnSelect()
+
+flow ReturnSelectMenuWithFavoriteLlist():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=6)
+    run ExplainSearchByIslandName()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1072')
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+            run ReturnInputNo()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=2)
+            run ReturnToSearchByIslandName()
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+            run ReturnToLeaveTap()
+        case 3:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+            run ReturnShowFavoriteList()
+        case 4:
+            run ReturnSelect()
+
+flow ReturnSelectSearchMode():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    run FirstLeaveTapSetting()
+    run ReturnSelectMenuWithFavoriteLlist()
+
+flow ReturnSelect_HaveMyDream():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapSelWhereAreHere') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:002_07')
+        run Event42()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:002_03')
+        run Event42()
+
+flow ReturnSelect_NoMyDream():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapSelWhereAreHere') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:002_06')
+        run Event3()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:002_02')
+        run Event3()
+
+flow ReturnShowFavoriteList():
+    if EventFlowSystemActor.NetHasDreamLogList() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1055')
+        EventFlowSystemActor.UIDreamFavoriteListHandling()
+        if EventFlowSystemActor.UIResultMenuDecide() != 0:
+            run ReturnSelectSearchMode()
+        elif EventFlowSystemActor.UIIsMyDreamIDFromList() == 0:
+            run Error_MyIslandDream()
+        else:
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cDreamingListTownName')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1056')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run DLStart_FavoriteList()
+            else:
+                run ReturnShowFavoriteList()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1077')
+        run ReturnSelectSearchMode()
+
+flow ReturnToLeaveTap():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1062')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run DLStart_LeaveTap()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUnlockFavorite') == 0:
+        run ReturnSelectMenuWithFavoriteLlist()
+    else:
+        run ReturnSelectMenuNoFavoriteLlist()
+
+flow ReturnToSearchByIslandName():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1075')
+    EventFlowSystemActor.UISoftwareKeyboardHandling(FormType='cDreamSearchIslandName', IsClearString=true)
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cLandNameFromSwkbd')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cLandNameFromSwkbd')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1007')
+        run ConnectionMsg_Start()
+        EventFlowSystemActor.NetSearchDream(Type='cLandName')
+        run ConnectionMsg_End()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run SearchByIslandName_Error_Cmn()
+            run DL_NetErrorOccur()
+        elif EventFlowSystemActor.NetIsFoundDreamLand(Type='cLandName') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1007_01')
+entrypoint Event614:
+            EventFlowSystemActor.UIDreamIslandSearchResultHandling()
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cDreamSearchLandName')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1008')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run DLStart_SearchByIslandName()
+                else:
+                    run ReturnIslandNameSearchList()
+            else:
+                run ReturnSelectSearchMode()
+        else:
+            run SearchByIslandName_Error_Cmn()
+            run Error_NotGotSearched()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapUnlockFavorite') == 0:
+        run ReturnSelectSearchMode()
+    else:
+        run ReturnSelect()
+
+flow ReturnUpload():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2004')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    run Network_Signin_SkipSave()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2005')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2005_01')
+        Player.PlayerStartAnimeBedWait()
+        EventFlowSystemActor.DreamUploadEffect(UploadEffectString='cOn')
+        run ConnectionMsg_Start()
+        if EventFlowSystemActor.HasDreamID() == 0:
+            run UploadMyDream()
+        else:
+            EventFlowSystemActor.GetDreamID()
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                run ErrOccur_AdressGet()
+            else:
+                run UploadMyDream()
+    else:
+        run UL_NetErrorOccur()
+
+flow Return_About_MyDream():
+    run Go_About_MyDream5()
+
+flow Return_Delete():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3304')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+    run Network_Signin_SkipSave()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:008')
+        fork:
+            branch:
+                EventFlowSystemActor.NetDeleteDream()
+            branch:
+                EventFlowSystemActor@wait.WaitFrame(WaitFrame=60)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run ConnectionMsg_End()
+            run Delete_NetErrorOccur()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapDreamDeleteToday')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:EnableMyDream')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:IsDisclosedMyDream')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:TapSendThankyouLetter')
+            run ConnectionMsg_Save()
+            run ConnectionMsg_End()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3305')
+            run ReturnSelect()
+    else:
+        run Delete_NetErrorOccur()
+
+flow Return_Select_Explanation():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:4001_01')
+    run Event209()
+
+flow Return_Update_MyDream():
+    run Event127()
+
+flow Root():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='InIdrDreamZoomOut', CameraTargetKey='Player', UseNearCulling=false)
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:TapIndoorPos') == 0:
+        EventFlowSystemActor.WaitFrame(WaitFrame=35)
+        Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+        EventFlowSystemActor.WaitFrame(WaitFrame=45)
+        run Sub_grp_Event677()
+    else:
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        MainNpc.NpcChangeNameStatus(NameStatus=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap:001')
+        fork:
+            branch:
+                MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+                MainNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=0, PointA=0, PointB=1, RailID=0)
+                MainNpc.TurnBody(TurnAngle=60.0, TurnTarget=12)
+                MainNpc.NpcWaitTurn(IsWaitSkip=false)
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+                EventFlowSystemActor.WaitFrame(WaitFrame=135)
+        run Sub_grp_Event677()
+
+flow RunSetting():
+    run Event559()
+
+flow SearchByIslandName_Error_Cmn():
+    run FavoriteList_Error_Cmn()
+
+flow SearchDream_FavoriteList():
+    EventFlowSystemActor.NetSearchDream(Type='cLogList')
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        run FavoriteList_Error_Cmn()
+        run DL_NetErrorOccur()
+    elif EventFlowSystemActor.NetIsFoundDreamLand(Type='cLogList') == 0:
+        run DownloadDream_FavoriteList()
+    else:
+        run FavoriteList_Error_Cmn()
+        run Error_NotFound()
+
+flow SearchDream_LeaveTap():
+    EventFlowSystemActor.NetSearchDream(Type='cAutoDefault')
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        run LeaveTap_Error_Cmn()
+        run DL_NetErrorOccur()
+    elif EventFlowSystemActor.NetIsFoundDreamLand(Type='cAutoDefault') == 0:
+        run DownloadDream_LeaveTapList()
+    else:
+        EventFlowSystemActor.NetSearchDream(Type='cAutoAll')
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run LeaveTap_Error_Cmn()
+            run DL_NetErrorOccur()
+        elif EventFlowSystemActor.NetIsFoundDreamLand(Type='cAutoAll') == 0:
+            run DownloadDream_LeaveTapList()
+        else:
+            run LeaveTap_Error_Cmn()
+            run Error_NotGotDream()
+
+flow Send_DiscloseSetting():
+    run UploadMetaLeaveTap()
+
+flow ShortCutFirstLeaveTapUpload():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    run Network_Signin_SkipSave()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3103')
+        Player.PlayerStartAnimeBedWait()
+        EventFlowSystemActor.DreamUploadEffect(UploadEffectString='cOn')
+        run ConnectionMsg_Start()
+        EventFlowSystemActor.NetUploadDream()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run FirstLeaveTapUploadError()
+        else:
+            run ConnectionMsg_Save()
+            run ConnectionMsg_End()
+            EventFlowSystemActor.DreamUploadEffect(UploadEffectString='cOff')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1068')
+            Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cCurrentDreamingAddress', Value=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:1069')
+    else:
+        run FirstLeaveTapUploadError()
+
+flow Stay_PublishNo():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3403')
+    run Return_About_MyDream()
+
+local flow Sub_grp_Event677():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:TapIndoorSelectCloudIsland') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:TapIndoorSelectCloudIsland')
+        run SNPC_tap_11_Indoor_ForCloudIsland::Root()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDreamFirstTalk') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeAboutPMovinghTapDream') == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapDreamTalkToday')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:NoticeAboutPMovinghTapDream')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:001_05')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:004')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapULFirstExplain') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:005')
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDreamTalkToday') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:001_06')
+                else:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapDreamTalkToday')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:001_05')
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:EnableMyDream') == 0) and (EventFlowSystemActor.NetIsDreamUploader() == 0):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+            run FirstLeaveTapSetting()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapDreamFirstTalk')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapDreamTalkToday')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapUpdatedDreamFirstTalk')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:001_01')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                case 0, 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap:001_02')
+                    switch EventFlowSystemActor.GeneralTalkChoice2():
+                        case 0, 1:
+                            MainNpc.NpcChangeNameStatus(NameStatus=0)
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:001_03')
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:001_04')
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:EnableMyDream') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapULFirstExplain') == 0):
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapSelWhereAreHere') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:002_05')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:002_01')
+entrypoint Event42:
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run Download_Dream()
+                case 1:
+                    run About_MyDream()
+                case 2:
+                    run Receive_Explanation()
+                case 3:
+                    run Exit_ThisScene()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapSelWhereAreHere') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:002_04')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:002')
+entrypoint Event3:
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run Download_Dream()
+                case 1:
+                    run Upload_Dream()
+                case 2:
+                    run Receive_Explanation()
+                case 3:
+                    run Exit_ThisScene()
+
+flow UGCNotice():
+    if EventFlowSystemActor.PlayerVillagerCount(Count=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0831')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0830')
+
+flow UL_NetErrorOccur():
+    if EventFlowSystemActor.YMD(Day=1, Month=1, TimeType='cNowTime', Year=2061) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2031')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run ReturnUpload()
+        else:
+            run ReturnSelect()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2036')
+        run ReturnSelect()
+
+flow Update_Dream():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDreamUploadToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3132')
+        run Return_About_MyDream()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapTalkAboutMydesignShowcase') == 0:
+        run Update_MyDream_Step2()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MyDesignExchangeFirstAccess') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2034')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapTalkAboutMydesignShowcase')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2035')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Return_Update_MyDream()
+        else:
+            run ReturnSelect()
+    else:
+        run Update_MyDream_Step2()
+
+flow Update_MyDream_Step2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3101')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event127:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3102')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        run Network_Signin_SkipSave()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3103')
+            Player.PlayerStartAnimeBedWait()
+            EventFlowSystemActor.DreamUploadEffect(UploadEffectString='cOn')
+            run ConnectionMsg_Start()
+            EventFlowSystemActor.NetUploadDream()
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                run ConnectionMsg_End()
+                EventFlowSystemActor.DreamUploadEffect(UploadEffectString='cOff')
+                Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+                run Update_NetErrorOccur()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapDreamUploadToday')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:EnableMyDream')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapSendThankyouLetter')
+                run ConnectionMsg_Save()
+                run ConnectionMsg_End()
+                EventFlowSystemActor.DreamUploadEffect(UploadEffectString='cOff')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3104')
+                Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cCurrentDreamingAddress', Value=0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3105')
+                run ReturnSelect()
+        else:
+            run Update_NetErrorOccur()
+    else:
+        run Return_About_MyDream()
+
+flow Update_NetErrorOccur():
+    if EventFlowSystemActor.YMD(Day=1, Month=1, TimeType='cNowTime', Year=2061) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3131')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Return_Update_MyDream()
+        else:
+            run Return_About_MyDream()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:3133')
+        run Return_About_MyDream()
+
+flow UploadMetaLeaveTap():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    run Network_Signin()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        EventFlowSystemActor.NetUpdateDreamMeta()
+        switch EventFlowSystemActor.CheckErrorType(ErrorType=2):
+            default:
+                return
+
+flow UploadMyDream():
+    EventFlowSystemActor.NetUploadDream()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        run ErrOccur_AdressGet()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapDiscloseDreamLandID')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:EnableMyDream')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapDreamUploadToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapSendThankyouLetter')
+        run ConnectionMsg_Save()
+        run ConnectionMsg_End()
+        EventFlowSystemActor.DreamUploadEffect(UploadEffectString='cOff')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2006')
+        Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cCurrentDreamingAddress', Value=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2007')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2008')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2009')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=3)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:TapUnlockLeaveTap')
+        run FirstLeaveTapSetting()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2010')
+        run ReturnSelect()
+
+flow Upload_Dream():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDreamDeleteToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2033')
+        run ReturnSelect()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDreamUploadToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2032')
+        run ReturnSelect()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapULFirstExplain') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap:2001')
+        run UGCNotice()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapULFirstExplain')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2002')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MyDesignExchangeFirstAccess') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2002_01')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapTalkAboutMydesignShowcase')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:EnableMyDream') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2003_01')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Return_Update_MyDream()
+            else:
+                run ReturnSelect()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2003')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run ReturnUpload()
+            else:
+                run ReturnSelect()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapTalkAboutMydesignShowcase') == 0:
+        run ReturnUpload()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MyDesignExchangeFirstAccess') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2034')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapTalkAboutMydesignShowcase')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:2035')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run ReturnUpload()
+        else:
+            run ReturnSelect()
+    else:
+        run ReturnUpload()
+

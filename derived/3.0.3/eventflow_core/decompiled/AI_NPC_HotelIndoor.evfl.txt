@@ -1,0 +1,14 @@
+flow ExitStrc():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cExitReaction', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow Init():
+    MainNpc.ServiceMotionControl(CanServiceMotion=false)
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    if MainNpc.IsSleepHotelNpcInHotelRoom() == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cHotelStandSleep', SubEntryName='', TalkEntryPointName='StandSleep_HotelGuestRoom', TalkEventFlowName='NNPC_HotelGuest')
+    else:
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=true)
+        MainNpc.SetIsStartHoteActivity(UpdateRequest='cOn')
+

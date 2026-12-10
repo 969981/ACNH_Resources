@@ -1,0 +1,240 @@
+flow Chy_ObjEntryCount():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_ObjEntry3') == 1:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_ObjEntry2') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_ObjEntry3')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_ObjEntry1') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_ObjEntry2')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_ObjEntry1')
+
+flow DailySell_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:020')
+    MainNpc.NpcDelivery(Command=10, Option='Default')
+    EventFlowSystemActor.UIMoneyDisappear()
+    run Daily_SellCancel_Talk()
+
+flow Daily_ReqObj():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_ReqObj') == 0:
+        MainNpc.NpcDecideOrderBeforeItem(ItemType='cChyInsect')
+        MainNpc.SetItemName(ID=1, ItemTarget=28, TagType=0)
+        if MainNpc.ChyIfSpecialInsect() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:111')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:100')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_ExplainReqObj_First') == 0:
+        run Sub_grp_Event87()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_ExplainReqObj_First')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:101')
+entrypoint Event8:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:102')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run Sub_grp_Event87()
+            case 1:
+                run Ex_Obj2()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:110')
+
+flow Daily_SellCancel_Talk():
+    if EventFlowSystemActor.EnvTimeZone() in (0, 1, 2, 3, 4):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:022')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:023')
+
+flow Daily_SellInsect(SellTotal: int = 0):
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Insect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:016')
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cInsectSell', IsSingleSelect=false, ItemFilterType='', ItemKindType='Insect', ItemUniqueID=65534, Mode='cItemSelect')
+        if (EventFlowSystemActor.UIResultMenuDecide() == 0) and (EventFlowSystemActor.UIResultItemWindowNumCheck(JudgeTarget='cItemSelect', Num=1) == 0):
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+            MainNpc.NpcDelivery(Command=0, Option='Keep')
+            MainNpc.ShopSellCalc(EntryVariableKeyInt_SellTotal='SellTotal', ExpensivePurchase=true, IsBox=false, Rate=1.5)
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='""', SetTagType='cMoney', TagID=2, TagType='cFlow', Value=SellTotal)
+            EventFlowSystemActor.UIMoneyAppear()
+            if EventFlowSystemActor.UIResultItemWindowNumCheck(JudgeTarget='cItemSelect', Num=2) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:025')
+            else:
+                EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:024')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:027')
+                MainNpc.MessageSuspend()
+                MainNpc.NpcDelivery(Command=7, Option='Default')
+                MainNpc.ShopSellDone(IsBox=false, Rate=1.5)
+                EventFlowSystemActor.UIMoneyDisappear()
+                if (EventFlowSystemActor.ChyWeekEndEvent() in (0, 1)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_AnnounceEvent') != 0):
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_AnnounceEvent')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:033')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:028')
+            else:
+                run DailySell_Cancel()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:021')
+            run Daily_SellCancel_Talk()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:011')
+        if EventFlowSystemActor.EnvTimeZone() in (0, 1, 2, 3, 4):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_daily:012')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_daily:013')
+
+flow Ex_Obj2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:103')
+    run Event8()
+
+flow Root(SellTotal: int = 0):
+    run Tag_Num_daily()
+    run Tag_SET_HOUR_daily()
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=3, TagType='cNowCatchInsect', Value=0)
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChyDaily_TalkFirst') == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:073')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:072')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:071')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChyDaily_TalkFirst')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:070')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_TalkFirstDay') == 0:
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:040')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:041')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:042')
+            case 1:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:043')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:044')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:045')
+            case 2:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:046')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:047')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:048')
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:049')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_ReqObj') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:014')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run Daily_SellInsect()
+                case 1:
+                    run Daily_ReqObj()
+                case 2:
+                    run TalkCancel()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_ExplainReqObj_First') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:015')
+            run Sub_grp_Event74(SellTotal=SellTotal)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:010')
+            run Sub_grp_Event4(SellTotal=SellTotal)
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_TalkFirstDay')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_TalkFirst') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:004')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_ExplainReqObj_First') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:006')
+                run Sub_grp_Event74(SellTotal=SellTotal)
+            else:
+                run Sub_Event82(SellTotal=SellTotal)
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_TalkFirst')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:000')
+            run Sub_Event82(SellTotal=SellTotal)
+
+local flow Sub_Event82(SellTotal: int):
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:005')
+    run Sub_grp_Event4(SellTotal=SellTotal)
+
+local flow Sub_grp_Event4(SellTotal: int):
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Daily_SellInsect()
+        case 1:
+            run Daily_ReqObj()
+        case 2:
+            run TalkCancel()
+
+local flow Sub_grp_Event74(SellTotal: int):
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Daily_SellInsect()
+        case 1:
+            run Daily_ReqObj()
+        case 2:
+            run TalkCancel()
+
+local flow Sub_grp_Event87():
+    if MainNpc.ChyHaveThreeOrMoreSameInsect() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:106')
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cInsectToyExchange', IsSingleSelect=false, ItemFilterType='', ItemKindType='Insect', ItemUniqueID=65534, Mode='cItemSelect')
+        if EventFlowSystemActor.UIResultItemWindowNumCheck(JudgeTarget='cItemSelect', Num=1) == 0:
+            EventFlowSystemActor.SetTagFromUIResult(TagID=2, TagType='cItemName')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:107')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.MessageSuspend()
+                MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+                MainNpc.NpcDelivery(Command=0, Option='Default')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_ReqObj')
+                run Chy_ObjEntryCount()
+                MainNpc.ChySetInsectToy()
+                MainNpc.SetOrderBeforeItem(ItemType='cChyInsect')
+                EventFlowSystemActor.DeleteSelectUIItem(DeleteNum=3)
+                EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cItemName')
+                if MainNpc.ChyIfSpecialInsect() == 0:
+                    EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_chy_daily', FromType='cChy', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cChyInsect', ToSharePlayer=false)
+                    switch MainNpc.ChyCheckSpecialInsect():
+                        case 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:150')
+                        case 1:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:151')
+                        case 2:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:152')
+                        case 3:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:153')
+                        case 4:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:154')
+                        case 5:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:155')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:156')
+                else:
+                    EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_chy_daily', FromType='cChy', LabelIndex=1, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cChyInsect', ToSharePlayer=false)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:108')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:109')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:109')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:105')
+
+flow Tag_Num_daily():
+    if EventFlowSystemActor.EnvSeason() in (0, 1, 2):
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayerTemp:CatchInsectFesGetNum', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=6)
+    else:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayerTemp:CatchInsectFesGetNum', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=4)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayerTemp:CatchInsectFesGetNum', SetTagType='cDegit', TagID=3, TagType='cFlow', Value=3)
+
+flow Tag_SET_HOUR_daily():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayer:CatchInsectFesCount', SetTagType='cHour', TagID=0, TagType='cFlow', Value=5)
+
+flow TalkCancel():
+    if EventFlowSystemActor.EnvTimeZone() in (0, 1, 2, 3, 4):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:002')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_daily:003')
+

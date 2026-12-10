@@ -1,0 +1,24 @@
+flow Init():
+    if MainNpc.WherearenNpcOrderRelationKind() == 0:
+        MainNpc.NpcDisableServiceMotion()
+        MainNpc.ServiceMotionControl(CanServiceMotion=false)
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    if (EventFlowSystemActor.IsWherearenResumeFirstShareHouse() == 0) and (MainNpc.WherearenNpcActorFreeQuery2(Type='cSecondCustomer') == 0):
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_WherearenMainField')
+    else:
+        switch MainNpc.WherearenNpcOrderRelationKind():
+            case 0, 1:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_WherearenMainField')
+            case 3:
+                if MainNpc.WherearenIsSuspendedNpc() == 0:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_WherearenMainField')
+                else:
+                    if MainNpc.WherearenNpcIsLocatedSea() == 0:
+                        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cSwimWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_WherearenMainField')
+                    else:
+                        MainNpc.WherearenMainFieldActionStart()
+            default:
+                return
+

@@ -1,0 +1,102 @@
+flow RctCongratMyHome_PlayerMoving():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RctOutsideHintToday')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RctHintCongratsMyhome')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:061_05')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:061_04_01')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterialComplete') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:061_04_03')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RctTnx4CollectingMaterials2')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:061_04_02')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow RctCongratMyhome():
+    switch EventFlowSystemActor.PlayerHouseLevel():
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RctHintCongratsMyhome') == 1:
+                run RctCongratMyHome_PlayerMoving()
+        case 3, 4, 5, 6, 7, 8:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RctHintCongratsMyhome') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0):
+                run RctCongratMyHome_PlayerMoving()
+        default:
+            return
+
+flow RctHintCmn():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumBuilt') == 0) and (EventFlowSystemActor.PercentChoice(Percent=70) == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:052')
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TodayCreateVillage') != 0) and (EventFlowSystemActor.PercentChoice(Percent=80) != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:051')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:050')
+
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:009')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RctTalkBeforeFalg') == 0:
+        run RctCongratMyhome()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RctOutsideHintToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:003_02')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RctOutsideHintToday')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:003_01')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DecideShopArea') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RctTnx4ConfirmingStorePlace') == 0:
+                run RctHintCmn()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:061_03')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RctTnx4ConfirmingStorePlace')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterialComplete') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4RcmGetTent') == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RctTnx4CollectingMaterials2') == 0:
+                    run RctHintCmn()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:061_02')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RctTnx4CollectingMaterials2')
+            else:
+                run RctHintCmn()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmTookQuestReq') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RctTnx4CollectingMaterials') == 0:
+                run RctHintCmn()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RctTnx4CollectingMaterials')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:061_01')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalked1stAfterPrologue') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+                run RctHintCmn()
+            else:
+                run Sub_grp_Event7()
+        else:
+            if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                run Sub_grp_Event7()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:011')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RctTalkBeforeFalg')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RctOutsideHintToday')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TodayCreateVillage') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:001_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:001_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:001_02')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Prologue4BuiltShop') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DecideShopArea') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:001_05')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:001_06')
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:001_04')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:001_03')
+
+local flow Sub_grp_Event7():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:012')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoDIYtrialOngoing') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:013_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rct/SP_rct:013_01')
+

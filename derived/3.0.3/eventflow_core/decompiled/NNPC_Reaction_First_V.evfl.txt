@@ -1,0 +1,35 @@
+flow FirstV_Acquaintance():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:SameLand') == 0:
+        if MainNpc.NpcIsQuestClient(CheckPlayer=false, IncludeFinish=false, QuestType='cSick') == 1:
+            if (MainNpc.NpcLivingDays(CheckDays=1) != 0) and (MainNpc.NpcIsMovingRoom() == 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_FirstV_Acquaintance:001')
+                run Sub_Event13()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_FirstV_Acquaintance:002')
+                run Sub_Event13()
+    elif MainNpc.NpcIsQuestClient(CheckPlayer=false, IncludeFinish=false, QuestType='cSick') == 1:
+        if (MainNpc.NpcLivingDays(CheckDays=1) != 0) and (MainNpc.NpcIsMovingRoom() == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_FirstV_Acquaintance:003')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_FirstV_Acquaintance:004')
+        run Sub_Event13()
+
+flow FirstV_Stranger():
+    if MainNpc.NpcIsQuestClient(CheckPlayer=false, IncludeFinish=false, QuestType='cSick') == 1:
+        if (MainNpc.NpcLivingDays(CheckDays=1) != 0) and (MainNpc.NpcIsMovingRoom() == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_FirstV_Stranger:001')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_FirstV_Stranger:002')
+        MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HasAcquaintanceship')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event13():
+    MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HasAcquaintanceship')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday')
+    EventFlowSystemActor.ExitFlowchart()
+

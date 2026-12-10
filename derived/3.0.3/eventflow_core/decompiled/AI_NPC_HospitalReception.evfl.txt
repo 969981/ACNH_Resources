@@ -1,0 +1,18 @@
+flow Init():
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cCallHospitalPatient')
+    MainNpc.NpcRegistAIBlackBoard(Key='CallRequest', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='CallCount', Value=0)
+
+flow Root():
+    run SetupDoctorEventCall()
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.SetNpcTalkFlowName(EntryPointName='Root', EventFlowName='NNPC_HospitalReception')
+    MainNpc.ChangeHouseMode()
+
+flow SetupDoctorEventCall():
+    if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0) and (EventFlowSystemActor.IsInspectingWherearen() == 1) and (EventFlowSystemActor.WherearenOrderStatus() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:DoctorEventStart') == 1) and (EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cWherearenPlayer:HospitalReceptionFlag', ChoiceNumber=4) in (1, 2, 3)):
+        MainNpc.NpcSetAIBlackBoard(Key='CallRequest', Value=1)
+        MainNpc.NpcSetAIBlackBoard(Key='CallCount', Value=180)
+

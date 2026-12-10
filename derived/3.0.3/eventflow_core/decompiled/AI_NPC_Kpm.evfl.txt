@@ -1,0 +1,53 @@
+flow CheckRob():
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='CheckRobResult', Value=0)
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FinishEditVIPRoomToday') != 0) and (MainNpc.IsExistTakeldPlayerSuspendData() != 0):
+        MainNpc.NpcSetAIBlackBoard(Key='CheckRobResult', Value=0)
+        MainNpc.NpcSetAIBlackBoard(Key='IsSmileAmiibo', Value=1)
+    else:
+        MainNpc.NpcSetAIBlackBoard(Key='CheckRobResult', Value=1)
+
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckRobResult', Value=0)
+    MainNpc.NpcAISetCheckRobFunc(AIEntryPointName='CheckRob', CheckRobType='cHotelAmiiboDevice', IsUnregist=false, RobContinue=true, TalkEntryPointName='CheckAmiiboDevice', TalkEventFlowName='SNPC_kpm_BreakInSpeak')
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcRegistAIBlackBoard(Key='IsSmileAmiibo', Value=0)
+
+flow Root():
+    if EventFlowSystemActor.CheckHotelTutorialReserved(TutorialTypeString='cHotelIntroduction') == 0:
+        MainNpc.NpcWarpDemoPos(DemoPosTypeString='cHotelIntroductionKpm')
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+        MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='rco', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_kpm')
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=1, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_kpm')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:HotelReserveInviteDemo') == 0:
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:GuestDemo', DemoTarget='Npc:kpm', UseNearCulling=false)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_kpm', EntryName='NoRoomNpcRoot')
+    elif EventFlowSystemActor.CheckHotelTutorialReserved(TutorialTypeString='cMannequin') == 0:
+        MainNpc.NpcWarpDemoPos(DemoPosTypeString='cHotelMannequineKpm')
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+        MainNpc.SetDefaultWaitAs(NpcWaitAsType='cNpcSpKpmArrangeHigh')
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_kpm_MannequinTutorial', EntryName='Root')
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:HotelReserveKpmAmiiboSpeak') == 0:
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=false)
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_kpm', EntryName='AmiiboRoot')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:HotelReserveKpmStopSpeak') == 0:
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_kpm', EntryName='NotCompleteOrder')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:HotelReserveKpmDoneSpeak') == 0:
+        if (EventFlowSystemActor.IsEditHotelVIPRoom() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomIntroductionDone') != 0):
+            MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        run AI_NPC_Common::ContinueSpeak(EntryName='CompleteOrder', FlowName='SNPC_kpm')
+    else:
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=false)
+        MainNpc.NpcAISetExitStrc(Frame=0, Reaction='Smiling', TriggerType='cTriggerType_ExitStrc')
+        MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=1, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_kpm')
+

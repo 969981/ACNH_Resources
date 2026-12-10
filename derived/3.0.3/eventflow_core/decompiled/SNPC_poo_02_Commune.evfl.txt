@@ -1,0 +1,106 @@
+flow ChkCommuneShopNum(ShopNum: int = 0):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+    EventFlowSystemActor.EntryVariableSet(Key='ShopNum', SetValue=0)
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSloDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ShopNum')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneCmlDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ShopNum')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneFoxDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ShopNum')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneBptDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ShopNum')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSkkDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ShopNum')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneAlpDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ShopNum')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneTtlDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ShopNum')
+    if EventFlowSystemActor.CheckEntryVariableInt(CheckType=3, CheckValue=3, Value=ShopNum) != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=3, CheckValue=7, Value=ShopNum) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=4)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+
+flow NightPos():
+    run Event14()
+
+flow Root():
+    if EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayerTemp:PooCheckPlace', ChoiceNumber=5) not in (0, 1, 2, 4):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+        run SNPC_poo_03_Commune_HairStyling::Root()
+    elif EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayerTemp:PooCheckPlace', ChoiceNumber=5) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PooTalkAfterJuneBride') == 0:
+            run Sub_grp_Event6()
+        else:
+            run Sub_grp_Event2()
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PooTalkAfterJuneBride')
+        run Sub_grp_Event2()
+
+flow SamePosSpn():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:012')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:011')
+
+flow Sitdown_StylingChair():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    run SNPC_poo_03_Commune_HairStyling::Root()
+
+local flow Sub_grp_Event2():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PooTalkToday') == 0:
+        run ChkCommuneShopNum()
+        switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayerTemp:PooCheckPlace', ChoiceNumber=5):
+            case 0:
+                run Sub_grp_Event6()
+            case 1, 4:
+                if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+                    run NightPos()
+                else:
+                    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=4):
+                        case 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:031')
+                        case 1:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:032')
+                        case 2:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:033')
+            case 2:
+                run NightPos()
+            default:
+                return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:001')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PooTalkToday')
+
+local flow Sub_grp_Event6():
+    if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:022')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PooTalkAfterJuneBride') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:023')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PooTalkToday')
+        else:
+            run NightPos()
+    elif EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:021')
+    else:
+entrypoint Event14:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PooTalkFirstToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:013')
+        else:
+            switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:013')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:012')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:011')
+                case 3:
+                    if EventFlowSystemActor.EventFlagSystemComqare(AccessKey1='cPlayerTemp:SpnCheckPlace', AccessKey2='cPlayerTemp:PooCheckPlace') not in (0, 2):
+                        run SamePosSpn()
+                    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnSendMailCommuneExpansion') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/poo/SP_poo_02_Commune:014')
+                    else:
+                        run SamePosSpn()
+

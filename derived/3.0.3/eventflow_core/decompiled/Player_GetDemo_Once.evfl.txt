@@ -1,0 +1,224 @@
+flow FinishDonationBuildBridgeSlope():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:215')
+
+flow FinishDonationCommune():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1313')
+
+flow Finish_1stKkLive():
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:212')
+    if EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=true) == 0:
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cMainFieldPlayerHouse')
+    elif EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0:
+        EventFlowSystemActor.SystemReenterStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, Type=0)
+
+flow GetHairStyleFromPoo():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:217')
+
+flow Get_FinishLoan():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerLoanRepaying')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerLoanFinish1st')
+    switch EventFlowSystemActor.PlayerHouseLevel():
+        case 0:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NotBuilt2PMyHomeAfterMoving') == 0):
+                run Sub_Event31()
+        case 1, 2, 3, 4, 5, 6, 7:
+            run Sub_Event31()
+        case 8:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:204_03')
+            run Sub_Event33()
+
+flow Get_MainGame():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:200_01')
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:200')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_MainGame_Continue', EventFileName='Player_GetDemo_Once', IsResistNpcCast=false, MutterStartTiming='cNextDemoEnd_Simple')
+    else:
+        run SkipMegaphoneMail()
+        run Demo_PublicAnnouncement_Process::Root()
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_MainGame_Continue2P', EventFileName='Player_GetDemo_Once', IsResistNpcCast=false, MutterStartTiming='cNextDemoEnd_Simple')
+
+flow Get_MainGame_Continue():
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Guide:001_01')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Guide:002')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ValidateVillageSave')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=7)
+    run SetLocalFruitFlag()
+    run StartMainGameBitSet()
+
+flow Get_MainGame_Continue2P():
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Guide:001_02')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Guide:002')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerEnableEating')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerPocketUIEnable')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerPickupEnable')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NnpcFinishHintTalk')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:CalendarEventStop')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AllowPcTentEntering')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') != 0:
+        EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=7142)
+        EventFlowSystemActor.SystemMailSendDirect(FileIndex='MAIL_SP_Nintendo', FromType='cNintendo', LabelIndex=2, Present='cReward')
+        EventFlowSystemActor.StartupMailSend(AoC=true, BundledEdition=true, VersionUp=true)
+    switch EventFlowSystemActor.ShopLevel():
+        case 0:
+            pass
+        case 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmHeardAboutNewOpen1')
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmHeardAboutNewOpen2')
+    if EventFlowSystemActor.OfficeLevel() not in (0, 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoFirstTalkNewOffice')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TailorBuilt') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceTailorBuilt')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceCampsite')
+    switch EventFlowSystemActor.MuseumLevel():
+        case 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AnnouncementOwlMovedIn')
+        case 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardMuseumOpenFlag')
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardMuseum2OpenFlag')
+        case 3:
+            pass
+        case 4:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardMuseumCafeOpenFlag')
+    run SetBitAboutRegulation()
+    run SetBitAboutMuseumPoster()
+    run SetBitAboutKpp()
+    run SkipNoticePriceDownBuildMoving()
+    run StartMainGameBitSet()
+    EventFlowSystemActor.CalendarEventStartFor2P()
+    EventFlowSystemActor.ResetNpcScheduleForStart()
+    EventFlowSystemActor.NpcInitializeActivity(VillagerIndex=-1)
+    EventFlowSystemActor.SystemReenterStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.800000011920929, FadeOutKindString='cCircle', FadeOutSpeed=0.800000011920929, Type=2)
+
+flow Get_ShoppingAppli():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:216')
+
+flow ImmQComplete_Notice():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:214_01')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQCompleteDemo')
+
+flow ImmQComplete_PutIn():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:213')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQCompleteDemo')
+
+flow MovingPBitSet_AboutHousing():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoOrderedHouseBuilt') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingOrderHouseBuilt')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoChangeHouseDesignReserved') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingOrderChangeHouseDesign')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMoveHouseReserved') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingOrderHouseMoveInIsland')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoBuildMovingPurchase_v200') == 0:
+            EventFlowSystemActor.SavingCountDown(Money=8000, Reverse=false)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReturnMyHomeMoving8000PMoving')
+        else:
+            EventFlowSystemActor.SavingCountDown(Money=30000, Reverse=false)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStorageExpansionReserved') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingReservedStorageExpand')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoAfterHouseRemodel') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingAfterHouseRemodel')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerLoanFinish1st') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingAfterLoanFinish')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStandbyNotice_v200_AfterStorageExpansion') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingAfterStorageExpansion')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCordinateNpcHouseSelEnable') == 0:
+        if EventFlowSystemActor.OfficeLevel() in (0, 1):
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutNpcHouseEditOfficeBuild')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCoordinateUnlockWithPhoneCall') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoPMovingUnlockNpcEditWithPhoneCall')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SendLetterBuildMovingPricedown')
+    if EventFlowSystemActor.HasHotelTicketCount(TicketNum=1) == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingWithHotelCoupon')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDreamFirstTalk') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeAboutPMovinghTapDream')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BuiltMyHome')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingEnable')
+        if EventFlowSystemActor.PlayerHouseLevel() == 8:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingDefaultHouseHasBasement')
+
+flow SetBitAboutKpp():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MakePlayerAfterStartingKppTour')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:KppTourStart') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceAboutKppTourCompleted')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:KppTourStartToday')
+
+flow SetBitAboutMuseumPoster():
+    run SNPC_owl_25_Museum_Poster::ChkNoticeUnlockPoster()
+    if EventFlowSystemActor.SubflowResultChoice7(SetIndex=3) in (1, 2, 3, 4, 5, 6):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterUnlockBuySel')
+
+flow SetBitAboutRegulation():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:v200_Enabled_ChangeRegulation') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ExplainIslandRegulation')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAAboutUnlockIslandRegulation')
+
+flow SetLocalFruitFlag():
+    switch EventFlowSystemActor.LandFruit():
+        case 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IslandLocalFruitCherry')
+        case 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IslandLocalFruitOrange')
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IslandLocalFruitPear')
+        case 3:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IslandLocalFruitPeach')
+        case 4:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IslandLocalFruitApple')
+
+flow SkipMegaphoneMail():
+    if EventFlowSystemActor.ShopLevel() in (1, 2):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayOnceAfterUpdateAOC')
+
+flow SkipNoticePriceDownBuildMoving():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SendLetterBuildMovingPricedown')
+
+flow StartMainGameBitSet():
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:ImmigratetoIsland', AddNum=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnablePcTownDecoration')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0:
+        run MovingPBitSet_AboutHousing()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NnpcFinishHintTalk')
+        EventFlowSystemActor.FinishMoveIn()
+    else:
+        EventFlowSystemActor.FinishNewVillagerCreation()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingWithEmoticonUI') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnableEmoticonUI')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerMovingWithEmoticonUI')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnPhotoStudioGuideDone') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingWithPFlag555')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:SpnPhotoStudioGuideDone')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCordinateNpcHouseSelEnable') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:UnlockSzaResetHouse')
+    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:PMovingTmpDustCloth', ChoiceNumber=3):
+        case 0:
+            pass
+        case 1:
+            run Sub_Event155()
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Unlock_DustCloth_02')
+            run Sub_Event155()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ValidatePlayerSaveFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PcMaingameStart')
+    EventFlowSystemActor.SaveUpdateBackupCustomData()
+
+local flow Sub_Event155():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Unlock_DustCloth_01')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PMovingTmpDustCloth', SetNum=0)
+
+local flow Sub_Event31():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:204_02')
+    run Sub_Event33()
+
+local flow Sub_Event33():
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:RepayLoan', AddNum=1)
+    EventFlowSystemActor.NpcPlayerActivity(ActivityType='cActivityType_ReturnLoan')
+

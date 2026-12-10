@@ -1,0 +1,113 @@
+flow FlowEnd():
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='cDefault', IsImmediately=false)
+
+flow MannequinExplain():
+    Player.SetPlayerHotelMannequinLookAtSignboard(IsOn=true)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Hotel_Mannequin:001')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Hotel_Mannequin:002')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Hotel_Mannequin:003')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Hotel_Mannequin:004')
+    Player.SetPlayerHotelMannequinLookAtSignboard(IsOn=false)
+
+flow MannequinExplainShortVer():
+    Player.SetPlayerHotelMannequinLookAtSignboard(IsOn=true)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Hotel_Mannequin:001')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Hotel_Mannequin:002')
+    Player.SetPlayerHotelMannequinLookAtSignboard(IsOn=false)
+
+flow OnlyRental():
+    if Player.HotelMannequinIsRental() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1904')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run RentalOff()
+            case 1:
+                run MannequinExplainShortVer()
+                run ReSelect()
+            case 2:
+                run FlowEnd()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1905')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run RentalOn()
+            case 1:
+                run MannequinExplainShortVer()
+                run ReSelect()
+            case 2:
+                run FlowEnd()
+
+flow ReSelect():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        run OnlyRental()
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        run OnlyRental()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelMannequinTutorialDone') != 0:
+        run OnlyRental()
+    elif Player.HotelMannequinIsRental() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1901')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1903')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    Player.HotelMannequinRental(IsImmediateOff=false, IsOffWithLicense=false, IsOn=false, IsTurnToCamera=true)
+                    Player.PlayerWaitTurn()
+                    EventFlowSystemActor.UIHotelCordeMannequineHandling()
+                run FlowEnd()
+            case 1:
+                run RentalOff()
+            case 2:
+                run MannequinExplain()
+                run ReSelect()
+            case 3:
+                run FlowEnd()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1902')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                EventFlowSystemActor.UIHotelCordeMannequineHandling()
+                run FlowEnd()
+            case 1:
+                run RentalOn()
+            case 2:
+                run MannequinExplain()
+                run ReSelect()
+            case 3:
+                run FlowEnd()
+
+flow RentalOff():
+    Player.HotelMannequinRental(IsImmediateOff=false, IsOffWithLicense=false, IsOn=false, IsTurnToCamera=true)
+    Player.PlayerStopDemoTalkTurn(IsStop=true)
+    run FlowEnd()
+
+flow RentalOn():
+    if Player.PlayerIsUseCoordinate() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1902_01')
+    else:
+        if Player.PlayerOutfitMarinesuit() == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1902_02')
+        else:
+            Player.HotelMannequinRental(IsImmediateOff=false, IsOffWithLicense=false, IsOn=true, IsTurnToCamera=true)
+            Player.PlayerStopDemoTalkTurn(IsStop=true)
+    run FlowEnd()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelMannequinOpen') == 0:
+        EventFlowSystemActor.UIHotelCordeMannequinCreate()
+        EventFlowSystemActor.UIShopMoneyDisappear()
+        if EventFlowSystemActor.NetIsDreaming() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_TradeBox:001')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IsAccessHotelMannequin') != 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IsAccessHotelMannequin')
+            if GeneralObject.HotelMannequinIndex() == 0:
+                EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cTalk', CameraParamKey='Mannequin0', CameraTargetKey='CameraTag:Mannequin0', UseNearCulling=false)
+                run ReSelect()
+            else:
+                EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cTalk', CameraParamKey='Mannequin1', CameraTargetKey='CameraTag:Mannequin1', UseNearCulling=false)
+                run ReSelect()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SeqHotelMannequinTutorialDone') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1702')
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1701')
+

@@ -1,0 +1,27 @@
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:001')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:002')
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHREAREN_TakeOrderAfter')
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='TakeOrder', CameraParamKey='TakeOrderDemo', CameraTargetKey='CameraTag:TakeOrder', UseNearCulling=false)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=159)
+    EventFlowSystemActor.WaitFrame(WaitFrame=50)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:003')
+    MainNpc.TalkCamera(CameraInterpolateKey='TakeOrderReturn', IsInterpolate=true, Option=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:004')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqTakeOrderTutorialOngoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqTakeOrderTutorialDone')
+
+flow Talk_Field():
+    if EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:011')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:012')
+

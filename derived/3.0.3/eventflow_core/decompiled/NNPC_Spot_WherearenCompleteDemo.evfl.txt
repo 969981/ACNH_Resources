@@ -1,0 +1,321 @@
+flow CameraDemo():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_CameraDemoReserve')
+    run Event121()
+
+flow CameraDemoDirect():
+    EventFlowSystemActor.SoundDuckingOn(Id=57)
+    EventFlowSystemActor.SystemBGMVolumeFadeIn(DelaySec=0.0, FadeCurveType=0, FadeSec=0.0)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenEditFacility') == 0:
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=151)
+    else:
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=150)
+    EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_Intro', CompleteDemoTargetType='_SAC', InterpolateFrame=-1.0)
+    run HiddenPlayer()
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+entrypoint Event121:
+    EventFlowSystemActor.UIPhotoCameraAppear(Mode='cWherearenEditEnd')
+    run FinishFacilityTheme()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcGarden') == 0:
+            run OutdoorCamera()
+        else:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenEditFacility') == 0:
+                run FacilityCamera()
+            else:
+                run IndoorCamera()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+            run Sub_grp_Event42()
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenEditFacility') == 0:
+            EventFlowSystemActor.UIPhotoCameraDisappear()
+            run SceneChangeFacilityDemo()
+        else:
+            run Sub_Event124()
+    else:
+        run Sub_grp_Event42()
+
+flow CameraDemoDoneDirect():
+    Player.PlayerChangeTowelMode(Switch='cOff')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:InCompleteDemo')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cCompleteDemoEnd')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqHousePhotoTutorialDone') == 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_AfterCompleteDemo', SetNum=1)
+    else:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_AfterCompleteDemo', SetNum=2)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:CompleteDemoStartSpot', SetNum=1)
+    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cWherearenPlayer:CompleteDemoStartSpot', ChoiceNumber=3):
+        case 0:
+            EventFlowSystemActor.WherearenSetNpcOrderStartStage(NpcOrderStartStage='cNpcGarden')
+            EventFlowSystemActor.ReserveSkipSceneStartDemo()
+        case 1:
+            EventFlowSystemActor.WherearenSetNpcOrderStartStage(NpcOrderStartStage='cNpcRoomNo0')
+            EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:LandingTalk', DemoTarget='Place:SafeArea', UseNearCulling=false)
+        case 2:
+            EventFlowSystemActor.WherearenSetNpcOrderStartStage(NpcOrderStartStage='cNpcRoomNo1')
+            EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:LandingTalk', DemoTarget='Place:SafeArea', UseNearCulling=false)
+    EventFlowSystemActor.OnEndWherearenCompleteDemoCamera()
+    EventFlowSystemActor.NextLPFadeOff()
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cOrderDemoLogoOutWherearen', FadeInSpeed=1.0, FadeOutKindString='cOrderDemoLogoOutWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenNpcStageSelected')
+
+flow FacilityCamera():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    run FacilityCamera_Cuts()
+
+flow FacilityCameraDemoDoneDirect():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:IsFacilityEditEndIndoorDemo', SetNum=0)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHREAREN_IsFacilityEndDemoTakePicture')
+    Player.PlayerChangeTowelMode(Switch='cOff')
+    EventFlowSystemActor.WaitFrame(WaitFrame=1)
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=5.0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=1)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=149)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ReserveFaderKeep')
+    EventFlowSystemActor.ReserveSkipSceneStartDemo()
+    EventFlowSystemActor.NextLPFadeOff()
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cCompleteDemoEnd')
+    EventFlowSystemActor.OnEndWherearenCompleteDemoCamera()
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cOrderDemoLogoOutWherearen', FadeInSpeed=1.0, FadeOutKindString='cOrderDemoLogoOutWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenFacilityCompleteDemoEnd')
+
+flow FacilityCamera_Cuts():
+    EventFlowSystemActor.UIFullScreenCaptureFaderCreate()
+    EventFlowSystemActor.UIFullScreenCaptureFaderAppear()
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+        case 0:
+            if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenFacilityEntrance') == 0) and (EventFlowSystemActor.IsWherearenFacilityDemoLastRoom() == 0):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenFacilityEntrance') == 0:
+                EventFlowSystemActor.UIFacilityRoomNameAppear()
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=260.0)
+            run Sub_Event262()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=260.0)
+            run Sub_Event262()
+        case 2:
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=300.0)
+            EventFlowSystemActor.UIFullScreenCaptureFaderDisappear()
+            run WaitForCameraDemoArg(Arg_SkipWait=0, Arg_Wait=270)
+
+flow FinishFacilityTheme():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cWherearenPlayer:IsFacilityEditEndIndoorDemo', Border=1, FlagCheckType=0) == 0:
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=152)
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=183)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:IsFacilityEditEndIndoorDemo', SetNum=2)
+        EventFlowSystemActor.UIThemeAppear(ThemeType='cFacility')
+        EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_Intro', CompleteDemoTargetType='_SAC', InterpolateFrame=180.0)
+        run WaitForCameraDemoArg(Arg_Wait=180, Arg_SkipWait=60)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cWherearenPlayer:IsFacilityEditEndIndoorDemo', Border=2, FlagCheckType=0) == 0:
+        EventFlowSystemActor.UIFacilityRoomNameAppear()
+        EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_Intro', CompleteDemoTargetType='_SAC', InterpolateFrame=180.0)
+        run WaitForCameraDemoArg(Arg_SkipWait=0, Arg_Wait=180)
+
+flow FinishFaderKeep():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cWherearenPlayer:IsFacilityEditEndIndoorDemo', Border=1, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SystemFaderRelease()
+
+flow HiddenPlayer():
+    Player.PlayerSetAllVisible(Visible='cOff')
+    run FinishFaderKeep()
+
+flow IndoorCamera():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.UIThemeAppear(ThemeType='cNpcRoom')
+    EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_Intro', CompleteDemoTargetType='_SAC', InterpolateFrame=189.0)
+    run WaitForCameraDemoArg(Arg_SkipWait=60, Arg_Wait=189)
+    EventFlowSystemActor.UIThemeDisappear()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        run IndoorCameraCuts()
+
+flow IndoorCameraCuts():
+    EventFlowSystemActor.UIFullScreenCaptureFaderCreate()
+    EventFlowSystemActor.UIFullScreenCaptureFaderAppear()
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            EventFlowSystemActor.WarpEACInCompleteDemo()
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=150.0)
+            run Sub_Event232()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=150.0)
+            run Sub_Event232()
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Ftr', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Ftr', InterpolateFrame=150.0)
+            run Sub_Event232()
+        case 3:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=150.0)
+            run Sub_Event232()
+        case 4:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Npc', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Npc', InterpolateFrame=150.0)
+            run Sub_Event232()
+        case 5:
+            EventFlowSystemActor.WarpEACInCompleteDemo()
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=1, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=150.0)
+            EventFlowSystemActor.UIFullScreenCaptureFaderDisappear()
+            run WaitForCameraDemoArg(Arg_SkipWait=0, Arg_Wait=120)
+
+flow LeaveActing():
+    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='AddWaveHands')
+    if Npc_2.WherearenIsNpcLiveTogether() == 0:
+        Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='AddWaveHands')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    fork:
+        branch:
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        branch:
+            Player.PlayerDemoTurn(Direction4='cSouth')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.CollisionWherearenAirWall(IsEnable=false)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='CameraDemoRP', CameraParamKey='CameraDemoEnd', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+    fork:
+        branch:
+            Npc_1.NpcMoveDirection(Angle=0.0, Distance=10.0, IsEndWaitAction=false, IsUseFollower=false, MoveType=1)
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=11)
+        branch:
+            Player.PlayerDemoMove(Direction='cForward', Distance=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.SetLookAtTargetObject(LookAtTargetObject='cWherearenNpcHouse')
+    Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=13)
+    if Npc_2.WherearenIsNpcLiveTogether() == 0:
+        Npc_3.TurnBody(TurnAngle=0.0, TurnTarget=13)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.UIThemeAppear(ThemeType='cNpcRoom')
+    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='HappyDance')
+    if Npc_2.WherearenIsNpcLiveTogether() == 0:
+        Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='HappyDance')
+
+flow OutdoorCamera():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.UIThemeAppear(ThemeType='cNpcRoom')
+    EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_Intro', CompleteDemoTargetType='_SAC', InterpolateFrame=189.0)
+    run WaitForCameraDemoArg(Arg_SkipWait=60, Arg_Wait=189)
+    EventFlowSystemActor.UIThemeDisappear()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        run OutdoorCamera_Cuts()
+
+flow OutdoorCamera_Cuts():
+    EventFlowSystemActor.UIFullScreenCaptureFaderCreate()
+    EventFlowSystemActor.UIFullScreenCaptureFaderAppear()
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            EventFlowSystemActor.WarpEACInCompleteDemo()
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=150.0)
+            run Sub_Event239()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Ftr', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Ftr', InterpolateFrame=150.0)
+            run Sub_Event239()
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+            if (EventFlowSystemActor.StructureIsExistBridgeNpcGarden() == 0) and (EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0):
+                EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Bridge', InterpolateFrame=-1.0)
+                EventFlowSystemActor.WaitFrame(WaitFrame=1)
+                EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Bridge', InterpolateFrame=150.0)
+                run Sub_Event239()
+            else:
+                EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_House', InterpolateFrame=-1.0)
+                EventFlowSystemActor.WaitFrame(WaitFrame=1)
+                EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_House', InterpolateFrame=150.0)
+                run Sub_Event239()
+        case 3:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_EAC', InterpolateFrame=150.0)
+            run Sub_Event239()
+        case 4:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Npc', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Npc', InterpolateFrame=150.0)
+            run Sub_Event239()
+        case 5:
+            EventFlowSystemActor.WarpEACInCompleteDemo()
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_None', CompleteDemoParamPointType='_0', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Sky', InterpolateFrame=-1.0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.WherearenCompleteDemoCamera(CompleteDemoDirType=0, CompleteDemoInterpolateParamType='Complete_Smooth', CompleteDemoParamPointType='_1', CompleteDemoParamType='Complete_RandomCut', CompleteDemoTargetType='_Sky', InterpolateFrame=150.0)
+            EventFlowSystemActor.UIFullScreenCaptureFaderDisappear()
+            run WaitForCameraDemoArg(Arg_SkipWait=0, Arg_Wait=120)
+
+flow SceneChangeFacilityDemo():
+    if EventFlowSystemActor.IsWherearenFacilityDemoLastRoom() == 0:
+        run FacilityCameraDemoDoneDirect()
+    else:
+        EventFlowSystemActor.NextLPFadeOff()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_CameraDemoReserve')
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:Complete_Intro_0', DemoTarget='Place:SafeArea', UseNearCulling=true)
+        EventFlowSystemActor.ReserveSystemFlowDemo(EntryName='HiddenPlayer', FlowFile='NNPC_Spot_WherearenCompleteDemo', IsDemoRun=false, IsImmediate=false, IsPlayerTurnAccept=false)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cOrderDemoWherearen', FadeInSpeed=1.0, FadeOutKindString='cOrderDemoWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenFacilityCompleteDemo')
+
+flow ShowPlayer():
+    Player.PlayerSetAllVisible(Visible='cOn')
+    Player.PlayerWarp(WarpType=6)
+
+local flow Sub_Event124():
+    EventFlowSystemActor.UIPhotoCameraDisappear()
+    run CameraDemoDoneDirect()
+
+local flow Sub_Event232():
+    EventFlowSystemActor.UIFullScreenCaptureFaderDisappear()
+    run WaitForCameraDemoArg(Arg_SkipWait=0, Arg_Wait=121)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        run IndoorCameraCuts()
+
+local flow Sub_Event239():
+    EventFlowSystemActor.UIFullScreenCaptureFaderDisappear()
+    run WaitForCameraDemoArg(Arg_SkipWait=0, Arg_Wait=121)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        run OutdoorCamera_Cuts()
+
+local flow Sub_Event262():
+    EventFlowSystemActor.UIFullScreenCaptureFaderDisappear()
+    run WaitForCameraDemoArg(Arg_SkipWait=0, Arg_Wait=242)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        run FacilityCamera_Cuts()
+
+local flow Sub_grp_Event42():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenEditFacility') == 0:
+        EventFlowSystemActor.UIPhotoCameraDisappear()
+        run FacilityCameraDemoDoneDirect()
+    else:
+        EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=2.0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=1)
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=149)
+        run Sub_Event124()
+
+flow WaitForCameraDemoArg(WaitFrame: int = 0, ElapsedFrame: int = 0, Arg_SkipWait: int, Arg_Wait: int):
+    EventFlowSystemActor.WherearenCompleteDemoCameraWait(SkipWaitFrame=Arg_SkipWait, WaitFrame=Arg_Wait)
+    if EventFlowSystemActor.WherearenCompleteDemoCameraWaitResult() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+

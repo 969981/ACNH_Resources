@@ -1,0 +1,190 @@
+flow ExitMyPage():
+    run System_WherearenResortPlannerInspect::WherearenInspectList()
+
+flow FromMyPage():
+    EventFlowSystemActor.UIPortfolioPromotionAppear()
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.UIPortfolioPromotionWaitManipulate()
+entrypoint Event0:
+    switch EventFlowSystemActor.UIConstructionPortfolioPromotionResult():
+        case 0:
+            EventFlowSystemActor.UIPortfolioPromotionDisappear()
+            run Process_UpdateSlot()
+            run ExitMyPage()
+        case 1:
+            EventFlowSystemActor.UIPortfolioPromotionDisappear()
+            run Process_UpdateSlot()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                run System_WherearenResortPlannerInspect::DownloadOpusData()
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromMyPage')
+                    run System_WherearenResortPlannerInspect::InspectHouse()
+                else:
+                    run FromMyPage()
+            else:
+                run FromMyPage()
+        case 2:
+            EventFlowSystemActor.UIPortfolioPromotionDisappear()
+            run Process_UpdateSlot()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                run Process_StopPromote()
+                if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) in (0, 1):
+                    run FromMyPage()
+                else:
+                    run ExitMyPage()
+            else:
+                run FromMyPage()
+        case 3:
+            EventFlowSystemActor.UIPortfolioPromotionDisappear()
+            run Process_UpdateSlot()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                run Process_Promote()
+                switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+                    case 0:
+                        run FromMyPageFinishUpload()
+                    case 1, 2, 3:
+                        run FromMyPage()
+                    case 4:
+                        run ExitMyPage()
+            else:
+                run FromMyPage()
+        case 4:
+            EventFlowSystemActor.UIPortfolioPromotionDisappear()
+            run Process_UpdateSlot()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                run Process_UpdateSNS(is_new=false)
+            run FromMyPage()
+        case 5:
+            EventFlowSystemActor.UIPortfolioPromotionToSetting()
+            run System_WherearenResortPlanner_Config::Root()
+            EventFlowSystemActor.UIPortfolioPromotionFromSetting()
+            run FromMyPageConfig()
+
+flow FromMyPageConfig():
+    run FromMyPageFinishUpload()
+
+flow FromMyPageFinishUpload():
+    EventFlowSystemActor.UIPortfolioPromotionReManipulateAndWait()
+    run Event0()
+
+flow MyPromotion():
+    if EventFlowSystemActor.NetHasWherearenAuthorID() == 0:
+        EventFlowSystemActor.UINetConnectWaitAppear()
+        EventFlowSystemActor.NetWherearenSearchOpusList(Type='cMyself')
+        EventFlowSystemActor.UINetConnectWaitDisappear()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run ExitMyPage()
+        else:
+            run FromMyPage()
+    else:
+        run FromMyPage()
+
+flow Process_Promote():
+    run System_WherearenResortPlanner_Net::SignIn_ResortPlannerRoot(GetRAID=true)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        EventFlowSystemActor.UISetIsPromotionFlowFlag(IsPromotionFlow=true)
+        EventFlowSystemActor.UIClientListHandling()
+        if EventFlowSystemActor.UIClientListResult() in (0, 1, 2, 4):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+            EventFlowSystemActor.UISetIsPromotionFlowFlag(IsPromotionFlow=false)
+        else:
+            EventFlowSystemActor.UINetConnectWaitAppear()
+            EventFlowSystemActor.NetWherearenUploadOpusData()
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                EventFlowSystemActor.UINetConnectWaitDisappear()
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                EventFlowSystemActor.UISetIsPromotionFlowFlag(IsPromotionFlow=false)
+            else:
+                EventFlowSystemActor.NetWherearenSearchOpusList(Type='cMyself')
+                EventFlowSystemActor.UINetConnectWaitDisappear()
+                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+                    EventFlowSystemActor.UISetIsPromotionFlowFlag(IsPromotionFlow=false)
+                else:
+                    EventFlowSystemActor.UIPortfolioPromotionAppear()
+                    EventFlowSystemActor.UIPortfolioPromotionWaitManipulate()
+                    if EventFlowSystemActor.UIPortfolioPromotionNewTargetFailure() == 0:
+                        EventFlowSystemActor.UIPortfolioPromotionDisappear()
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+                        EventFlowSystemActor.UISetIsPromotionFlowFlag(IsPromotionFlow=false)
+                    elif EventFlowSystemActor.IsPlayingOn() == 0:
+                        if EventFlowSystemActor.WherearenTodayFlagBool(FlagName='cTkkrInfoSNS') != 0:
+                            EventFlowSystemActor.WherearenTodayFlagOn(FlagName='cTkkrInfoSNS')
+                            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1105')
+                            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_IsSnsShareCanceled')
+                                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1106')
+entrypoint Event52:
+                                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+                                EventFlowSystemActor.UISetIsPromotionFlowFlag(IsPromotionFlow=false)
+                            else:
+                                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:WHEREAREN_IsSnsShareCanceled')
+                                EventFlowSystemActor.UIPortfolioPromotionDisappear()
+                                run Process_UpdateSNS(is_new=true)
+                                EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+                                EventFlowSystemActor.UISetIsPromotionFlowFlag(IsPromotionFlow=false)
+                        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_IsSnsShareCanceled') == 0:
+entrypoint Event52:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+                            EventFlowSystemActor.UISetIsPromotionFlowFlag(IsPromotionFlow=false)
+                        else:
+                            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1105')
+                            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_IsSnsShareCanceled')
+                                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:1106')
+entrypoint Event52:
+                                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+                                EventFlowSystemActor.UISetIsPromotionFlowFlag(IsPromotionFlow=false)
+                            else:
+                                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:WHEREAREN_IsSnsShareCanceled')
+                                EventFlowSystemActor.UIPortfolioPromotionDisappear()
+                                run Process_UpdateSNS(is_new=true)
+                                EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+                                EventFlowSystemActor.UISetIsPromotionFlowFlag(IsPromotionFlow=false)
+                    else:
+                        run v300_SkipSNS()
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow Process_StopPromote():
+    EventFlowSystemActor.UINetConnectWaitAppear()
+    EventFlowSystemActor.NetWherearenDeleteOpusData()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.UINetConnectWaitDisappear()
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.NetWherearenSearchOpusList(Type='cMyself')
+        EventFlowSystemActor.UINetConnectWaitDisappear()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow Process_UpdateSNS(is_new: bool):
+    EventFlowSystemActor.UIConstructionPortfolioSNSShareHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        if EventFlowSystemActor.CheckEntryVariableBool(Value=is_new) == 0:
+            EventFlowSystemActor.NetWherearenPostToSNS(Type='cNew')
+        else:
+            EventFlowSystemActor.NetWherearenPostToSNS(Type='cLater')
+        EventFlowSystemActor.UIConstructionPortfolioSNSShareDisappearHandling()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    else:
+        EventFlowSystemActor.UIConstructionPortfolioSNSShareDisappearHandling()
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow Process_UpdateSlot():
+    EventFlowSystemActor.UINetConnectWaitAppear()
+    EventFlowSystemActor.NetWherearenSortOpusData()
+    EventFlowSystemActor.UINetConnectWaitDisappear()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow v300_SkipSNS():
+    run Event52()
+

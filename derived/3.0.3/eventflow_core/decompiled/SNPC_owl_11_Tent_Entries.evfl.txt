@@ -1,0 +1,73 @@
+flow FromDonatedFossil1st_Known():
+    if EventFlowSystemActor.MuseumDonationNumCheck(Border=20) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:152')
+        MainNpc.NpcDelivery(Command=10, Option='"Default"')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+            run SNPC_owl_00_Common::Again()
+        else:
+            run SNPC_owl_01_Museum_Donation::Eplanation_ExpertOpinion()
+    else:
+        if EventFlowSystemActor.MuseumDonationNumCheck(Border=19) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:154')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:153')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run SNPC_owl_02_Museum_Judgment::Donation_Accept()
+            run owl_Tent_AfterDonation()
+        else:
+            run SNPC_owl_02_Museum_Judgment::Donation_Decline()
+
+flow Owl_TentDonationAgainAsk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:161')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run SNPC_owl_01_Museum_Donation::OwlTentDonationAgain()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:162')
+        run Owl_TentDonationAgainAsk_NoFossil()
+
+flow Owl_TentDonationAgainAsk_NoFossil():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:111')
+
+flow owl_DonatedFossil1st_Known():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:OwlKnownFossil')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:151_02')
+    if EventFlowSystemActor.MuseumLevel() in (3, 0):
+        run FromDonatedFossil1st_Known()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:151_03')
+        run SNPC_owl_01_Museum_Donation::Fossil_DonationTypeChk()
+
+flow owl_DonatedFossil1st_Unknown():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:151_01')
+    run SNPC_owl_02_Museum_Judgment::Fossil_Check()
+    if EventFlowSystemActor.MuseumLevel() in (3, 0):
+        run FromDonatedFossil1st_Known()
+    else:
+        run SNPC_owl_01_Museum_Donation::Fossil_DonationTypeChk()
+
+flow owl_Tent_AfterDonation():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlDonationDone')
+    if EventFlowSystemActor.MuseumDonationNumCheck(Border=20) == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaReadyForMuseum')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaReadyForMuseumToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumGrowupEnable1')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:191')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumTentBuiltToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:191_01')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumGrowupEnable1')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:FinishMuseumPreparation1stDay')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:191_02')
+    else:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:DonationAmountForMuseum', AddNum=-1)
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cLand:DonationAmountForMuseum', SetTagType='cDegit', TagID=0, TagType='cEventFlag', Value=0)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+            if EventFlowSystemActor.HasKindItem(CheckItemKindType='cFilter', ItemFilterType='OwlTentDonation3', ItemKindType='') == 0:
+                run Owl_TentDonationAgainAsk()
+            else:
+                run Owl_TentDonationAgainAsk_NoFossil()
+        elif EventFlowSystemActor.HasKindItem(CheckItemKindType='cFilter', ItemFilterType='OwlTentDonation2', ItemKindType='') == 0:
+            run Owl_TentDonationAgainAsk()
+        else:
+            run Owl_TentDonationAgainAsk_NoFossil()
+

@@ -1,0 +1,76 @@
+flow Enter():
+    fork:
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+        branch:
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+        branch:
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=11)
+            SubNpc.NpcMoveDirection(Angle=201.0, Distance=10.0, IsEndWaitAction=false, IsUseFollower=false, MoveType=0)
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Shocked')
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+
+flow Exit(RoomSize_Depth: any):
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=12)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Greeting')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=0, ArgStr0='', IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    if EventFlowSystemActor.CheckEntryVariableInt(CheckType=5, CheckValue=4, Value=RoomSize_Depth) == 0:
+        MainNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=1, PointA=0, PointB=0, RailID=0)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=5, CheckValue=6, Value=RoomSize_Depth) == 0:
+        MainNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=1, PointA=0, PointB=0, RailID=1)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=5, CheckValue=8, Value=RoomSize_Depth) == 0:
+        MainNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=1, PointA=0, PointB=0, RailID=2)
+    else:
+        MainNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=1, PointA=0, PointB=0, RailID=3)
+
+flow Root():
+    MainNpc.NpcAISetting(Flag=true, SettingType=9)
+    run Enter()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='EntranceTalk_EventFtrWall', CameraParamKey='EntranceTalk_EventFtrWall', CameraTargetKey='Place:SafeArea', UseNearCulling=false)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:051')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:141')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:052')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:142')
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=12)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:143')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:144')
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    MainNpc.NpcSetVisibleAction(Visible=false)
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_Kabetasu')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqKabetasuEventReady')
+
+flow Root_Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.WherearenCustomerEntrySubCast(CastID=1, IsFirstCustomer=false, IsHousemate=false, IsResumeCustomer=false, IsResumeHousemate=false, IsSecondCustomer=false)
+

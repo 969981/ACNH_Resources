@@ -1,0 +1,89 @@
+flow Buy():
+    EventFlowSystemActor.UIMoneyAppear()
+    switch MainNpc.CheckNpcFavorLevel():
+        case 0, 1:
+            if EventFlowSystemActor.PercentChoice(Percent=70) == 0:
+                MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cHigh')
+            else:
+                MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cSpecialHigh')
+        case 2, 3:
+            if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cHigh')
+            else:
+                MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cSpecialHigh')
+        case 4, 5:
+            if EventFlowSystemActor.PercentChoice(Percent=90) == 0:
+                MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cHigh')
+            else:
+                MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cSpecialHigh')
+    MainNpc.SetMoneyApplySave()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:007')
+    MainNpc.NpcDelivery(Command=13, Option='"Default"')
+    EventFlowSystemActor.UIMoneyDisappear()
+
+flow Low_Trade():
+    run Event25()
+
+flow PlayReport():
+    MainNpc.SendPlayReportNNPCSelectTalkItem(SendTarget=1)
+    MainNpc.SendPlayReportNNPCSelectTalkItem(SendTarget=0)
+
+flow Root():
+    if EventFlowSystemActor.UICheckSelectedItemPrice(Border=3000, JudgeTarget='cItemSelect') == 0:
+        run Trade()
+    else:
+        run Low_Trade()
+
+flow Root_Disappear():
+    if EventFlowSystemActor.UICheckSelectedItemPrice(Border=3000, JudgeTarget='cItemSelect') == 0:
+        run Trade()
+    else:
+        run Low_Trade()
+
+flow Root_OverFlow():
+    if EventFlowSystemActor.UICheckSelectedItemPrice(Border=3000, JudgeTarget='cItemSelect') == 0:
+        switch MainNpc.CheckNpcFavorLevel():
+            case 0, 1:
+                MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=0)
+                MainNpc.NpcAddFriendship(AddValue=3)
+            case 2, 3:
+                MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=1)
+                MainNpc.NpcAddFriendship(AddValue=2)
+            case 4, 5:
+                run Sub_Event7()
+    else:
+        run Sub_Event7()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:010')
+    MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_OverFlow', LabelIndexBegin=1, LabelIndexEnd=3, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+    run PlayReport()
+
+local flow Sub_Event7():
+    MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=2)
+    MainNpc.NpcAddFriendship(AddValue=1)
+
+flow Trade():
+    switch MainNpc.CheckNpcFavorLevel():
+        case 0, 1:
+            if EventFlowSystemActor.PercentChoice(Percent=85) == 0:
+                MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=0)
+            else:
+                MainNpc.NpcDecideRewardFloorWall(RewardType=4, RewardTypeSub=0)
+            MainNpc.NpcAddFriendship(AddValue=3)
+        case 2, 3:
+            if EventFlowSystemActor.PercentChoice(Percent=90) == 0:
+                MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=1)
+            else:
+                MainNpc.NpcDecideRewardFloorWall(RewardType=4, RewardTypeSub=0)
+            MainNpc.NpcAddFriendship(AddValue=2)
+        case 4, 5:
+entrypoint Event25:
+            MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=2)
+            MainNpc.NpcAddFriendship(AddValue=1)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:006')
+    MainNpc.NpcDelivery(Command=1, Option='"Default"')
+    MainNpc.RegistToReleaseItemList(Route=3)
+    run PlayReport()
+    MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+

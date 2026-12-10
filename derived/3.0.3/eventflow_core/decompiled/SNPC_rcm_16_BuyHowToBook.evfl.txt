@@ -1,0 +1,46 @@
+flow End_Shopping():
+    run SNPC_rcm_00_Common::CmnCloseShoppingUI()
+    if EventFlowSystemActor.ShopLevel() == 0:
+        run SNPC_rcm::Rcm_SeqClose()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmShopshelfCheck') == 0:
+            EventFlowSystemActor.CloseMarketShowcase()
+        run SNPC_rcm::Rcm_SeqClose()
+
+flow RcmHowToBookBuySel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:104')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run SNPC_rcm_00_Common::Rcm_Common_BuyCheckUI()
+        case 1:
+            if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14030, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+                if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=0, EventLabelString='Carnival', StartDays=0) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3003')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3001')
+                run RcmHowToBookBuySel()
+        case 2:
+            run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Cancel()
+
+flow Root():
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14030, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cCarnivalMonth', Value=0)
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cCarnivalDay', Value=0)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmChkReactionBook') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:101')
+        else:
+            if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=0, EventLabelString='Carnival', StartDays=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3003')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3001')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmChkReactionBook')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmChkCarnivalFtr')
+        run RcmHowToBookBuySel()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmBoughtGrocery')
+        EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Emoticon_ByBook', EventFileName='Player_GetDemo_MileExchange')
+        EventFlowSystemActor.GetReaction(GetActionType='cBook1_7')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BuyReactionBook17')
+        run End_Shopping()
+    else:
+        run SNPC_rcm_00_Common::BuyCancelNoAsk()
+

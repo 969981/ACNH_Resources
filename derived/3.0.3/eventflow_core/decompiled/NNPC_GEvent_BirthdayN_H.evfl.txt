@@ -1,0 +1,385 @@
+flow Add_Coloseness():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayNPresentFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BirthdayNGavePresentFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:BirthdayNGavePresent_DC')
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:CelebrateVillagersBithday', AddNum=1)
+    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Flower', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLifeSupportDaily:EDSendFlower')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='Valentine') == 0:
+        if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14029, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+            MainNpc.RegistValentinePresentInfo()
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ValentinePresentFlag')
+        elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13488, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ValentinePresentFlag')
+        else:
+            MainNpc.SetItemToNpcStockList(GetRoute=1, NpcStockTarget=0)
+    else:
+        MainNpc.SetItemToNpcStockList(GetRoute=1, NpcStockTarget=0)
+    MainNpc.AddMemoryEventPlayerForNpc(Key='BirthdayEvent_NNPC')
+    MainNpc.AddMemoryEventPlayerForNpc(Key='Present_ToNNPC')
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+        case 0:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                MainNpc.NpcAddFriendship(AddValue=8)
+                run Sub_grp_Event137()
+            else:
+                MainNpc.NpcAddFriendship(AddValue=5)
+                run Sub_grp_Event137()
+        case 1:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                MainNpc.NpcAddFriendship(AddValue=6)
+            else:
+                MainNpc.NpcAddFriendship(AddValue=4)
+            if MainNpc.CheckNpcFavorLevel() in (0, 1, 2, 3):
+                run Sub_grp_Event137()
+            else:
+                run Reward_Rere()
+        case 2:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                MainNpc.NpcAddFriendship(AddValue=4)
+            else:
+                MainNpc.NpcAddFriendship(AddValue=3)
+            if MainNpc.CheckNpcFavorLevel() not in (0, 1, 2, 3):
+                run Reward_Normal()
+            elif (EventFlowSystemActor.ItemIsDecoratedAtTalkNpcHouse(JudgeTarget='cItemSelect') != 0) and (EventFlowSystemActor.UISelectedItemIsEquiped(JudgeTarget='cItemSelect', ReferenceLook=false, TargetCharacter=0) != 0):
+                run Reward_Rere()
+            else:
+                run Reward_Normal()
+
+flow ItemComment():
+    if EventFlowSystemActor.UISelectedItemIsWrapping(JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:014')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:015')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:016')
+        MainNpc.NpcDelivery(Command=6, Option='"Default"')
+        MainNpc.SetDeliveryItemApplySave()
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DIYRecipe', ItemKindType2='"指定なし"', ItemKindType3='"指定なし"', ItemKindType4='"指定なし"', ItemKindType5='"指定なし"', ItemKindType6='"指定なし"', ItemKindType7='"指定なし"', ItemKindType8='"指定なし"', JudgeTarget='cItemSelect') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:031')
+            MainNpc.NpcDelivery(Command=10, Option='"Default"')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Money', ItemKindType2='"指定なし"', ItemKindType3='"指定なし"', ItemKindType4='"指定なし"', ItemKindType5='"指定なし"', ItemKindType6='"指定なし"', ItemKindType7='"指定なし"', ItemKindType8='"指定なし"', JudgeTarget='cItemSelect') == 0:
+                run Sub_Event53()
+            elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='LostQuestDust', ItemKindType2='TurnipExpired', ItemKindType3='Trash', ItemKindType4='JohnnyQuestDust', ItemKindType5='TreasureQuestDust', ItemKindType6='Weed', ItemKindType7='"指定なし"', ItemKindType8='"指定なし"', JudgeTarget='cItemSelect') == 0:
+                run Sub_Event54()
+            else:
+                run Sub_grp_Event121()
+    else:
+        EventFlowSystemActor.SetCalcPriceBySolo()
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Money', ItemKindType2='"指定なし"', ItemKindType3='"指定なし"', ItemKindType4='"指定なし"', ItemKindType5='"指定なし"', ItemKindType6='"指定なし"', ItemKindType7='"指定なし"', ItemKindType8='"指定なし"', JudgeTarget='cItemSelect') == 0:
+            run Sub_Event53()
+        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='LostQuestDust', ItemKindType2='TurnipExpired', ItemKindType3='Trash', ItemKindType4='JohnnyQuestDust', ItemKindType5='TreasureQuestDust', ItemKindType6='Weed', ItemKindType7='"指定なし"', ItemKindType8='"指定なし"', JudgeTarget='cItemSelect') == 0:
+            run Sub_Event54()
+        else:
+            EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+            run Sub_grp_Event121()
+
+flow Reward_Normal():
+    MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=2)
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:DC_NPCBirthdayFlag', SetNum=1)
+entrypoint Event153:
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_BirthDayN', LabelIndexBegin=4, LabelIndexEnd=6, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+entrypoint Event175:
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+        if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:048')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:049')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='"Default"')
+        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:DC_NPCBirthdayFlag', SetNum=0)
+        MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+    else:
+entrypoint Event123:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:080')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Reward_Rere():
+    MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=1)
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:DC_NPCBirthdayFlag', SetNum=2)
+    run Event153()
+
+flow Reward_SuperRere():
+    MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=0)
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:DC_NPCBirthdayFlag', SetNum=3)
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_BirthDayN', LabelIndexBegin=1, LabelIndexEnd=3, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        run Event175()
+    else:
+        run Event123()
+
+flow Root():
+    MainNpc.SetNpcName(ID=0, NpcNameType=12)
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage') != 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:071')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:010')
+        else:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:072')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:073')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayNTalkInFlag')
+        run NNPC_Reaction_First_Root::FirstMeeting_FlagProcess()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirhdayNTalkFlag') != 0:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayNTalkFlag')
+        if MainNpc.IsSameBirthdayNpc() == 0:
+            if MainNpc.IsTargetNpcHouse() != 0:
+                MainNpc.SetNpcName(ID=0, NpcNameType=11)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:100')
+            run Sub_grp_Event38()
+        else:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:004')
+                    run Sub_grp_Event38()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:005')
+                    run Sub_grp_Event38()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:006')
+                    run Sub_grp_Event38()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirhdayNPresentFlag') != 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:060')
+                run Sub_grp_Event38()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:061')
+                run Sub_grp_Event38()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:062')
+                run Sub_grp_Event38()
+    elif (EventFlowSystemActor.IsMyVillage() != 0) and (MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:DC_NPCBirthdayFlag', Border=0, FlagCheckType=0) != 0) and (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0):
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:DC_NPCBirthdayFlag', Border=1, FlagCheckType=0) == 0:
+            MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=2)
+        else:
+            if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:DC_NPCBirthdayFlag', Border=2, FlagCheckType=0) == 0:
+                MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=1)
+            else:
+                MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=0)
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:081')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='"Default"')
+        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:DC_NPCBirthdayFlag', SetNum=0)
+        MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+        run Sub_grp_Event79()
+    else:
+        run ValentineChk()
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:054')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:055')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:056')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:057')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:058')
+
+flow Root_In():
+    MainNpc.SetNpcName(ID=0, NpcNameType=12)
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        EventFlowSystemActor.ExitFlowchart()
+    elif not ((MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage') == 0)):
+        EventFlowSystemActor.ExitFlowchart()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirhdayNTalkInFlag') == 0:
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayNTalkInFlag')
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:001')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:002')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:003')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Root_Out():
+    MainNpc.SetNpcName(ID=0, NpcNameType=12)
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        EventFlowSystemActor.ExitFlowchart()
+    elif not ((MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage') == 0)):
+        EventFlowSystemActor.ExitFlowchart()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirhdayNTalkOutFlag') == 0:
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayNTalkOutFlag')
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirhdayNPresentFlag') == 0:
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:064')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:065')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:066')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:067')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:068')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:069')
+            EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event122():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:021')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:022')
+
+local flow Sub_Event128():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:023')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:024')
+
+local flow Sub_Event133():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:025')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:026')
+
+local flow Sub_Event53():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:027')
+    run Sub_Event55()
+
+local flow Sub_Event54():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:028')
+    MainNpc.NpcAddFriendship(AddValue=-5)
+    run Sub_Event55()
+
+local flow Sub_Event55():
+    MainNpc.NpcDelivery(Command=10, Option='"Default"')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event121():
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=2779, ItemUniqueID2=3592, ItemUniqueID3=7146, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:017')
+    elif EventFlowSystemActor.KindBitParamItemSelectInclude(BitParamType='食べる', JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Turnip', ItemKindType2='"指定なし"', ItemKindType3='"指定なし"', ItemKindType4='"指定なし"', ItemKindType5='"指定なし"', ItemKindType6='"指定なし"', ItemKindType7='"指定なし"', ItemKindType8='"指定なし"', JudgeTarget='cItemSelect') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:029')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:030')
+    elif (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='Valentine') == 0) and (EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13488, ItemUniqueID2=14029, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0):
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:IsReceiptWrappingItem')
+        if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14029, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+            MainNpc.RegistValentinePresentInfo()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/GEvent/AN_GEvent_BirthdayN_H:036')
+    elif EventFlowSystemActor.ItemIsDecoratedAtTalkNpcHouse(JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:018')
+    elif EventFlowSystemActor.UISelectedItemIsEquiped(JudgeTarget='cItemSelect', ReferenceLook=false, TargetCharacter=0) == 0:
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Tops', ItemKindType2='OnePiece', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:019')
+        elif (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Cap', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) and (EventFlowSystemActor.MultiMessageCategoryItemSelectInclude(ItemCategoryType1='HeadHairAcce', ItemCategoryType2='', ItemCategoryType3='', ItemCategoryType4='', ItemCategoryType5='', ItemCategoryType6='', ItemCategoryType7='', ItemCategoryType8='', JudgeTarget='cItemSelect') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:019_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:019_02')
+    elif EventFlowSystemActor.UISelectedItemIsEquiped(JudgeTarget='cItemSelect', ReferenceLook=false, TargetCharacter=8) == 0:
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Tops', ItemKindType2='OnePiece', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:020')
+        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Cap', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            if EventFlowSystemActor.MultiMessageCategoryItemSelectInclude(ItemCategoryType1='HeadHairAcce', ItemCategoryType2='', ItemCategoryType3='', ItemCategoryType4='', ItemCategoryType5='', ItemCategoryType6='', ItemCategoryType7='', ItemCategoryType8='', JudgeTarget='cItemSelect') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:020_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:020_01')
+        else:
+            if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Accessory', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:020_02')
+            else:
+                run Sub_grp_Event130()
+    else:
+        run Sub_grp_Event130()
+
+local flow Sub_grp_Event130():
+    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Honeycomb', ItemKindType2='Fruit', ItemKindType3='Mushroom', ItemKindType4='ShellDrift', ItemKindType5='Insect', ItemKindType6='Fish', ItemKindType7='Fossil', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.UICheckSelectedItemPrice(Border=8000, JudgeTarget='cItemSelect') == 0:
+            run Sub_Event122()
+        elif EventFlowSystemActor.UICheckSelectedItemPrice(Border=2001, JudgeTarget='cItemSelect') == 0:
+            run Sub_Event128()
+        else:
+            run Sub_Event133()
+    else:
+        if EventFlowSystemActor.UICheckSelectedItemPrice(Border=2000, JudgeTarget='cItemSelect') == 0:
+            run Sub_Event122()
+        elif EventFlowSystemActor.UICheckSelectedItemPrice(Border=501, JudgeTarget='cItemSelect') == 0:
+            run Sub_Event128()
+        else:
+            run Sub_Event133()
+
+local flow Sub_grp_Event137():
+    if (EventFlowSystemActor.ItemIsDecoratedAtTalkNpcHouse(JudgeTarget='cItemSelect') != 0) and (EventFlowSystemActor.UISelectedItemIsEquiped(JudgeTarget='cItemSelect', ReferenceLook=false, TargetCharacter=0) != 0):
+        run Reward_SuperRere()
+    else:
+        run Reward_Rere()
+
+local flow Sub_grp_Event38():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cBirthdayPresent', IsSingleSelect=true, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            MainNpc.NpcPlayReport(NpcPlayReportKind='cNpcBirthdayPresent', Num0=0)
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+            MainNpc.NpcDelivery(Command=0, Option='Keep')
+            run ItemComment()
+            run Add_Coloseness()
+            run Sub_grp_Event79()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:011')
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:007')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:008')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:009')
+
+local flow Sub_grp_Event79():
+    switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:050')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:051')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayN_H:052')
+
+flow ValentineChk():
+    if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='Valentine') == 0) and (EventFlowSystemActor.HaveValentineItem() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ValentinePresentFlag') == 1):
+        run NNPC_Talk_General::PresentAvailable_Chk()
+        if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ReceivedFirstPresent') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FriendshipBecomeAcqH') == 0):
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/GEvent/AN_GEvent_BirthdayN_H:101')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/GEvent/AN_GEvent_BirthdayN_H:102')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/GEvent/AN_GEvent_BirthdayN_H:103')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run NNPC_Select_Present::Valentine()
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                EventFlowSystemActor.WaitFrame(WaitFrame=1)
+                EventFlowSystemActor.ExitFlowchart()
+

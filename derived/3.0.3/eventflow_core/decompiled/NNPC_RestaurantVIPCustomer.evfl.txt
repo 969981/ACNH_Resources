@@ -1,0 +1,81 @@
+flow Cutlery():
+    run NNPC_RestaurantCustomer::TalkChk()
+    MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cRestaurantCustomer2F')
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+        case 0:
+            run FacilityNameCutlery_Chk()
+            run Cutlery_ShareHouseMate_Chk()
+        case 1:
+            run FacilityNameCutlery_Chk()
+            run Cutlery_ShareHouseMate_Chk()
+            run NewBuildOrder_Cutlery()
+        case 2:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+
+flow Cutlery_ShareHouseMate_Chk():
+    if EventFlowSystemActor.IsSharehousePareWherearenRestaurant2FCustomers() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:513')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:512')
+
+flow FacilityNameCutlery_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cRestaurant') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cRestaurant', GetFrom='cSelectFacility', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:503')
+        run NNPC_RestaurantCustomer::TalkChk()
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=1) not in (0, 2):
+            run NewBuildOrder_Cutlery()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow FacilityNameRoot_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cRestaurant') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cRestaurant', GetFrom='cSelectFacility', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:503')
+        run NNPC_RestaurantCustomer::TalkChk()
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=1) not in (0, 2):
+            run NewBuildOrder_Root()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow NewBuildOrder_Cutlery():
+    if EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+        EventFlowSystemActor.WaitFrame(WaitFrame=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::NewBuildInFacility()
+
+flow NewBuildOrder_Root():
+    if EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::NewBuildInFacility()
+
+flow Root():
+    run NNPC_RestaurantCustomer::TalkChk()
+    MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cRestaurantCustomer2F')
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+        case 0:
+            run FacilityNameRoot_Chk()
+            run Root_ShareHouseMate_Chk()
+        case 1:
+            run FacilityNameRoot_Chk()
+            run Root_ShareHouseMate_Chk()
+            run NewBuildOrder_Root()
+        case 2:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+
+flow Root_ShareHouseMate_Chk():
+    if EventFlowSystemActor.IsSharehousePareWherearenRestaurant2FCustomers() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:511')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:510')
+
+flow StandSleep():
+    run NNPC_RestaurantCustomer::`StandSleep_2.1`()
+

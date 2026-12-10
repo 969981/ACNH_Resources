@@ -1,0 +1,231 @@
+flow AfterMainPcDeleteExplain_Pl():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:112')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Sel_CurrentP()
+        case 1:
+            run Cel_OtherP()
+        case 2:
+            run ExplainDeleteManPc()
+            run AfterMainPcDeleteExplain_Pl()
+        case 3:
+            run Delete_Cancel()
+
+flow AfterMainPcDeleteExplain_Sg():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:111')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Sel_CurrentP()
+        case 1:
+            run ExplainDeleteManPc()
+            run AfterMainPcDeleteExplain_Sg()
+        case 2:
+            run Delete_Cancel()
+
+flow Cel_OtherP():
+    if EventFlowSystemActor.IsUnconnectedVillageLeader() == 0:
+        if EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:105_04')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:105_03')
+    else:
+        if EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=2) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:105_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:105_01')
+    EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cPlayerRemove')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cSelectPlayerName')
+        EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cVillagerPlayerNameD')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:106')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:063_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:113')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:062_05')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:114')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Delete_Cancel()
+        else:
+            EventFlowSystemActor.MessageSuspend()
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:0012')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                run Process_Delete()
+            else:
+                run Delete_Cancel()
+    else:
+        run Delete_Cancel()
+
+flow Cmn_MainP_Sel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:202_01')
+entrypoint Event42:
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:055')
+        run Seq_Close()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:071_01')
+        run Explain_DeleteMainP()
+
+flow Cmn_NormalSel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:104')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Sel_CurrentP()
+        case 1:
+            run Cel_OtherP()
+        case 2:
+            run Delete_Cancel()
+
+flow Delete_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:052')
+    run Seq_Close()
+
+flow Explain():
+    run Explain_DeleteP_General()
+
+flow ExplainDeleteManPc():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:071_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:010_02')
+
+flow Explain_DeleteMainP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:202_02')
+    run Event42()
+
+flow Explain_DeleteP_General():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:061')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:064_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:064_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:062_06')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:064_03')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:071_01')
+        run Rco_MainSelect_MainP()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:062_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:062_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:062_04')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:062_03')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:010_02')
+        run Rco_MainSelect_OtherP()
+
+flow Process_Delete():
+    run System_Cmn_UserSaveDataAccess::Cmn_User_Delete()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:053')
+        if EventFlowSystemActor.IsWaitingMovedIn() == 0:
+            EventFlowSystemActor.BeginAsMovedOne(AfterReceivingData=false)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:054')
+    MainNpc.MessageSuspend()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    run Seq_Close()
+
+flow Rco_MainSelect_MainP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:012')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Root_Delete_MainP()
+        case 1:
+            run Explain()
+        case 2:
+            run Sel_EndMenu()
+
+flow Rco_MainSelect_OtherP():
+    run Event33()
+
+flow Root():
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='CutSpotlight', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    if EventFlowSystemActor.SaveIsExist() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:002')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:023')
+        switch EventFlowSystemActor.GeneralTalkChoice5():
+            case 0:
+                run SNPC_rco_96_PlayerMoving::Root()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:021')
+                run SaveSetting_Main()
+            case 2:
+                run SNPC_rco_93_BlancoSettings::WebSetting_Main()
+            case 3:
+                run SNPC_rco_94_SavedataRecoveringSettings::Root()
+            case 4:
+                run Sel_EndMenu()
+    else:
+        run SNPC_rco_95_SavedataRecovering::SavedataRestoring()
+
+flow Root_Delete_MainP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:201')
+    if EventFlowSystemActor.PlayerVillagerCount(Count=2) != 0:
+        run Cmn_MainP_Sel()
+    elif EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=1) == 0:
+        if EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=2) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:204_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:204_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:205')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Cel_OtherP()
+        else:
+            run Delete_Cancel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:203')
+        run Cmn_MainP_Sel()
+
+flow Root_Delete_OtherP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:101')
+    if EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=1) != 0:
+        run Sel_CurrentP()
+    elif EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=2) == 0:
+        if EventFlowSystemActor.IsUnconnectedVillageLeader() == 0:
+            run AfterMainPcDeleteExplain_Pl()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:103_02')
+            run Cmn_NormalSel()
+    elif EventFlowSystemActor.IsUnconnectedVillageLeader() == 0:
+        run AfterMainPcDeleteExplain_Sg()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:103_01')
+        run Cmn_NormalSel()
+
+flow SaveSetting_Main():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        run Rco_MainSelect_MainP()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:010_01')
+entrypoint Event33:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:011')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run Root_Delete_OtherP()
+            case 1:
+                run Explain()
+            case 2:
+                run Sel_EndMenu()
+
+flow Sel_CurrentP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:062_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:062_04')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:102')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Delete_Cancel()
+    else:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.WaitFrame(WaitFrame=10)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:0011')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            run Process_Delete()
+        else:
+            run Delete_Cancel()
+
+flow Sel_EndMenu():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_92_OtherSettings:051')
+    run Seq_Close()
+
+flow Seq_Close():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.5, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, TargetStage='cGrowUp')
+

@@ -1,0 +1,23 @@
+flow PhoneReceiving():
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhone(ActionType=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    run SNPC_dod_AirPort::EntryPoint_PreProcedure(ContinueAS=true)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    run SNPC_dod_AirPort::EntryPoint_PostProcedure()
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=5)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:101')
+    run PhoneReceiving()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuFriendList')
+    EventFlowSystemActor.UIMenuDeviceAppear(Application='cFriendList', EventType='cInstall')
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:111')
+    Player.SmartPhone(ActionType=1)
+

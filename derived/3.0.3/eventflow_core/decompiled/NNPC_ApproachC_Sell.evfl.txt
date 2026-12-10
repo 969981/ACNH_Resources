@@ -1,0 +1,209 @@
+flow Root(ItemPrice: int = 0, Reverse: bool = false):
+    MainNpc.SetApproachTalkItem(SetType=1)
+    MainNpc.SetItemName(ID=0, ItemTarget=6, TagType=0)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=6)
+    if MainNpc.CheckNpcApproachType() == 0:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:001')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_Event82(ItemPrice=ItemPrice, Reverse=Reverse)
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:005')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:002')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_Event82(ItemPrice=ItemPrice, Reverse=Reverse)
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:006')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:003')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType1')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:300')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_grp_Event138(ItemPrice=ItemPrice, Reverse=Reverse)
+            else:
+                MainNpc.SetApproachTalkItem(SetType=1)
+                MainNpc.SetItemName(ID=0, ItemTarget=6, TagType=0)
+                MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=6)
+                MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType1')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:303')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Sub_grp_Event138(ItemPrice=ItemPrice, Reverse=Reverse)
+                else:
+                    MainNpc.SetApproachTalkItem(SetType=1)
+                    MainNpc.SetItemName(ID=0, ItemTarget=6, TagType=0)
+                    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=6)
+                    MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType1')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:304')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run Sub_grp_Event138(ItemPrice=ItemPrice, Reverse=Reverse)
+                    else:
+                        MainNpc.SetApproachTalkItem(SetType=1)
+                        MainNpc.SetItemName(ID=0, ItemTarget=6, TagType=0)
+                        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=6)
+                        MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType1')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:305')
+                        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                            run Sub_grp_Event138(ItemPrice=ItemPrice, Reverse=Reverse)
+                        else:
+                            EventFlowSystemActor.UIMoneyDisappear()
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:306')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:007')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:004')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType3')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:400')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_grp_Event139(ItemPrice=ItemPrice, Reverse=Reverse)
+            else:
+                if (MainNpc.CheckNpcFavorLevel() in (0, 1)) and (EventFlowSystemActor.PercentChoice(Percent=85) == 0):
+                    MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType2')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:403')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run Sub_grp_Event139(ItemPrice=ItemPrice, Reverse=Reverse)
+                    else:
+                        if (MainNpc.CheckNpcFavorLevel() in (0, 1)) and (EventFlowSystemActor.PercentChoice(Percent=85) == 0):
+                            MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType1')
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:404')
+                            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                                run Sub_grp_Event139(ItemPrice=ItemPrice, Reverse=Reverse)
+                            else:
+                                if (MainNpc.CheckNpcFavorLevel() == 0) and (EventFlowSystemActor.PercentChoice(Percent=85) == 0):
+                                    MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType0')
+                                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:405')
+                                    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                                        EventFlowSystemActor.UIMoneyDisappear()
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:408')
+                                    elif EventFlowSystemActor.HasBellCount(Money=ItemPrice) == 0:
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:406')
+                                        MainNpc.NpcDelivery(Command=8, Option='"Default"')
+                                        EventFlowSystemActor.BellCountDown(Money=ItemPrice, Reverse=Reverse)
+                                        EventFlowSystemActor.UIMoneyDisappear()
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:407')
+                                        MainNpc.RegistToReleaseItemList(Route=0)
+                                        MainNpc.AddMemoryEventPlayerForNpc(Key='NNPC_SolveRequest')
+                                    else:
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:009')
+                                else:
+                                    EventFlowSystemActor.UIMoneyDisappear()
+                                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:411')
+                        else:
+                            EventFlowSystemActor.UIMoneyDisappear()
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:410')
+                else:
+                    EventFlowSystemActor.UIMoneyDisappear()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:409')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:008')
+
+local flow Sub_Event82(ItemPrice: int, Reverse: bool):
+    EventFlowSystemActor.UIMoneyAppear()
+    if EventFlowSystemActor.PercentChoice(Percent=70) == 0:
+        MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType2')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:100')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            EventFlowSystemActor.UIMoneyDisappear()
+            if (MainNpc.CheckNpcFavorLevel() in (0, 1)) and (EventFlowSystemActor.PercentChoice(Percent=30) == 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:103')
+                MainNpc.NpcDelivery(Command=1, Option='"Default"')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:104')
+                MainNpc.RegistToReleaseItemList(Route=0)
+                MainNpc.AddMemoryEventPlayerForNpc(Key='NNPC_SolveRequest')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:105')
+        elif EventFlowSystemActor.HasBellCount(Money=ItemPrice) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:101')
+            MainNpc.NpcDelivery(Command=8, Option='"Default"')
+            EventFlowSystemActor.BellCountDown(Money=ItemPrice, Reverse=Reverse)
+            EventFlowSystemActor.UIMoneyDisappear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:102')
+            MainNpc.RegistToReleaseItemList(Route=0)
+            MainNpc.AddMemoryEventPlayerForNpc(Key='NNPC_SolveRequest')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:009')
+    else:
+        MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType4')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:200')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType2')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:201')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Sub_grp_Event134(ItemPrice=ItemPrice, Reverse=Reverse)
+                else:
+                    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+                        MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType1')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:205')
+                        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                            run Sub_grp_Event134(ItemPrice=ItemPrice, Reverse=Reverse)
+                        elif EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+                            MainNpc.NpcSetExchangeMoney(AddType='cSell', EntryVariableKeyBool_Reverse='Reverse', EntryVariableKeyInt_ItemPrice='ItemPrice', PriceType='cType0')
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:207')
+                            if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                                EventFlowSystemActor.UIMoneyDisappear()
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:210')
+                            elif EventFlowSystemActor.HasBellCount(Money=ItemPrice) == 0:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:208')
+                                MainNpc.NpcDelivery(Command=8, Option='"Default"')
+                                EventFlowSystemActor.BellCountDown(Money=ItemPrice, Reverse=Reverse)
+                                EventFlowSystemActor.UIMoneyDisappear()
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:209')
+                                MainNpc.RegistToReleaseItemList(Route=0)
+                                MainNpc.AddMemoryEventPlayerForNpc(Key='NNPC_SolveRequest')
+                            else:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:009')
+                        else:
+                            run Sub_Event88(ItemPrice=ItemPrice, Reverse=Reverse)
+                    else:
+                        run Sub_Event88(ItemPrice=ItemPrice, Reverse=Reverse)
+            case 1:
+                run Sub_grp_Event134(ItemPrice=ItemPrice, Reverse=Reverse)
+            case 2:
+                EventFlowSystemActor.UIMoneyDisappear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:204')
+
+local flow Sub_Event88(ItemPrice: int, Reverse: bool):
+    EventFlowSystemActor.UIMoneyDisappear()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:206')
+
+local flow Sub_grp_Event134(ItemPrice: int, Reverse: bool):
+    if EventFlowSystemActor.HasBellCount(Money=ItemPrice) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:202')
+        MainNpc.NpcDelivery(Command=8, Option='"Default"')
+        EventFlowSystemActor.BellCountDown(Money=ItemPrice, Reverse=Reverse)
+        EventFlowSystemActor.UIMoneyDisappear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:203')
+        MainNpc.RegistToReleaseItemList(Route=0)
+        MainNpc.AddMemoryEventPlayerForNpc(Key='NNPC_SolveRequest')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:009')
+
+local flow Sub_grp_Event138(ItemPrice: int, Reverse: bool):
+    if EventFlowSystemActor.HasBellCount(Money=ItemPrice) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:301')
+        MainNpc.NpcDelivery(Command=8, Option='"Default"')
+        EventFlowSystemActor.BellCountDown(Money=ItemPrice, Reverse=Reverse)
+        EventFlowSystemActor.UIMoneyDisappear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:302')
+        MainNpc.RegistToReleaseItemList(Route=0)
+        MainNpc.AddMemoryEventPlayerForNpc(Key='NNPC_SolveRequest')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:009')
+
+local flow Sub_grp_Event139(ItemPrice: int, Reverse: bool):
+    if EventFlowSystemActor.HasBellCount(Money=ItemPrice) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:401')
+        MainNpc.NpcDelivery(Command=8, Option='"Default"')
+        EventFlowSystemActor.BellCountDown(Money=ItemPrice, Reverse=Reverse)
+        EventFlowSystemActor.UIMoneyDisappear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:402')
+        MainNpc.RegistToReleaseItemList(Route=0)
+        MainNpc.AddMemoryEventPlayerForNpc(Key='NNPC_SolveRequest')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Sell:009')
+
