@@ -1,0 +1,33 @@
+flow Pyn_TalkFromBack():
+    run Event1()
+
+flow Root():
+    if MainNpc.NpcIsTalkedFromBehind() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PynVisitToday') == 0:
+            run SNPC_pyn_01_EasterPreVisit::Root()
+        else:
+            run SNPC_pyn_02_EasterDay::Root()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+entrypoint Event1:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PynTalkBackTodayFlag') == 0:
+            run Sub_grp_Event2()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PynTalkBackTodayFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:001')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_PynTalkBackTodayFlag') == 0:
+            run Sub_grp_Event2()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_PynTalkBackTodayFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:001')
+
+local flow Sub_grp_Event2():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:002')
+        case 1:
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:003')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pyn/SP_pyn:004')
+

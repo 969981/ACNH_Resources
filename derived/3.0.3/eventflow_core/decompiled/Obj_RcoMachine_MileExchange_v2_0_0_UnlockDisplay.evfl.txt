@@ -1,0 +1,53 @@
+flow ChkAddBridgeSlope():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockBuyAddBridgeSlope') == 1) and ((EventFlowSystemActor.BridgeNum(BridgeJudgeType='cNoReserve', Num=8) == 0) or (EventFlowSystemActor.SlopeNum(Num=8, SlopeJudgeType='cNoReserve') == 0)):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyAddBridgeSlope')
+
+flow ChkEmoticon_v160():
+    if (EventFlowSystemActor.OfficeLevel() == 2) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableEmoticonUI') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyReactionCoolection_v160')
+
+flow ChkEmoticon_v200():
+    if (EventFlowSystemActor.OfficeLevel() == 2) and (EventFlowSystemActor.CatalogItem(ItemUniqueID=13610) == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyReactionCollection_v200')
+
+flow ChkHairStyle_v160():
+    if (EventFlowSystemActor.OfficeLevel() == 2) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AddHairStyle1') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AddHairStyle2') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyHairStyleColection_v160')
+
+flow ChkHairStyle_v200():
+    if (EventFlowSystemActor.OfficeLevel() == 2) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AddHairStyle1') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AddHairStyle2') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AddHairStyle4') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyHairStyleCollection_v200')
+
+flow ChkInteriorLicensePro():
+    if EventFlowSystemActor.OfficeLevel() == 2:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockInterior_CeilingFurniture') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_AccentWall') == 0):
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:UnlockBuyInteriorModePro')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HasLookMyHouseExplain') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyInteriorModePro')
+
+flow ChkRecipePlus():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.OfficeLevel() == 2) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyRecipePlus')
+
+flow ChkRemakeFence():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0) and (EventFlowSystemActor.MadeDIYKindNumOver(BorderValue=2, ItemKindType='Fence') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyFenceRemake')
+
+flow ChkTipsApp():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuTips') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:UnlockBuyTipsApp')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockBuyTipsApp')
+
+flow UnlockDisplayChk():
+    run Obj_RcoMachine::ChkMydesignPro2()
+    run ChkRemakeFence()
+    run ChkRecipePlus()
+    run ChkInteriorLicensePro()
+    run ChkEmoticon_v200()
+    run ChkHairStyle_v200()
+    run ChkTipsApp()
+    run ChkEmoticon_v160()
+    run ChkHairStyle_v160()
+    run ChkAddBridgeSlope()
+

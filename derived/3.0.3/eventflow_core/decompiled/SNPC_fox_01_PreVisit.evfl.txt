@@ -1,0 +1,172 @@
+flow BeforeOpen():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:FoxTalkFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:161')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:FoxTalkFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:160')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxTalkTodayFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxTalkTodayFlag')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:FoxPreVisitWantSellFlag')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TunekichiTalkBefore') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxTalkOnlyStandShopFlag') == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:FoxTalkOnlyStandShopFlag')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:101_01')
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxPreVisitBuyArtFlag') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:102_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:102_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:103')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TunekichiTalkBefore')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:101')
+        if EventFlowSystemActor.NetHasVisitor() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:106')
+        else:
+            run OpenShip()
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:107')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:104')
+        run OpenShip()
+
+flow BuyArtAgain(ArgPrice: int):
+    if EventFlowSystemActor.HasBellCount(Money=ArgPrice) == 0:
+        run Event24()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:008')
+
+flow BuyArtCmnChk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2ConstructionToday') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumGrowupEnable2') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlPaintingQuestExplain') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:FoxPreVisitAlreadyBuyToday') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxPreVisitBuyArtMaxFlag') == 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow BuyArtFirst(ArgPrice: int):
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxPreVisitWantSellFlag')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:003_01')
+    EventFlowSystemActor.UIMoneyAppear()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:003_02')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:004')
+            if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                EventFlowSystemActor.UIMoneyDisappear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:007')
+                return
+            elif EventFlowSystemActor.HasBellCount(Money=ArgPrice) == 0:
+entrypoint Event24:
+                if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:005')
+                    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2114, RemakePatternIndex=0)
+                    MainNpc.NpcDelivery(Command=0, Option='Default')
+                    EventFlowSystemActor.BellCountDown(Money=ArgPrice, Reverse=true)
+                    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=34)
+                    MainNpc.NpcDelivery(Command=1, Option='Default')
+                    EventFlowSystemActor.UIMoneyDisappear()
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxPreVisitBuyArtFlag') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:021')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxPreVisitBuyArtMaxFlag')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:006')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxPreVisitBuyArtFlag')
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:FoxPreVisitWantSellFlag')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:FoxPreVisitAlreadyBuyToday')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:009')
+                return
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:008')
+
+flow OpenShip():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:105')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:105_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:105_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:105_03')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxInvitedShipFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:FoxMovedToMarket')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.800000011920929, FadeOutKindString='cCircle', FadeOutSpeed=0.800000011920929, IsUseDucking=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.NpcRequestAction(ActionIdx=3)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+
+flow PreVisit(ArtPrice: int = 0):
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        run BuyArtCmnChk()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxPreVisitBuyArtFlag') == 0:
+            EventFlowSystemActor.EntryVariableSet(Key='ArtPrice', SetValue=49800)
+        else:
+            EventFlowSystemActor.EntryVariableSet(Key='ArtPrice', SetValue=4980)
+        MainNpc.SetItemName(ID=0, ItemTarget=34, TagType=0)
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=ArtPrice)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxTalkTodayFlag') != 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TunekichiTalkBefore') == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxTalkTodayFlag')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxTalkOnlyStandShopFlag') == 0:
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:FoxTalkOnlyStandShopFlag')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:001_01')
+                    run Sub_grp_Event127(ArtPrice=ArtPrice)
+                elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkFoxCommuneOpenEvent') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommuneTalkExplainFlag') == 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:001_02')
+                    run Sub_grp_Event127(ArtPrice=ArtPrice)
+                elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxPreVisitBuyArtFlag') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:016')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:015')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TunekichiTalkBefore')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxTalkTodayFlag')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:001')
+                run Sub_grp_Event127(ArtPrice=ArtPrice)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxPreVisitWantSellFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:011')
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:014')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:FoxPreVisitWantSellFlag')
+            else:
+                EventFlowSystemActor.UIMoneyAppear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:012')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run BuyArtAgain(ArgPrice=ArtPrice)
+                else:
+                    EventFlowSystemActor.UIMoneyDisappear()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:013')
+        elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:050')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxPreVisitBuyArtFlag') == 0:
+                if EventFlowSystemActor.HasKindItem(CheckItemKindType='cFilter', ItemFilterType='OwlDonation1_5', ItemKindType='') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:050')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:017')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxPreVisitWantSellFlag')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:019')
+                        EventFlowSystemActor.UIMoneyAppear()
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:019_01')
+                        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                            run BuyArtAgain(ArgPrice=ArtPrice)
+                        else:
+                            EventFlowSystemActor.UIMoneyDisappear()
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:020')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:018')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:010')
+                run BuyArtFirst(ArgPrice=ArtPrice)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:FoxTalkFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:061')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:FoxTalkFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:060')
+
+local flow Sub_grp_Event127(ArtPrice: int):
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+        run BuyArtFirst(ArgPrice=ArtPrice)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlPaintingQuestExplain') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:002_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox_01_PreVisit:002_02')
+

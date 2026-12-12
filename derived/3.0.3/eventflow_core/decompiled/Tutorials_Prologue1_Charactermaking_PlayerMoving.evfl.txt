@@ -1,0 +1,141 @@
+flow Cancel_Moving_CharacterMaking():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2021')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2023')
+        EventFlowSystemActor.MessageLockNext(WaitIconType=3)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:004')
+        EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+    else:
+        run Retry_Moving()
+
+flow Cancel_Search_Cmn():
+    EventFlowSystemActor.SaveUnregisterMoveInPlayerBuffer()
+    EventFlowSystemActor.NetMoveSessionFinalize()
+
+flow CheckNALink():
+    if (EventFlowSystemActor.NetHasPOPID(IsRawDataCheck=true) == 0) and (EventFlowSystemActor.NetIsRegisteredSameNA() == 1):
+        EventFlowSystemActor.MessageSuspend()
+        if EventFlowSystemActor.NetIsAvailableNA() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9103')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9105_01')
+                EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+            else:
+                run Jump_Initialize()
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9101')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9102')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9105')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+                else:
+                    run Jump_Initialize()
+            else:
+                EventFlowSystemActor.NetEnsureNSA()
+                run Loop_CheckNALink()
+
+flow Jump_Initialize():
+    EventFlowSystemActor.ResetNA()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9104')
+
+flow Loop_CheckNALink():
+    run CheckNALink()
+
+flow Retry_Moving():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2002')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Return_SearchMoving()
+        case 1:
+            run Return_HowToMoving()
+        case 2:
+            run Cancel_Moving_CharacterMaking()
+
+flow Return_HowToMoving():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2007')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2008')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2009')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Return_SearchMoving()
+        case 1:
+            run Return_HowToMoving()
+        case 2:
+            run Cancel_Moving_CharacterMaking()
+
+flow Return_SearchMoving():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2002_01')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=2)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:202')
+        EventFlowSystemActor.SaveRegisterMoveInPlayerBuffer()
+        EventFlowSystemActor.NetMoveSessionSearch()
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.MessageUnlockNext()
+        if EventFlowSystemActor.MessageUseBCancel() == 0:
+            run Cancel_Search_Cmn()
+            run Cancel_Moving_CharacterMaking()
+        elif (EventFlowSystemActor.CheckErrorType(ErrorType=2) != 0) and (EventFlowSystemActor.NetMoveFoundSessionNum() != 0):
+            EventFlowSystemActor.SetTagMoveInPlayerInfo(IdLandName=0, IdPlayerName=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2004')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2005')
+                EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:203')
+                EventFlowSystemActor.NetMoveStartWait()
+                run SaveExpansion()
+                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                    run Cancel_Search_Cmn()
+                    EventFlowSystemActor.MessageSuspend()
+                    EventFlowSystemActor.MessageUnlockNext()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2025')
+                    run Cancel_Moving_CharacterMaking()
+                else:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:204')
+                    EventFlowSystemActor.NetMoveFinishWait()
+                    EventFlowSystemActor.MessageSuspend()
+                    EventFlowSystemActor.MessageUnlockNext()
+                    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                        run Cancel_Search_Cmn()
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2025')
+                        run Cancel_Moving_CharacterMaking()
+                    else:
+                        EventFlowSystemActor.NetMoveSessionFinalize()
+                        EventFlowSystemActor.BeginAsMovedOne(AfterReceivingData=true)
+                        EventFlowSystemActor.SaveSwitchMovedOneToVillager()
+                        EventFlowSystemActor.NoticeGameStartForPlayReport()
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2010')
+                        run CheckNALink()
+                        run Tutorials_Prologue1_Charactermaking::Continue_AfterMoving()
+            else:
+                run Cancel_Search_Cmn()
+                run Cancel_Moving_CharacterMaking()
+        else:
+            run Cancel_Search_Cmn()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2024')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Return_SearchMoving()
+            else:
+                run Cancel_Moving_CharacterMaking()
+    else:
+        run Cancel_Moving_CharacterMaking()
+
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2001')
+    if EventFlowSystemActor.IsPlayingOn() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2001_01')
+    EventFlowSystemActor.MessageSuspend()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9112')
+    run Retry_Moving()
+
+flow SaveExpansion():
+    if EventFlowSystemActor.SaveIsAbleToMoveIn() == 1:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.MessageUnlockNext()
+        run Cancel_Search_Cmn()
+        if EventFlowSystemActor.NetMoveMissingSaveExtension() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9114')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2025')
+        run Cancel_Moving_CharacterMaking()
+

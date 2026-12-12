@@ -1,0 +1,134 @@
+flow Entry():
+    fork:
+        branch:
+            Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='', TargetX=170.0, TargetZ=195.0, UseStateAfterWait=false)
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='DemoTalk0', CameraTargetKey='Player', UseNearCulling=false)
+            Player.TurnNeck(IsFast=false, TurnTarget=11)
+            Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+            Player.PlayerWaitTurn()
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Eh')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+
+flow InviteRemakeWS():
+    EventFlowSystemActor.MessageSuspend()
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='IdeaBulb')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoRemakeTrialOngoing') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:028')
+    else:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoHeardInviteRemakeWS') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnouceHeardRemakeWsNewsToday') == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:026')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:027')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_RcoHeardRemakeWS')
+
+flow OtgLeave():
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=1)
+    Player.TurnNeck(IsFast=false, TurnTarget=1)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Greeting')
+    EventFlowSystemActor@Leave.WaitFrame(WaitFrame=45)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    SubNpc.TurnBody(TurnAngle=180.0, TurnTarget=12)
+    SubNpc.NpcWaitTurn(IsWaitSkip=false)
+    EventFlowSystemActor@Leave.WaitFrame(WaitFrame=5)
+    EventFlowSystemActor@Leave.OpenVillageGate(IsColDisable=true)
+    SubNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=1, PointA=-1, PointB=-1, RailID=2)
+    SubNpc.NpcRequestAction(ActionIdx=3)
+    EventFlowSystemActor@Leave.CloseVillageGate()
+
+flow Root():
+    run Entry()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:001')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:002')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=185)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=8)
+    fork:
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=4)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Nodding')
+            EventFlowSystemActor.WaitFrame(WaitFrame=60)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelInvitedOtg') == 0:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:003_01')
+            else:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:003')
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:004')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:005')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    fork:
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:006')
+    Player.TurnNeck(IsFast=false, TurnTarget=1)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:007')
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:008')
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:010')
+    MainNpc.TurnNeck(IsFast=true, TurnTarget=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:011')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:012')
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:013')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:015')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:014')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                default:
+                    return
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:023')
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=3, FadeSec=5.0)
+    run OtgLeave()
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=169)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:024')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_81_WherearenIntroduction:025')
+    else:
+        run InviteRemakeWS()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UnlockWherearen')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkWithOtg')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_OtgVisitThisIsland')
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.NpcRequestAction(ActionIdx=3)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+
+flow Root_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='otg')
+

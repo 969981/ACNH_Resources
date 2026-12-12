@@ -1,0 +1,89 @@
+flow BoaFreeTalk():
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:103')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:104')
+
+flow BoaTurnipTalk():
+    switch EventFlowSystemActor.PercentChoice3(PercentA=50, PercentB=30, PercentC=20):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:105_01')
+entrypoint Event9:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2634, RemakePatternIndex=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:106_01')
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:105_01')
+entrypoint Event5:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2636, RemakePatternIndex=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:106_02')
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:105_02')
+entrypoint Event11:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2641, RemakePatternIndex=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:106_03')
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:107')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:BoaGetTurnipToday')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:BoaGiveTurnipFailed')
+
+flow BoaTurnipTalk_100():
+    run Event11()
+
+flow BoaTurnipTalk_30():
+    run Event9()
+
+flow BoaTurnipTalk_50():
+    run Event5()
+
+flow Root():
+    run Walk()
+
+flow Sit():
+    run Walk()
+
+local flow Sub_Event30():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:BoaTalkToday')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:108')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:BoaGiveTurnipFailed')
+    elif MainNpc.NpcIsSitting() == 4:
+        run BoaTurnipTalk()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:BoaGetTurnipToday')
+
+flow Walk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:BoaGiveTurnipFailed') == 0:
+        if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+            run BoaFreeTalk()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:109')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                switch EventFlowSystemActor.PercentChoice3(PercentA=50, PercentB=30, PercentC=20):
+                    case 0:
+                        run BoaTurnipTalk_30()
+                    case 1:
+                        run BoaTurnipTalk_50()
+                    case 2:
+                        run BoaTurnipTalk_100()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:110')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:BoaTalkedWherearen') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:BoaTalkedWherearen')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:101')
+        run Sub_Event30()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:BoaTalkToday') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:BoaGetTurnipToday') == 0:
+            run BoaFreeTalk()
+        else:
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:108')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:BoaGiveTurnipFailed')
+            elif MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+                run BoaFreeTalk()
+            else:
+                run BoaTurnipTalk()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boa/SP_boa_WherearenEvent:102')
+        run Sub_Event30()
+

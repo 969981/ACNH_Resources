@@ -1,0 +1,276 @@
+flow FullItem():
+    run Event24()
+
+flow FullItem_Plant():
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:017')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Event59()
+
+flow GetFish_NomalSeq():
+    run Event6()
+
+flow GetRecipe_PitFallSeed_FullItem():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:003_01')
+    run Event18()
+
+flow Get_CatchFishCompleteDemo():
+    run Player_GetDemo_BeyDaily::BeyDailyQ_GetFish()
+    if (Player.PlayerGetDemoCollectStatus(PlayerGetDemoCollectStatus='cCompleteThisTime') == 0) or ((Player.PlayerGetDemoCollectStatus(PlayerGetDemoCollectStatus='cCompleteAlready') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CompleteFish') == 1)):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Fish:002')
+        Player.PlayerPlayCompleteAnimation()
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Fish:003')
+        Player.PlayerWaitAsFinish()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CompleteFish')
+
+flow Get_CatchInsectCompleteDemo():
+    if (Player.PlayerGetDemoCollectStatus(PlayerGetDemoCollectStatus='cCompleteThisTime') == 0) or ((Player.PlayerGetDemoCollectStatus(PlayerGetDemoCollectStatus='cCompleteAlready') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CompleteInsects') == 1)):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:002')
+        Player.PlayerPlayCompleteAnimation()
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:003')
+        Player.PlayerWaitAsFinish()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CompleteInsects')
+
+flow Get_Fish():
+    if (Player.PlayerGetDemoCheckItem(CheckItem='cTrash') == 0) or (Player.PlayerGetDemoCheckItem(CheckItem='cOre') == 0):
+        run Player_GetDemo_20_Fishing::Fishing_Get_Trash()
+    elif Player.PlayerGetDemoCheckItem(CheckItem='cFishEgg') == 0:
+        run Player_GetDemo_Easter::GetWaterEgg()
+    elif (EventFlowSystemActor.NetIsDreaming() == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIslandAll') == 0):
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cChachFish', Value=0)
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Fish:021')
+        run Sub_grp_Event32()
+    elif Player.PlayerGetDemoCollectStatus(PlayerGetDemoCollectStatus='cFirstGet') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Fish:001')
+        run GetFish_NomalSeq()
+    elif Player.PlayerGetDemoCheckItem(CheckItem='cDojou') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Got2ndLoach') == 0:
+            run GetFish_NomalSeq()
+        else:
+            run Player_GetDemo_20_Fishing::Fishing_Get_2ndLoach()
+            run Sub_Event159()
+    else:
+entrypoint Event6:
+        Player.PlayerOpenFishGetMessage()
+        run Sub_Event159()
+
+flow Get_FishFes():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cChachFish', Value=0)
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Get_Insect_Fish_Fes:002')
+    run Get_CatchFishCompleteDemo()
+
+flow Get_GulParts():
+    if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_ScoopFullItem') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:002')
+        if Player.PlayerHasExchaneableItem(CheckKindBury=false, CheckKindFishAndDiveFish=true, CheckKindInsect=true, CheckKindPut=true) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:006')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                Player.PlayerPlayPutawayWaitAnimation()
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cScoopDigFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByScoop')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:016')
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_ShellFish:100')
+
+flow Get_Insect():
+    if (Player.PlayerGetDemoCheckItem(CheckItem='cSnowCrystal') == 0) or (Player.PlayerGetDemoCheckItem(CheckItem='cSakurapetal') == 0) or (Player.PlayerGetDemoCheckItem(CheckItem='cAutumnLeaf') == 0) or (Player.PlayerGetDemoCheckItem(CheckItem='cFeather') == 0):
+        run Get_SnowCrystal()
+    elif Player.PlayerGetDemoCheckItem(CheckItem='cYutaroWisp') == 0:
+        run Get_YutaroWisp()
+    else:
+        if (EventFlowSystemActor.NetIsDreaming() != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIslandAll') != 0):
+            if Player.PlayerGetDemoCollectStatus(PlayerGetDemoCollectStatus='cFirstGet') == 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:001')
+            Player.PlayerOpenInsectGetMessage()
+            run Get_CatchInsectCompleteDemo()
+        else:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cChachInsect', Value=0)
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:301')
+        if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_InsectFullItem') == 0:
+            if Player.PlayerGetDemoCheckItem(CheckItem='cSeminonukegara') == 0:
+                run Get_Insect_Nukegara()
+            elif Player.PlayerHasExchaneableItem(CheckKindBury=false, CheckKindFishAndDiveFish=true, CheckKindInsect=true, CheckKindPut=true) == 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:004')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    Player.PlayerPlayPutawayWaitAnimation()
+                    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cInsectGetFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByHarvest')
+            else:
+                Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:007')
+
+flow Get_InsectFes():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cChachInsect', Value=0)
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Get_Insect_Fish_Fes:001')
+    run Get_CatchInsectCompleteDemo()
+
+flow Get_Insect_Nukegara():
+    if Player.PlayerHasExchaneableItem(CheckKindBury=false, CheckKindFishAndDiveFish=true, CheckKindInsect=true, CheckKindPut=true) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:006')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            Player.PlayerPlayPutawayWaitAnimation()
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cInsectGetFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByHarvest')
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:016')
+
+flow Get_LostQuest():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:101')
+    if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_PickupFullItem') == 0:
+        run Event73()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:LostPropertyFound')
+
+flow Get_Pickup():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cPlayerGetItemName', Value=0)
+    if Player.PlayerGetDemoCheckItem(CheckItem='cLostItem') == 0:
+        run Get_LostQuest()
+    elif Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_PickupFullItem') == 0:
+entrypoint Event73:
+        if Player.PlayerHasExchaneableItem(CheckKindBury=false, CheckKindFishAndDiveFish=true, CheckKindInsect=true, CheckKindPut=true) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:001')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                Player.PlayerPlayPutawayWaitAnimation()
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cPickupFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByPickup')
+                if (EventFlowSystemActor.UIResultMenuDecide() == 0) and (Player.PlayerGetDemoCheckItem(CheckItem='cLostItem') == 0):
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:LostPropertyFound')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:015')
+
+flow Get_Scoop():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cPlayerGetItemName', Value=0)
+    if Player.PlayerGetDemoCheckItem(CheckItem='cTreasure') == 0:
+        run Get_TreasureHunt()
+    elif Player.PlayerGetDemoCheckItem(CheckItem='cGatheringShellfish') == 0:
+        if EventFlowSystemActor.NetIsDreaming() == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_ShellFish:201')
+        else:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:DigShell', AddNum=1)
+            Player.PlayerOpenShellFishGetMessage()
+        if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_ScoopFullItem') != 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            run Player_GetDemo_Recipe_DIY::ChumDIY_Chk()
+        elif Player.PlayerHasExchaneableItem(CheckKindBury=true, CheckKindFishAndDiveFish=true, CheckKindInsect=true, CheckKindPut=true) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:004')
+            run Event18()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:007')
+    else:
+        if Player.PlayerGetDemoCheckItem(CheckItem='cJohnnyQuestByShellFish') == 0:
+            run Get_GulParts()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:002')
+            if Player.PlayerGetDemoCheckItem(CheckItem='cGroundEgg') == 0:
+                run Player_GetDemo_Easter::GetEarthEgg()
+            elif Player.PlayerGetDemoCheckItem(CheckItem='cPitfallSeed') == 0:
+                run Player_GetDemo_Recipe_DIY::PitFallDIY_Chk()
+            elif Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_ScoopFullItem') == 0:
+entrypoint Event24:
+                Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:003')
+entrypoint Event18:
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event59:
+                    Player.PlayerPlayPutawayWaitAnimation()
+                    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cScoopDigFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByScoop')
+                    if Player.PlayerGetDemoCheckItem(CheckItem='cGatheringShellfish') == 0:
+                        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                            run Player_GetDemo_Recipe_DIY::ChumDIY_Chk()
+                    elif Player.PlayerGetDemoCheckItem(CheckItem='cTreasure') == 0:
+                        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                            run TreasureHunt_Finish()
+                    elif (Player.PlayerGetDemoCheckItem(CheckItem='cPitfallSeed') == 0) and (EventFlowSystemActor.UIResultMenuDecide() == 0):
+                        run Player_GetDemo_Recipe_DIY::PitFallDIY_Chk_AfterReplace()
+
+flow Get_SnowCrystal():
+    if (EventFlowSystemActor.NetIsDreaming() != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIslandAll') != 0):
+        Player.PlayerOpenInsectGetMessage()
+    else:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cChachInsect', Value=0)
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:302')
+    if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_InsectFullItem') == 0:
+        if Player.PlayerHasExchaneableItem(CheckKindBury=false, CheckKindFishAndDiveFish=false, CheckKindInsect=true, CheckKindPut=true) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:006')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                Player.PlayerPlayPutawayWaitAnimation()
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cInsectGetFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByHarvest')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:016')
+
+flow Get_TreasureHunt():
+    run Get_TreasureHunt_2()
+
+flow Get_TreasureHunt_2():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.NpcQuestIsLimitOver(QuestType='cTreasure') == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:TreasurePlayerWin')
+            if EventFlowSystemActor.TresureQuestLimitOverWithinXSec(Sec=2) == 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:TreasureHuntJustMissed', SetNum=1)
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TreasurePlayerWin')
+            if EventFlowSystemActor.TresureQuestLimitOverWithinXSec(Sec=2) == 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:TreasureHuntJustMissed', SetNum=2)
+        EventFlowSystemActor.UIMiniGameFinishAppear()
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:100')
+        if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_ScoopFullItem') == 0:
+            run FullItem()
+        else:
+            run TreasureHunt_Finish0()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:100_01')
+
+flow Get_YutaroWisp():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cChachInsect', Value=0)
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:301')
+    else:
+        if EventFlowSystemActor.HasTargetItem(ItemUniqueId=4702, NeedNum=4) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:204')
+        elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=4702, NeedNum=3) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:203')
+        elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=4702, NeedNum=2) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:202')
+        elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=4702, NeedNum=1) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:201')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Insect:200')
+    if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_InsectFullItem') == 0:
+        if Player.PlayerHasExchaneableItem(CheckKindBury=false, CheckKindFishAndDiveFish=true, CheckKindInsect=true, CheckKindPut=true) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:006')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                Player.PlayerPlayPutawayWaitAnimation()
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cInsectGetFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByHarvest')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:016')
+
+flow LostQuest_Cant_Receive():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cPlayerGetItemName', Value=0)
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:103')
+
+flow LostQuest_OtherVillage():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cPlayerGetItemName', Value=0)
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:102')
+
+local flow Sub_Event159():
+    run Get_CatchFishCompleteDemo()
+    run Sub_grp_Event32()
+
+local flow Sub_grp_Event32():
+    if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_FishFullItem') != 0:
+        run Player_GetDemo_20_Fishing::Chk_FishCookingRecipe()
+    elif Player.PlayerHasExchaneableItem(CheckKindBury=false, CheckKindFishAndDiveFish=true, CheckKindInsect=true, CheckKindPut=true) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:004')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            Player.PlayerPlayPutawayWaitAnimation()
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cFishGetFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByHarvest')
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                run Player_GetDemo_20_Fishing::Chk_FishCookingRecipe()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:007')
+
+flow TreasureHunt_Finish():
+    EventFlowSystemActor.UIMiniGameFinishAppear()
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=13)
+    EventFlowSystemActor.NpcQuestFlagOn(QuestFlag='cTreasureFind')
+    EventFlowSystemActor.SetTreasureFindState()
+
+flow TreasureHunt_Finish0():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=13)
+    EventFlowSystemActor.NpcQuestFlagOn(QuestFlag='cTreasureFind')
+    EventFlowSystemActor.SetTreasureFindState()
+

@@ -1,0 +1,135 @@
+flow `2ndTalk_Host`():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomIntroductionDone') == 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:051_01')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:051_02')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:051_03')
+        else:
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:052_01')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:052_02')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:052_03')
+        run SelectGuide()
+    else:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:1051_01')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:1051_02')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:1051_03')
+        else:
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:1052_01')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:1052_02')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:1052_03')
+
+flow ChkAcquaintance():
+    if MainNpc.IsLivedSameNpc() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif MainNpc.IsAcquaintedWithSameNpc() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow ChkHideNameTag():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.IsHotelNpcAcquaintedWith() == 1) and (EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0):
+        MainNpc.NpcChangeNameStatus(NameStatus=4)
+
+flow OpeningAct():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:001')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Shocked')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+
+flow Root():
+    run ChkAcquaintance()
+    if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:TalkedHotelNpc') != 0:
+        run ChkHideNameTag()
+        if (EventFlowSystemActor.NetHasVisitor() != 0) and (EventFlowSystemActor.IsSharePlay(TargetMode=0) != 0):
+            run OpeningAct()
+        MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedHotelNpc')
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if MainNpc.IsHotelNpcAcquaintedWith() == 0:
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:013')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:014')
+            else:
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:011')
+                    MainNpc.NpcChangeNameStatus(NameStatus=0)
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:012')
+            if EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cLand:ReasonForNoRoomNpc', ChoiceNumber=4) == 0:
+                run SetReasonNoRoom()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomIntroductionDone') == 0:
+                switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cLand:ReasonForNoRoomNpc', ChoiceNumber=4):
+                    case 0, 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:021_01')
+                        run SelectGuide()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:021_02')
+                        run SelectGuide()
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:021_03')
+                        run SelectGuide()
+            else:
+                switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cLand:ReasonForNoRoomNpc', ChoiceNumber=4):
+                    case 0, 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:1021_01')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:1021_02')
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:1021_03')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:015')
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        run `2ndTalk_Host`()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:053')
+
+flow Root_Init():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:TalkedHotelNpc') == 1) and (EventFlowSystemActor.NetHasVisitor() == 1) and (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 1):
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+
+flow SelectGuide():
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.WaitFrame(WaitFrame=1)
+        run NNPC_Talk_General::End_Bye()
+    elif (EventFlowSystemActor.NetHasVisitor() == 0) or (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:041')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:042')
+    elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:041')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:042_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest_NoRoom:031')
+        EventFlowSystemActor.ChangeWanderingNpcCloth(ChangePattern='cDefault')
+        if EventFlowSystemActor.NetIsConnected() == 0:
+            EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelReserveInviteDemo')
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cHotelEntrance')
+
+flow SetReasonNoRoom():
+    switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReasonForNoRoomNpc', SetNum=1)
+        case 1:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReasonForNoRoomNpc', SetNum=2)
+        case 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReasonForNoRoomNpc', SetNum=3)
+

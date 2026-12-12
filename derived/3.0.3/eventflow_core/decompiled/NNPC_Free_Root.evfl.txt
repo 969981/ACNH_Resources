@@ -1,0 +1,28 @@
+flow FreeV_Chk():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingNpcHouse') == 0:
+        run NNPC_Free2_HouseV::Root()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') == 0:
+        run NNPC_Free_House::Free_HouseG()
+    else:
+        run NNPC_Free2_FieldV::Root()
+
+flow Free_Chk():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingNpcHouse') == 0:
+        if MainNpc.NpcIsExistOtherNpc() == 0:
+            run NNPC_Free2_House::Free_HouseH()
+        else:
+            run NNPC_Free2_House::Root()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') == 0:
+        run NNPC_Free2_House::Free_HouseG()
+    else:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerHouse') == 0:
+            run NNPC_Free2_House::Root()
+        else:
+            run NNPC_Free2_Field::Root()
+
+flow Root():
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        run FreeV_Chk()
+    else:
+        run Free_Chk()
+

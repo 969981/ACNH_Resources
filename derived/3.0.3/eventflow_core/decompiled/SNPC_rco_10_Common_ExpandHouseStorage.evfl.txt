@@ -1,0 +1,171 @@
+flow NotEnoughMoney():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1114')
+    EventFlowSystemActor.UIMoneyDisappear()
+
+flow NoticeExpandStorage_Force():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    run NoticeExpandStorage_Normal()
+
+flow NoticeExpandStorage_Force_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+
+flow NoticeExpandStorage_Normal():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1101')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1101_01')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerLoanRepaying') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1101_02_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1101_02_00')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1101_03')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoStandbyNoticeStorageExpansion')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerLoanRepaying') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1115')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStorageExpansionLevel') == 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoStorageExpansion_v200_AddLevel', Border=2, FlagCheckType=3) != 0:
+                EventFlowSystemActor.UIMoneyAppear()
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoExplainStorageExpandCostIncrease') == 0:
+                    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoStorageExpansion_v200_AddLevel', Border=1, FlagCheckType=3) == 0:
+                        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=900000)
+                    else:
+                        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=700000)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1311')
+                else:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoExplainStorageExpandCostIncrease')
+                    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=700000)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1313')
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoStorageExpansion_v200_AddLevel', Border=3, FlagCheckType=0) != 0:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=1200000)
+                run Sub_Event120()
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoStorageExpansion_v300', Border=1, FlagCheckType=3) == 0:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=1800000)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1503')
+                EventFlowSystemActor.UIMoneyAppear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1312_01')
+            else:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=1500000)
+                run Sub_Event120()
+        else:
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1111')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1113')
+            EventFlowSystemActor.UIMoneyDisappear()
+            if EventFlowSystemActor.OfficeLevel() == 2:
+                run SNPC_rco_00_Common::Rco_Office_CmnSelAgain()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStorageExpansionLevel') == 0:
+            switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cPlayer:RcoStorageExpansion_v200_AddLevel', ChoiceNumber=4):
+                case 0:
+                    if EventFlowSystemActor.HasBellCount(Money=700000) == 0:
+                        EventFlowSystemActor.BellCountDown(Money=700000, Reverse=true)
+                        run Sub_Event12()
+                    else:
+                        run NotEnoughMoney()
+                case 1:
+                    if EventFlowSystemActor.HasBellCount(Money=900000) == 0:
+                        EventFlowSystemActor.BellCountDown(Money=900000, Reverse=true)
+                        run Sub_Event12()
+                    else:
+                        run NotEnoughMoney()
+                case 2:
+                    if EventFlowSystemActor.HasBellCount(Money=1200000) == 0:
+                        EventFlowSystemActor.BellCountDown(Money=1200000, Reverse=true)
+                        run Sub_Event12()
+                    else:
+                        run NotEnoughMoney()
+                case 3:
+                    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:RcoStorageExpansion_v300', ChoiceNumber=3):
+                        case 0:
+                            if EventFlowSystemActor.HasBellCount(Money=1500000) == 0:
+                                EventFlowSystemActor.BellCountDown(Money=1500000, Reverse=true)
+                                run Sub_Event12()
+                            else:
+                                run NotEnoughMoney()
+                        case 1:
+                            if EventFlowSystemActor.HasBellCount(Money=1800000) == 0:
+                                EventFlowSystemActor.BellCountDown(Money=1800000, Reverse=true)
+                                run Sub_Event12()
+                            else:
+                                run NotEnoughMoney()
+                        default:
+                            return
+        elif EventFlowSystemActor.HasBellCount(Money=500000) == 0:
+            EventFlowSystemActor.BellCountDown(Money=500000, Reverse=true)
+            run Sub_Event12()
+        else:
+            run NotEnoughMoney()
+
+local flow Sub_Event12():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1112')
+    EventFlowSystemActor.UIMoneyDisappear()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoStorageExpansionReserved')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerMovingReservedStorageExpand')
+
+local flow Sub_Event120():
+    EventFlowSystemActor.UIMoneyAppear()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1311')
+
+flow v200_AddNoticeExpandStorage_Force():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    run v200_AddNoticeExpandStorage_Normal()
+
+flow v200_AddNoticeExpandStorage_Force_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+
+flow v200_AddNoticeExpandStorage_Normal():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoTalkSceneFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1301')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1302')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoStandbyNotice_v200_AddStorage')
+
+flow v200_AfterExpandStorage_Force():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    run v200_AfterExpandStorage_Normal()
+
+flow v200_AfterExpandStorage_Force_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+
+flow v200_AfterExpandStorage_Normal():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoTalkSceneFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingAfterStorageExpansion') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1351')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1321')
+    if EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cPlayer:RcoStorageExpansion_v200_AddLevel', ChoiceNumber=4) in (0, 1, 2):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1322')
+    else:
+        if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:RcoStorageExpansion_v300', ChoiceNumber=3) in (0, 1):
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStandbyNotice_v300_AddStorage') == 0:
+                run v300_AddNoticeExpandStorage_Normal()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1322')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStorageMax5000_Before_v300') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1504')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1323')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoStandbyNotice_v200_AfterStorageExpansion')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerMovingAfterStorageExpansion')
+
+flow v300_AddNoticeExpandStorage_Force():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    run v300_AddNoticeExpandStorage_Normal()
+
+flow v300_AddNoticeExpandStorage_Force_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+
+flow v300_AddNoticeExpandStorage_Normal():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoTalkSceneFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1500')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1501')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1502')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoStandbyNotice_v300_AddStorage')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoStorageMax5000_Before_v300')
+

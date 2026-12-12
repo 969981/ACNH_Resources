@@ -1,0 +1,389 @@
+flow AboutMayDay():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:601')
+    run PhoneUnlock()
+entrypoint Event301:
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cRco')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=18) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:602')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:603')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:604')
+    if EventFlowSystemActor.EnvCheckBetweenDate(Day0=7, Day1=7, Month0=5, Month1=5, TimeType='cGrowUpTime') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:605')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:605_01')
+    run PhoneTalkEnd1()
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+
+flow AboutMayDay_Continued():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1002')
+    run PhoneUnlock_Continue()
+    run Event301()
+
+flow AboutNpcCoordinate():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:501')
+    run PhoneUnlock()
+entrypoint Event268:
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cRco')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=18) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:502')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:503')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:504')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:505')
+    run PhoneTalkEnd1()
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByCallByRcoNpcHouseCoodinate')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoCoordinateUnlockWithPhoneCall')
+
+flow AboutNpcCoordinate_Continued():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1002')
+    run PhoneUnlock_Continue()
+    run Event268()
+
+flow ChkPhoneCall():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=5)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=6)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=7)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=18)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=19)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=8)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=9)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallPrintService') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallSharePlay') == 0:
+        if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=5)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=18)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallPurchaseBox') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallIslandCreater') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=6)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=18)
+    if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallJuneBride') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=7)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallOtgVisit') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=19)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByCallByRcoNpcHouseCoodinate') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=8)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:StandByPhoneCallMayDayTour') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=9)
+
+flow DepositPurchaseBoxTell():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:101')
+    run PhoneUnlock()
+entrypoint Event86:
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cBoxTransfer', Value=0)
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cRcm')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_80_PhoneCall:001')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PhoneCallByRcm') != 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_80_PhoneCall:002')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PhoneCallByRcm')
+    else:
+        EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cRct')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_80_PhoneCall:001_01')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PhoneCallByRct') != 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_80_PhoneCall:002')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PhoneCallByRct')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DocUsePurchaseServiceFalg') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UsePurchaseBOXFalg') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_80_PhoneCall:006')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rcm/SP_rcm_80_PhoneCall:004_pl')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_80_PhoneCall:005')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rcm/SP_rcm_80_PhoneCall:004')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_80_PhoneCall:003')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rcm/SP_rcm_80_PhoneCall:004')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:UsePurchaseBOXFalg')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:DocUsePurchaseServiceFalg')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByPhoneCallPurchaseBox')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTipsPurchaseBoxUsed')
+    EventFlowSystemActor.ClearBoxTransfer()
+    run PhoneTalkEnd1()
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+
+flow DepositPurchaseBoxTell_Continued():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1002')
+    run PhoneUnlock_Continue()
+    run Event86()
+
+flow GEvent_JuneBrideTell():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1001')
+    run PhoneUnlock()
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cSpn')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:001')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayAlreadyCount', Border=1, FlagCheckType=3) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:018')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:014')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayAlreadyCount', Border=1, FlagCheckType=3) == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:019')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:015')
+        run PhoneTalkEnd1()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByPhoneCallJuneBrideSpn')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByPhoneCallJuneBride')
+        EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:017')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:StandByPhoneCallJuneBrideSpn')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByPhoneCallJuneBride')
+        run UnlockAmiiboPosterTell_JuneBride()
+
+flow IslandCreaterTell():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:301')
+    run PhoneUnlock()
+entrypoint Event110:
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cRco')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:302')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:303')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:304')
+    Player.SmartPhone(ActionType=3)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuConstructLicense')
+    EventFlowSystemActor.UIMenuDeviceAppear(Application='cConstructLicense', EventType='cInstall')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=5)
+    Player.SmartPhone(ActionType=2)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:305')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:306')
+    run PhoneTalkEnd1()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByPhoneCallIslandCreater')
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+
+flow IslandCreaterTell_Continued():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1002')
+    run PhoneUnlock_Continue()
+    run Event110()
+
+flow OtgComingTell():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:401')
+    run PhoneUnlock()
+entrypoint Event223:
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cRco')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=18) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:402')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:402_01')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:403')
+    run PhoneTalkEnd1()
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+    run PhoneTalkEnd2()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByPhoneCallOtgVisit')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PhoneCallByRcoWherearen')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=170)
+    run `00_System_StageChange`::ChangeStage(FadeOutKindString='cCircle', FadeInKindString='cCircle', FadeColorString='cBlack', FadeOutSpeed=0.0, FadeInSpeed='cNormal', TargetStage='cIdrAirPort')
+
+flow OtgComingTell_Continued():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1002')
+    run PhoneUnlock_Continue()
+    run Event223()
+
+flow PhoneIncoming():
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=0, XLinkKey='Phone_Incoming')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+
+flow PhoneTalkEnd1():
+    Player.SmartPhone(ActionType=3)
+    EventFlowSystemActor.WaitFrame(WaitFrame=1)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+
+flow PhoneTalkEnd2():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=5)
+    Player.SmartPhone(ActionType=1)
+
+flow PhoneUnlock():
+    Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    Player.SmartPhoneSE(ActionType=1, XLinkKey='Phone_Incoming')
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.SmartPhone(ActionType=2)
+
+flow PhoneUnlock_Continue():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhoneSE(ActionType=1, XLinkKey='Phone_Incoming')
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    Player.SmartPhone(ActionType=2)
+
+flow Root():
+    run ChkPhoneCall()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByGameStartPhoneCall')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=7) == 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) != 0:
+            run UnlockAmiiboPosterTell()
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    else:
+        run GEvent_JuneBrideTell()
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=3) != 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            run UnlockSharePlayTell()
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        else:
+            run UnlockSharePlayTell_Continued()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=4) != 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            run DepositPurchaseBoxTell()
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        else:
+            run DepositPurchaseBoxTell_Continued()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=6) != 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            run IslandCreaterTell()
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        else:
+            run IslandCreaterTell_Continued()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=5) != 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            run UnlockSharePlayOn1231()
+        else:
+            run UnlockSharePlayOn1231_Continued()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=8) != 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            run AboutNpcCoordinate()
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        else:
+            run AboutNpcCoordinate_Continued()
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=18)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=9) != 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            run AboutMayDay()
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        else:
+            run AboutMayDay_Continued()
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=18)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=19) == 0:
+        run PhoneTalkEnd2()
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        run OtgComingTell()
+    else:
+        run OtgComingTell_Continued()
+
+local flow Sub_Event222():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:016')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayAlreadyCount', Border=1, FlagCheckType=3) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:019')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:015')
+
+flow UnlockAmiiboPosterTell():
+    run Event36()
+
+flow UnlockAmiiboPosterTell_Airport():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+entrypoint Event36:
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1001')
+    run PhoneUnlock()
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cSpn')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TanuportAmiiboBromideUnlock') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:011')
+entrypoint Event167:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:012')
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=7) == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:013')
+        else:
+            run Sub_Event222()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:001')
+entrypoint Event63:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:002')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TanuportAmiiboBromideUnlock')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PhotoStudioUseCantCallAmiibo') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:002_01')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:003')
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=7) == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_80_PhoneCall:004')
+        else:
+            run Sub_Event222()
+    run PhoneTalkEnd1()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByPhoneCallPrintService')
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 1:
+        run PhoneTalkEnd2()
+
+flow UnlockAmiiboPosterTell_JuneBride():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TanuportAmiiboBromideUnlock') == 0:
+        run Event167()
+    else:
+        run Event63()
+
+flow UnlockSharePlayOn1231():
+    Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+entrypoint Event122:
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:151')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:152')
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:153')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuCall')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByPhoneCallSharePlay')
+
+flow UnlockSharePlayOn1231_Continued():
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    run Event122()
+
+flow UnlockSharePlayTell():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:101')
+    run PhoneUnlock()
+entrypoint Event9:
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cRco')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:102')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoTalkSceneFlag') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:103_01')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:103')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:104')
+    Player.SmartPhone(ActionType=3)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuCall')
+    EventFlowSystemActor.UIMenuDeviceAppear(Application='cCallVillager', EventType='cInstall')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=5)
+    Player.SmartPhone(ActionType=2)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:105')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:106')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:107')
+    run PhoneTalkEnd1()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:StandByPhoneCallSharePlay')
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+
+flow UnlockSharePlayTell_Continued():
+    run PhoneIncoming()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1002')
+    run PhoneUnlock_Continue()
+    run Event9()
+

@@ -1,0 +1,378 @@
+flow ChkCampsite():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceCampsite') == 0:
+        if EventFlowSystemActor.IsCampSiteOccupied() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=9)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+            run CmnEvCount()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceCampsite')
+    elif EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cCampSite', Days=8) != 0:
+        if EventFlowSystemActor.IsCampSiteOccupied() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=9)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+            run CmnEvCount()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceCampsite')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceCampsite')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuiltToday') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=9)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+            run CmnEvCount()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceCampsite')
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=9)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+            run CmnEvCount()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceCampsite')
+
+flow ChkHotel():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceHotelOpend') == 1:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelOpend') == 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HotelOpenDaysCount', Border=3, FlagCheckType=3) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=24)
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelOpenDay') == 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=24)
+                else:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=24)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHotelOpend')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:NoticeHotelOpenThisPAnnounce')
+            run Sub_Event178()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceHotelBuint') == 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelBuilt') == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelBuiltDay') == 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=24)
+                    run Sub_Event178()
+                else:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=24)
+                    run Sub_Event178()
+            else:
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceHotelConstruct') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelConstruction') == 0):
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=24)
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHotelConstruct')
+                    run Sub_Event231()
+
+flow ChkMarket():
+    switch EventFlowSystemActor.ShopLevel():
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MarketConstruction2') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=7)
+                run Sub_Event72()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MarketRemodelingFlag2') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=7)
+                run Sub_Event72()
+            elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TownNewsHeardShopOpen1Flag') == 0:
+                    run CmnPhoneCallImmQ()
+                else:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MarketOpen1stDay1') == 0:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=7)
+                    else:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=7)
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardShopOpen1Flag')
+                    run CmnPhoneCallImmQ()
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+                    run CmnEvCount()
+        case 2:
+            run CmnPhoneCallImmQ()
+            if EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMarket2', Days=8) == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TownNewsHeardShopOpen2Flag') == 1:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MarketOpen1stDay2') == 0:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=7)
+                    else:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=7)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+                    run CmnEvCount()
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardShopOpen2Flag')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardShopOpen2Flag')
+        default:
+            return
+
+flow ChkMuseum():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumConstructionToday') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=6)
+        run Sub_Event57()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2ConstructionToday') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=6)
+        run Sub_Event57()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumCafeConstruction_2_ConstructionDay') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=9, SetIndex=6)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=19)
+        run Sub_Event57()
+    else:
+        switch EventFlowSystemActor.MuseumLevel():
+            case 0:
+                if (EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AnnouncementOwlMovedIn') == 1):
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumTentBuiltToday') == 0:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=6)
+                    else:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=6)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+                    run CmnEvCount()
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AnnouncementOwlMovedIn')
+            case 1:
+                if EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMuseum', Days=8) == 0:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TownNewsHeardMuseumOpenFlag') == 1:
+                        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltToday') == 0:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=6)
+                        else:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=6)
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+                        run CmnEvCount()
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardMuseumOpenFlag')
+                else:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardMuseumOpenFlag')
+            case 2:
+                if EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMuseum2', Days=8) == 0:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TownNewsHeardMuseum2OpenFlag') == 1:
+                        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum3BuiltToday') == 0:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=6)
+                        else:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=8, SetIndex=6)
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+                        run CmnEvCount()
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardMuseum2OpenFlag')
+                else:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardMuseum2OpenFlag')
+            case 4:
+                if EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMuseum3', Days=8) == 0:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TownNewsHeardMuseumCafeOpenFlag') == 1:
+                        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumCafeConstruction_3_OpenDay') == 0:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=19)
+                        else:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=19)
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=9, SetIndex=6)
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+                        run CmnEvCount()
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardMuseumCafeOpenFlag')
+                else:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardMuseumCafeOpenFlag')
+            default:
+                return
+
+flow ChkOfficeNews():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:BuiltTownOfficeToday') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=13)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoNoticeBuildInfomationOffice') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OfficeConstruction1') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=13)
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=4) == 1:
+                run Sub_grp_Event63()
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=13)
+    else:
+        run Sub_grp_Event63()
+
+flow ChkTailor():
+    if EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cTailor', Days=8) == 0:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceTailorBuilt') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TailorBuilt') == 0):
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TailorBuiltToday') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=8)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=8)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+            run CmnEvCount()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceTailorBuilt')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceTailorBuilt')
+
+flow CmnDanComeChk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IsVisitNpcTidyToday') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:UnlockCallNpcTidy') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:UnlockCallNpcTidyToday') == 1):
+        run CmnEvCount()
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=25)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+
+flow CmnEvCount():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=18):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=18)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=18)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=18)
+
+flow CmnFacilitiesChk():
+    run ChkMuseum()
+    run ChkMarket()
+    run ChkTailor()
+    run ChkCampsite()
+    run ChkHotel()
+
+flow CmnKppTourStartChk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceAboutKppTourCompleted') == 1):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:KppTourStart') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:KppTourStartToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:KppTourStart')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceAboutKppTourCompleted')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:KppTourStartToday') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=20)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=20)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+        run CmnEvCount()
+
+flow CmnMoveInChk():
+    if MainNpc.IsExistMoveNpc(MoveOut=false) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=5)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+        run CmnEvCount()
+
+flow CmnMoveOutChk():
+    if MainNpc.IsExistMoveNpc(MoveOut=true) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=10)
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=4) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=4)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=4)
+
+flow CmnPhoneCallImmQ():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:PAnnounceRcoCalling') == 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=13)
+
+flow CmnRegulationChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:v200_Enabled_ChangeRegulation') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAAboutUnlockIslandRegulation') != 0:
+            run RegulationUnlockNotice()
+        elif EventFlowSystemActor.TodayChangeRegulation() in (1, 2, 3, 4, 5):
+            run RegulationUnlockNotice()
+
+flow EvNoticeChk_Carnival():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='Carnival', StartDays=5) != 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PublicAnnoucement_EvNotice_Carnival')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PublicAnnoucement_EvNotice_Carnival') == 1:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=16)
+
+flow EvNoticeChk_Fireworks():
+    if EventFlowSystemActor.EnvCheckBetweenDate(Day0=28, Day1=31, Month0=7, Month1=7, TimeType='cGrowUpTime') != 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceFireWorksEvNotice')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceFireWorksEvNotice') == 1:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=16)
+
+flow EvNoticeChk_Fishing():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='FishingConvention', StartDays=5) == 0:
+        switch EventFlowSystemActor.EnvMonth():
+            case 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceFishingEvNotice_Jan') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=16)
+            case 3:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceFishingEvNotice_Apr') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=16)
+            case 6:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceFishingEvNotice_Jul') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=16)
+            case 9:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceFishingEvNotice_Oct') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=16)
+            default:
+                return
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceFishingEvNotice_Jan')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceFishingEvNotice_Apr')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceFishingEvNotice_Jul')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceFishingEvNotice_Oct')
+
+flow EvNoticeChk_Insect():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='InsectConvention', StartDays=5) != 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceInsectEvNotice_1')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceInsectEvNotice_2')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceInsectEvNotice_3')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceInsectEvNotice_4')
+    elif EventFlowSystemActor.EnvWeatherArea() == 0:
+        switch EventFlowSystemActor.EnvMonth():
+            case 5:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceInsectEvNotice_1') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=16)
+            case 6:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceInsectEvNotice_2') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=16)
+            case 7:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceInsectEvNotice_3') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=16)
+            case 8:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceInsectEvNotice_4') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=16)
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.EnvMonth():
+            case 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceInsectEvNotice_3') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=16)
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceInsectEvNotice_4') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=16)
+            case 10:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceInsectEvNotice_1') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=16)
+            case 11:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceInsectEvNotice_2') == 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=16)
+            default:
+                return
+
+flow EvNoticeChk_Museum():
+    if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='InternationalMuseum') != 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceStampRally')
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceStampRally') == 1) and (EventFlowSystemActor.MuseumLevel() in (1, 2, 4)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltToday') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum3BuiltToday') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumCafeConstruction_3_OpenDay') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumConstructionToday') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2ConstructionToday') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumCafeConstruction_2_ConstructionDay') == 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=16)
+
+flow EvNoticeChk_NewyearEve():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='Countdown', StartDays=4) != 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceCountdownEvNotice')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceCountdownEvNotice') == 1:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=16)
+
+flow EvNoticeChk_ThanksGiving():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='HarvestFestival', StartDays=5) != 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AnnounceBeforeHarvest')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AnnounceBeforeHarvest') == 1:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=16)
+
+flow RegulationUnlockNotice():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=17)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=18)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:ReserveMemErrorReenter') == 1:
+        run CmnRegulationChk()
+        run CmnKppTourStartChk()
+        run CmnDanComeChk()
+        run CmnMoveInChk()
+        run CmnFacilitiesChk()
+        run EvNoticeChk_Museum()
+        run EvNoticeChk_Fireworks()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            run ChkOfficeNews()
+        else:
+            run EvNoticeChk_Fishing()
+            run EvNoticeChk_Insect()
+            run EvNoticeChk_NewyearEve()
+            run EvNoticeChk_Carnival()
+            run EvNoticeChk_ThanksGiving()
+        run CmnMoveOutChk()
+
+local flow Sub_Event178():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHotelBuint')
+    run Sub_Event231()
+
+local flow Sub_Event231():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+    run CmnEvCount()
+
+local flow Sub_Event57():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+    run CmnEvCount()
+
+local flow Sub_Event72():
+    run CmnPhoneCallImmQ()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+    run CmnEvCount()
+
+local flow Sub_grp_Event63():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQClearNextDay') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TownNewsHeardRemakeTrialFlag') == 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=13)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardRemakeTrialFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutRemakeTrial')
+

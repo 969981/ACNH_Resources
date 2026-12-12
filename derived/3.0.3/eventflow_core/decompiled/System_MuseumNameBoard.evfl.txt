@@ -1,0 +1,63 @@
+flow Root(LoopNum: int = 0):
+    while EventFlowSystemActor.MuseumNameboardIsStillHaveDonateItem(EntryVariableKeyInt_LoopNum='LoopNum') == 0:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cMuseumNameboardItem', Value=0)
+        if EventFlowSystemActor.MuseumNameboardIsNeedCameraTargetKind(EntryVariableKeyInt_LoopNum='LoopNum') == 0:
+            if EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=0, Value=LoopNum) == 0:
+                switch EventFlowSystemActor.MuseumNameboardCheckDonateBoardItemKind(EntryVariableKeyInt_LoopNum='LoopNum'):
+                    case 0, 1, 5:
+                        EventFlowSystemActor.MuseumNameBoardCamera(EntryVariableKeyInt_LoopNum='LoopNum')
+                    case 2:
+                        if (EventFlowSystemActor.MuseumNameBoardIsCompleteFossilItem(EntryVariableKeyInt_LoopNum='LoopNum') == 0) or (EventFlowSystemActor.MuseumNameBoardIsDonateFossilItemSomeOne(EntryVariableKeyInt_LoopNum='LoopNum') == 0):
+                            EventFlowSystemActor.MuseumNameBoardFossilCamera(EntryVariableKeyInt_LoopNum='LoopNum')
+                    case 3, 4:
+                        EventFlowSystemActor.MuseumNameBoardArtCamera(EntryVariableKeyInt_LoopNum='LoopNum')
+            else:
+                switch EventFlowSystemActor.MuseumNameboardCheckDonateBoardItemKind(EntryVariableKeyInt_LoopNum='LoopNum'):
+                    case 0, 1, 5:
+                        EventFlowSystemActor.MuseumNameBoardCamera(EntryVariableKeyInt_LoopNum='LoopNum')
+                    case 2:
+                        if (EventFlowSystemActor.MuseumNameBoardIsCompleteFossilItem(EntryVariableKeyInt_LoopNum='LoopNum') == 0) or (EventFlowSystemActor.MuseumNameBoardIsDonateFossilItemSomeOne(EntryVariableKeyInt_LoopNum='LoopNum') == 0):
+                            EventFlowSystemActor.MuseumNameBoardFossilCamera(EntryVariableKeyInt_LoopNum='LoopNum')
+                    case 3, 4:
+                        EventFlowSystemActor.MuseumNameBoardArtCamera(EntryVariableKeyInt_LoopNum='LoopNum')
+        switch EventFlowSystemActor.MuseumNameboardCheckDonateBoardItemKind(EntryVariableKeyInt_LoopNum='LoopNum'):
+            case 0:
+                if EventFlowSystemActor.MuseumNameBoardIsExistVillageDonatePlayer(EntryVariableKeyInt_LoopNum='LoopNum') == 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:002')
+                else:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:008')
+            case 1:
+                if EventFlowSystemActor.MuseumNameBoardIsExistVillageDonatePlayer(EntryVariableKeyInt_LoopNum='LoopNum') == 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:001')
+                else:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:007')
+            case 2:
+                if EventFlowSystemActor.MuseumNameBoardIsCompleteFossilItem(EntryVariableKeyInt_LoopNum='LoopNum') != 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:009')
+                elif EventFlowSystemActor.MuseumNameBoardIsSingleFossilSet(EntryVariableKeyInt_LoopNum='LoopNum') != 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Nameboard:003')
+                elif EventFlowSystemActor.MuseumNameBoardIsExistVillageDonatePlayer(EntryVariableKeyInt_LoopNum='LoopNum') == 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Nameboard:010')
+                else:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Nameboard:011')
+            case 3, 4, 5:
+                if EventFlowSystemActor.MuseumNameBoardIsExistVillageDonatePlayer(EntryVariableKeyInt_LoopNum='LoopNum') == 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:012')
+                else:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:013')
+                EventFlowSystemActor.OpenMessageNameBoardArtExplain(DisplayNum=0, EntryVariableKeyInt_LoopNum='LoopNum')
+                EventFlowSystemActor.OpenMessageNameBoardArtExplain(DisplayNum=1, EntryVariableKeyInt_LoopNum='LoopNum')
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='LoopNum')
+    if EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=0, Value=LoopNum) == 0:
+        switch EventFlowSystemActor.MuseumNameboardCheckDonateBoardItemKind(EntryVariableKeyInt_LoopNum='LoopNum'):
+            case 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:005')
+            case 1:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:004')
+            case 2:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:006')
+            case 3, 4, 5:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Nameboard:014')
+    else:
+        EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+

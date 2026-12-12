@@ -1,0 +1,179 @@
+flow ChkSwitch2EditionMode():
+    if EventFlowSystemActor.IsSwitch2Edition() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IsExplainedSwitch2EditionMode') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IsExplainedSwitch2EditionMode')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:800')
+entrypoint Event40:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:10701')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:802')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=25)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:802_1')
+            case 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=25)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:802_2')
+            case 2:
+                run ExplainSwitch2EditionMode()
+            case 3:
+                EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+                run SNPC_dod_AirPort::EntryPoint_Cancel_Nega()
+                EventFlowSystemActor.ExitFlowchart()
+
+flow EntryPoint_BestFriend():
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=25) == 0:
+        EventFlowSystemActor.NetCreateSessionVillage(IsOver8=false, Type='cBestFriend')
+    else:
+        EventFlowSystemActor.NetCreateSessionVillage(IsOver8=true, Type='cBestFriend')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+        run SNPC_dod_AirPort::OnlyLandMakingRemove_Host()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:122')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:120')
+    EventFlowSystemActor.OpenVillageGate(IsColDisable=false)
+
+flow EntryPoint_Friend():
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    if EventFlowSystemActor.NetHasFriend() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuFriendList') != 0:
+            run SNPC_dod_22_Airport_InstallFriendList::Root()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=25) == 0:
+            EventFlowSystemActor.NetCreateSessionVillage(IsOver8=false, Type='cFriend')
+        else:
+            EventFlowSystemActor.NetCreateSessionVillage(IsOver8=true, Type='cFriend')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+            run SNPC_dod_AirPort::OnlyLandMakingRemove_Host()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:122')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:120')
+        EventFlowSystemActor.OpenVillageGate(IsColDisable=false)
+    else:
+        EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:220')
+
+flow EntryPoint_InetHost():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OdekakeFirstInternet') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:092')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0804')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OdekakeFirstInternet')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:130')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.MessageSuspend()
+        run SNPC_dod_AirPort::EntryPoint_PreProcedure(ContinueAS=true)
+        run System_ServerRegistration::UserRegist(WithLogin=true, Terminate=true, WithSave=true)
+        run SNPC_dod_AirPort::EntryPoint_PostProcedure()
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UploadPlayerProfileIllegal') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImprovePlayerProfile') != 0):
+            EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:700')
+        else:
+            run ChkSwitch2EditionMode()
+            if EventFlowSystemActor.NetHasAddressData(Type='cBestFriend') == 0:
+                if EventFlowSystemActor.IsSwitch2Edition() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:303')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:301')
+                switch EventFlowSystemActor.GeneralTalkChoice4():
+                    case 0:
+                        run EntryPoint_Friend()
+                    case 1:
+                        run EntryPoint_BestFriend()
+                    case 2:
+                        run EntryPoint_Keyword()
+                    case 3:
+                        EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+                        run SNPC_dod_AirPort::EntryPoint_Cancel_Nega()
+            else:
+                if EventFlowSystemActor.IsSwitch2Edition() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:302')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:300')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        run EntryPoint_Friend()
+                    case 1:
+                        run EntryPoint_Keyword()
+                    case 2:
+                        EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+                        run SNPC_dod_AirPort::EntryPoint_Cancel_Nega()
+    else:
+        run SNPC_dod_AirPort::EntryPoint_Cancel_Nega()
+
+flow EntryPoint_Keyword():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OdekakeTutorialKeyword') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:400')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OdekakeTutorialKeyword')
+    if EventFlowSystemActor.NetHasAddressData(Type='cBestFriend') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:402')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run EntryPoint_KeywordOnlyFriend()
+            case 1:
+                run EntryPoint_KeywordOnlyBestFriend()
+            case 2:
+                run EntryPoint_KeywordAnybody()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:401')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run EntryPoint_KeywordOnlyFriend()
+        else:
+            run EntryPoint_KeywordAnybody()
+
+flow EntryPoint_KeywordAnybody():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:403')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=25) == 0:
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=false, Type='cPassword')
+            else:
+                EventFlowSystemActor.NetCreateSessionVillage(IsOver8=true, Type='cPassword')
+            EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+                run SNPC_dod_AirPort::OnlyLandMakingRemove_Host()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:122')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:120')
+            EventFlowSystemActor.OpenVillageGate(IsColDisable=false)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:405')
+            run SNPC_dod_AirPort::EntryPoint_CheckOpenGateFirst()
+        case 1:
+            run EntryPoint_KeywordOnlyFriend()
+        case 2:
+            EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+            run SNPC_dod_AirPort::EntryPoint_Cancel_Nega()
+
+flow EntryPoint_KeywordOnlyBestFriend():
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=25) == 0:
+        EventFlowSystemActor.NetCreateSessionVillage(IsOver8=false, Type='cPwBestFriend')
+        run Event112()
+    else:
+        EventFlowSystemActor.NetCreateSessionVillage(IsOver8=true, Type='cPwBestFriend')
+        run Event112()
+
+flow EntryPoint_KeywordOnlyFriend():
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    if EventFlowSystemActor.NetHasFriend() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuFriendList') != 0:
+            run SNPC_dod_22_Airport_InstallFriendList::Root()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=25) == 0:
+            EventFlowSystemActor.NetCreateSessionVillage(IsOver8=false, Type='cLimited')
+        else:
+            EventFlowSystemActor.NetCreateSessionVillage(IsOver8=true, Type='cLimited')
+entrypoint Event112:
+        EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+            run SNPC_dod_AirPort::OnlyLandMakingRemove_Host()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_AirPort:122')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:120')
+        EventFlowSystemActor.OpenVillageGate(IsColDisable=false)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:405')
+    else:
+        EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:220')
+
+flow ExplainSwitch2EditionMode():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_41_MultiPlayInet:801')
+    run Event40()
+

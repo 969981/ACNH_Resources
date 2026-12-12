@@ -1,0 +1,21 @@
+flow Market_ClosedTime():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RegulationType2') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:111_00_01')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RegulationType3') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:111_00_02')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:111')
+
+flow Root():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:111_02')
+        EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+    elif EventFlowSystemActor.IsDuringBusinessHours(Type='Market') != 0:
+        run Market_ClosedTime()
+        EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+    elif EventFlowSystemActor.EnvHourOverGrowUp() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:111_01')
+        EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+    else:
+        EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=0)
+

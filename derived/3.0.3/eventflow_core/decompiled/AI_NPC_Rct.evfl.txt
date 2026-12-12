@@ -1,0 +1,14 @@
+flow Init():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 1) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') == 0):
+        MainNpc.NpcAISetExitStrc(Frame=30, Reaction='Smiling', TriggerType='cTriggerType_ExitStrc')
+        MainNpc.NpcAISetExitStrc(Frame=30, Reaction='Smiling', TriggerType='cTriggerType_EnterStrc')
+        MainNpc.SetSightRange(Angle=0, Distance=32)
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=true)
+        MainNpc.NpcAISetting(Flag=true, SettingType=16)
+
+flow Root():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+        MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rct')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rct')
+

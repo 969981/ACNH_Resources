@@ -1,0 +1,288 @@
+flow CampSiteBuild():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestTalkAfterBuildCamp') == 0:
+        run SNPC_rco_10_Common_WhatShouldIDo::Rco_Hint_WaitingOpenCampSite()
+    else:
+entrypoint Event23:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:201_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:202')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:163_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IslandDevQuestTalkAfterBuildCamp')
+
+flow CampSiteBuild_Force():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run Event23()
+
+flow CampSiteBuild_Others():
+    return
+
+flow CampSiteComplete_Others():
+    return
+
+flow CampSiteRequest():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:000_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:101')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:102')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:103')
+    MainNpc.SmartPhone(ActionType=0)
+    run Demo_Common_PhoneCall::SendingDataWithP()
+    MainNpc.SmartPhone(ActionType=1)
+    Player.SmartPhone(ActionType=1)
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='CampSite')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:104')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoBuildCampsiteOngoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IslandDevQuestGetRecipeCampKit')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoAwaitingExplanation')
+
+flow CampSiteRequestComplete():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestTalkAfterCampSet') == 0:
+        run SNPC_rco_10_Common_WhatShouldIDo::Rco_Hint_WaitingOpenCampSite()
+    else:
+entrypoint Event20:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:151')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:152')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IslandDevQuestTalkAfterCampSet')
+
+flow CampSiteRequestComplete_Force():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run Event20()
+
+flow CampSiteRequestRunning():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:111')
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=5166, NeedNum=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:111_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:111_01')
+
+flow CampSiteRequest_Others():
+    return
+
+flow FirstCamperHouseComplete():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaHeardAboutHousingKit') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:551')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoHeardAbout1stCamperToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:501')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:502')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:503')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaHeardAboutHousingKit')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoEnableBuyHousingKit')
+
+flow FirstCamperHouseComplete_Force():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run FirstCamperHouseComplete()
+
+flow FirstCamperHouseComplete_Others():
+    return
+
+flow IslandEvaluationRunning():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoHeardAboutEvalutationDetail') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:751')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:000_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:701')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaHeardAboutHousingKit') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:702_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:702_02')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaHeardAboutHousingKit')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoEnableBuyHousingKit')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:000_11')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IslandEvaluationUnlockMyself')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IslandEvaluationUnlock')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:SzaIslandEvaluationUnlockNow')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardAboutEvalutationDetail')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoAwaitingExplanation')
+        run System_IslandEvaluationCheck::ChkEvaluationImprovement_First()
+
+flow IslandEvaluationStartForce():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+    run Rco_StartEvaluationCmn()
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:604')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:605')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:606')
+entrypoint Event155:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardAboutEvaluationStart')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoAwaitingExplanation')
+
+flow IslandEvaluationStartForce_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='sza')
+
+flow IslandEvaluationStartNosza():
+    run Rco_StartEvaluationCmn()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:607')
+    run Event155()
+
+flow KkProject_Intro():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoOfficeFirstTalkNow') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:001_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:001_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:002')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:003_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:003_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:004')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:005_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:005_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:006')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardAboutKkProject1st')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoAwaitingExplanation')
+
+flow MeetFirstCamperRequest():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestTalkAfterBuildCamp') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:301_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:201_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:301_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:302_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:302_02')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IslandDevQuestTalkAboutFirstCamper')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoMeetFirstVisitorOngoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardAbout1stCamperToday')
+
+flow MeetFirstCamperRequest_Force():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run MeetFirstCamperRequest()
+
+flow Rco_Sel_GetHousingKit4Camper():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:406')
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=3349) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:407_02')
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cNormalFader', FadeInSpeed=0.5, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, IsUseDucking=true)
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor.FadeIn(IsWait=true)
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=3349, SetNum=1)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:408')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHousingKitForFirstCamper')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoBuildFirstVisitorsHousingKitOngoing')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:407_01')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ItemFullHousingKitForFirstCamper')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:409')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ItemFullHousingKitForFirstCamper')
+
+flow Rco_StartEvaluationCmn():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestCampSetMySelf') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:601_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:601_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:602')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaHeardAboutHousingKit') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:603_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:603_02')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoHeardAboutKkProject1st') != 0:
+        run KkProject_Intro()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildCampsiteOngoing') != 0:
+        run CampSiteRequest()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildCampsiteComplete') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestGetRecipeCampKit') == 0:
+            run CampSiteRequestRunning()
+        else:
+            run CampSiteRequest_Others()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestCampSetMySelf') == 0:
+            run CampSiteRequestComplete()
+        else:
+            run CampSiteComplete_Others()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoMeetFirstVisitorRequest') == 0:
+        run Root2CampSiteVisitor()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestCampSetMySelf') == 0:
+        run CampSiteBuild()
+    else:
+        run CampSiteBuild_Others()
+
+flow Root2CampSiteVisitor():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoMeetFirstVisitorComplete') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoMeetFirstVisitorOngoing') == 0:
+            run SNPC_rco_10_Common_WhatShouldIDo::Rco_Hint_WaitingInvite1stCamper()
+        else:
+            run MeetFirstCamperRequest()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildFirstVisitorsHousingKitOngoing') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestOrderFirstCamperMyself') == 0:
+            run SetFirstCamperHouseRequest()
+        else:
+            run SetFirstCamperHouseRequest_Others()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildFirstVisitorsHousingKitComplete') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHousingKitForFirstCamper') == 0:
+            run SetFirstCamperHouseRunning()
+        else:
+            run SetFirstCamperHouseRunning_Others()
+    elif (EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=6) == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TanuportAmiiboCampUnlock') == 0):
+        run Root3IslandEvaluation()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SetHousingKitForFirstCamper') == 0:
+        run FirstCamperHouseComplete()
+    else:
+        run FirstCamperHouseComplete_Others()
+
+flow Root3IslandEvaluation():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoHeardAboutEvaluationStart') == 0:
+        run IslandEvaluationRunning()
+    else:
+        run IslandEvaluationStartNosza()
+
+flow SetFirstCamperHouseRequest():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestTalkAboutFirstCamper') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ItemFullHousingKitForFirstCamper') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:410')
+            run Rco_Sel_GetHousingKit4Camper()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoHeardAbout1stCamperToday') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:401')
+            run Sub_Event79()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ItemFullHousingKitForFirstCamper') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:410')
+        run Rco_Sel_GetHousingKit4Camper()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestTalkAfterBuildCamp') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:301_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:201_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:301_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:402')
+        run Sub_Event79()
+
+flow SetFirstCamperHouseRequest_Others():
+    return
+
+flow SetFirstCamperHouseRunning():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:451')
+
+flow SetFirstCamperHouseRunning_Others():
+    return
+
+local flow Sub_Event79():
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestTalkAfterBuildCamp') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:403_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:403_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:404')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_07_IslandDevelopment:405')
+            run Rco_Sel_GetHousingKit4Camper()
+

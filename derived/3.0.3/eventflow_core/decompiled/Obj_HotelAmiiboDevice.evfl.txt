@@ -1,0 +1,161 @@
+flow Check_AfterRead():
+    run Check_tkk()
+    if EventFlowSystemActor.CheckHotelAmiiboNpc(AmiiboCheckTypeString='cStayHotel') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:301')
+        run UsingAmiibo_AskRetry()
+    elif EventFlowSystemActor.IsAmiiboNpcLiving() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:302')
+        run UsingAmiibo_AskRetry()
+    elif (EventFlowSystemActor.IsAmiiboNpcVisitCampSite() == 0) or (EventFlowSystemActor.CheckHotelAmiiboNpc(AmiiboCheckTypeString='cWandering') == 0):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:305')
+        run UsingAmiibo_AskRetry()
+    elif EventFlowSystemActor.IsAmiiboNpcMoveInIncompletion() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:303')
+        run UsingAmiibo_AskRetry()
+    elif EventFlowSystemActor.CheckHotelAmiiboNpc(AmiiboCheckTypeString='cWorkData') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:304')
+        run UsingAmiibo_AskRetry()
+
+flow Check_AfterReadSNPC():
+    run Check_gul()
+    run Check_gst()
+    run Check_pge()
+    run Check_hgs_hgh()
+    run Check_otg()
+
+flow Check_gst():
+    if (EventFlowSystemActor.CheckAmiiboNPC(Kind='cYutaro') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GstQuestStartFlag') == 0):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:312')
+        run UsingAmiibo_AskRetry()
+
+flow Check_gul():
+    if (EventFlowSystemActor.CheckAmiiboNPC(Kind='cJohnny') == 0) and (EventFlowSystemActor.NowVisitSpNpc() in (7, 13)):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') != 0:
+            run gul_NoReaction()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:JohnnyTalkShareplay') == 0:
+            run gul_NoReaction()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:GulBTalkShareplay') == 0:
+            run gul_NoReaction()
+        elif EventFlowSystemActor.NowVisitSpNpc() == 13:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:311')
+            run UsingAmiibo_AskRetry()
+
+flow Check_hgs_hgh():
+    if ((EventFlowSystemActor.CheckAmiiboNPC(Kind='cHgs') == 0) or (EventFlowSystemActor.CheckAmiiboNPC(Kind='cHgh') == 0)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TailorBuilt') == 1):
+entrypoint Event101:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:313')
+        run UsingAmiibo_AskRetry()
+
+flow Check_otg():
+    if (EventFlowSystemActor.CheckAmiiboNPC(Kind='cOtg') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqOtgSickOngoing') == 0):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:313')
+        run UsingAmiibo_AskRetry()
+
+flow Check_pge():
+    if (EventFlowSystemActor.CheckAmiiboNPC(Kind='cMaster') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumCafeConstruction_4_Opened') == 1):
+        run Event101()
+
+flow Check_tkk():
+    if EventFlowSystemActor.CheckAmiiboNPC(Kind='cDJKK') == 0:
+        if EventFlowSystemActor.HotelNpcCheck(HotelNpcCheckTypeString='cIsStayOrWorkDataTkkA') == 0:
+            run Sub_Event110()
+    else:
+        if (EventFlowSystemActor.CheckAmiiboNPC(Kind='cTkk') == 0) and (EventFlowSystemActor.HotelNpcCheck(HotelNpcCheckTypeString='cIsStayOrWorkDataTkkB') == 0):
+            run Sub_Event110()
+
+flow ChkSituation():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:003')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:004')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:006')
+        EventFlowSystemActor.ExitFlowchart()
+    elif (EventFlowSystemActor.NetIsConnected() == 0) and (EventFlowSystemActor.IsVillageGateOpened() == 0):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:005')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Chk_Mantaro():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=20)
+    if EventFlowSystemActor.CheckAmiiboNPC(Kind='cSpltMantaro') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=20)
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:203')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                EventFlowSystemActor.ChangeAmiiboNPC(Kind='cSqu19')
+            case 1:
+                EventFlowSystemActor.ChangeAmiiboNPC(Kind='cSqu20')
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cAmiiboCallNpcName', Value=0)
+            case 2:
+                run UsingAmiibo_AskRetry()
+
+flow FinishUsingAmiiboReader():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:103')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    GeneralObject.StartAnimation(ActionName='Off', ActionType='cTrigger')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow RetryReading(NpadId: int = 0, ReadPadId: int = 0):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=19)
+    run Obj_Common_AmiiboProcess::NFC_SettingChk()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:102')
+    run StartAmiiboReading()
+
+flow Root(NpadId: int = 0, ReadPadId: int = 0):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomIntroductionDone') == 0:
+        run ChkSituation()
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:100')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.WaitFrame(WaitFrame=5)
+            GeneralObject.StartAnimation(ActionName='On', ActionType='cHold')
+            EventFlowSystemActor.WaitFrame(WaitFrame=5)
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:101')
+            run RetryReading(NpadId=NpadId, ReadPadId=ReadPadId)
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:001')
+
+flow StartAmiiboReading(NpadId: int = 0, ReadPadId: int = 0):
+    run Obj_Common_AmiiboProcess::NFC_ReadProcess()
+    run Chk_Mantaro()
+    run Check_AfterRead()
+    run Check_AfterReadSNPC()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=20) == 0:
+        if EventFlowSystemActor.CheckAmiiboNPC(Kind='cRcmAndRct') == 0:
+            if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                EventFlowSystemActor.ChangeAmiiboNPC(Kind='cRcm')
+            else:
+                EventFlowSystemActor.ChangeAmiiboNPC(Kind='cRct')
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:202')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:201')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event26(NpadId=NpadId, ReadPadId=ReadPadId)
+        else:
+            run UsingAmiibo_AskRetry()
+    else:
+        run Sub_Event26(NpadId=NpadId, ReadPadId=ReadPadId)
+
+local flow Sub_Event110():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:314')
+    run UsingAmiibo_AskRetry()
+
+local flow Sub_Event26(NpadId: int, ReadPadId: int):
+    EventFlowSystemActor.MessageSuspend()
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='GotoAmiiboPhone', FadeHandleId=-1)
+    EventFlowSystemActor.StartAmiiboPhone(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=0.5, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, OverWriteFlow='Obj_HotelAmiiboDevice_Call')
+
+flow UsingAmiibo_AskRetry():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:399')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run RetryReading()
+    else:
+        run FinishUsingAmiiboReader()
+
+flow gul_NoReaction():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_HotelAmiiboDevice:312')
+    run UsingAmiibo_AskRetry()
+

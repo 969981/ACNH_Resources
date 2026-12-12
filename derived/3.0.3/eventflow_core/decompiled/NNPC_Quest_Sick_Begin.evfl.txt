@@ -1,0 +1,55 @@
+flow Begin():
+    MainNpc.SetNpcName(ID=0, NpcNameType=7)
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Begin:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Begin:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Begin:003')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:SickQuestGossip')
+
+flow Cured():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkSickCured') == 0:
+        run NNPC_Talk_Sequence::Root()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkedDuringSick') == 0:
+        MainNpc.SetPlayerName(PlayerNameType=2)
+        if MainNpc.NpcIsQuestClient(CheckPlayer=true, IncludeFinish=true, QuestType='cSick') == 0:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:SickCured') == 0:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:101')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:102')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:103')
+            else:
+                run NNPC_Talk_Sequence::Root()
+        else:
+            if MainNpc.NpcSickCuredBeforeYesterday() == 0:
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:003')
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkSickCured')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:004')
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkSickCured')
+            elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:001')
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkSickCured')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:002')
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkSickCured')
+    else:
+        run NNPC_Reaction_First_Root::Root()
+        MainNpc.SetPlayerName(PlayerNameType=2)
+        if MainNpc.NpcSickCuredBeforeYesterday() == 0:
+            if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:007')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:008')
+        elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:005')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Sick_Cured:006')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkSickCured')
+

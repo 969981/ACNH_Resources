@@ -1,0 +1,416 @@
+flow PknMeorizeItem():
+    switch EventFlowSystemActor.FlagSystemIntValue8(AccessKey='cPlayer:PknGetItem', ChoiceNumber=8):
+        case 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenMask')
+        case 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenRobe')
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknGetCarriageFlag')
+        case 3:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknGetCarriageRecipeFlag')
+        case 4, 7:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GetHalloweenStickRecipe')
+        default:
+            return
+
+flow Pkn_1stCandy():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=13197, NeedNum=1) == 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknTalkLastNoCandyFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:011')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:007')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknTalkLastNoCandyFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:011')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:007')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Pkn_GiveEatCandy()
+            run Pkn_GetItem()
+        else:
+            run Pkn_Trick()
+    else:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknTalkLastNoCandyFlag')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_PknTalkLastNoCandyFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:008')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Pkn_CandyComp():
+    if EventFlowSystemActor.PercentChoice(Percent=70) != 0:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12987, RemakePatternIndex=0, SetNum=1)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=1)
+        else:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13002, RemakePatternIndex=0, SetNum=1)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=0)
+    elif EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                if Player.PlayerHaveGetColorSquash(ScuashColor='cGreen') == 0:
+                    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4527, RemakePatternIndex=0, SetNum=5)
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=6)
+                else:
+                    run Sub_Event77()
+            case 1:
+                if Player.PlayerHaveGetColorSquash(ScuashColor='cYellow') == 0:
+                    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4526, RemakePatternIndex=0, SetNum=5)
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=6)
+                else:
+                    run Sub_Event77()
+            case 2:
+                if Player.PlayerHaveGetColorSquash(ScuashColor='cWhite') == 0:
+                    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4528, RemakePatternIndex=0, SetNum=5)
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=6)
+                else:
+                    run Sub_Event77()
+    else:
+        run Sub_Event77()
+
+flow Pkn_CandyNotComp():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenRobe') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenMask') == 0:
+            run Pkn_CandyComp()
+        else:
+            run Sub_Event178()
+    else:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenMask') != 0) and (EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) != 0):
+            run Sub_Event178()
+        else:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12987, RemakePatternIndex=0, SetNum=1)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=1)
+
+flow Pkn_ChkCandyComp():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenRobe') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenMask') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknCompItemCandyFlag')
+
+flow Pkn_ChkRollipopComp():
+    if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PknGiveLollipopCount', Border=2, FlagCheckType=2) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknGetCarriageFlag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenStickRecipe') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenRobe') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenMask') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknCompItemLollipopFlag')
+
+flow Pkn_GetItem():
+    run Pkn_SetItem()
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknTalkLastNotGetFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:059')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_PknTalkLastNotGetFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:059')
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PknTalkLastNotGetFlag')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PknLastGiveCandyFlag')
+        else:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerVisit:DC_PknTalkLastNotGetFlag')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerVisit:DC_PknLastGiveCandyFlag')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            run PknMeorizeItem()
+            run Pkn_ChkCandyComp()
+            switch EventFlowSystemActor.FlagSystemIntValue8(AccessKey='cPlayer:PknGetItem', ChoiceNumber=8):
+                case 0, 1, 2, 3, 4, 7:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pkn/SP_pkn:052')
+                case 5:
+                    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=10)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pkn/SP_pkn:053')
+                case 6:
+                    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=5)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pkn/SP_pkn:053')
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PknGiveCandyCount', Border=1, FlagCheckType=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:054_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:054_02')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknCompItemCandyFlag') != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:054_03')
+                run Pkn_TerrifyReaction()
+            else:
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknCompItemCandyFlag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknCompItemLollipopFlag') != 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:054_05')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:054_04')
+                run Pkn_TerrifyReaction()
+        else:
+            EventFlowSystemActor.MessageSuspend()
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            run PknMeorizeItem()
+            run Pkn_ChkRollipopComp()
+            switch EventFlowSystemActor.FlagSystemIntValue8(AccessKey='cPlayer:PknGetItem', ChoiceNumber=8):
+                case 0, 1, 7:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknCompItemLollipopFlag') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:057_03')
+                        run Pkn_TerrifyReaction()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:057_02')
+                        run Pkn_TerrifyReaction()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:057_01')
+                    run Pkn_TerrifyReaction()
+                case 3, 4:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknCompItemLollipopFlag') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:057_03_01')
+                        run Pkn_TerrifyReaction()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:057_02_01')
+                        run Pkn_TerrifyReaction()
+                default:
+                    return
+    else:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknTalkLastNotGetFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:060')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknTalkLastNotGetFlag')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:058')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_PknTalkLastNotGetFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:060')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_PknTalkLastNotGetFlag')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:058')
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknLastGiveCandyFlag')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_PknLastGiveCandyFlag')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Pkn_GiveEatCandy():
+    MainNpc.MessageSuspend()
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PknGiveCandyCount', Border=0, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13197, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=0, Option='Keep')
+        EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=true, ItemUniqueId=13197)
+        run Sub_grp_Event226()
+    else:
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemKind', IsSingleSelect=false, ItemFilterType='', ItemKindType='Candy', ItemUniqueID=65534, Mode='')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13197, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+            MainNpc.NpcDelivery(Command=0, Option='Keep')
+            EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+            run Sub_grp_Event226()
+        else:
+            run Pkn_Trick()
+
+flow Pkn_RollipopComp():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12987, RemakePatternIndex=0, SetNum=1)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=1)
+    else:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13002, RemakePatternIndex=0, SetNum=1)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=0)
+
+flow Pkn_RollipopNotComp():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknGetCarriageFlag') != 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4087, RemakePatternIndex=0, SetNum=1)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=2)
+    elif (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4087, UnlockType='') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknGetCarriageRecipeFlag') != 0):
+        EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=4087)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=3)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetHalloweenStickRecipe') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknCompItemCandyFlag') == 0:
+            run Pkn_RollipopComp()
+        else:
+            run Pkn_CandyNotComp()
+    else:
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=13237, UnlockType='Halloween') == 0:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13237, RemakePatternIndex=0, SetNum=1)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=7)
+        else:
+            EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13237)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=4)
+        EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_Halloween_GetRecipe')
+
+flow Pkn_SetItem():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknTalkLastNotGetFlag') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknLastGiveCandyFlag') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_PknTalkLastNotGetFlag') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_PknLastGiveCandyFlag') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknCompItemCandyFlag') == 0:
+            run Pkn_CandyComp()
+        else:
+            run Pkn_CandyNotComp()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknCompItemLollipopFlag') == 0:
+        run Pkn_RollipopComp()
+    else:
+        run Pkn_RollipopNotComp()
+
+flow Pkn_TerrifyReaction():
+    if Player.PlayerHaveNewReaction(Reaction='cScaring') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:040')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:041')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableEmoticonUI') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnableEmoticonUI')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EnabledEmoticonIrregular')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:042')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:043')
+        MainNpc.GetAddEmoticon(Reaction='AddScaring')
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_Emoticon', EventFileName='Player_GetDemo_Emoticons', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+
+flow Pkn_Trick():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pkn/SP_pkn:061')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pkn/SP_pkn:062')
+    fork:
+        branch:
+            Player.PlayerHalloweenTricked()
+        branch:
+            MainNpc.NpcStartAS(ASType='PknPrank', IsContinueEmot=true, IsWaitEnd=true)
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PknGiveCandyCount', Border=0, FlagCheckType=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:063_01')
+    else:
+        if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:064')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:063')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NpcHalloweenTrickFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:065')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcHalloweenTrickFlag')
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PknTalkLastNoCandyFlag')
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerVisit:DC_PknTalkLastNoCandyFlag')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) != 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:030')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:031')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:032')
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknTalkTodayFlag') == 0:
+            run Sub_grp_Event167()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknTalkTodayFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknTalkBeforeFlag')
+            run Sub_Event1()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_PknTalkTodayFlag') == 0:
+            run Sub_grp_Event167()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_PknTalkTodayFlag')
+            run Sub_Event1()
+
+local flow Sub_Event1():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:001')
+    if EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=12987, ItemUniqueID2=13002, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=false, ReferenceLook=true) == 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknPumpkingLookChatFlag') != 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknPumpkingLookChatFlag')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:033')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_PknPumpkingLookChatFlag') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_PknPumpkingLookChatFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:033')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:002')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:003')
+        run Sub_Event105()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:004')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:005')
+            run Sub_Event105()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:006')
+            run Pkn_1stCandy()
+
+local flow Sub_Event105():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:003_01')
+    run Pkn_1stCandy()
+
+local flow Sub_Event166():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:033')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event178():
+    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13002, RemakePatternIndex=0, SetNum=1)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=0)
+
+local flow Sub_Event77():
+    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4525, RemakePatternIndex=0, SetNum=10)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PknGetItem', SetNum=5)
+
+local flow Sub_grp_Event148():
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='', ItemFilterType='', ItemKindType='Candy') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:020')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Pkn_GiveEatCandy()
+            run Pkn_GetItem()
+        else:
+            run Pkn_Trick()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:054_02')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknCompItemCandyFlag') == 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:054_03')
+
+local flow Sub_grp_Event167():
+    if EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=12987, ItemUniqueID2=13002, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=false, ReferenceLook=true) == 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknPumpkingLookChatFlag') == 0:
+                run Sub_grp_Event40()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PknPumpkingLookChatFlag')
+                run Sub_Event166()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_PknPumpkingLookChatFlag') == 0:
+                run Sub_grp_Event40()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_PknPumpkingLookChatFlag')
+                run Sub_Event166()
+    else:
+        run Sub_grp_Event40()
+
+local flow Sub_grp_Event226():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PknTalkLastNoCandyFlag')
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerVisit:DC_PknTalkLastNoCandyFlag')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:PknGiveCandyCount', AddNum=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pkn/SP_pkn:050')
+    else:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:PknGiveLollipopCount', AddNum=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pkn/SP_pkn:055')
+    MainNpc.NpcDelivery(Command=12, Option='Default')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:051')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pkn/SP_pkn:056')
+
+local flow Sub_grp_Event40():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PknGiveCandyCount', Border=1, FlagCheckType=3) != 0:
+        run Pkn_1stCandy()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PknTalkLastNotGetFlag') == 0:
+            run Pkn_GetItem()
+        else:
+            run Sub_grp_Event148()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_PknTalkLastNotGetFlag') == 0:
+            run Pkn_GetItem()
+        else:
+            run Sub_grp_Event148()
+

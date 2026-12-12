@@ -1,0 +1,159 @@
+flow PlayerMoving_CmnSmaphoSeq():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1023_01')
+    Player.SmartPhone(ActionType=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMainUImenuEnable')
+    EventFlowSystemActor.PlayReport(Num0=0, PlayReportKind='cSeqEndTutorial')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainUiClockEnable')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.UIMenuDeviceAppear(Application='cNone', EventType='cBoot')
+    EventFlowSystemActor.WaitFrame(WaitFrame=45)
+    Player.SmartPhone(ActionType=5)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1024')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandCreaterUnlockMoving') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1024_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1024_01')
+    Player.SmartPhone(ActionType=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+
+flow Return_SelectItem():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1009')
+    MainNpc.NpcDelivery(Command=10, Option='Default')
+    EventFlowSystemActor.MessageSuspend()
+    run Event62()
+
+flow Root_MainP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1001')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1002')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingwithNoBelongings') == 0:
+        run Skip_ReturnBelongings()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1003')
+        if EventFlowSystemActor.CanMargeReserveItem() == 0:
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=38)
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            EventFlowSystemActor.PlayerBaggageOperationForEvent(OperationType='cMargeFromReserve')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1004')
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=36)
+            MainNpc.NpcDelivery(Command=0, Option='Default')
+            EventFlowSystemActor.BaggageToLostItemBox()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PocketItemSendRecycleBoxByMoving')
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=38)
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            EventFlowSystemActor.PlayerBaggageOperationForEvent(OperationType='cMargeFromReserve')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1005')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PocketItemSendRecycleBoxByMoving') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1006')
+        run Root_MainP_BuildMyHome()
+
+flow Root_MainP_BootSmapho():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1021')
+    run Skip_TransferTentFurniture()
+
+flow Root_MainP_BuildMyHome():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1007')
+entrypoint Event20:
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    if EventFlowSystemActor.HouseItemNum(CheckNum=1) == 0:
+        if EventFlowSystemActor.CanMargeTentItem() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=37)
+            EventFlowSystemActor.PlayerBaggageOperationForEvent(OperationType='cMargeFromTent')
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            EventFlowSystemActor.TentItemToLostItemBox()
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    EventFlowSystemActor.PlayerHouseRestore()
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1008')
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1009')
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            run Root_MainP_BootSmapho()
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PocketItemSendRecycleBoxByMoving') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1009_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1009_01')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TentItemSendRecycleBoxByMoving')
+            run Root_MainP_BootSmapho()
+        case 2:
+            run Skip_TransferTentFurniture()
+
+flow Root_OtherP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1001')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1002')
+        run Sub_Event69()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1003')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1004')
+entrypoint Event62:
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cLostItemBox', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cLostItemBox')
+                MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+                EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+                if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='FtrWall', ItemKindType2='Counter', ItemKindType3='Pillar', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+                    MainNpc.NpcDelivery(Command=0, Option='Keep')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1008')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run Trash_AOCItem()
+                    else:
+                        run Return_SelectItem()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1005')
+                    MainNpc.NpcDelivery(Command=0, Option='Default')
+                    EventFlowSystemActor.ItemSelectToLostItemBox()
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PocketItemSendRecycleBoxByMoving')
+entrypoint Event65:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1006')
+                    run Sub_Event69()
+
+flow Root_OtherP_BootSmapho():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1021')
+    run PlayerMoving_CmnSmaphoSeq()
+    run Tutorials_Prologue3_Orientation1::Rco_Orientation2P_Office()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PocketItemSendRecycleBoxByMoving') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1022')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1025')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1026')
+    run SNPC_rco_00_StartMainGame::Rco_OrientationEnd()
+
+flow Skip_ReturnBelongings():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1003_01')
+    run Event20()
+
+flow Skip_TransferTentFurniture():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1022')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1023')
+            run PlayerMoving_CmnSmaphoSeq()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1025')
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PocketItemSendRecycleBoxByMoving') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TentItemSendRecycleBoxByMoving') != 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1026')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_01_StartingMaingame:1026_01')
+            run SNPC_rco_00_StartMainGame::Rco_OrientationEnd()
+
+local flow Sub_Event69():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13346, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=1, Option='Keep')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1007')
+    MainNpc.NpcDelivery(Command=2, Option='Default')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NotBuilt2PMyHomeAfterMoving')
+    run Root_OtherP_BootSmapho()
+
+flow Trash_AOCItem():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue3_Orientation1:1010')
+    MainNpc.NpcDelivery(Command=3, Option='Default')
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindow')
+    run Event65()
+

@@ -1,0 +1,44 @@
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if MainNpc.NpcCheckPastDays(AccessKey='cLastTalk', Border=30) == 0:
+            if EventFlowSystemActor.PlayerPastDaysFromLastPlay(Border=30) == 0:
+                if MainNpc.NpcCheckPastDays(AccessKey='cLastTalk', Border=365) == 0:
+                    run Sub_Event9()
+                else:
+                    MainNpc.NpcPastDaysFromLastTalkDateToTag()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Missing30:004')
+                    run Sub_Event5()
+            elif MainNpc.NpcCheckPastDays(AccessKey='cLastTalk', Border=365) == 0:
+                run Sub_Event9()
+            else:
+                MainNpc.NpcPastDaysFromLastTalkDateToTag()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Missing30:005')
+                run Sub_Event5()
+        else:
+            if MainNpc.NpcCheckPastDays(AccessKey='cLastTalk', Border=7) == 0:
+                if EventFlowSystemActor.PlayerPastDaysFromLastPlay(Border=7) != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Missing7:002')
+                    run Sub_Event5()
+                elif EventFlowSystemActor.PlayerPastDaysFromLastPlay(Border=30) == 1:
+                    MainNpc.NpcPastDaysFromLastTalkDateToTag()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Missing7:001')
+                    run Sub_Event5()
+
+local flow Sub_Event5():
+    MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+    run NNPC_Talk_Situation::Facility_Chk()
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event9():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.NpcPastDaysFromLastTalkDateToTag()
+        if MainNpc.NpcPastYMFromLastTalkDate() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Missing30:001')
+            run Sub_Event5()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Missing30:002')
+            run Sub_Event5()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Missing30:003')
+        run Sub_Event5()
+

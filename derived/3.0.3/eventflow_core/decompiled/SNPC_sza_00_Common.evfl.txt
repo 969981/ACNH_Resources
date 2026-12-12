@@ -1,0 +1,183 @@
+flow Root():
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaTalkAtOfficeToday') != 0:
+            run Sza_Common_Greet()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:801')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaHeardAboutIslandEvaluation') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ExplainIslandRegulation') == 0:
+            run Sza_Common_Select()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:v200_Enabled_ChangeRegulation') == 0:
+            run SNPC_sza_01_Office_1_Entries::Sza_RegulationExplanation()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:002')
+            run szaNormalSeq()
+        else:
+            run Sza_Common_Select()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandEvaluationUnlock') == 0:
+        run SNPC_sza_01_Office_1_Entries::Sza_EvaluationExplanation()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:v200_Enabled_ChangeRegulation') == 0:
+            run SNPC_sza_01_Office_1_Entries::Sza_RegulationExplanation()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:002')
+        run szaNormalSeq()
+    else:
+        run Sza_Common_Select()
+
+flow Root_ForVisitor():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:V_Sza_TalkInside1st') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:911')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:V_Sza_TalkInside1st')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:901')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:902')
+
+flow Sza_CmnSel_Again():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandEvaluationUnlock') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:002_05')
+        run szaSel4B()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ExplainIslandRegulation') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:002_06')
+        run szaSel5B()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:UnlockCallNpcTidy') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:UnlockCallNpcTidyToday') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:002_03')
+        run Sza_CmnSel_v3()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:001_03')
+        run Sza_CmnSel_v2()
+
+flow Sza_CmnSel_v2():
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run SNPC_sza_50_IslandEvaluation::Root()
+        case 1:
+            run SNPC_sza_60_aboutIsland::Root()
+        case 2:
+            run SNPC_sza_70_AboutVillager::Root()
+        case 3:
+            run Sza_Cmn_Cancel()
+
+flow Sza_CmnSel_v3():
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            run SNPC_sza_50_IslandEvaluation::Root()
+        case 1:
+            run SNPC_sza_60_aboutIsland::Root()
+        case 2:
+            run SNPC_sza_70_AboutVillager::Root()
+        case 3:
+            run SNPC_sza_80_MolCall::Root()
+        case 4:
+            run Sza_Cmn_Cancel()
+
+flow Sza_Cmn_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:003')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoAwaitingExplanation') == 0:
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:003_01')
+    elif (EventFlowSystemActor.CheckHotelTutorialReserved(TutorialTypeString='cHotelIntroduction') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:SzaTalkInsideOffice_rcoAbsence') == 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:003_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:SzaTalkInsideOffice_rcoAbsence')
+
+flow Sza_Cmn_Christmas():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='XmasEve') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiStartQuest1') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiFinishQuest1') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaChristmasOrnament') == 1):
+        if EventFlowSystemActor.IsReceiveMargeItem(ItemUniqueID1=5731, ItemUniqueID2=5730, ItemUniqueID3=5732, ItemUniqueID4=65534, ItemUniqueID5=65534, SetNum=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:1001')
+            EventFlowSystemActor.SoundDuckingOn(Id=44)
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cNormalFader', FadeInSpeed=1.0, FadeOutKindString='cNormalFader', FadeOutSpeed=1.0, IsUseDucking=false)
+            EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5730, SetNum=3)
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5731, SetNum=3)
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5732, SetNum=3)
+            EventFlowSystemActor.SoundDuckingOff(Id=44)
+            EventFlowSystemActor.FadeIn(IsWait=true)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaChristmasOrnament')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:1002')
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:SzaChristmasHintMessage') == 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:1003')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:SzaChristmasHintMessage')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow Sza_Common_Greet():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaTalkAtOfficeToday')
+    if EventFlowSystemActor.EnvSameDate(CheckDateType='cNewYear', TimeType='cNowTime') == 0:
+        if EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=false) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:000_06')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:000_05')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        switch EventFlowSystemActor.EnvTimeZone():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:000_01')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:000_02')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:000_03')
+            case 4, 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:000_04')
+        if EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=false) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:001_01')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow Sza_Common_Select():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaTalkAtOfficeToday') == 0:
+        run Sza_Cmn_Christmas()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandEvaluationUnlock') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:002_03')
+            run szaSel4B()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ExplainIslandRegulation') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:002_04')
+            run szaSel5B()
+        elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:UnlockCallNpcTidy') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:UnlockCallNpcTidyToday') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:002_02')
+            run Sza_CmnSel_v3()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:001_02')
+            run Sza_CmnSel_v2()
+    else:
+        run Sza_Common_Greet()
+        run Sza_Cmn_Christmas()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            run szaNormalSeq()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:002')
+            run szaNormalSeq()
+
+flow szaNormalSeq():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandEvaluationUnlock') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:002_01')
+        run szaSel4B()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ExplainIslandRegulation') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:002_02')
+        run szaSel5B()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:UnlockCallNpcTidy') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:UnlockCallNpcTidyToday') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:002_01')
+        run Sza_CmnSel_v3()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:001_01')
+        run Sza_CmnSel_v2()
+
+flow szaSel4B():
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run SNPC_sza_01_Towntune::Root()
+        case 1:
+            run SNPC_sza_01_Flag::Root()
+        case 2:
+            run SNPC_sza_70_AboutVillager::Root()
+        case 3:
+            run Sza_Cmn_Cancel()
+
+flow szaSel5B():
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            run SNPC_sza_50_IslandEvaluation::Root()
+        case 1:
+            run SNPC_sza_01_Towntune::Root()
+        case 2:
+            run SNPC_sza_01_Flag::Root()
+        case 3:
+            run SNPC_sza_70_AboutVillager::Root()
+        case 4:
+            run Sza_Cmn_Cancel()
+

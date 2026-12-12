@@ -1,0 +1,27 @@
+flow Root():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaTalkedInMuseumToday')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_30_CafeEvent:000')
+        branch:
+            MainNpc@Sub.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_30_CafeEvent:001')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_30_CafeEvent:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_30_CafeEvent:003')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cRemakePattern0', ItemUniqueID=14611, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_30_CafeEvent:004_01')
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_30_CafeEvent:004_02')
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cRemakePattern0', ItemUniqueId=14611, RemakePatternIndex=0, SetNum=1)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_owl', FromType='cOwl', LabelIndex=1, Present='cReward', PrimaryItem=true, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_30_CafeEvent:005')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumCafeEv_1_HeardExplanation')
+    MainNpc.NpcRegistAIBlackBoard(Key='IsPgeQuest', Value=0)
+

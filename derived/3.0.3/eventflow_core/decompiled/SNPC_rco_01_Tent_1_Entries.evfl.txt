@@ -1,0 +1,292 @@
+flow AboutBuildMuseumTent_Force():
+    run RcoTent_Force_PlayerPos()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run RcoTentAboutBuildMuseumTent()
+
+flow AboutBuildMuseumTent_Force_Init():
+    run RcoTent_Force_DisableTalkCamera()
+
+flow CancelRemakeTrial():
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:102')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:RcoAccessWorkingTable')
+
+flow DoRemakeTrial(ItemPrice: int = 0):
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:103')
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=45)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:201')
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:202')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UseCloset') == 0:
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:203_01')
+    else:
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:203_02')
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:204')
+    if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=3436, UnlockType='') != 0:
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:205_01')
+        run Demo_Common_PhoneCall::SendingDataOneWay_DynamicJoin()
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:205_02')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3436, UnlockType='')
+        DynamicCast_rco.SmartPhone(ActionType=1)
+    DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:206')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoRemakeTrialOngoing')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:RcoAccessWorkingTable')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow RcoAskRemakeTrial(ItemPrice: int = 0):
+    EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=3436, TagID=0)
+    DynamicCast_rco.RcoStandUpChair()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoRemakeTrialOngoing') != 0:
+        DynamicCast_rco.NpcWaitTalkPrepare()
+        DynamicCast_rco.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        DynamicCast_rco.NpcWaitTurn(IsWaitSkip=false)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoTalkAboutRemakeTrial')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardInviteRemakeWS')
+        fork:
+            branch:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoAccessWorkingTable') == 0:
+                    Player.PlayerChangeStateDemoTalk()
+                    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+            branch:
+                DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:101')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run DoRemakeTrial(ItemPrice=ItemPrice)
+            case 1:
+                DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:104')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run DoRemakeTrial()
+                else:
+                    run CancelRemakeTrial()
+            case 2:
+                run CancelRemakeTrial()
+    elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=3436, NeedNum=1) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoRemakeTrialGetFurniture') == 0:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:111')
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:115')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoRemakeTrialGetFurniture')
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:113')
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:114_01')
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:116')
+        else:
+            DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:114_02')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RemakeWs_TalkWhenItemFull')
+    else:
+        DynamicCast_rco.NpcWaitTalkPrepare()
+        DynamicCast_rco.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        DynamicCast_rco.NpcWaitTurn(IsWaitSkip=false)
+        fork:
+            branch:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoAccessWorkingTable') == 0:
+                    Player.PlayerChangeStateDemoTalk()
+                    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+            branch:
+                DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:111')
+        DynamicCast_rco.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:112')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:RcoAccessWorkingTable')
+
+flow RcoDIYongoing():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2500, NeedNum=5) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:911')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoDIYtrialGetMaterial') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:207')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:921')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoDIYtrialGetMaterial')
+
+flow RcoRemakeTrialIntro():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnouceHeardRemakeWsNewsToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:011')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:011_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:012')
+        if ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RemakeWithRcoOfficeBeforeWS') == 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrOffice') == 0)) or ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RemakeWithRcoTentBeforeWS') == 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') == 0)):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:013_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:014')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoTalkAboutRemakeTrial')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardInviteRemakeWS')
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=2513, RemakePatternIndex=0, SetNum=50)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cRco', LabelIndex=9, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_RcoHeardRemakeWS') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:001_03')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnouceHeardRemakeWsNewsToday') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:001_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_09_RemakeWorkShop:001_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoEnableRemakeTrial')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoTalkAboutRemakeTrial')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardInviteRemakeWS')
+
+flow RcoRemakeTrialIntro_Force():
+    run RcoTent_Force_PlayerPos()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run RcoRemakeTrialIntro()
+
+flow RcoRemakeTrialIntro_Force_Init():
+    run RcoTent_Force_DisableTalkCamera()
+
+flow RcoTentAboutBuildMuseumTent():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoTalkAfterMuseumTent')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:016')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:017')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoPaid1stCharge') == 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TodayStartTown1P') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:018_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:018_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:019')
+
+flow RcoTentAboutMyhome():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NotBuilt2PMyHomeAfterMoving') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:410')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoPaid1stCharge') == 0:
+        run SNPC_rco_10_Common_AboutMyHome::Root()
+    elif EventFlowSystemActor.PlayerHouseLevel() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:400')
+    else:
+        EventFlowSystemActor.UISonkatsuPointAppear()
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=5000)
+        if EventFlowSystemActor.HasLifeSupportPoint(LifeSupportPointCheckType='Now', Point=5000) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:402')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:404')
+                EventFlowSystemActor.LifeSupportPointCountDown(Point=-5000, Reverse=false)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoPaid1stCharge')
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:PayImmigrationCost', AddNum=1)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:405')
+                EventFlowSystemActor.UISonkatsuPointDisappear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:406')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:407_01')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:407_02')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:407_03')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:407_05')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestComplete') == 0:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ObjRcoMachineHeardFenceRecipe')
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:OpeningSeqBGMChangeCounter', Border=8, FlagCheckType=5) == 0:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=8)
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:403')
+                EventFlowSystemActor.UISonkatsuPointDisappear()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:401')
+            EventFlowSystemActor.UISonkatsuPointDisappear()
+
+flow RcoTentAskDIYtrial():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:201')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:204')
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+            EventFlowSystemActor.WaitFrame(WaitFrame=45)
+            EventFlowSystemActor.FadeIn(IsWait=true)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:205')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:206')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardDetailDIYtrial')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoDIYtrialOngoing')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:202')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:203')
+
+flow RcoTentFishInsect(MultiComplete: bool = false, CompleteRoomType: int = 0):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTentDonation') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoDonationNow') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:001_03')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:001_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:001_01')
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='RcoDonationForMuseum', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        MainNpc.NpcDelivery(Command=0, Option='Keep')
+        if MainNpc.OwlIsDonation(DonationCheckItemType='cUISelect') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:003_01')
+            MainNpc.NpcDelivery(Command=10, Option='Default')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:004')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTentDonation') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:005_03')
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTentDonatinDeclined') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:005_02')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:005_01')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OwlDonationDone(EntryVariableKeyBool_MultiComplete='MultiComplete', EntryVariableKeyInt_CompleteRoomType='CompleteRoomType')
+                if EventFlowSystemActor.MuseumDonationNumCheck(Border=5) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:006_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:006_01')
+                MainNpc.NpcDelivery(Command=3, Option='Default')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTentDonation')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoDonationNow')
+                run SNPC_rco_51_DonationReward::Root()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:010')
+                MainNpc.NpcDelivery(Command=10, Option='Default')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTentDonatinDeclined')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:002')
+
+flow RcoTentImmQuestIntroNotForce():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:000_01')
+    run Demo_Common_PhoneCall::CallIn()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:000_02')
+entrypoint Event7:
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:001')
+    run Demo_Common_PhoneCall::FinishCall()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:002')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:003')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:004')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Sighing')
+            EventFlowSystemActor.WaitFrame(WaitFrame=70)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Shocked')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='IdeaBulb')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:005')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0, 1, 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:006')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:007')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQRunningForPlayer')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcmImmQuestRunning')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoImmQClear1QuestToday')
+
+flow RcoTentImmQuestIntro_Force():
+    run RcoTent_Force_PlayerPos()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run Event7()
+
+flow RcoTentImmQuestIntro_Force_Init():
+    run RcoTent_Force_DisableTalkCamera()
+
+flow RcoTentWhatShoudIdo():
+    run SNPC_rco_10_Common_WhatShouldIDo::Root()
+
+flow RcoTent_Force_DisableTalkCamera():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+
+flow RcoTent_Force_PlayerPos():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') == 0:
+        Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='', TargetX=157.0, TargetZ=170.0, UseStateAfterWait=false)
+        MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=0)
+

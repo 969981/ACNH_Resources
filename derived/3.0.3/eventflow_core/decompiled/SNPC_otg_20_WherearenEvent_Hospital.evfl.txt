@@ -1,0 +1,101 @@
+flow Departure():
+    return
+
+flow IntroduceFacility():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=148)
+    EventFlowSystemActor.FadeIn(IsWait=false)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='FacilityEditStartDemo_0', CameraParamKey='FacilityHospitalEditStartDemo', CameraTargetKey='Player', UseNearCulling=false)
+    fork:
+        branch:
+            Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='', TargetX=272.0, TargetZ=350.0, UseStateAfterWait=false)
+            Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+        branch:
+            MainNpc.NpcMoveDirection(Angle=180.0, Distance=25.0, IsEndWaitAction=false, IsUseFollower=false, MoveType=1)
+            MainNpc.TurnBody(TurnAngle=180.0, TurnTarget=12)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_07_WherearenEvent_Hospital:021')
+    fork:
+        branch:
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        branch:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_07_WherearenEvent_Hospital:022')
+    run Demo_Common_Wherearen::EditFacilityExterior()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility')
+    EventFlowSystemActor.ReserveSkipSceneStartDemo()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ReserveFaderKeep')
+    run `00_System_StageChange`::ChangeStage(FadeColorString='cBlack', TargetStage='cWherearenFacilityOrder', FadeOutSpeed=0.0, FadeInSpeed='cNormal', FadeOutKindString='cCircle', FadeInKindString='cCircle')
+
+flow PostEdit():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqHospitalEditOngoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+
+flow PreEdit():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=147)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_07_WherearenEvent_Hospital:051')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_07_WherearenEvent_Hospital:041')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone')
+
+flow ReturnOffice():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_07_WherearenEvent_Hospital:061')
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_07_WherearenEvent_Hospital:062')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_07_WherearenEvent_Hospital:063')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_07_WherearenEvent_Hospital:064')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:FacilityPreEditTalkDone')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OtgTipsCompleteHospitalBuild')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_Faclility_Hospital')
+    run Demo_Common_Wherearen::Demo_SetNormalPositionInOffice()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+
+flow ReturnOffice_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_07_WherearenEvent_Hospital:001')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_07_WherearenEvent_Hospital:004')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqHospitalEditOngoing')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:IsFacilityEditStartDemo', SetNum=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ReserveFaderKeep')
+    EventFlowSystemActor.ReserveSkipSceneStartDemo()
+    run StartReaction()
+
+flow StartReaction():
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=0.800000011920929)
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Assent')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.WherearenTakeOnFacilityOrder(OrderID='cHospital', OrderType='cNew')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cStart')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cConfirm')
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Demo_Oshigoto_Wipe', FadeHandleId=-1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=6)
+    EventFlowSystemActor.NextLPFadeTime(FadeSec=0.7300000190734863)
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=10)
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:HospitalEditStartDemo_0', DemoTarget='Player', UseNearCulling=false)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cOrderWherearen', FadeInSpeed=1.0, FadeOutKindString='cOrderWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenFacilitySuspended')
+

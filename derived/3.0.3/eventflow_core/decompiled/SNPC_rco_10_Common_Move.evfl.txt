@@ -1,0 +1,93 @@
+flow MoveBuildError():
+    run MoveBuildStateChk()
+    run MoveBuildKindChk()
+    run MoveBuildErrorSub()
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+                switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=1):
+                    case 1:
+                        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMoveHouseReserved') == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:521_02')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:521_01')
+                    case 2, 3, 4, 5, 6:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:521_02')
+                    default:
+                        return
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMoveHouseReserved') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:521_02')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:521_01')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:521')
+        default:
+            return
+
+flow MoveBuildErrorSub():
+    EventFlowSystemActor.StructureMoveSetTag(TagID=0, Type=0)
+    EventFlowSystemActor.StructureMoveSetTag(TagID=1, Type=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=1):
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMoveHouseReserved') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:501')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:511')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:502')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:504')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:503')
+            case 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:505')
+            case 6:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:506')
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=1):
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMoveHouseReserved') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:501')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:511')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:512')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:514')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:513')
+            case 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:515')
+            case 6:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_13_Infra_MoveStructure:516')
+            default:
+                return
+
+flow MoveBuildKindChk():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoMoveReservedKind', Border=6, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoMoveReservedKind', Border=5, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoMoveReservedKind', Border=4, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoMoveReservedKind', Border=3, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoMoveReservedKind', Border=2, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoMoveReservedKind', Border=1, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+
+flow MoveBuildStateChk():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoMoveReservedAnyone', Border=2, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoMoveReservedAnyone', Border=1, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+

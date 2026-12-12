@@ -1,0 +1,318 @@
+flow ChkClearNum(ClearNum: int = 0):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Complete') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ClearNum')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQHeardClearInfoA')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Complete') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ClearNum')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQHeardClearInfoB')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Complete') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ClearNum')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQHeardClearInfoC')
+    if EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=1, Value=ClearNum) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=2, Value=ClearNum) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=3, Value=ClearNum) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+
+flow Ending():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:201')
+    switch EventFlowSystemActor.EnvTimeZone():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:201_01')
+        case 1, 2, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:201_02')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:201_03')
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:201_04')
+    if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=5) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:202_03')
+    else:
+        if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:202_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:202_01')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:203_02')
+        run Ending2()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:203_01')
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=11711, RemakePatternIndex=0, SetNum=50)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cRco', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnouceHeardRemakeWsNewsToday') != 0:
+        run UnlockRemake_byPlayerMoving()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+        run UnlockRemake_byPlayerMoving()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:206')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoTalkAboutRemakeTrial')
+        run UnlockRemake_byPlayerMoving()
+
+flow Ending2(ItemPrice: int = 0):
+    EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=11711, TagID=0)
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=11711, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=1, Option='Keep')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:204')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:205')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQGetQuestPrize')
+    MainNpc.NpcDelivery(Command=2, Option='Default')
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=11711, SetNum=50)
+
+flow FinishBridge():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:ImmQTalkRcoBridgeKitSet')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+    if EventFlowSystemActor.BridgeNum(BridgeJudgeType='cNoReserve', Num=1) == 0:
+        run SNPC_rco_05_ChkCeremony::ChkCeremonyBridge()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:018')
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=9) == 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:018_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:017')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:017_01')
+
+flow FinishBridge_Force():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run FinishBridge()
+
+flow FinishBridge_Force_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+
+flow FirstIntroduction():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NotStartImmQByDIYDisable') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:903')
+            run Sub_Event648()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:902')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoImmQClear1QuestToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:011_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:011_02')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+            run Sub_Event648()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:901')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NotStartImmQByDIYDisable')
+
+flow GetHousingKit():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQGetHousingFullItem') == 0:
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=3, CheckTargrt='cPocketBag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:032_03')
+            run Sub_Event73()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:032_02')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoImmQClear1QuestToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:031_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:031_02')
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=3, CheckTargrt='cPocketBag') == 0:
+            run Sub_Event73()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:032_01')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQGetHousingFullItem')
+
+flow OnlyReservePlace():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:041')
+    if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cExist', Num=3) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:042_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:042_01')
+
+flow Rco_FinishMigrantEvent_Reward():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:107')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:108_02')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoForceTalk') == 0:
+            MainNpc.NpcMoveToPlayer()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:108_04')
+        run Ending2()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:109')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoForceTalk') == 0:
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+            MainNpc.NpcRailMove(IsReverse=false, IsWarp=true, MoveType=0, PointA=-1, PointB=-1, RailID=1)
+            EventFlowSystemActor.WaitFrame(WaitFrame=45)
+            EventFlowSystemActor.FadeIn(IsWait=true)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:108_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:109')
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=11711, RemakePatternIndex=0, SetNum=50)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cRco', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQTalkAboutPrize')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcmImmQuestComplete')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:RcmImmQuestRunning')
+
+flow Rco_ImmQ_ClearTalk_Force():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+entrypoint Event595:
+    run ChkClearNum()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:ImmQHeardNoticeRemoveFtr')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+        case 1, 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:101')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                case 0, 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:103_01')
+                    run Sub_grp_Event104()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:102')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                case 0, 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:103_02')
+                    run Sub_grp_Event104()
+        default:
+            return
+
+flow Rco_ImmQ_ClearTalk_Force_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+
+flow Rco_ImmQ_ClearTalk_NotForce():
+    run Event595()
+
+flow Rco_ImmQ_ForceTalkEntry():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run Rco_ImmQ_ReactTalkEntry()
+
+flow Rco_ImmQ_ForceTalkEntry_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+
+flow Rco_ImmQ_ReactTalkEntry():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestOpen') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestComplete') == 1):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestRunning') != 0:
+            run SNPC_rco_01_Tent_1_Entries::RcoTentImmQuestIntroNotForce()
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQRunningForPlayer') != 0:
+            run SNPC_rco_01_Tent_1_Entries::RcoTentImmQuestIntroNotForce()
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQTalkRcoBridgeKitSet') == 0:
+            run FinishBridge()
+            EventFlowSystemActor.ExitFlowchart()
+        elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_SetBridge') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQSetBridgeKitMySelf') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_GetHousing') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQHeardNoticeRemoveFtr') == 0):
+            run Rco_ImmQ_ClearTalk_NotForce()
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQFirstExplain') != 0:
+        run FirstIntroduction()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_SetBridge') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:014')
+        if EventFlowSystemActor.HasTargetItem(ItemUniqueId=7211, NeedNum=1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:015_02')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:015_04_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:015_04_02')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:015_04_03')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:015_03')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:015_01')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_GetHousing') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:041')
+        if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cExist', Num=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:042_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:042_03')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:042_01')
+    else:
+        run GetHousingKit()
+
+local flow Sub_Event648():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:012_01')
+    run Demo_Common_PhoneCall::SendingDataOneWay()
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=7211, UnlockType='')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5973, UnlockType='')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:012_02')
+    MainNpc.SmartPhone(ActionType=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:012_03')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQFirstExplain')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:QuestReserveStart')
+
+local flow Sub_Event73():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:033')
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5827, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:034')
+    run Demo_Common_PhoneCall::SendingDataOneWay()
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.SmartPhone(ActionType=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:035')
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5827, SetNum=1)
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5828, SetNum=1)
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5829, SetNum=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQ_A_GetHousing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQ_B_GetHousing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQ_C_GetHousing')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=2615, UnlockType='None')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:VillageExtensionLevel3')
+    run Player_Demo_HousingFinish::RecipeGetA()
+    run Player_Demo_HousingFinish::RecipeGetB()
+    run Player_Demo_HousingFinish::RecipeGetC()
+
+local flow Sub_grp_Event104():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMigrantProgressTalk1st') == 0:
+        if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:111_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:111_02')
+        run Rco_FinishMigrantEvent_Reward()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMigrantProgressTalk1st')
+        if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=3) == 0:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:104_03')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:110')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:104_04')
+                    run Rco_FinishMigrantEvent_Reward()
+                default:
+                    return
+        else:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+                case 1, 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:104_01')
+                    run Sub_grp_Event816()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:104_02')
+                    run Sub_grp_Event816()
+                default:
+                    return
+
+local flow Sub_grp_Event816():
+    if EventFlowSystemActor.IsFirstNpcLiveInTent() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:105_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:105_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:106')
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+        case 1, 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:110')
+        case 3:
+            run Rco_FinishMigrantEvent_Reward()
+        default:
+            return
+
+flow UnlockRemake_byPlayerMoving():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_05_MigrantsQuest:109')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQTalkAboutPrize')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoStayMyHouseImmQClear')
+    if EventFlowSystemActor.EventBranch(AddDay=0, CheckNowTime=false) in (0, 1, 2, 4, 5, 6, 7, 8, 9):
+        EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='cNormal', CameraTargetKey='Player', UseNearCulling=false)
+        MainNpc.NpcAISetting(Flag=false, SettingType=12)
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+        EventFlowSystemActor.SetHideObjectVisible()
+        EventFlowSystemActor.FadeIn(IsWait=true)
+    else:
+        EventFlowSystemActor.SystemReenterStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, Type=0)
+

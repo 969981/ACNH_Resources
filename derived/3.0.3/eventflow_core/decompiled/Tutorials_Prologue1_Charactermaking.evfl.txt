@@ -1,0 +1,219 @@
+flow `0_FlagSettings`():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:CalendarEventStop')
+        if EventFlowSystemActor.OfficeLevel() in (0, 1):
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ThisPCcreatedbeforeOfficeUpgrading')
+        if EventFlowSystemActor.MuseumLevel() != 3:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:2P_CreatedAfterOwlMoving')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ThisPCcreatedbeforeOfficeUpgrading')
+    if (EventFlowSystemActor.ShopLevel() == 0) or (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMarket1', Days=8) == 0):
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:KaburibaConditionFlag')
+
+flow `0_FlagSettings_ForMoving`():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerProducedByPlayerMoving')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableEmoticonUI') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingWithEmoticonUI')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:EnableEmoticonUI')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_DustCloth_01') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_DustCloth_02') == 0:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PMovingTmpDustCloth', SetNum=2)
+        else:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PMovingTmpDustCloth', SetNum=1)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:WHEREAREN_Unlock_DustCloth_01')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:WHEREAREN_Unlock_DustCloth_02')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:IslandProducedByPlayerMoving')
+
+flow Apply():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:1003_02')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Normal_CharacterMaking()
+    else:
+        run Tutorials_Prologue1_Charactermaking_PlayerMoving::Root()
+
+flow BackCut0():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='Cut0End', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    MainNpc.LookAtPos(LookAtType=2, PosX=0.0, PosY=0.0, PosZ=0.0)
+    SubNpc.LookAtPos(LookAtType=2, PosX=0.0, PosY=0.0, PosZ=0.0)
+
+flow Charactermaking():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CharacterCreationFlag')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue1_Airport:005_01')
+    EventFlowSystemActor.UICharactermakingHandling(CharctermakingFilterType='cFirstTime')
+    EventFlowSystemActor.SaveSetFromUIResult(SaveType='cCharaMakeResult')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:005_02')
+
+flow Continue_AfterMoving():
+    run `0_FlagSettings`()
+    run `0_FlagSettings_ForMoving`()
+    run Event181()
+
+flow Cut0():
+    EventFlowSystemActor.UIPrologueBGAppear()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Cut0Start', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=120)
+    EventFlowSystemActor.UIPrologueBGDisappear()
+    EventFlowSystemActor.SoundDuckingOn(Id=29)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='Cut0', CameraParamKey='Cut0End', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    fork:
+        branch:
+            MainNpc.NpcRailMove(IsReverse=false, IsWarp=true, MoveType=1, PointA=-1, PointB=-1, RailID=0)
+            MainNpc.TurnBody(TurnAngle=-5.0, TurnTarget=12)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            SubNpc.NpcRailMove(IsReverse=false, IsWarp=true, MoveType=1, PointA=-1, PointB=-1, RailID=1)
+            SubNpc.TurnBody(TurnAngle=5.0, TurnTarget=12)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+
+flow EndCharacterMaking():
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='AirportAnnounce', FadeHandleId=-1)
+    run ToCut1()
+    EventFlowSystemActor.WaitFrame(WaitFrame=2)
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cAnnounce')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:025')
+    MainNpc.LookAtPos(LookAtType=1, PosX=0.0, PosY=11.0, PosZ=10.0)
+    SubNpc.LookAtPos(LookAtType=1, PosX=0.0, PosY=11.0, PosZ=10.0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:025_02')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue1_Airport:025_01')
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    run BackCut0()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue1_Airport:026')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=54)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCharacterCreation')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:EntryGame')
+    EventFlowSystemActor.SoundDuckingOff(Id=29)
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    run PV()
+
+flow EnteringNameAndBday():
+    EventFlowSystemActor.SoundDuckingOn(Id=41)
+    EventFlowSystemActor.UISoftwareKeyboardHandling(FormType='cName', IsClearString=true)
+    EventFlowSystemActor.SoundDuckingOff(Id=41)
+    EventFlowSystemActor.SaveSetFromUIResult(SaveType='cPlayerName')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cPlayerNameNoGender')
+    EventFlowSystemActor.UIDateHandling(DateInputType='cOpeningBirthday')
+    EventFlowSystemActor.SaveSetFromUIResult(SaveType='cBirthDay')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.TurnBody(TurnAngle=40.0, TurnTarget=12)
+    MainNpc.LookAtPos(LookAtType=1, PosX=0.0, PosY=1.0, PosZ=0.0)
+    SubNpc.LookAtPos(LookAtType=1, PosX=5.0, PosY=4.0, PosZ=0.0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.RequestSimple(AsCommand='NpcSpTyping', WaitFinish=false)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:003_03')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.LookAtPos(LookAtType=2, PosX=0.0, PosY=0.0, PosZ=0.0)
+    MainNpc.TurnBody(TurnAngle=-5.0, TurnTarget=12)
+    SubNpc.LookAtPos(LookAtType=2, PosX=0.0, PosY=0.0, PosZ=0.0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:003_05')
+
+flow From_RestartMoving():
+    EventFlowSystemActor.SaveSwitchMovedOneToVillager()
+    EventFlowSystemActor.NoticeGameStartForPlayReport()
+    run `0_FlagSettings`()
+    run `0_FlagSettings_ForMoving`()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2051')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue1_Airport:2053')
+        run Tutorials_Prologue1_Charactermaking_PlayerMoving::CheckNALink()
+        run From_RestartMoving_OtherP()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:2052')
+        run Tutorials_Prologue1_Charactermaking_PlayerMoving::CheckNALink()
+        run From_RestartMoving_MainP()
+
+flow From_RestartMoving_MainP():
+    run Event172()
+
+flow From_RestartMoving_OtherP():
+    run Event180()
+
+flow Normal_CharacterMaking():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:1003_02_01')
+    EventFlowSystemActor.EntryPlayerVillager()
+    EventFlowSystemActor.NoticeGameStartForPlayReport()
+    run EnteringNameAndBday()
+    run Charactermaking()
+entrypoint Event181:
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue1_Airport:103')
+entrypoint Event180:
+        EventFlowSystemActor.ClearAllNpcOtherPlayerMoveInFlag()
+    else:
+entrypoint Event172:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:006')
+        run Tutorials_Prologue1_Areacheck::Root()
+        run TerrainSelect()
+    run EndCharacterMaking()
+
+flow PV():
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Env_PlaneInside', FadeHandleId=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    switch EventFlowSystemActor.EnvTimeZone():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:027_01')
+        case 2, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:027_02')
+        case 4, 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:027_03')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:028_01')
+        EventFlowSystemActor.ReserveNpcCommand(Command='PrologueTanukichiNewVillager')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:028')
+        EventFlowSystemActor.EnvSetDemoTime(Hour=14, Minute=0, Second=0)
+        EventFlowSystemActor.TimeLock(TimeLockType='cLockDemo')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MakeVillagePlayerFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:IsFirstPrologue')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=1)
+        EventFlowSystemActor.ReserveNpcCommand(Command='PrologueTanukichi')
+    EventFlowSystemActor.SoundFade(FadeHandleId=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cNormalFader', FadeOutSpeed=1.0, TargetStage='cOpeningMovie')
+
+flow Root():
+    run `0_FlagSettings`()
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=55)
+    run Cut0()
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    if EventFlowSystemActor.HasMovedOneSaveData() == 0:
+        run From_RestartMoving()
+    else:
+        switch EventFlowSystemActor.EnvTimeZone():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:001_01')
+            case 2, 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:001_02')
+            case 4, 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:001_03')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:101')
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:002_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:102')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:102_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:002_01')
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:002_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:003_01')
+        run Apply()
+
+flow TerrainSelect():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue1_Airport:021')
+    EventFlowSystemActor.UIMapSelectHandling()
+    EventFlowSystemActor.SaveSetFromUIResult(SaveType='cVillage')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:022')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue1_Airport:023')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0, 1, 2, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue1_Airport:024')
+
+flow ToCut1():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='Cut1', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+

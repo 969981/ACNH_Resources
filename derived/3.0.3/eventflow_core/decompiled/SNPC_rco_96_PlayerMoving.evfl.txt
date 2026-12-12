@@ -1,0 +1,404 @@
+flow Cancel_Moving():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1023')
+        run SNPC_rco_92_OtherSettings::Seq_Close()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:590')
+        run Seq_ExitHome()
+
+flow EndwithoutBackupOtherP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1006_01')
+    run Event77()
+
+flow EndwithoutSavedatabackup():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1006')
+entrypoint Event77:
+    EventFlowSystemActor.NetMoveSessionFinalize()
+    run Seq_ExitHome()
+
+flow HowTo_Sub1():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:2011')
+
+flow HowTo_Sub2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:2012')
+
+flow HowTo_Sub3():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:2013')
+
+flow HowTo_Sub4():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:2014')
+
+flow MoveSeq_Move():
+    EventFlowSystemActor.SetTagMoveOutAccountName(Id=0)
+    if EventFlowSystemActor.NetMovePlayerHasPOPID() != 0:
+        run SkipNoticeWrongNA()
+    elif EventFlowSystemActor.NetMoveSameNSAID() == 0:
+entrypoint Event60:
+        if EventFlowSystemActor.PlayerMoveValidateDestinationIsland() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1005')
+            EventFlowSystemActor.MessageSuspend()
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                EventFlowSystemActor.SetTagMainPlayerName(TagId=0, TagType=1)
+            else:
+                EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cVillagerPlayerNameD')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9111')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.NetMoveSessionFinalize()
+                run Cancel_Moving()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1005_00')
+                run Event67()
+        else:
+            EventFlowSystemActor.SetTagMoveOutLandName(Id=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1005_01')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event67:
+                EventFlowSystemActor.MessageLockNext(WaitIconType=2)
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:204')
+                EventFlowSystemActor.NetMoveFinishWait()
+                EventFlowSystemActor.MessageSuspend()
+                EventFlowSystemActor.MessageUnlockNext()
+                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1024')
+                        EventFlowSystemActor.NetMoveSessionFinalize()
+                        run SNPC_rco_92_OtherSettings::Seq_Close()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1024_01')
+                        EventFlowSystemActor.NetMoveSessionFinalize()
+                        run Seq_ExitHome()
+                elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) != 0:
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+                        run EndwithoutBackupOtherP()
+                    else:
+                        run UploadBackupAsyncTo()
+                elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+                    run EndwithoutSavedatabackup()
+                else:
+entrypoint Event229:
+                    run UploadBackUpAsync()
+                    run Seq_ExitHome()
+            else:
+                EventFlowSystemActor.NetMoveSessionFinalize()
+                run Cancel_Moving()
+    elif EventFlowSystemActor.PlayerMoveValidateDestinationIsland() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1007')
+        EventFlowSystemActor.MessageSuspend()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            EventFlowSystemActor.SetTagMainPlayerName(TagId=0, TagType=1)
+        else:
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cVillagerPlayerNameD')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9111')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.NetMoveSessionFinalize()
+            run Cancel_Moving()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1007_02')
+            run Sub_grp_Event163()
+    else:
+        EventFlowSystemActor.SetTagMoveOutLandName(Id=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1007_01')
+        run Sub_grp_Event163()
+
+flow MoveSeq_Notice():
+    EventFlowSystemActor.SetTagMainPlayerName(TagId=0, TagType=0)
+    EventFlowSystemActor.SetTagMainPlayerName(TagId=0, TagType=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1003')
+    run Return_MovingNotice()
+
+flow MoveSeq_Notice_UnlinkedP():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:504')
+    run Return_MovingNotice()
+
+flow MoveSeq_Procedure():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1004')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1004_00_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1004_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1004_04')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run MoveSeq_Search()
+        case 1:
+            run Return_MovingProcedure()
+        case 2:
+            run Cancel_Moving()
+
+flow MoveSeq_Search():
+    EventFlowSystemActor.MessageLockNext(WaitIconType=2)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:201')
+    EventFlowSystemActor.NetMoveSessionOpen()
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+    if EventFlowSystemActor.MessageUseBCancel() == 0:
+        EventFlowSystemActor.NetMoveSessionFinalize()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1021')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Return_MovingSearch()
+        else:
+            run Cancel_Moving()
+    elif EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.NetMoveSessionFinalize()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1022')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Return_MovingSearch()
+        else:
+            run Cancel_Moving()
+    else:
+        run MoveSeq_Move()
+
+flow MovingProcessStart():
+    run Event67()
+
+flow Moving_UnlinkedP():
+    if EventFlowSystemActor.IsUnconnectedVillageLeader() == 0:
+        if EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=2) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:501_00_00')
+            run Sub_Event126()
+        else:
+            run NoUnlinkedP()
+    elif EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:501_00_01')
+        run Sub_Event126()
+    else:
+        run NoUnlinkedP()
+
+flow NoUnlinkedP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:552')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        run Return_MainP_Multi()
+    else:
+        run Return_OtherP()
+
+flow Return_HowTo_MainP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:2002')
+    run Event179()
+
+flow Return_HowTo_OtherP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:2004')
+    run Event183()
+
+flow Return_MainP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:005')
+    run Event9()
+
+flow Return_MainP_Multi():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:002_04')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Moving_UnlinkedP()
+        case 1:
+            run Root_HowTo()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:004')
+            run Return_MainP_Multi()
+        case 3:
+            run Cancel_Moving()
+
+flow Return_MovingNotice():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1003_01')
+    if EventFlowSystemActor.PlayerHasOwnedMyDesign() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1003_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1003_02_01')
+    if EventFlowSystemActor.NetHasPOPID(IsRawDataCheck=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1003_03')
+    EventFlowSystemActor.MessageSuspend()
+    if (EventFlowSystemActor.BackupAgentExist() == 0) and (EventFlowSystemActor.SaveIsEnabledBackupSetting() == 0) and (EventFlowSystemActor.BackupAgentIsMainPlayer() == 0) and (EventFlowSystemActor.SaveCompareBackupAgentNSAID() == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9113')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9112')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1003_04')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run MoveSeq_Procedure()
+        case 1:
+            run Return_MovingNotice()
+        case 2:
+            run Cancel_Moving()
+
+flow Return_MovingProcedure():
+    run MoveSeq_Procedure()
+
+flow Return_MovingSearch():
+    run MoveSeq_Search()
+
+flow Return_OtherP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:902')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingEnable') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1001')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1002')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+                    EventFlowSystemActor.SetMoveOutPlayer()
+                    run MoveSeq_Notice()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1801')
+                    run SNPC_rco_92_OtherSettings::Seq_Close()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1901')
+                switch EventFlowSystemActor.GeneralTalkChoice2():
+                    case 0, 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1902')
+                        run SNPC_rco_92_OtherSettings::Seq_Close()
+        case 1:
+            run Moving_UnlinkedP()
+        case 2:
+            run Root_HowTo()
+        case 3:
+            run Cancel_Moving()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BuiltMyHome') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingEnable')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        run Root_MainP()
+    else:
+        run Root_OtherP()
+
+flow Root_HowTo():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:2001')
+entrypoint Event179:
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run HowTo_Sub1()
+                run Return_HowTo_MainP()
+            case 1:
+                run HowTo_Sub2()
+                run Return_HowTo_MainP()
+            case 2:
+                run HowTo_Sub3()
+                run Return_HowTo_MainP()
+            case 3:
+                run Return_MainP_Multi()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:2003')
+entrypoint Event183:
+        switch EventFlowSystemActor.GeneralTalkChoice5():
+            case 0:
+                run HowTo_Sub1()
+                run Return_HowTo_OtherP()
+            case 1:
+                run HowTo_Sub2()
+                run Return_HowTo_OtherP()
+            case 2:
+                run HowTo_Sub3()
+                run Return_HowTo_OtherP()
+            case 3:
+                run HowTo_Sub4()
+                run Return_HowTo_OtherP()
+            case 4:
+                run Return_OtherP()
+
+flow Root_MainP():
+    if EventFlowSystemActor.PlayerVillagerCount(Count=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:002_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:002_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:002_03')
+        run Return_MainP_Multi()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:001')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:002')
+entrypoint Event9:
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:003')
+            run SNPC_rco_92_OtherSettings::Seq_Close()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:004')
+            run Return_MainP()
+
+flow Root_OtherP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:901')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:901_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:901_02')
+    run Return_OtherP()
+
+flow Seq_ExitHome():
+    EventFlowSystemActor.MessageLockNext(WaitIconType=3)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:004')
+    EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+
+flow SkipNoticeWrongNA():
+    run Event60()
+
+local flow Sub_Event126():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:501_01')
+    EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cPlayerMoving')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cSelectPlayerName')
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cVillagerPlayerNameD')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:502')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:503')
+                EventFlowSystemActor.MessageLockNext(WaitIconType=2)
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:013')
+                EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+                EventFlowSystemActor.SaveSimpleLoad(Process='cMoveOutPlayer')
+                EventFlowSystemActor.MessageSuspend()
+                EventFlowSystemActor.MessageUnlockNext()
+                if EventFlowSystemActor.EventFlagMovePlayerBool(AccessKey='cPlayer:PlayerMovingEnable') == 0:
+                    run MoveSeq_Notice_UnlinkedP()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:551')
+                    EventFlowSystemActor.MessageLockNext(WaitIconType=3)
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:004')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+            case 1:
+                run Moving_UnlinkedP()
+            case 2:
+                run Cancel_Moving()
+    else:
+        run Cancel_Moving()
+
+local flow Sub_grp_Event163():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        if EventFlowSystemActor.NetMoveHasEnableNSAIDTarget() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1008')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1008_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1009')
+    else:
+        if EventFlowSystemActor.NetMoveHasEnableNSAIDTarget() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1011')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1011_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1012')
+    if EventFlowSystemActor.PlayerMoveValidateDestinationIsland() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1010')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1010_01')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run MovingProcessStart()
+    else:
+        EventFlowSystemActor.NetMoveSessionFinalize()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1019')
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1020')
+            run SNPC_rco_92_OtherSettings::Seq_Close()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1020_01')
+            run Seq_ExitHome()
+
+flow UploadBackUpAsync():
+    EventFlowSystemActor.NetMoveSessionFinalize()
+    EventFlowSystemActor.MessageLockNext(WaitIconType=2)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:014')
+    EventFlowSystemActor.SaveUploadBackup()
+    if EventFlowSystemActor.SaveIsUploadedBackup() == 0:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.MessageUnlockNext()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:015')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1006')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_95_PlayerMoving:1006_01')
+
+flow UploadBackupAsyncTo():
+    run Event229()
+

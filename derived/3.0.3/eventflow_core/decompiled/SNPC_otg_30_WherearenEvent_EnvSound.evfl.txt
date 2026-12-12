@@ -1,0 +1,64 @@
+flow EndTalk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ManGenerateInFieldTemp') != 0:
+        run FromAmiiboReader()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_EnvSound_01') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:236')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_EnvSound_02') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:246')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:245')
+
+flow EventStart_EnvSound01():
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:231')
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:232')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:233')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=235.0, TurnTarget=12)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:234')
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:235')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqEnvSoundOngoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+    run SNPC_otg_01_WherearenOffice::Otg_ReturnHomePos()
+
+flow EventStart_EnvSound02():
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:241')
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:242')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=235.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:243')
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:244')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqEnvSoundOngoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+    run SNPC_otg_01_WherearenOffice::Otg_ReturnHomePos()
+
+flow EventStart_EnvSound03():
+    run EventStart_EnvSound02()
+
+flow FromAmiiboReader():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:237')
+    run FromGrowUp()
+
+flow FromGrowUp():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqEnvSoundOngoing')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqEventReserveInOffice') == 1:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+
+flow FromGrowUp_Reset03():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:ManGenerateInFieldTemp')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqEnvSoundOngoing')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqEventReserveInOffice') == 1:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+

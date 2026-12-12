@@ -1,0 +1,415 @@
+flow Back_ManualSubSel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:253')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Manual_Ground(FromSubSel=true)
+        case 1:
+            run Manual_River(FromSubSel=true)
+        case 2:
+            run Manual_Cliff(FromSubSel=true)
+        case 3:
+            run Construction_Manual_PlusFixedWalk()
+
+flow CheckCliffNotice():
+    run Event35()
+
+flow CheckManualList():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetLicenseRiver') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetLicenseCliff') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetLicenseCliff') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow CheckNotice():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Mobile1stBoot_IslandCreater') != 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5111')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Mobile1stBoot_IslandCreater')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ConstructionWorkToday') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeAboutLicenseRiver') == 0:
+entrypoint Event35:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeAboutLicenseCliff') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetLicenseCliff') == 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:223')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeAboutLicenseCliff')
+                run Sub_grp_Event114()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetLicenseRiver') != 0:
+            run CheckCliffNotice()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeAboutLicenseCliff') == 0:
+entrypoint Event41:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:222')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeAboutLicenseRiver')
+            run Sub_grp_Event114()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetLicenseCliff') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:224')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeAboutLicenseCliff')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeAboutLicenseRiver')
+            run Sub_grp_Event114()
+        else:
+            run OnlyRiverNotice()
+
+flow CheckWhere():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    elif (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cPhotoStudioIsland') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cKappeiIsland') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMysteryTourIsland') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol00') != 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+
+flow CleanService():
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=1) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:1stBootIslandCreaterCleanService') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:261')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:1stBootIslandCreaterCleanService')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:262')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:263')
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.2000000476837158, FadeOutKindString='cCircle', FadeOutSpeed=1.2000000476837158, IsUseDucking=true)
+            EventFlowSystemActor.ItemRemove()
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            if EventFlowSystemActor.ItemRemove() == 0:
+                EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='CleanFinish', FadeHandleId=-1)
+            EventFlowSystemActor.FadeIn(IsWait=true)
+            if EventFlowSystemActor.ItemRemove() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:264')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:265')
+            Player.SmartPhone(ActionType=1)
+        else:
+            run Restart()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:266')
+        run Restart()
+
+flow Construction_Manual():
+    run CheckManualList()
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReadFixedWalkTecnique') == 0) and (EventFlowSystemActor.IsSoloPlayController() == 0):
+        run Construction_Manual_PlusFixedWalk()
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:251')
+                switch EventFlowSystemActor.GeneralTalkChoice4():
+                    case 0:
+                        run Manual_Basic()
+                    case 1:
+                        run Manual_Ground(FromSubSel=false)
+                    case 2:
+                        run Manual_CleanService()
+                    case 3:
+                        run Restart()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:251_01')
+                switch EventFlowSystemActor.GeneralTalkChoice5():
+                    case 0:
+                        run Manual_Basic()
+                    case 1:
+                        run Manual_Ground(FromSubSel=false)
+                    case 2:
+                        run Manual_River(FromSubSel=false)
+                    case 3:
+                        run Manual_CleanService()
+                    case 4:
+                        run Restart()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:251_02')
+                switch EventFlowSystemActor.GeneralTalkChoice5():
+                    case 0:
+                        run Manual_Basic()
+                    case 1:
+                        run Manual_Ground(FromSubSel=false)
+                    case 2:
+                        run Manual_Cliff(FromSubSel=false)
+                    case 3:
+                        run Manual_CleanService()
+                    case 4:
+                        run Restart()
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:251_03')
+                switch EventFlowSystemActor.GeneralTalkChoice6():
+                    case 0:
+                        run Manual_Basic()
+                    case 1:
+                        run Manual_Ground(FromSubSel=false)
+                    case 2:
+                        run Manual_River(FromSubSel=false)
+                    case 3:
+                        run Manual_Cliff(FromSubSel=false)
+                    case 4:
+                        run Manual_CleanService()
+                    case 5:
+                        run Restart()
+
+flow Construction_Manual_PlusFixedWalk():
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:252')
+            switch EventFlowSystemActor.GeneralTalkChoice5():
+                case 0:
+                    run Manual_Basic()
+                case 1:
+                    run Manual_Ground(FromSubSel=false)
+                case 2:
+                    run Manual_FixedWalkTecnique()
+                case 3:
+                    run Manual_CleanService()
+                case 4:
+                    run Restart()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:252_01')
+            switch EventFlowSystemActor.GeneralTalkChoice6():
+                case 0:
+                    run Manual_Basic()
+                case 1:
+                    run Manual_Ground(FromSubSel=false)
+                case 2:
+                    run Manual_River(FromSubSel=false)
+                case 3:
+                    run Manual_FixedWalkTecnique()
+                case 4:
+                    run Manual_CleanService()
+                case 5:
+                    run Restart()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:252_02')
+            switch EventFlowSystemActor.GeneralTalkChoice6():
+                case 0:
+                    run Manual_Basic()
+                case 1:
+                    run Manual_Ground(FromSubSel=false)
+                case 2:
+                    run Manual_Cliff(FromSubSel=false)
+                case 3:
+                    run Manual_FixedWalkTecnique()
+                case 4:
+                    run Manual_CleanService()
+                case 5:
+                    run Restart()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:252_03')
+            switch EventFlowSystemActor.GeneralTalkChoice5():
+                case 0:
+                    run Manual_Basic()
+                case 1:
+                    run Back_ManualSubSel()
+                case 2:
+                    run Manual_FixedWalkTecnique()
+                case 3:
+                    run Manual_CleanService()
+                case 4:
+                    run Restart()
+
+flow End_Construction():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:210')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:211')
+    Player.PlayerChangeDemoState(ChangeDemoState='cEndSmartPhoneMenuDucking')
+    Player.SmartPhone(ActionType=1)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:EquipLicenseHelmet')
+    Player.PlayerOutfitFieldMakeToolKit(FieldMakeToolKit='cOff')
+
+flow EquipLicense():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:LastUseLicense', Border=3, FlagCheckType=0) == 0:
+        Player.PlayerOutfitFieldMakeToolKit(FieldMakeToolKit='cCliff')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:LastUseLicense', Border=2, FlagCheckType=0) == 0:
+        Player.PlayerOutfitFieldMakeToolKit(FieldMakeToolKit='cRiver')
+    else:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:LastUseLicense', SetNum=1)
+        Player.PlayerOutfitFieldMakeToolKit(FieldMakeToolKit='cGround')
+
+flow ForCloudIsland():
+    if Player.PlayerCheckWaitType(PlayerWaitType='cStand') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:220')
+        if EventFlowSystemActor.NetHasVisitor() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:220_06')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:220_01')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIslandIndoor') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:220_07')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:220_02')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:220_03')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:263')
+                        EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.2000000476837158, FadeOutKindString='cCircle', FadeOutSpeed=1.2000000476837158, IsUseDucking=true)
+                        EventFlowSystemActor.ItemRemove()
+                        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                        if EventFlowSystemActor.ItemRemove() == 0:
+                            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='CleanFinish', FadeHandleId=-1)
+                        EventFlowSystemActor.FadeIn(IsWait=true)
+                        if EventFlowSystemActor.ItemRemove() == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:220_04')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:220_05')
+                        Player.SmartPhone(ActionType=1)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:206')
+        if Player.PlayerCheckWaitType(PlayerWaitType='cSwim') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:207_01')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:207')
+
+flow Manual_Basic():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:241')
+    if EventFlowSystemActor.IsSoloPlayController() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:241_01_00')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:241_01_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:241_02')
+    run Construction_Manual()
+
+flow Manual_CleanService():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:245')
+    run Construction_Manual()
+
+flow Manual_Cliff(FromSubSel: bool):
+    if EventFlowSystemActor.IsSoloPlayController() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:244')
+        run Event255()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:244_01')
+        run Event255()
+
+flow Manual_FixedWalkTecnique():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:11201')
+    run Construction_Manual()
+
+flow Manual_Ground(FromSubSel: bool):
+    if EventFlowSystemActor.IsSoloPlayController() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:242')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:242_01_00')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:242_00_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:242_01_01')
+entrypoint Event255:
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=FromSubSel) == 0:
+        run Back_ManualSubSel()
+        return
+    else:
+        run Construction_Manual()
+
+flow Manual_River(FromSubSel: bool):
+    if EventFlowSystemActor.IsSoloPlayController() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:243')
+        run Event255()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:243_01')
+        run Event255()
+
+flow NotServiceArea():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:209')
+
+flow OnlyRiverNotice():
+    run Event41()
+
+flow Restart():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+        run SaveEquipLicense()
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:205')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run End_Construction()
+            case 1:
+                run CleanService()
+            case 2:
+                run Construction_Manual()
+            default:
+                return
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:201')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run Start_Construction()
+            case 1:
+                run CleanService()
+            case 2:
+                run Construction_Manual()
+            default:
+                return
+
+flow Root():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIslandAll') == 0:
+        run ForCloudIsland()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        run CheckWhere()
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+            case 0:
+                run Sub_grp_Event3()
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+                    run Sub_grp_Event3()
+                else:
+                    run NotServiceArea()
+            case 2:
+                run NotServiceArea()
+    else:
+        run NotServiceArea()
+
+flow SaveEquipLicense():
+    switch Player.PlayerOutfitFieldMakeToolKit():
+        case 0:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:LastUseLicense', SetNum=0)
+        case 1:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:LastUseLicense', SetNum=3)
+        case 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:LastUseLicense', SetNum=2)
+        case 3:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:LastUseLicense', SetNum=1)
+
+flow Start_Construction():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:202')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ConstructionWorkToday') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:202_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:221')
+            if EventFlowSystemActor.IsSoloPlayController() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_PhoneApp:221_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:221_02')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetLicenseRiver') == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeAboutLicenseRiver')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GetLicenseCliff') == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeAboutLicenseCliff')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ConstructionWorkToday')
+        Player.PlayerChangeDemoState(ChangeDemoState='cEndSmartPhoneMenuDucking')
+        Player.SmartPhone(ActionType=1)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EquipLicenseHelmet')
+        run EquipLicense()
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReadFixedWalkTecnique') == 1) and (EventFlowSystemActor.IsSoloPlayController() == 0):
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:11201')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReadFixedWalkTecnique')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:206')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:209')
+
+local flow Sub_grp_Event114():
+    if EventFlowSystemActor.IsSoloPlayController() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:225')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:225_01')
+
+local flow Sub_grp_Event3():
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:213')
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        if EventFlowSystemActor.IsVillageGateOpened() == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:212')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:214')
+    elif Player.PlayerCheckWaitType(PlayerWaitType='cStand') == 0:
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=1) == 0:
+            run CheckNotice()
+            run Restart()
+        else:
+            run Restart()
+    elif Player.PlayerCheckWaitType(PlayerWaitType='cSwim') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:206')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:207_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:206')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:207')
+

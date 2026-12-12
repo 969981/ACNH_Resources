@@ -1,0 +1,29 @@
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='ReserveVIPFinish', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='ReserveForErase', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='RequestInvisible', Value=0)
+    MainNpc.ServiceMotionControl(CanServiceMotion=false)
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    if MainNpc.NpcBlackBoard(Border=1, Key='ReserveVIPFinish') == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='ReserveVIPFinish', Value=0)
+        MainNpc.ClearNoTalkDemoDelegate()
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        if MainNpc.IsHotelGuestBeforeStaying() == 0:
+            MainNpc.ResetClothesImmediatelyForWandering()
+        run AI_NPC_Common::ContinueSpeak(EntryName='VIPFinish', FlowName='NNPC_HotelGuest_FinishVIPEdit')
+    elif MainNpc.NpcBlackBoard(Border=1, Key='ReserveForErase') == 0:
+        MainNpc.NpcReservrForErase()
+    elif MainNpc.NpcBlackBoard(Border=1, Key='RequestInvisible') == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='RequestInvisible', Value=0)
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cVipInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    else:
+        if MainNpc.IsHotelGuestNpcInvisible() == 0:
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cVipInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        else:
+            MainNpc.NpcAISetting(Flag=false, SettingType=7)
+            MainNpc.NpcAISetting(Flag=false, SettingType=2)
+            MainNpc.NpcAISetting(Flag=false, SettingType=9)
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+

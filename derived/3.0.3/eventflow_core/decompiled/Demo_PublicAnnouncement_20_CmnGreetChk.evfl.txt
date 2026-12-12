@@ -1,0 +1,188 @@
+flow Root():
+    run Subflow1_GreetingChk()
+    run Subflow2_EventDayChk()
+    run Subflow2B_22_PreEventGreeting()
+    run Subflow3_BdayChk()
+
+local flow Sub_Event72():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=9, SetIndex=1)
+    run Sub_Event93()
+
+local flow Sub_Event93():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        run Sub_grp_Event1()
+
+local flow Sub_grp_Event1():
+    switch EventFlowSystemActor.EnvTimeZone():
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+        case 3:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+        case 4:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=1)
+        case 5:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=1)
+
+flow Subflow1_GreetingChk():
+    if EventFlowSystemActor.EnvSameDate(CheckDateType='cNewYear', TimeType='cNowTime') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=1)
+    elif EventFlowSystemActor.EnvSameDate(CheckDateType='cLunarNewYear', TimeType='cNowTime') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=1)
+    elif EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='XmasEve') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=21)
+        if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=8, SetIndex=1)
+            run Sub_Event93()
+        else:
+            run Sub_Event72()
+    else:
+        if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='XmasAfter') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=22)
+            if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) == 0:
+                run Sub_Event72()
+            else:
+                run Sub_grp_Event1()
+        else:
+            run Sub_grp_Event1()
+
+flow Subflow2B_22_PreEventGreeting():
+    if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='XmasReady1') == 0) or (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='XmasReady2') == 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AnnouncePreChristmas') == 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=22)
+    elif EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cReadyOnly', EventLabelString='Easter') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnouncePreEaster') == 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=22)
+    elif MainNpc.EnvPublicAnnouncement(EnvAnnounceQueryType='cEnvAnnounceQueryType_FirstSnow') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=22)
+
+flow Subflow2_EventDayChk():
+    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Carnival') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=21)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+    elif EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Easter') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=21)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+    elif EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Fireworks') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=21)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+    elif EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Halloween') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=21)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+    elif EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='HarvestFestival') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=21)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+    elif (EventFlowSystemActor.EventCheck(EventLabelString='Countdown') in (0, 1)) and (EventFlowSystemActor.EnvSameDate(CheckDateType='cEndOfTheYear', TimeType='cNowTime') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=21)
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+    elif EventFlowSystemActor.EventCheck(EventLabelString='FishingConvention') in (0, 1):
+        if EventFlowSystemActor.EnvWeatherArea() == 0:
+            switch EventFlowSystemActor.EnvMonth():
+                case 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 3:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 6:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 9:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                default:
+                    return
+        else:
+            switch EventFlowSystemActor.EnvMonth():
+                case 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 3:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 6:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 9:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                default:
+                    return
+    elif EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention') in (0, 1):
+        if EventFlowSystemActor.EnvWeatherArea() == 0:
+            switch EventFlowSystemActor.EnvMonth():
+                case 5:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 6:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 7:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 8:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=8, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                default:
+                    return
+        else:
+            switch EventFlowSystemActor.EnvMonth():
+                case 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=8, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 10:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                case 11:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=2)
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+                default:
+                    return
+
+flow Subflow3_BdayChk():
+    switch EventFlowSystemActor.CountBirthdayVillager():
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+            EventFlowSystemActor.SetBirthdayVillagerName(TagID=0, Target=0)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+        case 3:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=3)
+            EventFlowSystemActor.SetBirthdayVillagerName(TagID=0, Target=1)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+        case 4:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=3)
+            EventFlowSystemActor.SetBirthdayVillagerName(TagID=0, Target=0)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+        case 5:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=3)
+            EventFlowSystemActor.SetBirthdayVillagerName(TagID=0, Target=0)
+            EventFlowSystemActor.SetBirthdayVillagerName(TagID=0, Target=1)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+        case 6, 7:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+            EventFlowSystemActor.SetBirthdayVillagerName(TagID=0, Target=0)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+        case 8:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=3)
+            MainNpc.SetNpcName(ID=0, NpcNameType=11)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+        case 9:
+            if EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=false) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=3)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=3)
+                EventFlowSystemActor.SetBirthdayVillagerName(TagID=0, Target=0)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=23)
+        default:
+            return
+

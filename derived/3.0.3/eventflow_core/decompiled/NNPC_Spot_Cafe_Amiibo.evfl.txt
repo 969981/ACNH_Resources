@@ -1,0 +1,34 @@
+flow NNPC_TYPE_CHK():
+    if MainNpc.IsVillagerNpc() == 1:
+        if MainNpc.IsLivedSameNpc() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+        elif MainNpc.IsAcquaintedWithSameNpc() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow Root():
+    run NNPC_TYPE_CHK()
+    if MainNpc.MuseumCafeNpcTalkCount() == 0:
+        MainNpc.AddMuseumCafeTalkCount()
+        if MainNpc.NpcMuseumCafeCallCount() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Cafe_Amiibo:011')
+        elif EventFlowSystemActor.SubflowResultChoice4(SetIndex=0) in (0, 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Cafe_Amiibo:001')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Cafe_Amiibo:003')
+    else:
+        MainNpc.AddMuseumCafeTalkCount()
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Cafe_Amiibo:101')
+        else:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Cafe_Amiibo:201')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Cafe_Amiibo:301')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Cafe_Amiibo:401')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Cafe_Amiibo:501')
+

@@ -1,0 +1,232 @@
+flow Hgs02():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:018')
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:019')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:016')
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:017')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:015')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=2, FlagCheckType=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:012')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=1, FlagCheckType=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:011')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:010')
+
+flow Hgs10():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:080')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:081')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:082')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:083')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:084')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:086')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:085')
+
+flow Hgs11():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') != 0) and (EventFlowSystemActor.IsUnlockedAllItemRemakeCommonPattern() != 0):
+        run Hgs_Direction()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsGotCloth') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:205')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:200')
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=9283, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        EventFlowSystemActor.UnlockRandomItemRemakeCommonPattern()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsGotCloth') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:206')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:201')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:202')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HgsGotCloth')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:NNpcPhoneColorChangeCounter', AddNum=1)
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:100')
+                        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:101')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:102')
+                        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:103')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:104')
+                        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:105')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:106')
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:107')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:110')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:120')
+            case 3:
+                if EventFlowSystemActor.EnvWeatherArea() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:130')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:130_01')
+            case 4:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KotonoTalkBeforeFlag') != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:150')
+                elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:KotonoQuestCount', Border=50, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:153')
+                elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:KotonoQuestCount', Border=20, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:152')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgs/SP_hgs:151')
+
+flow Hgs34():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') != 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=4, FlagCheckType=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:021')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:020')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:026')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:027')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:025')
+
+flow Hgs7():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:050')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:051')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:052')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:053')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:056')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:057')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:058')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:059')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:055')
+
+flow Hgs8():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:060')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:061')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:062')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:063')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:064')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:065')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:067')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:066')
+
+flow Hgs9():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:070')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:071')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:072')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:073')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:074')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:076')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:077')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:075')
+
+flow HgsEnd():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HgsTalkTodayFlag')
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=11, FlagCheckType=0) == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HgsAllowAddFriendship')
+
+flow Hgs_Chat():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=11, FlagCheckType=3) == 0:
+        run Hgs11()
+    else:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=10, FlagCheckType=3) == 0:
+            run Hgs10()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=9, FlagCheckType=3) == 0:
+            run Hgs9()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=8, FlagCheckType=3) == 0:
+            run Hgs8()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=7, FlagCheckType=3) == 0:
+            run Hgs7()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=6, FlagCheckType=3) == 0:
+            run hgs6()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=5, FlagCheckType=3) == 0:
+            run hgs5()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=3, FlagCheckType=3) == 0:
+            run Hgs34()
+        else:
+            run Hgs02()
+    run HgsEnd()
+
+flow Hgs_ChatFixed():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=8, FlagCheckType=3) == 0):
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:007')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:006')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:005')
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:003')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:002')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:001')
+
+flow Hgs_Direction():
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+
+flow Root():
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        run Hgs_ChatFixed()
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) != 0:
+        run Hgs_Chat()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=11, FlagCheckType=3) != 0:
+        run Hgs_ChatFixed()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') == 0:
+        run Hgs_ChatFixed()
+    elif EventFlowSystemActor.IsUnlockedAllItemRemakeCommonPattern() == 0:
+        run Hgs_ChatFixed()
+    else:
+        run Hgs11()
+        run HgsEnd()
+
+flow Root_Init():
+    if EventFlowSystemActor.NetIsConnected() == 1:
+        MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='hgh')
+        if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=11, FlagCheckType=3) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') == 1) and (EventFlowSystemActor.IsUnlockedAllItemRemakeCommonPattern() == 1):
+                MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') == 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=5, FlagCheckType=5) == 1:
+                MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+        else:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=5, FlagCheckType=4) == 1:
+                MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+
+flow hgs5():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:030')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:031')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:032')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:036')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:035')
+
+flow hgs6():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:040')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:041')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:042')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:046')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgs/SP_hgs:045')
+

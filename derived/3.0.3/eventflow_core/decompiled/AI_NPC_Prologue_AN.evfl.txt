@@ -1,0 +1,20 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:PrologueStartedCampfire') == 0:
+        MainNpc.NpcRegistAIBlackBoard(Key='IsForceLife', Value=1)
+        MainNpc.NpcRegistAIBlackBoard(Key='PrologueStep', Value=2)
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SetPrologueBonfire') == 0:
+            MainNpc.NpcRegistAIBlackBoard(Key='IsForceLife', Value=0)
+            MainNpc.NpcRegistAIBlackBoard(Key='PrologueStep', Value=2)
+        else:
+            MainNpc.NpcRegistAIBlackBoard(Key='PrologueStep', Value=0)
+            MainNpc.NpcRegistAIBlackBoard(Key='IsForceLife', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='BuildingSiteIndex', Value=-1)
+    MainNpc.NpcRegistAIBlackBoard(Key='HasTent', Value=1)
+    MainNpc.NpcRegistAIBlackBoard(Key='IsMove', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='ArrivePlaza', Value=0)
+
+flow Root():
+    run AI_NPC_Prologue_Common::Root_Common(OffsetZ=5, WaitFrame=225, OffsetX=-4, TalkEventFlowName='Tutorials_Prologue4_Orientation2_AN', Type=0, WaitAngle=135.0)
+

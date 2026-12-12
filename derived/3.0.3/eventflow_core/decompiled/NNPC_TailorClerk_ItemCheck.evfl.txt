@@ -1,0 +1,23 @@
+flow Root():
+    MainNpc.ShopCheckItemSet(BlackBoardKey='CheckItemIndex', ShopType='cWherearenTailor')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cWherearenItemPrice')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+    Player.TurnNeck(IsFast=false, TurnTarget=13)
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1307')
+    else:
+        EventFlowSystemActor.UIPokiAppear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:011')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            if MainNpc.ShopHasBellCount(Rate=1.0) != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:014')
+            elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=false, UseTailorTicket=false)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:012')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:015')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:013')
+        EventFlowSystemActor.UIPokiDisappear()
+

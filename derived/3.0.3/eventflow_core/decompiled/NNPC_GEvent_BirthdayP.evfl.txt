@@ -1,0 +1,126 @@
+flow Give_Capcake():
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemName', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=2779, Mode='cItemSelect')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+        MainNpc.NpcDelivery(Command=0, Option='Keep')
+entrypoint Event64:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirthdayPAttendance') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:018')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:009')
+        MainNpc.NpcDelivery(Command=3, Option='Default')
+        EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayPCupcakeFlag')
+        MainNpc.AddMemoryEventPlayerForNpc(Key='Present_ToNNPC')
+        MainNpc.DecideEventReward(RewardType='cCupcakeReward')
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+            if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:010')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:011')
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+            MainNpc.WrapDeliveryItem(WrappingType='cPresentBox')
+            MainNpc.NpcDelivery(Command=1, Option='"Default"')
+            MainNpc.SetBirthdayPresentFlag()
+            MainNpc.RegistToReleaseItemList(Route=5)
+            MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+            run Talk_End()
+        else:
+            if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:012')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:013')
+            MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_BirthDayP', LabelIndexBegin=7, LabelIndexEnd=9, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+            MainNpc.SetBirthdayPresentFlag()
+            run Talk_End()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:014')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Give_Capcake_fromGeneral():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.NpcAddFriendship(AddValue=1)
+        run Event64()
+    else:
+        run Event64()
+
+flow Root():
+    if ((MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday') != 0) or ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) and (MainNpc.NpcBirthType(BirthType='cFirst') == 0))) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirthdayPAttendance') == 1) and ((EventFlowSystemActor.IsSharePlay(TargetMode=0) != 0) or (EventFlowSystemActor.IsHoldPlayerBirthdayThisYear() == 0)) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirhdayPTalkFlag') == 1):
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayPTalkFlag')
+        if (EventFlowSystemActor.IsHoldPlayerBirthdayThisYear() == 0) and (EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='BdayCupcake') == 0):
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:001')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:002')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:003')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Give_Capcake()
+            else:
+                run Sub_grp_Event12()
+        else:
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:015')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:016')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:017')
+            if EventFlowSystemActor.IsHoldPlayerBirthdayThisYear() == 0:
+                run Sub_grp_Event12()
+            else:
+                run Talk_End()
+
+flow Root_NextDay():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday') == 1) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirthdayPAttendance') == 1) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirhdayPTalkFlag') == 1):
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayPTalkFlag')
+        if (EventFlowSystemActor.IsHoldPlayerBirthdayThisYear() == 0) and (EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='BdayCupcake') == 0):
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:021')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:022')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:023')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Give_Capcake()
+            else:
+                run Sub_grp_Event46()
+        else:
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:025')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:026')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:027')
+            if EventFlowSystemActor.IsHoldPlayerBirthdayThisYear() == 0:
+                run Sub_grp_Event46()
+            else:
+                run Talk_End()
+
+local flow Sub_grp_Event12():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:007')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:008')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event46():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:007')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:008')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Talk_End():
+    switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:004')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:005')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP:006')
+    EventFlowSystemActor.ExitFlowchart()
+

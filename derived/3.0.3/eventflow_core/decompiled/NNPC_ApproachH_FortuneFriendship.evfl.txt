@@ -1,0 +1,15 @@
+flow Root():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FortuneApproachTalked')
+    MainNpc.SetApproachTalkItem(SetType=4)
+    MainNpc.SetItemName(ID=0, ItemTarget=6, TagType=0)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=6)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachH_FortuneFriendship:001')
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=65534) == 0:
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachH_FortuneFriendship:003')
+        MainNpc.NpcDelivery(Command=2, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachH_FortuneFriendship:004')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachH_FortuneFriendship:002')
+        MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_FortuneFriendship', LabelIndexBegin=1, LabelIndexEnd=3, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+

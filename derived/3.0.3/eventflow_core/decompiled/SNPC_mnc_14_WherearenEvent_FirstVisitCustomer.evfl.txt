@@ -1,0 +1,130 @@
+flow AfterMoveToRoom():
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=1)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.NpcAISetting(Flag=true, SettingType=2)
+    MainNpc.NpcAISetting(Flag=true, SettingType=3)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=1)
+    SubNpc.SetNpcName(ID=0, NpcNameType=0)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:065')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:066')
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:067')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:068')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:069')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    MainNpc.NpcSetVisibleAction(Visible=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    EventFlowSystemActor.ReserveSystemFlowDemo(EntryName='NoticeAboutPhotoRegistration', FlowFile='System_WherearenUIDialog', IsDemoRun=false, IsImmediate=true, IsPlayerTurnAccept=false)
+
+flow AfterMoveToRoom_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='-Wherearen:Customer')
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+
+flow CancelConstructionPortfolio():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:053')
+
+flow Departure():
+    EventFlowSystemActor.WherearenSetFirstCustomerInfo(ID=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVisitCustomerArrivalTalk') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:056')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVisitCustomerMncTalk') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:055')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqFirstVisitCustomerMncTalk')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:051')
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        run CancelConstructionPortfolio()
+    elif EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVisitCustomerHowToGo') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:057')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:052')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqFirstVisitCustomerHowToGo')
+        run SNPC_mnc_01_Wherearen::OpenResortPlanner()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:054')
+
+flow First_RevisitEnter():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    EventFlowSystemActor.CollisionWherearenAirWall(IsEnable=false)
+    fork:
+        branch:
+            Player.PlayerDemoMove(Direction='cForward', Distance=9)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+        branch:
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+            MainNpc.NpcMoveDirection(Angle=180.0, Distance=45.0, IsEndWaitAction=true, IsUseFollower=false, MoveType=1)
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=11)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Aha')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    fork:
+        branch:
+            EventFlowSystemActor@player.WaitFrame(WaitFrame=15)
+            Player.PlayerDemoMove(Direction='cForward', Distance=1)
+        branch:
+            EventFlowSystemActor@mnc.WaitFrame(WaitFrame=15)
+            MainNpc.NpcMoveDirection(Angle=180.0, Distance=5.0, IsEndWaitAction=true, IsUseFollower=false, MoveType=0)
+        branch:
+            SubNpc.NpcMoveDirection(Angle=0.0, Distance=35.0, IsEndWaitAction=true, IsUseFollower=false, MoveType=1)
+        branch:
+            EventFlowSystemActor@housemate.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='LandingTalk', CameraTargetKey='Place:SafeArea', UseNearCulling=false)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=1)
+    Player.PlayerWaitTurn()
+    EventFlowSystemActor.CollisionWherearenAirWall(IsEnable=true)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cLeaveWherearenGarden')
+
+flow ForceTalkBridge():
+    EventFlowSystemActor.WherearenSetFirstCustomerInfo(ID=0)
+    EventFlowSystemActor.WherearenResetVisitInfo()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:084')
+
+flow TalkInGarden():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:081')
+
+flow VisitTalk_FristVisitCustomer():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVisitCustomerArrivalTalk') == 0:
+        run NNPC_Spot_WherearenGarden::EnterGardenWithoutCustomer()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:083')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqFirstVisitCustomerArrivalTalk')
+        run First_RevisitEnter()
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+        SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        Player.TurnNeck(IsFast=false, TurnTarget=1)
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:061')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:062')
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+                fork:
+                    branch:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:063')
+                    branch:
+                        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                        SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:064')
+                SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:064_01')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_House')
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cWherearenMainIslandFirstVisitNpcHouse')
+

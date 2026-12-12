@@ -1,0 +1,86 @@
+flow Chk_KitchenFire():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if (Ftr.IsTargetFtrAction(FtrAction='CookingTableTriggerFire') == 0) and (Ftr.IsOnStarterFtrSwitch() == 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow Cooking():
+    EventFlowSystemActor.UICookTableHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        run Kitchen_CookingDemo()
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=21)
+            Player.PlayerCookingPutaway()
+            Player.PlayerDemoTurnToStarter()
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=22)
+            Player.PlayerWorkbenchThinking()
+            run Cooking()
+        else:
+            run Kitchen_CookingDemo_Finish()
+    else:
+        EventFlowSystemActor.SoundDuckingOff(Id=18)
+
+flow CookingRecipeUIDisable():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Kitchen:002')
+    EventFlowSystemActor.SoundDuckingOff(Id=18)
+
+flow KitchenCancel():
+    EventFlowSystemActor.SoundDuckingOff(Id=18)
+
+flow Kitchen_Borrow():
+    Player.PlayerWorkbenchThinking()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Kitchen:021')
+    run Event118()
+
+flow Kitchen_CookingDemo():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=19)
+    EventFlowSystemActor.SaveSetFromUIResult(SaveType='cCookingTable')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+        Ftr.FtrChangeSwitch(IsOn=true)
+    Player.PlayerCooking()
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=20)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+        Ftr.FtrChangeSwitch(IsOn=false)
+    Player.PlayerCookingGetDemo(IsSkipFanfareSE=false, IsSkipGetDemoCameraPop=false)
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0):
+        EventFlowSystemActor.NpcPlayerActivity(ActivityType='cActivityType_CookingCount')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLifeSupportDaily:DoCooking')
+    EventFlowSystemActor.EventFlagCookingNumAdd()
+    if EventFlowSystemActor.IsDIYMultiCreation(DIYType='cCook') == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cCookingCreatedNum')
+        if EventFlowSystemActor.IsCreateItemFlours() == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Kitchen:031_03')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Kitchen:031_02')
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Kitchen:031')
+
+flow Kitchen_CookingDemo_Finish():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=21)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+    Player.PlayerCookingPutaway()
+    EventFlowSystemActor.SoundDuckingOff(Id=18)
+
+flow Kitchen_Normal():
+    Player.PlayerWorkbenchThinking()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Kitchen:001')
+entrypoint Event118:
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Cooking()
+    else:
+        run KitchenCancel()
+
+flow Root():
+    run Chk_KitchenFire()
+    EventFlowSystemActor.SoundDuckingOn(Id=18)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cStartFtrName', Value=0)
+    if not ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe_v2') == 0)):
+        run CookingRecipeUIDisable()
+    elif EventFlowSystemActor.IsMyVillage() != 0:
+        run Kitchen_Borrow()
+    elif (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cOtherPlayerHouse') != 0):
+        run Kitchen_Normal()
+    else:
+        run Kitchen_Borrow()
+

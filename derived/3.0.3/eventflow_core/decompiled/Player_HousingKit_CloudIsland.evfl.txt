@@ -1,0 +1,113 @@
+flow BridgeBuildKit_Cloud(BuildTiming: any):
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cBridgeSlopeKitName')
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cBridge')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cBridge') == 0:
+        EventFlowSystemActor.CloudIslandStructureRequestLock(CloudIslandStructureBuildType='cBridgeSlopeBuild', CloudIslandStructureRangeType='cBuildRange', StructureType='cBridge')
+        if EventFlowSystemActor.CloudIslandStructureIsLockSuccess(CloudIslandStructureBuildType='cBridgeSlopeBuild', CloudIslandStructureRangeType='cBuildRange') == 0:
+            EventFlowSystemActor.CloudIslandStructureLockEffect()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:906_01')
+            run HousingKitCommon_CloudIsland(StructureType='cBridge', StructureBuildPosType='cPlayer', BuildTiming=BuildTiming, BuildType='cBridgeSlopeBuild')
+            EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_Cloud_Bridge', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+        else:
+            EventFlowSystemActor.CloudIslandStructureCancelLock()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:920_02')
+            EventFlowSystemActor.StructureDeletePreviewGuide(IsImmediately=false)
+    else:
+        run Player_HousingKit::HousingKitCommonError(StructureType='cBridge', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+
+flow DeletePreviewAndBuildStructureCloudIsland(StructureType: str, StructurePosType: str, BuildTiming: any):
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cNormalFader', FadeOutSpeed=1.0, IsUseDucking=true)
+    EventFlowSystemActor.DeletePreviewStructure(StructureBuildPosType=StructurePosType, StructureType=StructureType)
+    EventFlowSystemActor.StructureSetIsDuringPreview(IsPreview=true, StructureType=StructureType)
+    EventFlowSystemActor.BuildStructure(StructureBuildPosType=StructurePosType, StructureBuildTiming=BuildTiming, StructureType=StructureType)
+    EventFlowSystemActor.StructureSetIsDuringPreview(IsPreview=false, StructureType=StructureType)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+
+flow HousingKitCommon_CloudIsland(StructureType: str, StructureBuildPosType: str, BuildType: str, BuildTiming: any):
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='AbsentMindedness')
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            run System_Structure_Common::PreviewStructure(StructureType=StructureType, StructurePosType=StructureBuildPosType, BuildTiming=BuildTiming)
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            if EventFlowSystemActor.HasObstacle(StructureBuildPosType=StructureBuildPosType, StructureBuildTiming=BuildTiming, StructureType=StructureType) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:931')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:932')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.CloudIslandStructureRequestLock(CloudIslandStructureBuildType=BuildType, CloudIslandStructureRangeType='cSafeRange', StructureType=StructureType)
+                if EventFlowSystemActor.CloudIslandStructureIsLockSuccess(CloudIslandStructureBuildType=BuildType, CloudIslandStructureRangeType='cSafeRange') == 0:
+                    EventFlowSystemActor.BuildStructurePlayReport(StructureBuildPosType=StructureBuildPosType, StructureBuildTiming=BuildTiming, StructureType=StructureType)
+                    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindow')
+                    run DeletePreviewAndBuildStructureCloudIsland(StructureType=StructureType, StructurePosType=StructureBuildPosType, BuildTiming=BuildTiming)
+                    EventFlowSystemActor.CloudIslandStructureWaitBuild()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:933')
+                    run Sub_Event15(StructureType=StructureType, StructureBuildPosType=StructureBuildPosType)
+            else:
+                run Sub_Event15(StructureType=StructureType, StructureBuildPosType=StructureBuildPosType)
+        case 1:
+            EventFlowSystemActor.CloudIslandStructureRequestLock(CloudIslandStructureBuildType=BuildType, CloudIslandStructureRangeType='cSafeRange', StructureType=StructureType)
+            if EventFlowSystemActor.CloudIslandStructureIsLockSuccess(CloudIslandStructureBuildType=BuildType, CloudIslandStructureRangeType='cSafeRange') == 0:
+                EventFlowSystemActor.BuildStructurePlayReport(StructureBuildPosType=StructureBuildPosType, StructureBuildTiming=BuildTiming, StructureType=StructureType)
+                EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindow')
+                run System_Structure_Common::BuildStructure(StructureType=StructureType, StructurePosType=StructureBuildPosType, BuildTiming=BuildTiming)
+                EventFlowSystemActor.CloudIslandStructureWaitBuild()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:933')
+                run Sub_Event21()
+        case 2:
+            run Sub_Event21()
+
+flow MovingKit_Cloud(BuildTiming: any):
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cCloudIslandPlayerHouse')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cCloudIslandPlayerHouse') != 0:
+        run Player_HousingKit::HousingKitCommonError(StructureType='cPlayerHouse', StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming)
+    elif EventFlowSystemActor.CloudIslandStructureIsExistPlayerInHouse() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:920_01')
+        EventFlowSystemActor.StructureDeletePreviewGuide(IsImmediately=false)
+    else:
+        EventFlowSystemActor.CloudIslandStructureRequestLock(CloudIslandStructureBuildType='cHouseMove', CloudIslandStructureRangeType='cBuildRange', StructureType='cCloudIslandPlayerHouse')
+        if EventFlowSystemActor.CloudIslandStructureIsLockSuccess(CloudIslandStructureBuildType='cHouseMove', CloudIslandStructureRangeType='cBuildRange') == 0:
+            EventFlowSystemActor.CloudIslandStructureLockEffect()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:941_01')
+            run HousingKitCommon_CloudIsland(BuildTiming=BuildTiming, StructureBuildPosType='cPlayer', StructureType='APP_ENABLE_CLOUD_ISLAND_SCOPE', BuildType='cHouseMove')
+            EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_Cloud_PcHouseMove', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+        else:
+            if EventFlowSystemActor.CloudIslandStructureIsHouseRemoveLockFailure() == 0:
+                EventFlowSystemActor.CloudIslandStructureCancelLock()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:920_01')
+            else:
+                EventFlowSystemActor.CloudIslandStructureCancelLock()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:920_02')
+            EventFlowSystemActor.StructureDeletePreviewGuide(IsImmediately=false)
+
+flow SlopeBuildKit_Cloud(BuildTiming: any):
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cBridgeSlopeKitName')
+    EventFlowSystemActor.StructureStartPreviewGuide(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cSlope')
+    if EventFlowSystemActor.CanBuildHere(StructureBuildPosType='cPlayer', StructureBuildTiming=BuildTiming, StructureType='cSlope') == 0:
+        EventFlowSystemActor.CloudIslandStructureRequestLock(CloudIslandStructureBuildType='cBridgeSlopeBuild', CloudIslandStructureRangeType='cBuildRange', StructureType='cSlope')
+        if EventFlowSystemActor.CloudIslandStructureIsLockSuccess(CloudIslandStructureBuildType='cBridgeSlopeBuild', CloudIslandStructureRangeType='cBuildRange') == 0:
+            EventFlowSystemActor.CloudIslandStructureLockEffect()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:907_01')
+            run HousingKitCommon_CloudIsland(StructureBuildPosType='cPlayer', StructureType='cSlope', BuildTiming=BuildTiming, BuildType='cBridgeSlopeBuild')
+            EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='HousingFinish_Cloud_Slope', EventFileName='Player_Demo_HousingFinish', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+        else:
+            EventFlowSystemActor.CloudIslandStructureCancelLock()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:920_02')
+            EventFlowSystemActor.StructureDeletePreviewGuide(IsImmediately=false)
+    else:
+        run Player_HousingKit::HousingKitCommonError(StructureBuildPosType='cPlayer', StructureType='cSlope', StructureBuildTiming=BuildTiming)
+
+local flow Sub_Event15(StructureType: str, StructureBuildPosType: str):
+    run System_Structure_Common::DeletePreviewStructure(StructureType=StructureType, StructurePosType=StructureBuildPosType)
+    EventFlowSystemActor.CloudIslandStructureCancelLock()
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event21():
+    EventFlowSystemActor.StructureDeletePreviewGuide(IsImmediately=false)
+    EventFlowSystemActor.CloudIslandStructureCancelLock()
+    EventFlowSystemActor.ExitFlowchart()
+

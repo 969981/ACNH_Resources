@@ -1,0 +1,19 @@
+flow EnterBalloon():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cEnterBalloon', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_RestaurantWaiter')
+
+flow ExitBalloon():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cExitBalloon', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_RestaurantWaiter')
+
+flow Init():
+    if EventFlowSystemActor.IsInspectingWherearen() == 1:
+        MainNpc.NpcRegistAIBlackBoard(Key='EnterBalloonFacility', Value=0)
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cEnterBaloonWherearenFacility')
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cLeaveBaloonWherearenFacility')
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.SetNpcTalkFlowName(EntryPointName='Root', EventFlowName='NNPC_RestaurantCashier')
+    MainNpc.ChangeHouseMode()
+

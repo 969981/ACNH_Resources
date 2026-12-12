@@ -1,0 +1,19 @@
+flow React_Watcing():
+    MainNpc.NpcOpenFacilityMessage()
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.IsWatchItemDonated() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0):
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumFish') == 0:
+            if MainNpc.IsWatchItemDiveFish() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Watching_DFish:101')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Watching_Fish:101')
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumInsect') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Watching_Insect:101')
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumFossil') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Watching_Fossil:101')
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumArt') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Watching_Art:101')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:AcquaintanceshipFlagOff')
+    MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInFacilityToday', AddNum=1)
+    EventFlowSystemActor.ExitFlowchart()
+

@@ -1,0 +1,27 @@
+flow CancelDream():
+    EventFlowSystemActor.NetCancelDownloadDream()
+    EventFlowSystemActor.WaitCanRequestChangeScene()
+    EventFlowSystemActor.NetCloudIslandCleanupStatus()
+    EventFlowSystemActor.ReturnStageForDreamEnd(FadeColorString='cBlack', FadeInKindString='cDream', FadeInSpeed=1.0, FadeOutKindString='cDream', FadeOutSpeed=1.0)
+
+flow EnterDream():
+    EventFlowSystemActor.NetWaitDemo(Kind='cEnterDream')
+    EventFlowSystemActor.NetEnterDream()
+
+flow ExitDream():
+    EventFlowSystemActor.NetWaitDemo(Kind='cExitDream')
+    if EventFlowSystemActor.NetDreamingTime(CheckValue=20) == 0:
+        EventFlowSystemActor.NetReplyDream(Kind='cHistory')
+    EventFlowSystemActor.NetReturnFromDream()
+
+flow Root():
+    switch EventFlowSystemActor.NetDemoType():
+        case 4:
+            run EnterDream()
+        case 5:
+            run ExitDream()
+        case 6:
+            run CancelDream()
+        default:
+            return
+

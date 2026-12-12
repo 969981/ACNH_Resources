@@ -1,0 +1,148 @@
+flow Boc_Buy_After_Process():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_KaburibaBuyFlag')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KaburibaBuyKabuTodayFlag') == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KaburibaBuyKabuTodayFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BocAllowAddBuyCount')
+        if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:BocBuyCount', Border=2, FlagCheckType=3) == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:BocBuyNumCount', Border=100, FlagCheckType=3) == 0):
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BocSendBambooShoots') != 0) and (EventFlowSystemActor.CatalogItem(ItemUniqueID=2295) != 0):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BocSendBambooShoots')
+                run Sub_Event77()
+            elif (EventFlowSystemActor.PlayerHasCookingRecipe(ItemUniqueId=65534, UnlockType='Boc') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe_v2') == 0):
+                run Boc_Recipe()
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_boc', FromType='cBoc', LabelIndex=3, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+            else:
+                run Sub_Event77()
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:BuyKabu', AddNum=1)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:FirstKabuBuy')
+
+flow Boc_Common_DemoBuy():
+    MainNpc.BoaBuyDone()
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2632, RemakePatternIndex=0)
+
+flow Boc_DC_1st():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:011')
+    run boc_Select()
+
+flow Boc_DC_Buy():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:012')
+    run boc_Select()
+
+flow Boc_DC_Buy_Again():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:013')
+    run boc_Select()
+
+flow Boc_Recipe():
+    switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+        case 0:
+            if EventFlowSystemActor.PlayerHasCookingRecipe(ItemUniqueId=14186, UnlockType='') == 0:
+                run Boc_Recipe()
+            else:
+                EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=14186)
+                return
+        case 1:
+            if EventFlowSystemActor.PlayerHasCookingRecipe(ItemUniqueId=13943, UnlockType='') == 0:
+                run Boc_Recipe()
+            else:
+                EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13943)
+                return
+        case 2:
+            if EventFlowSystemActor.PlayerHasCookingRecipe(ItemUniqueId=13970, UnlockType='') == 0:
+                run Boc_Recipe()
+            else:
+                EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13970)
+                return
+        case 3:
+            if EventFlowSystemActor.PlayerHasCookingRecipe(ItemUniqueId=13983, UnlockType='') == 0:
+                run Boc_Recipe()
+            else:
+                EventFlowSystemActor.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13983)
+                return
+
+flow Root():
+    MainNpc.BoaFirstTagSet(Param0=0)
+    EventFlowSystemActor.UIMoneyAppear()
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_KaburibaTalkFlag') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_KaburibaTalkFlag')
+            run Boc_DC_1st()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_KaburibaBuyFlag') == 0:
+            run Boc_DC_Buy_Again()
+        else:
+            run Boc_DC_Buy()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KaburibaTalkBeforeFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KaburibaTalkBeforeFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KaburibaTalkTodayFlag')
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KaburibaConditionFlag') != 0) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMarket1', Days=8) == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:001')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:034')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:003')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:005')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:007')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:008')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:006')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:006')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:004')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:010')
+        run boc_Select()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KaburibaTalkTodayFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KaburibaTalkTodayFlag')
+        run Boc_DC_1st()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KaburibaBuyKabuTodayFlag') == 0:
+        run Boc_DC_Buy_Again()
+    else:
+        run Boc_DC_Buy()
+
+local flow Sub_Event77():
+    EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=2295, RemakePatternIndex=0, SetNum=3)
+    EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_boc', FromType='cBoc', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+
+flow boc_Buy():
+    EventFlowSystemActor.UITenKeyHandling(Type='cKabu')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        switch MainNpc.BoaCanSetKabu():
+            case 0:
+                MainNpc.BoaSecondTagSet(Param0=1, Param1=2)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:018')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/boc/SP_boc:019_01')
+                    run Demo_Common::Demo_Boc_Shopping()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/boc/SP_boc:019_02')
+                    run Boc_Buy_After_Process()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/boc/SP_boc:017')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/boc/SP_boc:021')
+                run boc_Buy()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/boc/SP_boc:022')
+                run boc_Buy()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/boc/SP_boc:017')
+
+flow boc_Select():
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            if (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') != 0) and (EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Money') != 0) and (EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Turnip') != 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/boc/SP_boc:016')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/boc/SP_boc:015')
+                run boc_Buy()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:030')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:031')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:032')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:033')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/boc/SP_boc:014')
+            run boc_Select()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/boc/SP_boc:020')
+

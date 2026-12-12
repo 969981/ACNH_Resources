@@ -1,0 +1,36 @@
+name: ACNH EventFlow V2.0 pointer semantics
+on:
+  pull_request:
+    paths:
+      - 'Scripts/acnh303_eventflow_pointer_semantics.py'
+      - 'docs/ACNH303_EVENTFLOW_POINTER_SEMANTICS.md'
+      - '.github/workflows/acnh303-eventflow-pointer-semantics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pointers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/1/EventFlow/
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install evfl==1.2.0 bitstring==3.1.7
+      - run: python -m py_compile Scripts/acnh303_eventflow_pointer_semantics.py
+      - run: python Scripts/acnh303_eventflow_pointer_semantics.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-eventflow-pointer-semantics
+          path: artifacts/eventflow-pointer-semantics/
+          if-no-files-found: error
+          retention-days: 90

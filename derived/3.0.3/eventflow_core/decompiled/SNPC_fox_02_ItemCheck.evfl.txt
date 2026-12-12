@@ -1,0 +1,115 @@
+flow BuyArt():
+    run SNPC_rcm::Check_ShopEnable()
+    if MainNpc.FoxIsSoldOut() == 0:
+        if MainNpc.FoxCheckItemBuyPlayer() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:120')
+            run Sub_grp_Event66()
+        else:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFoxGalleryBuyPlayerName', Value=0)
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFoxGalleryBuyPlayerLand', Value=0)
+            if MainNpc.FoxCheckItemBuyVillager() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:121')
+                run Sub_grp_Event66()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:122')
+                run Sub_grp_Event66()
+    elif MainNpc.FoxBuyGalleryForThisIsland() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:123')
+        run Sub_grp_Event66()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxBuyArtTodayFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:124')
+        run Sub_grp_Event66()
+    else:
+        if MainNpc.FoxItemCheck() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:105')
+        else:
+            MainNpc.FoxItemCheck()
+            if EventFlowSystemActor.SubflowResultChoice4(SetIndex=0) not in (0, 2, 3):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:106')
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:FoxCheckArtCount', Border=3, FlagCheckType=3) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:104')
+            else:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:FoxCheckArtCount', Border=2, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:103')
+                else:
+                    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:FoxCheckArtCount', Border=1, FlagCheckType=3) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:102')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:101')
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:FoxCheckArtCount', AddNum=1)
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run Sub_grp_Event19()
+            case 1:
+                run LookArtMode()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:107')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Sub_grp_Event19()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:108')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:109')
+
+flow BuyFtr():
+    run SNPC_rcm::Check_ShopEnable()
+    if MainNpc.FoxItemCheck() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:133')
+    else:
+        MainNpc.FoxItemCheck()
+        if EventFlowSystemActor.SubflowResultChoice4(SetIndex=0) not in (0, 2, 3):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:134')
+        elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:131')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:132')
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:135')
+    elif MainNpc.ShopHasBellCount(Rate=1.0) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:136')
+    elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cShopping', ItemUniqueId=65534) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:138')
+        MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=false, UseTailorTicket=false)
+        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:139')
+        run EndCommon()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:137')
+
+flow EndCommon():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:FoxBuyNowFlag')
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxBuyTodayFlag')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_FoxBuyTodayFlag')
+
+flow LookArtMode():
+    EventFlowSystemActor.UIShopMoneyDisappear()
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.RunCheckArtCamera()
+    EventFlowSystemActor.HoldGalleryCamera()
+    EventFlowSystemActor.UIMoneyAppear()
+
+local flow Sub_grp_Event19():
+    if MainNpc.ShopHasBellCount(Rate=1.0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/SP_fox:111')
+        MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=false, UseTailorTicket=false)
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        MainNpc.FoxSoldOutTagVisible()
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:112')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:113')
+        MainNpc.FoxSetBuyItem()
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:FoxArtStockCount', AddNum=-1)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxBuyArtTodayFlag')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:BuyatTsunekichiShop', AddNum=1)
+        run EndCommon()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:110')
+
+local flow Sub_grp_Event66():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run LookArtMode()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:125')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/SP_fox:126')
+

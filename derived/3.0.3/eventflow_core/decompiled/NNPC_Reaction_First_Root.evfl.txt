@@ -1,0 +1,25 @@
+flow FirstMeeting_FlagProcess():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HasAcquaintanceship')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday')
+    MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+    run NNPC_Talk_Situation::Facility_Chk()
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage') == 1:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if MainNpc.NpcIsMovingRoom() == 0:
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstGreetingAtNpcHome')
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0:
+                run NNPC_Reaction_First_Acquaintance::Root()
+                run FirstMeeting_FlagProcess()
+            else:
+                run NNPC_Reaction_First_Stranger::Root()
+                run FirstMeeting_FlagProcess()
+        else:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0:
+                run NNPC_Reaction_First_V::FirstV_Acquaintance()
+            else:
+                run NNPC_Reaction_First_V::FirstV_Stranger()
+

@@ -1,0 +1,183 @@
+flow CloseMenu_LiveFace(LiveFace_ON: bool, MessageID: str):
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID=MessageID)
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            if EventFlowSystemActor.NetIsInviteFriend() == 0:
+                run Close_CloudIsland_Host()
+            else:
+                run EntryPoint_OkaeriVisitor()
+        case 1:
+            EventFlowSystemActor.LiveFaceChangeDispStatus(Valid=LiveFace_ON)
+        case 2:
+            EventFlowSystemActor.UIShopMoneyDisappear()
+            EventFlowSystemActor.UIMenuProfileOthersHandling()
+        case 3:
+            run SubmitReport()
+
+flow CloseMenu_Normal(MessageID: str):
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID=MessageID)
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            if EventFlowSystemActor.NetIsInviteFriend() == 0:
+                run Close_CloudIsland_Host()
+            else:
+                run EntryPoint_OkaeriVisitor()
+        case 1:
+            EventFlowSystemActor.UIShopMoneyDisappear()
+            EventFlowSystemActor.UIMenuProfileOthersHandling()
+        case 2:
+            run SubmitReport()
+
+flow Close_CloudIsland_Host():
+    if EventFlowSystemActor.SubflowResultChoice5(SetIndex=0) in (0, 1, 2, 4):
+        run EntryPoint_OhiakiHost()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:062_01')
+        if EventFlowSystemActor.GeneralTalkChoice3() == 0:
+            run EntryPoint_OhiakiHost_DirectReturn(DirectRetrun=true, ActionResultSlot=-1)
+        else:
+            run EntryPoint_OhiakiHost_DirectReturn(ActionResultSlot=-1, DirectRetrun=false)
+
+flow CloudIsland_PreLeaveVisitor():
+    if EventFlowSystemActor.NetCloudIslandPlaying() == 0:
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=103)
+        EventFlowSystemActor.SoundDuckingOn(Id=42)
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WipeDreamingToHome', FadeHandleId=-1)
+        EventFlowSystemActor.NextLPFadeTime(FadeSec=3.5)
+        EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=0)
+
+flow EntryPoint_OhiakiHost():
+    run EntryPoint_OhiakiHost_DirectReturn(DirectRetrun=false, ActionResultSlot=-1)
+
+flow EntryPoint_OhiakiHost_DirectReturn(DirectRetrun: bool, ActionResultSlot: int):
+    run EntryPoint_OhiakiHost_DirectReturn_SetSlot(ActionResultSlot=ActionResultSlot, SetValue=0)
+    if EventFlowSystemActor.NetCanRequestLeave() == 0:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:006')
+        EventFlowSystemActor.NetCloudIslandSetDirectReturnIsland(IsDirectReturn=DirectRetrun)
+        EventFlowSystemActor.NetDemoLock(Situation=2)
+        EventFlowSystemActor.MessageUnlockNext()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.MessageLockNext(WaitIconType=2)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:008')
+            EventFlowSystemActor.NetForceQuitSession()
+            EventFlowSystemActor.MessageUnlockNext()
+            EventFlowSystemActor.MessageSuspend()
+            if EventFlowSystemActor.MessageUseBCancel() == 0:
+                run EntryPoint_OhiakiHost_DirectReturn_SetSlot(ActionResultSlot=ActionResultSlot, SetValue=1)
+            else:
+                run EntryPoint_OhiakiHost_DirectReturn_Close(ActionResultSlot=ActionResultSlot)
+        else:
+            EventFlowSystemActor.MessageSuspend()
+            run EntryPoint_OhiakiHost_DirectReturn_Close(ActionResultSlot=ActionResultSlot)
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:007')
+        run EntryPoint_OhiakiHost_DirectReturn_SetSlot(ActionResultSlot=ActionResultSlot, SetValue=1)
+
+flow EntryPoint_OhiakiHost_DirectReturn_Close(ActionResultSlot: int):
+    if (EventFlowSystemActor.NetCloudIslandPlaying() == 0) and (EventFlowSystemActor.CheckEntryVariableInt(CheckType=3, CheckValue=0, Value=ActionResultSlot) == 0):
+        run EntryPoint_OhiakiHost_DirectReturn_SetSlot(SetValue=0, ActionResultSlot=ActionResultSlot)
+    else:
+        EventFlowSystemActor.NetCloudIslandSetLeaveType(LeaveType='cSystemMenu')
+        EventFlowSystemActor.NetCloudIslandHostPurgeCommon(Command='cCloudIslandHostPurgeCommon', IsErrorHandling=false)
+        run SNPC_tap_03_InCloudIsland::WakeupProcess_CloseMenu()
+        EventFlowSystemActor.NetCloudIslandHostPurgeAfter(Command='cCloudIslandHostPurgeAfter', IsErrorHandling=false)
+
+flow EntryPoint_OhiakiHost_DirectReturn_SetSlot(ActionResultSlot: int, SetValue: int):
+    if (EventFlowSystemActor.NetCloudIslandPlaying() == 0) and (EventFlowSystemActor.CheckEntryVariableInt(CheckType=3, CheckValue=0, Value=ActionResultSlot) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=SetValue, SetIndex=ActionResultSlot)
+
+flow EntryPoint_OkaeriVisitor():
+    if EventFlowSystemActor.NetCanRequestLeave() == 0:
+        run OkaeriVisitor_Core(CallLeaveVisitor=true)
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:007')
+
+flow InetClose():
+    EventFlowSystemActor.NetCaptureScreenshot()
+    if EventFlowSystemActor.NetIsInviteFriend() != 0:
+        run Select_Menu_Visitor()
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        run Select_Menu_Host()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_CloseMenu:001')
+        if EventFlowSystemActor.GeneralTalkChoice3() == 0:
+            run EntryPoint_OhiakiHost()
+        else:
+            EventFlowSystemActor.UIShopMoneyDisappear()
+            EventFlowSystemActor.UIMenuProfileOthersHandling()
+
+flow LeaveVisitor():
+    if EventFlowSystemActor.SubflowResultChoice5(SetIndex=0) in (0, 1, 2, 3):
+        EventFlowSystemActor.NetLeaveSessionVillage(Command='cLeaveSession', IsErrorHandling=false)
+    else:
+        run SNPC_tap_03_InCloudIsland::WakeupProcess_CloseMenu()
+        EventFlowSystemActor.NetCloudIslandSetLeaveType(LeaveType='cSystemMenu')
+        EventFlowSystemActor.NetLeaveSessionVillage(Command='cLeaveSession', IsErrorHandling=false)
+
+flow OkaeriVisitor_Core(CallLeaveVisitor: bool):
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=CallLeaveVisitor) != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:005')
+    EventFlowSystemActor.NetDemoLock(Situation=1)
+    EventFlowSystemActor.MessageUnlockNext()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=2)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:007')
+        EventFlowSystemActor.NetForceQuitSession()
+        if EventFlowSystemActor.MessageUseBCancel() != 0:
+            EventFlowSystemActor.MessageSuspend()
+            if EventFlowSystemActor.CheckEntryVariableBool(Value=CallLeaveVisitor) == 0:
+                run LeaveVisitor()
+        elif EventFlowSystemActor.CheckEntryVariableBool(Value=CallLeaveVisitor) == 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    else:
+        EventFlowSystemActor.MessageSuspend()
+        if EventFlowSystemActor.CheckEntryVariableBool(Value=CallLeaveVisitor) == 0:
+            run LeaveVisitor()
+
+flow RevertWalletUI():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMametubu') == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTailor') == 0):
+        EventFlowSystemActor.UIMoneyAppear()
+
+flow Select_Menu_Host():
+    if EventFlowSystemActor.SubflowResultChoice5(SetIndex=0) in (0, 1, 2, 4):
+        if EventFlowSystemActor.IsLiveFaceActive() != 0:
+            run CloseMenu_Normal(MessageID='TalkSys/SYS_CloseMenu:002')
+        elif EventFlowSystemActor.IsLiveFaceDispEnable() == 0:
+            run CloseMenu_LiveFace(LiveFace_ON=false, MessageID='TalkSys/SYS_CloseMenu:075')
+        else:
+            run CloseMenu_LiveFace(MessageID='TalkSys/SYS_CloseMenu:076', LiveFace_ON=true)
+    elif EventFlowSystemActor.IsLiveFaceActive() != 0:
+        run CloseMenu_Normal(MessageID='TalkSys/SYS_CloseMenu:062')
+    elif EventFlowSystemActor.IsLiveFaceDispEnable() == 0:
+        run CloseMenu_LiveFace(LiveFace_ON=false, MessageID='TalkSys/SYS_CloseMenu:077')
+    else:
+        run CloseMenu_LiveFace(LiveFace_ON=true, MessageID='TalkSys/SYS_CloseMenu:078')
+
+flow Select_Menu_Visitor():
+    if EventFlowSystemActor.SubflowResultChoice5(SetIndex=0) in (0, 1, 2, 3):
+        if EventFlowSystemActor.IsLiveFaceActive() != 0:
+            run CloseMenu_Normal(MessageID='TalkSys/SYS_CloseMenu:005')
+        elif EventFlowSystemActor.IsLiveFaceDispEnable() == 0:
+            run CloseMenu_LiveFace(MessageID='TalkSys/SYS_CloseMenu:071', LiveFace_ON=false)
+        else:
+            run CloseMenu_LiveFace(LiveFace_ON=true, MessageID='TalkSys/SYS_CloseMenu:072')
+    elif EventFlowSystemActor.IsLiveFaceActive() != 0:
+        run CloseMenu_Normal(MessageID='TalkSys/SYS_CloseMenu:063')
+    elif EventFlowSystemActor.IsLiveFaceDispEnable() == 0:
+        run CloseMenu_LiveFace(LiveFace_ON=false, MessageID='TalkSys/SYS_CloseMenu:073')
+    else:
+        run CloseMenu_LiveFace(LiveFace_ON=true, MessageID='TalkSys/SYS_CloseMenu:074')
+
+flow SubmitReport():
+    EventFlowSystemActor.UIShopMoneyDisappear()
+    EventFlowSystemActor.UIIllegalReportHandling(ReportTarget=5)
+    run RevertWalletUI()
+    if EventFlowSystemActor.UIIllegalReportResult() == 0:
+        if EventFlowSystemActor.NetIsInviteFriend() == 0:
+            run Select_Menu_Host()
+        else:
+            run Select_Menu_Visitor()
+

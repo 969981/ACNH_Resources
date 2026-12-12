@@ -1,0 +1,242 @@
+flow CheckPMoving():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeAboutPMovinghTapDream') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap:004')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:NoticeAboutPMovinghTapDream')
+
+flow ClosePlayerEyes():
+    EventFlowSystemActor@ForEyes.WaitFrame(WaitFrame=20)
+    Player.PlayerStartAnimeBedWait()
+    EventFlowSystemActor@ForEyes.WaitFrame(WaitFrame=35)
+
+flow CloudIsland_NetErrorOccur(ErrorType: int):
+    EventFlowSystemActor.ChangeSwitchIdrDreamAromaPot(IsOn=false)
+    run OpenPlayerEyes()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:401')
+    if EventFlowSystemActor.CheckEntryVariableInt(CheckType=2, CheckValue=0, Value=ErrorType) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:402')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run GoToIsland_Step1_Check()
+        else:
+            run Return_SelectionRoot()
+    else:
+        run Return_SelectionRoot()
+
+flow Exit_ThisScene():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:161')
+    EventFlowSystemActor.NetCloudIslandCleanupStatus()
+    run SNPC_tap::Exit_ThisScene_ForCloud()
+
+flow FirstVisit():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:002')
+    run CheckPMoving()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:003')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:003_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:004')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run GoToIsland_Step1_Check()
+        case 1:
+            run SNPC_tap_12_Indoor_ForCloudIsland_Guest::Guest_Root()
+        case 2:
+            run Exit_ThisScene()
+
+flow GoToIsland_ChkSaveExist():
+    run System_ServerRegistration::UserRegist_CloudIsland_InDreamScene(WithLogin=true, WithSave=true, Terminate=false)
+    run SNPC_tap::ConnectionMsg_End()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        EventFlowSystemActor.NetCloudIslandGetMetaList()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run CloudIsland_NetErrorOccur(ErrorType=2)
+    else:
+        run CloudIsland_NetErrorOccur(ErrorType=1)
+
+flow GoToIsland_Continue():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:211')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IsExplainedLoadCloudIsland') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:212')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IsExplainedLoadCloudIsland')
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.UICloudIslandSaveHandling(SetIndex=0)
+    if EventFlowSystemActor.UIResultMenuDecide() != 0:
+        run Return_SelectionRoot()
+    elif EventFlowSystemActor.NetCloudIslandIsKeepNexLogIn() != 0:
+        run CloudIsland_NetErrorOccur(ErrorType=3)
+    elif EventFlowSystemActor.NetCloudIslandSelectedIsNew() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        run GoToIsland_New()
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        run GoToIsland_Continue_Demo()
+
+flow GoToIsland_Continue_Demo():
+    fork:
+        branch:
+            EventFlowSystemActor.ChangeSwitchIdrDreamAromaPot(IsOn=true)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:237')
+            EventFlowSystemActor.WaitFrame(WaitFrame=25)
+            Player.PlayerStartAnimeBedWait()
+            EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:237_01')
+            EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:044')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        branch:
+            EventFlowSystemActor@sub.NetCloudIslandDownloadContinueSaveData()
+entrypoint Event96:
+    EventFlowSystemActor.MessageUnlockNext()
+    EventFlowSystemActor.MessageSuspend()
+    run GoToIsland_EntryDemo()
+
+flow GoToIsland_EntryDemo():
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        run CloudIsland_NetErrorOccur(ErrorType=4)
+    else:
+        EventFlowSystemActor.NetCloudIslandCreateSaveBuffer()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run CloudIsland_NetErrorOccur(ErrorType=4)
+        else:
+            if EventFlowSystemActor.NetCloudIslandIsKeepNexLogIn() == 0:
+                EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:InDreamZoomIn', DemoTarget='', UseNearCulling=false)
+                EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='InIdrDreamZoomInOut', CameraParamKey='InIdrDreamZoomIn', CameraTargetKey='Player', UseNearCulling=false)
+                EventFlowSystemActor.TapSmoke(SmokeTypeString='cIdrDreamSmokeCloudIsland')
+                EventFlowSystemActor.WaitFrame(WaitFrame=90)
+                EventFlowSystemActor.NextLPFadeOff()
+                EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=2, FadeSec=10.0)
+                EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=0)
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cWhite', FadeInKindString='cNormalFader', FadeInSpeed=1.0, FadeOutKindString='cNormalFader', FadeOutSpeed=0.10000000149011612, TargetStage='cCloudIslandDemo')
+            else:
+                run CloudIsland_NetErrorOccur(ErrorType=4)
+
+flow GoToIsland_New():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:231')
+    run ClosePlayerEyes()
+    run Event33()
+
+flow GoToIsland_New_Demo():
+    fork:
+        branch:
+            EventFlowSystemActor.ChangeSwitchIdrDreamAromaPot(IsOn=true)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:238')
+            EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:044')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        branch:
+            EventFlowSystemActor@sub.NetCloudIslandDownloadContinueSaveData()
+    run Event96()
+
+flow GoToIsland_New_First():
+    EventFlowSystemActor.NetCloudIslandFistVisit(SaveSlot=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:005')
+    run ClosePlayerEyes()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:006')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+entrypoint Event33:
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:232')
+entrypoint Event34:
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            EventFlowSystemActor.UIRequestCreateCloudIslandMap(Size=0)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:233')
+            run Sub_grp_Event165()
+        case 1:
+            EventFlowSystemActor.UIRequestCreateCloudIslandMap(Size=1)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:234')
+            run Sub_grp_Event165()
+        case 2:
+            EventFlowSystemActor.UIRequestCreateCloudIslandMap(Size=2)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=4)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:235')
+            run Sub_grp_Event165()
+        case 3:
+            run OpenPlayerEyes()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:251')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run ClosePlayerEyes()
+                run ReSel_Size()
+            else:
+                run Return_SelectionRoot()
+
+flow GoToIsland_Step1_Check():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=5)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:200')
+    run GoToIsland_ChkSaveExist()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FirstForceTalkCloudIsland') == 0:
+        run GoToIsland_Continue()
+    elif EventFlowSystemActor.NetCloudIslandExistSaveData(SlotType=0) == 0:
+        run GoToIsland_New_First()
+    else:
+        run GoToIsland_Continue()
+
+flow OpenPlayerEyes():
+    EventFlowSystemActor.WaitFrame(WaitFrame=25)
+    Player.PlayerStartAnimeBedWaitWithHandsClaspedOpenEyes()
+    EventFlowSystemActor.WaitFrame(WaitFrame=35)
+
+flow ReSel_MAP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:236')
+    EventFlowSystemActor.UICloudIslandMapHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=4):
+            case 0:
+                EventFlowSystemActor.NetCloudIslandSetNewFieldSize(Type='cSmall')
+            case 1:
+                EventFlowSystemActor.NetCloudIslandSetNewFieldSize(Type='cMedium')
+            case 2:
+                EventFlowSystemActor.NetCloudIslandSetNewFieldSize(Type='cLarge')
+        run GoToIsland_New_Demo()
+    else:
+        run OpenPlayerEyes()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:252')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run ClosePlayerEyes()
+                run ReSel_MAP()
+            case 1:
+                run ClosePlayerEyes()
+                run ReSel_Size()
+            case 2:
+                run Return_SelectionRoot()
+
+flow ReSel_Size():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:232_01')
+    run Event34()
+
+flow Return_SelectionRoot():
+    EventFlowSystemActor.NetCloudIslandClearPermanentParam()
+    run Event23()
+
+flow Root():
+    EventFlowSystemActor.OnPreEnterCloudIsland()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IsFirstExplainedCloudIsland') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:100')
+        run CheckPMoving()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TodayVisitTapCloudIndoor') == 0:
+entrypoint Event23:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:102')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TodayVisitTapCloudIndoor')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:101')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run GoToIsland_Step1_Check()
+            case 1:
+                run SNPC_tap_12_Indoor_ForCloudIsland_Guest::Guest_Root()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:151')
+                run Return_SelectionRoot()
+            case 3:
+                run Exit_ThisScene()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IsFirstExplainedCloudIsland')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        run FirstVisit()
+
+local flow Sub_grp_Event165():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run ReSel_MAP()
+    else:
+        run ReSel_Size()
+

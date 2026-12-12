@@ -1,0 +1,92 @@
+flow BuildMoveEndChk():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoMoveReservedAnyone', Border=2, FlagCheckType=0) == 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedKind', SetNum=0)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=0)
+        EventFlowSystemActor.StructureMoveSaveIndex(IndexType=2)
+
+flow ChkLilyCounter():
+    if EventFlowSystemActor.SubflowResultChoice5(SetIndex=0) in (0, 1, 2, 3):
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:FlwLilyGrowCounter', SetNum=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:FlwLilyGrowCounter', AddNum=1)
+
+flow ChkwithIslandEvaluation():
+    run System_IslandEvaluationCheck::IslandEvaluationChk()
+    run ChkLilyCounter()
+    run MushroomProbabilityCounter()
+    run NNpcContractCounter()
+
+flow EasterFlagChk():
+    if EventFlowSystemActor.GlobalEventStart(EventLabelString='Easter') == 0:
+        EventFlowSystemActor.EventFlagOffAllLiver(AccessKey='cPlayer:PynTalkPreVisitDayFlag')
+        EventFlowSystemActor.EventFlagOffAllLiver(AccessKey='cPlayer:PynInventRecipeFlag')
+        EventFlowSystemActor.EventFlagResetAllLiver(AccessKey='cPlayer:EasterNnpcRecipeCount')
+        EventFlowSystemActor.EventFlagOffAllLiver(AccessKey='cPlayer:PAnnouncePreEaster')
+
+flow FirstCamperCheck():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildFirstVisitorsHousingKitComplete') == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:CampFirstCamperVisit')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:TanuportAmiiboCampUnlock')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoMeetFirstVisitorRequest')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:CampFirstCamperVisit')
+
+flow FirstCamperCheck_Rewind():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildFirstVisitorsHousingKitComplete') == 0):
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:CampFirstCamperVisit')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:TanuportAmiiboCampUnlock')
+
+flow FirstDay():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 1:
+        run ImmQOutdoorPattern()
+
+flow ImmQOutdoorPattern():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQ_A_OutdoorPattern')
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQ_B_OutdoorPattern')
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQ_C_OutdoorPattern')
+
+flow MushroomProbabilityCounter():
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+        case 0, 1, 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:MushroomProbability', SetNum=0)
+        case 3:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:MushroomProbability', SetNum=1)
+        case 4:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:MushroomProbability', SetNum=2)
+
+flow NNpcContractCounter():
+    if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=8) == 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:NNpcContractProbablityAddPoint', SetNum=0)
+    elif EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=5) == 0:
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=3):
+            case 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:NNpcContractProbablityAddPoint', SetNum=0)
+            case 1:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:NNpcContractProbablityAddPoint', SetNum=1)
+                if EventFlowSystemActor.SubflowResultChoice5(SetIndex=2) == 0:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:NNpcContractProbablityAddPoint', SetNum=0)
+            case 2, 3, 4:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:NNpcContractProbablityAddPoint', SetNum=3)
+                switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+                    case 0:
+                        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:NNpcContractProbablityAddPoint', SetNum=0)
+                    case 1:
+                        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:NNpcContractProbablityAddPoint', SetNum=1)
+                    default:
+                        return
+    else:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:NNpcContractProbablityAddPoint', SetNum=0)
+
+flow Root():
+    run FirstCamperCheck()
+    run ChkwithIslandEvaluation()
+    run BuildMoveEndChk()
+
+flow Root_RewindDay():
+    run FirstCamperCheck_Rewind()
+    run EasterFlagChk()
+

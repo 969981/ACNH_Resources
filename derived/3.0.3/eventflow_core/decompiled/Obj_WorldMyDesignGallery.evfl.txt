@@ -1,0 +1,126 @@
+flow EntryPoint_AuthorID():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cOwnDesignerID', Value=0)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:031')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MyDesignExchangeDiscloseAuthorID') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:032')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run EntryPoint_Cancel()
+        else:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:MyDesignExchangeDiscloseAuthorID')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_WorldMyDesignGallery:033')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:034')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run EntryPoint_Cancel()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MyDesignExchangeDiscloseAuthorID')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_WorldMyDesignGallery:035')
+
+flow EntryPoint_Cancel():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_WorldMyDesignGallery:901')
+
+flow EntryPoint_CheckMydesignApp():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MydesignExchangeTalkAboutMobile') == 1:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuMydesignShowcase') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MydesignExchangeTalkAboutMobile')
+        else:
+            run EntryPoint_ExplainMydesignApp()
+
+flow EntryPoint_ExplainMydesignApp():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MydesignExchangeTalkAboutMobile')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:101')
+
+flow EntryPoint_NoSignInNo():
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        if EventFlowSystemActor.NetMode() in (0, 1):
+            run System_ServerRegistration::UserRegist(WithLogin=false, WithSave=false, Terminate=true)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cMyDesignGo', FadeInSpeed=1.0, FadeOutKindString='cMyDesignGo', FadeOutSpeed=1.0, TargetStage='cMyDesignExchange')
+    else:
+        run EntryPoint_Parental()
+
+flow EntryPoint_Parental():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_WorldMyDesignGallery:020')
+
+flow EntryPoint_SignIn():
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        run System_ServerRegistration::UserRegist(WithLogin=false, Terminate=true, WithSave=true)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cMyDesignGo', FadeInSpeed=1.0, FadeOutKindString='cMyDesignGo', FadeOutSpeed=1.0, TargetStage='cMyDesignExchange')
+    else:
+        run EntryPoint_Parental()
+
+flow EntryPoint_SkipFirstAccess():
+    run EntryPoint_CheckMydesignApp()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if EventFlowSystemActor.NetHasDesignerID() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:030')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run EntryPoint_SignIn()
+                case 1:
+                    run EntryPoint_AuthorID()
+                case 2:
+                    run EntryPoint_Cancel()
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:011')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run EntryPoint_SignIn()
+            else:
+                run EntryPoint_Cancel()
+    elif EventFlowSystemActor.NetHasDesignerID() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:103')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run EntryPoint_SignIn()
+            case 1:
+                run EntryPoint_AuthorID()
+            case 2:
+                run EntryPoint_Cancel()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:102')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run EntryPoint_SignIn()
+        else:
+            run EntryPoint_Cancel()
+
+flow InDream():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapFirstCheckMydesingShowcase') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:037')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapFirstCheckMydesingShowcase')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:036')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run EntryPoint_SignIn()
+    else:
+        run EntryPoint_Cancel()
+
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_WorldMyDesignGallery:802')
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        if EventFlowSystemActor.NetHasVisitor() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_WorldMyDesignGallery:801')
+        elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_WorldMyDesignGallery:804')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_WorldMyDesignGallery:801')
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_WorldMyDesignGallery:803')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MyDesignExchangeFirstAccess') == 0:
+        run EntryPoint_SkipFirstAccess()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MyDesignExchangeFirstAccess')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MyDesignExchangeExp_v1_4')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MydesignExchangeTalkAboutMobile')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuMydesignShowcase') == 0:
+            run EntryPoint_SkipFirstAccess()
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_WorldMyDesignGallery:100')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run EntryPoint_SignIn()
+            else:
+                run EntryPoint_Cancel()
+

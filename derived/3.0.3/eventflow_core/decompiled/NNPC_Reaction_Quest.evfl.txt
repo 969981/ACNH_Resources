@@ -1,0 +1,90 @@
+flow React_Quest_Sick():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:SickQuestGossip') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SickQuestFirst') == 1):
+        MainNpc.SetNpcName(ID=0, NpcNameType=7)
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_Sick:001')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_Sick:002')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_Sick:003')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:SickQuestGossip')
+        run NNPC_Talk_Situation::Facility_Chk()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow React_Quest_TreasureHunt():
+    run NNPC_Reaction_Sitting::StandingUp_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_TreasureHunt:001')
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2545, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=0, Option='Default')
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cProgram')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_TreasureHunt:002')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:UncollectedFishishTreasureHunt')
+    MainNpc.NpcAddFriendship(AddValue=1)
+    run NNPC_Talk_Situation::Facility_Chk()
+    EventFlowSystemActor.ExitFlowchart()
+
+flow React_Quest_VisitN():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:ReactionVisitNTalk') == 1:
+        if EventFlowSystemActor.NpcQuestIsLimitOver(QuestType='cVisit') == 0:
+            if MainNpc.NpcVisitQuestFailureReason(VisitType='cNpc') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_VisitN:001')
+                MainNpc.NpcAddFriendship(AddValue=-5)
+                MainNpc.NpcPlayReport(NpcPlayReportKind='cVisitNPCResult', Num0=2)
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_VisitN:003')
+                MainNpc.NpcPlayReport(NpcPlayReportKind='cVisitNPCResult', Num0=1)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_VisitN:002')
+            MainNpc.NpcPlayReport(NpcPlayReportKind='cVisitNPCResult', Num0=1)
+        MainNpc.NpcQuestControl(Next='cFinish')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ReactionVisitNTalk')
+        run NNPC_Talk_Situation::Facility_Chk()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow React_Quest_VisitP():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:ReactionVisitPTalk') == 1:
+        if EventFlowSystemActor.NpcQuestIsLimitOver(QuestType='cInvite') == 0:
+            if MainNpc.NpcVisitQuestFailureReason(VisitType='cPlayer') == 0:
+                run Sub_Event3()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_VisitP:003')
+                MainNpc.NpcPlayReport(NpcPlayReportKind='cVisitPResult', Num0=1)
+        else:
+            if EventFlowSystemActor.NpcIsQuestFlagOn(QuestFlag='cInviteCall') == 0:
+                run Sub_Event3()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_VisitP:002')
+                MainNpc.NpcPlayReport(NpcPlayReportKind='cVisitPResult', Num0=1)
+        MainNpc.NpcQuestControl(Next='cFinish')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ReactionVisitPTalk')
+        EventFlowSystemActor.NpcQuestFlagOn(QuestFlag='cDoneInviteReaction')
+        run NNPC_Talk_Situation::Facility_Chk()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage') == 0) and (EventFlowSystemActor.IsMyVillage() == 0):
+        run Treasure_ErrorChk()
+        switch MainNpc.NpcCanStartReactQuestTalk():
+            case 0:
+                run React_Quest_VisitN()
+            case 1:
+                run React_Quest_VisitP()
+            case 2:
+                if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountToday', Border=1, FlagCheckType=3) == 0:
+                    run React_Quest_Sick()
+            case 3:
+                if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:UncollectedFishishTreasureHunt') == 0) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=2545, NeedNum=1) == 0):
+                    run React_Quest_TreasureHunt()
+
+local flow Sub_Event3():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_VisitP:001')
+    MainNpc.NpcAddFriendship(AddValue=-5)
+    MainNpc.NpcPlayReport(NpcPlayReportKind='cVisitPResult', Num0=2)
+
+flow Treasure_ErrorChk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:FinishTreasureQuestByRollback') == 0) and (MainNpc.NpcIsQuestClient(CheckPlayer=false, IncludeFinish=true, QuestType='cTreasure') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Quest_TreasureHunt:101')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:FinishTreasureQuestByRollback')
+        EventFlowSystemActor.ExitFlowchart()
+

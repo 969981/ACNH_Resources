@@ -1,0 +1,34 @@
+flow Bed():
+    if EventFlowSystemActor.IsInspectingWherearen() != 0:
+        run ShareHouseMate_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Hospital:402')
+
+flow BedSick():
+    if EventFlowSystemActor.IsInspectingWherearen() != 0:
+        run ShareHouseMate_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Hospital:403')
+
+flow FacilityName_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cHospital') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cHospital', GetFrom='cSelectFacility', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Hospital:404')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if EventFlowSystemActor.IsInspectingWherearen() != 0:
+        run ShareHouseMate_Chk()
+    run FacilityName_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Hospital:401')
+
+flow ShareHouseMate_Chk():
+    if EventFlowSystemActor.WherearenOrderStatus() == 1:
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow StandSleep():
+    run NNPC_RestaurantCustomer::`StandSleep_2.1`()
+
+flow Walk():
+    run Root()
+

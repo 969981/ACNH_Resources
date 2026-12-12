@@ -1,0 +1,13 @@
+flow Init():
+    run AI_NPC_Wherearen_Common::ControlBalloon()
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:NnpcSetHiddenInOffice') == 0) or (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cWherearenPlayer:NewBuildCount', Border=0, FlagCheckType=0) == 0):
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        MainNpc.NpcAISetPos(IsUseCreateOffset=false, SetAngle=0.0, SetPosX=0.0, SetPosZ=0.0, isUseEventPlazaOffset=false)
+    elif MainNpc.WherearenIsCustomerNpcResumeOrder() == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='RootSuspend', TalkEventFlowName='NNPC_Spot_WherearenOffice')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='RootVisitor', TalkEventFlowName='NNPC_Spot_WherearenOffice')
+

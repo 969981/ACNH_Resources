@@ -1,0 +1,34 @@
+flow Root():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:TalkEndWait')
+    run NNPC_FreeH_Progress::Conceal_ShopBuilt2()
+    run NNPC_Talk_Situation::Situation_Spot()
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday') == 0:
+        MainNpc.NpcSetTalkManualChoice()
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            run NNPC_Talk_Greet::Greet_Again1()
+        else:
+            run NNPC_Talk_GreetV::GreetV_Again1()
+    else:
+        run NNPC_Talk_Greet_Spot::Root()
+    switch EventFlowSystemActor.NpcGeneralTalkChoice():
+        case 0:
+            run Spot_Gstore()
+        case 1:
+            run NNPC_Talk_General::End_Root()
+        case 2:
+            run NNPC_Talk_General::Quest_ConfirmGive()
+        case 3:
+            run NNPC_Select_Present::Root()
+        case 4:
+            run NNPC_GEvent_BirthdayP::Give_Capcake()
+
+flow Spot_Gstore():
+    if EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMarket2', Days=7) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Gstore:003')
+    else:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Gstore:001')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Gstore:002')
+    EventFlowSystemActor.ExitFlowchart()
+

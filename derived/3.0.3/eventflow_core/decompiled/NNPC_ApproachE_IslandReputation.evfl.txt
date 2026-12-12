@@ -1,0 +1,70 @@
+flow Root():
+    MainNpc.SetIslandReputationApproachVillagerIndex(ApproachType=1)
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:AppE_Rep_HappenToday')
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:AppE_Happen1st') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:111')
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:AppE_GetItem1st') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:113_02')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:113_01')
+            if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=10, NotCollect=true, Price=0)
+                MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+                MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+                MainNpc.NpcDelivery(Command=1, Option='Keep')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:114_03')
+                run Sub_Event28()
+            else:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=false):
+                    case 0:
+                        MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=6, NotCollect=true, Price=0)
+                        run Sub_Event34()
+                    case 1:
+                        MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=8, NotCollect=true, Price=0)
+                        run Sub_Event34()
+                    case 2:
+                        MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=9, NotCollect=true, Price=0)
+                        run Sub_Event34()
+                    case 3:
+                        MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=7, NotCollect=true, Price=0)
+                        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+                        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+                        MainNpc.NpcDelivery(Command=1, Option='Keep')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:114_02')
+                        run Sub_Event28()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:112')
+    else:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:AppE_Happen1st')
+        if (MainNpc.CheckNpcLook() not in (0, 1, 2, 4, 6, 7)) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:MarketBuildingSupport') == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:101_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:101_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:102')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:103')
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:104_02')
+            MainNpc.NpcDecideRewardByCondition(GreatorEqual=false, ItemGroup=6, NotCollect=true, Price=0)
+            MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+            MainNpc.NpcDelivery(Command=1, Option='Keep')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:105')
+            run Sub_Event28()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:104_01')
+
+local flow Sub_Event28():
+    MainNpc.NpcDelivery(Command=2, Option='Default')
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:CountAppE_RepTalk', AddNum=1)
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:AppE_GetItem1st')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NnpcAppE_Rep_OccuredToday')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:NnpcApproachNoIslandRepCount', SetNum=0)
+
+local flow Sub_Event34():
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.NpcDelivery(Command=1, Option='Keep')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachE_MainSeq:114_01')
+    run Sub_Event28()
+

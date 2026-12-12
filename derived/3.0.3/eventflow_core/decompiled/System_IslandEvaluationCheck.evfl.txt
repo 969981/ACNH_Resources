@@ -1,0 +1,225 @@
+flow ChkEvaluationImprovement():
+    run ChkLifeImprovement()
+    run ChkNaturalImprovement()
+    run ChkNaturalRank()
+    run ChkLifeRank()
+    run Update_DreamEvaluation()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+
+flow ChkEvaluationImprovement_First():
+    run ChkLifeImprovement()
+    run ChkNaturalImprovement()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:SzaIslandEvaluationImprovementLifeToday')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:SzaIslandEvaluationImprovementNaturalToday')
+
+flow ChkFutureNaturalRank():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=7)
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+        case 0, 1:
+            if EventFlowSystemActor.VillageScoreCheckNaturalFuture(BorderValue=270.0) == 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=7)
+        case 2:
+            if EventFlowSystemActor.VillageScoreCheckNaturalFuture(BorderValue=350.0) == 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=7)
+        case 3:
+            if EventFlowSystemActor.VillageScoreCheckNaturalFuture(BorderValue=450.0) == 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=7)
+        default:
+            return
+
+flow ChkLifeImprovement():
+    if EventFlowSystemActor.VillageScoreCheckLifeDeltaBeforeDay(DeltaPoint=10) != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SzaIslandEvaluationImprovementLifeToday')
+    EventFlowSystemActor.VillageScoreLifeReflectLandSave()
+
+flow ChkLifeRank():
+    if EventFlowSystemActor.VillageScoreCheckLife(BorderValue=80.0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    elif EventFlowSystemActor.VillageScoreCheckLife(BorderValue=160.0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+    elif EventFlowSystemActor.VillageScoreCheckLife(BorderValue=400.0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    elif EventFlowSystemActor.VillageScoreCheckLife(BorderValue=665.0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=3)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=3)
+
+flow ChkMinusPoint():
+    if EventFlowSystemActor.VillageScoreVeryMessy(BorderBlockNum=1, BorderHalfUnit=180) != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+    elif EventFlowSystemActor.VillageScoreCheckTreeNum(BorderNum=220) != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=4)
+    elif EventFlowSystemActor.VillageScorePutUnitIconNum(BorderValue=15) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=4)
+
+flow ChkNaturalImprovement():
+    if EventFlowSystemActor.VillageScoreCheckNaturalDeltaBeforeDay(DeltaPoint=5) != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SzaIslandEvaluationImprovementNaturalToday')
+    EventFlowSystemActor.VillageScoreNaturalReflectLandSave()
+
+flow ChkNaturalRank():
+    if EventFlowSystemActor.VillageScoreCheckNatural(BorderValue=200.0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    elif EventFlowSystemActor.VillageScoreCheckNatural(BorderValue=270.0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif EventFlowSystemActor.VillageScoreCheckNatural(BorderValue=350.0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    elif EventFlowSystemActor.VillageScoreCheckNatural(BorderValue=450.0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=2)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=2)
+
+flow ChkStarRating():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=5)
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=3):
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            if EventFlowSystemActor.SubflowResultChoice5(SetIndex=2) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=5)
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+            if EventFlowSystemActor.SubflowResultChoice5(SetIndex=2) in (0, 1):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=5)
+        case 3:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+            switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+                case 0, 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                    run Sub_Event53()
+                case 2:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+                    run Sub_Event53()
+                default:
+                    return
+        case 4:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+            switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+                case 0, 1:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                    run Sub_Event52()
+                case 2:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+                    run Sub_Event52()
+                case 3:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+                    run Sub_Event52()
+                case 4:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+                    if EventFlowSystemActor.SubflowResultChoice4(SetIndex=4) in (1, 2, 3):
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+
+flow Compare_BeforeEvaluation():
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SzaBeforeIslandEvaluation', Border=1, FlagCheckType=2) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=6)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=6)
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SzaBeforeIslandEvaluation', Border=1, FlagCheckType=0) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=6)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:SzaBeforeIslandEvaluation', SetNum=1)
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SzaBeforeIslandEvaluation', Border=2, FlagCheckType=2) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=6)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=6)
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SzaBeforeIslandEvaluation', Border=2, FlagCheckType=0) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=6)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:SzaBeforeIslandEvaluation', SetNum=2)
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SzaBeforeIslandEvaluation', Border=3, FlagCheckType=2) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=6)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=6)
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SzaBeforeIslandEvaluation', Border=3, FlagCheckType=0) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=6)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:SzaBeforeIslandEvaluation', SetNum=3)
+        case 3:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SzaBeforeIslandEvaluation', Border=4, FlagCheckType=2) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=6)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=6)
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SzaBeforeIslandEvaluation', Border=4, FlagCheckType=0) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=6)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:SzaBeforeIslandEvaluation', SetNum=4)
+        case 4:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=6)
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:SzaBeforeIslandEvaluation', Border=5, FlagCheckType=0) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=6)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:SzaBeforeIslandEvaluation', SetNum=5)
+
+flow IslandEvaluationChk():
+    run ChkNaturalRank()
+    run ChkFutureNaturalRank()
+    run ChkLifeRank()
+    run Update_DreamEvaluation()
+    run ChkMinusPoint()
+    run ChkStarRating()
+    if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=8) == 1:
+        run NotEnoughNNpc()
+
+flow NotEnoughNNpc():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if (EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=7) == 0) and (EventFlowSystemActor.SubflowResultChoice5(SetIndex=2) in (2, 3, 4)) and (EventFlowSystemActor.SubflowResultChoice5(SetIndex=3) in (2, 3, 4)):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+local flow Sub_Event52():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=5)
+
+local flow Sub_Event53():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=5)
+
+flow Update_DreamEvaluation():
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+        case 0:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=1)
+        case 1:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=2)
+            if EventFlowSystemActor.SubflowResultChoice5(SetIndex=3) == 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=1)
+        case 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=3)
+            switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=3):
+                case 0:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=1)
+                case 1:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=2)
+                default:
+                    return
+        case 3:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=4)
+            switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=3):
+                case 0:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=1)
+                case 1:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=2)
+                case 2:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=3)
+                default:
+                    return
+        case 4:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=5)
+            switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=3):
+                case 0:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=1)
+                case 1:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=2)
+                case 2:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=3)
+                case 3:
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:ReputaionMyIsland', SetNum=4)
+                default:
+                    return
+

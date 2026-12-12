@@ -1,0 +1,44 @@
+flow Clear():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:1002')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:ClearVirtualRoom')
+        EventFlowSystemActor.SystemReenterStage(FadeColorString='cBlack', FadeInKindString='cWherearenStudyAllDelete', FadeInSpeed=1.0, FadeOutKindString='cWherearenStudyAllDelete', FadeOutSpeed=1.0, Type=0)
+
+flow Close():
+    EventFlowSystemActor.TelopEnd()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=true, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='ResortStudyCapture', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=24)
+    EventFlowSystemActor.WherearenStudyCaptureRequest()
+    EventFlowSystemActor.UIStudyDialogHandling(WindowType='cFinishEdit')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.UIStudyDialogHandling(WindowType='cExplanation')
+        EventFlowSystemActor.WherearenResortStudyInput()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_EnterSceneByResortStudyApp')
+        EventFlowSystemActor.ReturnStage(FadeColorString='cBlack', FadeInKindString='cWherearenStudyBack', FadeInSpeed=1.0, FadeOutKindString='cWherearenStudyBack', FadeOutSpeed=1.0, NextInfoKey='')
+    else:
+        EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+
+flow EditVirtualRoom():
+    if EventFlowSystemActor.CheckOpenResortStudyEditMode() == 0:
+        EventFlowSystemActor.UnlockRoomSketchItem()
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearenStudyGo', FadeInSpeed=1.0, FadeOutKindString='cWherearenStudyGo', FadeOutSpeed=1.0, TargetStage='cWherearenVirtualRoom')
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:501')
+
+flow Output():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeAboutRoomSketch') == 0:
+        EventFlowSystemActor.UIStudyDialogHandling(WindowType='cOutput')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.WherearenResortStudyOutput()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:RoomSketchPaste')
+            EventFlowSystemActor.SystemReenterStage(FadeColorString='cBlack', FadeInKindString='cWherearenStudyOutput', FadeInSpeed=1.0, FadeOutKindString='cWherearenStudyOutput', FadeOutSpeed=1.0, Type=7)
+            EventFlowSystemActor.FadeIn(IsWait=true)
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:502')
+
+flow Root():
+    if EventFlowSystemActor.CheckResortStudyModeInNowSituation() == 0:
+        run EditVirtualRoom()
+    else:
+        run Output()
+

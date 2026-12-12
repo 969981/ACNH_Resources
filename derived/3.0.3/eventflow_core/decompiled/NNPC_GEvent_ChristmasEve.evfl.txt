@@ -1,0 +1,275 @@
+flow GiftExchange():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasWrappingGiftNoGetFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:115')
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=7694, RemakePatternIndex=0)
+        if EventFlowSystemActor.IsReceiveMargeItem(ItemUniqueID1=7694, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, SetNum=3) == 0:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=7694, SetNum=2)
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:113')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChristmasWrappingGiftFlag')
+            MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:ChristmasWrappingGiftNoGetFlag')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:114')
+            EventFlowSystemActor.ExitFlowchart()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasGiftExchangeFlag') == 0:
+        run SantaCosplayCheck0()
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasSantaPresentsFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:250')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:251')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:100')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cWrappingPouch', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='')
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+                MainNpc.NpcDelivery(Command=0, Option='Keep')
+                run PresentJudge0()
+                MainNpc.NpcDelivery(Command=3, Option='Default')
+                MainNpc.SetItemToNpcStockList(GetRoute=1, NpcStockTarget=0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:200')
+                MainNpc.SetXmasRewardItem(IsSantaMission=false)
+                MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=52)
+                MainNpc.NpcDelivery(Command=1, Option='"Default"')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:201')
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ChristmasGiftExchangeFlag')
+                EventFlowSystemActor.ExitFlowchart()
+            elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChristmasWrappingGiftFlag') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChristmasWrappingPresentFlag') != 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:112')
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=7694, RemakePatternIndex=0)
+                if EventFlowSystemActor.IsReceiveMargeItem(ItemUniqueID1=7694, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, SetNum=3) == 0:
+                    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=7694, SetNum=2)
+                    MainNpc.NpcDelivery(Command=1, Option='Default')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:113')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChristmasWrappingGiftFlag')
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:114')
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ChristmasWrappingGiftNoGetFlag')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChristmasWrappingPresentFlag')
+                    EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:111')
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:110')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow OtherChristmas():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:300')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:301')
+    else:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:302')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:303')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow PresentJudge0():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:150')
+    MainNpc.NpcDelivery(Command=6, Option='"Default"')
+    MainNpc.SetDeliveryItemApplySave()
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DIYRecipe', ItemKindType2='"指定なし"', ItemKindType3='"指定なし"', ItemKindType4='"指定なし"', ItemKindType5='"指定なし"', ItemKindType6='"指定なし"', ItemKindType7='"指定なし"', ItemKindType8='"指定なし"', JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:160')
+        run Sub_Event64()
+    elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Money', ItemKindType2='"指定なし"', ItemKindType3='"指定なし"', ItemKindType4='"指定なし"', ItemKindType5='"指定なし"', ItemKindType6='"指定なし"', ItemKindType7='"指定なし"', ItemKindType8='"指定なし"', JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:158')
+        run Sub_Event64()
+    elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='LostQuestDust', ItemKindType2='TurnipExpired', ItemKindType3='Trash', ItemKindType4='JohnnyQuestDust', ItemKindType5='TreasureQuestDust', ItemKindType6='Weed', ItemKindType7='"指定なし"', ItemKindType8='"指定なし"', JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:159')
+        MainNpc.NpcAddFriendship(AddValue=-5)
+        run Sub_Event64()
+    elif EventFlowSystemActor.MultiFromItemSelectInclude(ItemFromType1='Christmas_ShopLv2', ItemFromType2='', ItemFromType3='', ItemFromType4='', ItemFromType5='', ItemFromType6='', ItemFromType7='', ItemFromType8='', JudgeTarget='cItemSelect') == 0:
+        if MainNpc.IsSantaMissionReward() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:162')
+            MainNpc.NpcAddFriendship(AddValue=3)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:161')
+            MainNpc.NpcAddFriendship(AddValue=5)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13245, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:151')
+        MainNpc.NpcAddFriendship(AddValue=4)
+    elif EventFlowSystemActor.ItemIsDecoratedAtTalkNpcHouse(JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:152')
+        MainNpc.NpcAddFriendship(AddValue=3)
+    elif EventFlowSystemActor.UISelectedItemIsEquiped(JudgeTarget='cItemSelect', ReferenceLook=false, TargetCharacter=0) == 0:
+        switch EventFlowSystemActor.MultiKindItemSelectIncludeChoice5(ChoiceNumber=5, ItemKindTypeA='Tops', ItemKindTypeB='OnePiece', ItemKindTypeC='Cap', ItemKindTypeD='Accessory', JudgeTarget='cItemSelect'):
+            case 4, 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:153_02')
+            case 1, 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:153')
+            case 3:
+                if EventFlowSystemActor.MultiMessageCategoryItemSelectInclude(ItemCategoryType1='HeadHairAcce', ItemCategoryType2='', ItemCategoryType3='', ItemCategoryType4='', ItemCategoryType5='', ItemCategoryType6='', ItemCategoryType7='', ItemCategoryType8='', JudgeTarget='cItemSelect') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:153_02')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:153_01')
+        MainNpc.NpcAddFriendship(AddValue=3)
+    elif EventFlowSystemActor.UISelectedItemIsEquiped(JudgeTarget='cItemSelect', ReferenceLook=false, TargetCharacter=8) == 0:
+        switch EventFlowSystemActor.MultiKindItemSelectIncludeChoice5(ChoiceNumber=5, ItemKindTypeA='Tops', ItemKindTypeB='OnePiece', ItemKindTypeC='Cap', ItemKindTypeD='Accessory', JudgeTarget='cItemSelect'):
+            case 4, 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:154_02')
+            case 1, 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:154')
+            case 3:
+                if EventFlowSystemActor.MultiMessageCategoryItemSelectInclude(ItemCategoryType1='HeadHairAcce', ItemCategoryType2='', ItemCategoryType3='', ItemCategoryType4='', ItemCategoryType5='', ItemCategoryType6='', ItemCategoryType7='', ItemCategoryType8='', JudgeTarget='cItemSelect') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:154_02')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:154_01')
+        MainNpc.NpcAddFriendship(AddValue=4)
+    elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Honeycomb', ItemKindType2='Fruit', ItemKindType3='Mushroom', ItemKindType4='ShellDrift', ItemKindType5='Fossil', ItemKindType6='None', ItemKindType7='None', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.UICheckSelectedItemPrice(Border=8000, JudgeTarget='cItemSelect') == 0:
+            run Sub_Event81()
+        elif EventFlowSystemActor.UICheckSelectedItemPrice(Border=2001, JudgeTarget='cItemSelect') == 0:
+            run Sub_Event82()
+        else:
+            run Sub_Event83()
+    else:
+        if EventFlowSystemActor.UICheckSelectedItemPrice(Border=2000, JudgeTarget='cItemSelect') == 0:
+            run Sub_Event81()
+        elif EventFlowSystemActor.UICheckSelectedItemPrice(Border=501, JudgeTarget='cItemSelect') == 0:
+            run Sub_Event82()
+        else:
+            run Sub_Event83()
+
+flow PresentLottery0():
+    MainNpc.SetXmasRewardItem(IsSantaMission=false)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=52)
+    MainNpc.NpcDelivery(Command=1, Option='"Default"')
+
+flow Root():
+    if EventFlowSystemActor.EventCheck(EventLabelString='XmasEve') == 1:
+        if EventFlowSystemActor.IsMyVillage() != 0:
+            run OtherChristmas()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiTalkFirst') != 0:
+            run SantaPresentNoBag()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiStartQuest2') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiGetReward3') == 0:
+                run Sub_Event129()
+            else:
+                run SantaPresentsNoGet()
+                run SantaMission0()
+        else:
+            if EventFlowSystemActor.CheckChristmasSantaPresentsProgress(CheckEnableTrade=true, ChristmasPresentProgress=0) == 0:
+                run Sub_Event129()
+            else:
+                run SantaPresentNoBag()
+
+flow SantaCosplayCheck0():
+    if (EventFlowSystemActor.IsEquipSantaCostume() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasCosJudgeFlag') == 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:003')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ChristmasCosJudgeFlag')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow SantaMission0():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasSantaPresentsFlag') == 0:
+        run SantaCosplayCheck0()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:050')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=13836, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=true, ReferenceLook=false) == 0:
+        if EventFlowSystemActor.IsEquipSantaCostume() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:051')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ChristmasCosJudgeFlag')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_Event162()
+            else:
+                run Sub_Event163()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:052')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_Event162()
+            else:
+                run Sub_Event163()
+        MainNpc.NpcAddFriendship(AddValue=3)
+        MainNpc.NpcDelivery(Command=3, Option='Default')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ChristmasSantaPresentsFlag')
+        if (MainNpc.IsSantaMissionNpc() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasSantaPresentsReturnFlag') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:055')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.MessageSuspend()
+                MainNpc.SetXmasRewardItem(IsSantaMission=true)
+                MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=52)
+                MainNpc.NpcDelivery(Command=1, Option='"Default"')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:056')
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ChristmasSantaPresentsReturnFlag')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:057')
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ChristmasSantaPresentsNoGetFlag')
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            EventFlowSystemActor.ExitFlowchart()
+    else:
+        run SantaPresentNoBag()
+
+flow SantaPresentNoBag():
+    run SantaCosplayCheck0()
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:002')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:001')
+    else:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:005')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:004')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow SantaPresentsNoGet():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasSantaPresentsNoGetFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:058')
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            MainNpc.SetXmasRewardItem(IsSantaMission=true)
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=52)
+            MainNpc.NpcDelivery(Command=1, Option='"Default"')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:059')
+            MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:ChristmasSantaPresentsNoGetFlag')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ChristmasSantaPresentsReturnFlag')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:057')
+            EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event129():
+    run SantaPresentsNoGet()
+    run GiftExchange()
+
+local flow Sub_Event162():
+    MainNpc.MessageSuspend()
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2213, RemakePatternIndex=0)
+    MainNpc.WrapDeliveryItem(WrappingType='cWrappingPouchOrnament')
+    MainNpc.NpcDelivery(Command=0, Option='Keep')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:053')
+
+local flow Sub_Event163():
+    MainNpc.MessageSuspend()
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2213, RemakePatternIndex=0)
+    MainNpc.WrapDeliveryItem(WrappingType='cWrappingPouchOrnament')
+    MainNpc.NpcDelivery(Command=0, Option='Keep')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:054')
+
+local flow Sub_Event64():
+    MainNpc.NpcDelivery(Command=10, Option='"Default"')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event81():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:155')
+    MainNpc.NpcAddFriendship(AddValue=3)
+
+local flow Sub_Event82():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:156')
+    MainNpc.NpcAddFriendship(AddValue=2)
+
+local flow Sub_Event83():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_ChristmasEve:157')
+    MainNpc.NpcAddFriendship(AddValue=3)
+

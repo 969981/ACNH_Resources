@@ -1,0 +1,202 @@
+flow WebSetting_Activate():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:030')
+        if EventFlowSystemActor.NetMode() not in (0, 2):
+            EventFlowSystemActor.NetShutdown(Command='cNetShutdown', IsErrorHandling=false)
+        EventFlowSystemActor.NetConnectInit(Command='cConnectInet', IsErrorHandling=true)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run WebSetting_Activate_Failed()
+        else:
+            EventFlowSystemActor.NetCheckNSA(Command='cCheckNSA', IsErrorHandling=true)
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                run WebSetting_Activate_Failed()
+            else:
+                EventFlowSystemActor.NetGetPOPID(IsErrorHandling=true)
+                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                    run WebSetting_Activate_Failed()
+                else:
+                    EventFlowSystemActor.UploadProfile(IsForce=true, IsSkipError=false)
+                    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                        if EventFlowSystemActor.NetIsAppError(Process='cUploadProfile') == 0:
+                            EventFlowSystemActor.MessageSuspend()
+                            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0820')
+                        run WebSetting_Activate_Failed()
+                    else:
+                        EventFlowSystemActor.NetUploadEmoticon(CheckHash=false, SkipError=false, Timeout=-1)
+                        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                            run WebSetting_Activate_Failed()
+                        else:
+                            EventFlowSystemActor.NetUploadCatalog(ForceUpload=true, SkipError=false)
+                            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                run WebSetting_Activate_Failed()
+                            else:
+                                EventFlowSystemActor.NetUploadRewardUnlock(CheckHash=false, SkipError=false)
+                                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                    run WebSetting_Activate_Failed()
+                                else:
+                                    EventFlowSystemActor.NetUploadResortUnlock(IsForce=false, SkipError=false)
+                                    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                        run WebSetting_Activate_Failed()
+                                    else:
+                                        EventFlowSystemActor.NetUploadLifeTips(IsForce=false, SkipError=false)
+                                        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                            run WebSetting_Activate_Failed()
+                                        else:
+                                            EventFlowSystemActor.NetUploadPlayerMemories(IsForce=false, SkipError=false)
+                                            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                                run WebSetting_Activate_Failed()
+                                            else:
+                                                run WebSetting_Activate_Core()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:151')
+        run SNPC_rco_92_OtherSettings::Seq_Close()
+
+flow WebSetting_Activate_Core():
+    EventFlowSystemActor.NotifyUseNSOAppli(Command='cNotifyUseNSOAppli', IsErrorHandling=true)
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        run WebSetting_Activate_Failed()
+    else:
+        EventFlowSystemActor.MessageSuspend()
+        run WebSetting_Activate_Success()
+
+flow WebSetting_Activate_Failed():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:150')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run WebSetting_Activate()
+    else:
+        run SNPC_rco_92_OtherSettings::Sel_EndMenu()
+
+flow WebSetting_Activate_Success():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Activate_WebService')
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:001')
+    EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:100')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:120')
+    run SNPC_rco_92_OtherSettings::Seq_Close()
+
+flow WebSetting_DataUpload():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:031')
+        if EventFlowSystemActor.NetMode() not in (0, 2):
+            EventFlowSystemActor.NetShutdown(Command='cNetShutdown', IsErrorHandling=false)
+        EventFlowSystemActor.NetConnectInit(Command='cConnectInet', IsErrorHandling=true)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run WebSetting_Upload_Failed()
+        else:
+            EventFlowSystemActor.NetCheckNSA(Command='cCheckNSA', IsErrorHandling=true)
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                run WebSetting_Upload_Failed()
+            else:
+                EventFlowSystemActor.NetGetPOPID(IsErrorHandling=true)
+                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                    run WebSetting_Upload_Failed()
+                else:
+                    EventFlowSystemActor.UploadProfile(IsForce=true, IsSkipError=false)
+                    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                        if EventFlowSystemActor.NetIsAppError(Process='cUploadProfile') == 0:
+                            EventFlowSystemActor.MessageSuspend()
+                            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0820')
+                        run WebSetting_Upload_Failed()
+                    else:
+                        EventFlowSystemActor.NetUploadEmoticon(CheckHash=false, SkipError=false, Timeout=-1)
+                        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                            run WebSetting_Upload_Failed()
+                        else:
+                            EventFlowSystemActor.NetUploadCatalog(ForceUpload=true, SkipError=false)
+                            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                run WebSetting_Upload_Failed()
+                            else:
+                                EventFlowSystemActor.NetUploadRewardUnlock(CheckHash=false, SkipError=false)
+                                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                    run WebSetting_Upload_Failed()
+                                else:
+                                    EventFlowSystemActor.NetUploadResortUnlock(IsForce=true, SkipError=false)
+                                    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                        run WebSetting_Upload_Failed()
+                                    else:
+                                        EventFlowSystemActor.NetUploadLifeTips(IsForce=true, SkipError=false)
+                                        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                            run WebSetting_Upload_Failed()
+                                        else:
+                                            EventFlowSystemActor.NetUploadPlayerMemories(IsForce=false, SkipError=false)
+                                            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                                run WebSetting_Upload_Failed()
+                                            else:
+                                                run WebSetting_Upload_Success()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:151')
+        run SNPC_rco_92_OtherSettings::Seq_Close()
+
+flow WebSetting_Explain():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:200')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Activate_WebService') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:021')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run WebSetting_Explain()
+        else:
+            run SNPC_rco_92_OtherSettings::Sel_EndMenu()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:020')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run WebSetting_Activate()
+            case 1:
+                run WebSetting_Explain()
+            case 2:
+                run SNPC_rco_92_OtherSettings::Sel_EndMenu()
+
+flow WebSetting_Main():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:001')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Activate_WebService') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:016')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run WebSetting_Explain()
+            case 1:
+                run WebSetting_UploadConfirm()
+            case 2:
+                run SNPC_rco_92_OtherSettings::Sel_EndMenu()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:010')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run WebSetting_Activate()
+            case 1:
+                run WebSetting_Explain()
+            case 2:
+                run SNPC_rco_92_OtherSettings::Sel_EndMenu()
+
+flow WebSetting_UploadConfirm():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:160')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run WebSetting_DataUpload()
+    else:
+        run SNPC_rco_92_OtherSettings::Sel_EndMenu()
+
+flow WebSetting_Upload_Failed():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:150')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run WebSetting_DataUpload()
+    else:
+        run SNPC_rco_92_OtherSettings::Sel_EndMenu()
+
+flow WebSetting_Upload_Success():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:161')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_93_BlancoSettings:120')
+    run SNPC_rco_92_OtherSettings::Seq_Close()
+

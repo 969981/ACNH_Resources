@@ -1,0 +1,14 @@
+flow ControlBalloon():
+    if (EventFlowSystemActor.WherearenOrderStatus() not in (0, 3)) or (EventFlowSystemActor.IsInspectingWherearen() == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Prohibit_NewOrder') == 0):
+        MainNpc.ChangeIsControlThemeBalloon(Request=false)
+    elif EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        MainNpc.ChangeIsControlThemeBalloon(Request=true)
+    else:
+        MainNpc.ChangeIsControlThemeBalloon(Request=false)
+
+flow DoOfficerWait(FlowName: any, EntryName: any):
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName=EntryName, TalkEventFlowName=FlowName)
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWherearenOfficerWait', SubEntryName='', TalkEntryPointName=EntryName, TalkEventFlowName=FlowName)
+

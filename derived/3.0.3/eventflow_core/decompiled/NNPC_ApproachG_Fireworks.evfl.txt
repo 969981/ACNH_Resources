@@ -1,0 +1,43 @@
+flow FireworksSet_Blue():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=12974, RemakePatternIndex=0)
+
+flow FireworksSet_Red():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5743, RemakePatternIndex=0)
+
+flow GetFireworksItem():
+    if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+        run FireworksSet_Red()
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=5743) == 0:
+            run Sub_Event16()
+        else:
+            run FireworksSet_Blue()
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=12974) == 0:
+                run Sub_Event16()
+            else:
+                run Sub_Event23()
+    else:
+        run FireworksSet_Blue()
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=12974) == 0:
+            run Sub_Event16()
+        else:
+            run FireworksSet_Red()
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=5743) == 0:
+                run Sub_Event16()
+            else:
+                run Sub_Event23()
+
+flow Root():
+    if MainNpc.IsFirewoksApproachNpc() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Fireworks:001')
+        run GetFireworksItem()
+
+local flow Sub_Event16():
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Fireworks:002')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FireworksGetItemFlag')
+
+local flow Sub_Event23():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachG_Fireworks:003')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FireworksCannotGetNnpcItemFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FireworkCannotGetNnpcItemFlag')
+

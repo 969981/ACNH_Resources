@@ -1,0 +1,177 @@
+flow AAA():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:EasterTalkOutdoorFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:110')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterTalkOutdoorFlag')
+        EventFlowSystemActor.ExitFlowchart()
+    elif (MainNpc.HaveExchangeEgg() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:EasterExchangeEggFlag') != 0) and (not ((MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:EasterExchangeEggTalkFlag') == 0) and (EventFlowSystemActor.PercentChoice(Percent=60) == 0))):
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterExchangeEggTalkFlag')
+        run EasterNpc_ExchangeEgg()
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        run EasterNpc_Chat()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow EarthEgg():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:101')
+    run Sub_Event6()
+
+flow EasterNpc_Chat():
+    if MainNpc.CheckNpcTool() not in (0, 1, 2, 4, 5):
+        if EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true) in (0, 1):
+            run GeneralTalk1()
+        else:
+            run WaterEgg()
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        run GeneralTalk1()
+    elif EventFlowSystemActor.PercentChoice(Percent=10) == 0:
+        run WaterEgg()
+    else:
+        switch MainNpc.CheckNpcLook():
+            case 0:
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    run EarthEgg()
+                else:
+                    run SkyEgg()
+            case 1:
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    run WoodEgg()
+                else:
+                    run LeafEgg()
+            case 2:
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    run SkyEgg()
+                else:
+                    run LeafEgg()
+            case 3:
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    run StoneEgg()
+                else:
+                    run LeafEgg()
+            case 4:
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    run EarthEgg()
+                else:
+                    run WoodEgg()
+            case 5:
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    run StoneEgg()
+                else:
+                    run WoodEgg()
+            case 6:
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    run EarthEgg()
+                else:
+                    run StoneEgg()
+            case 7:
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    run SkyEgg()
+                else:
+                    run LeafEgg()
+
+flow EasterNpc_ExchangeEgg():
+    MainNpc.SetEasterExchangeEgg()
+    MainNpc.SetItemNameUpdate(ID=0, ItemTarget='cEasterExchangeEgg', TagType='cItem')
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:111')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:112')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:113')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:114')
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cEasterExchangeEgg', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            MainNpc.SetItemName(ID=1, ItemTarget=4, TagType=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:120')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                if MainNpc.EasterCanExchangeEgg() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:121')
+                    MainNpc.MessageSuspend()
+                    MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+                    EventFlowSystemActor.DeleteSelectUIItem(DeleteNum=3)
+                    MainNpc.NpcDelivery(Command=0, Option='"Default"')
+                    MainNpc.NpcSetRewardEasterExchangeEgg()
+                    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+                    MainNpc.NpcDelivery(Command=1, Option='"Default"')
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:EasterExchangeEggFlag')
+                    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:116')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:117')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:122')
+            else:
+                run Sub_grp_Event87()
+        else:
+            run Sub_grp_Event87()
+    else:
+        run Sub_grp_Event87()
+
+flow GeneralTalk1():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        run GeneralTalk2()
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        run GeneralTalk2()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PynGetFinalMissionRecipeFlag') == 0:
+        run GeneralTalk2()
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true) == 0:
+        run GeneralTalk2()
+    else:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:011')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:012')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow GeneralTalk2():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:003')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow LeafEgg():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:105')
+    run Sub_Event6()
+
+flow Root():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0) and (EventFlowSystemActor.EventCheck(EventLabelString='Easter') in (1, 2)):
+        run AAA()
+
+flow SkyEgg():
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        run WaterEgg()
+        return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:104')
+        run Sub_Event6()
+
+flow StoneEgg():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:102')
+        run Sub_Event6()
+    else:
+        run WaterEgg()
+        return
+
+local flow Sub_Event6():
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event87():
+    if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:118')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:119')
+
+flow WaterEgg():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:106')
+    run Sub_Event6()
+
+flow WoodEgg():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Easter:103')
+    run Sub_Event6()
+

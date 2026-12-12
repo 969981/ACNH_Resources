@@ -1,0 +1,206 @@
+local flow Sub_Event10(IgnoreError: bool, Terminate: any):
+    EventFlowSystemActor.UploadProfile(IsForce=false, IsSkipError=IgnoreError)
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        if EventFlowSystemActor.NetIsAppError(Process='cUploadProfile') == 0:
+            EventFlowSystemActor.MessageSuspend()
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0820')
+        if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+            EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event153(HasError: bool, WithSave: any):
+    EventFlowSystemActor.MessageSuspend()
+    run UserRegist_Save(WithSave=WithSave)
+
+flow UploadProfileCore(IgnoreError: bool, Terminate: any):
+    EventFlowSystemActor.NetCheckProfileBan(IsSkipError=IgnoreError)
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+            EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UploadPlayerProfileIllegal') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImprovePlayerProfile') == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:UploadPlayerProfileIllegal')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:ImprovePlayerProfile')
+            run Sub_Event10(IgnoreError=IgnoreError, Terminate=Terminate)
+    else:
+        run Sub_Event10(IgnoreError=IgnoreError, Terminate=Terminate)
+
+flow UploadResortProfile(IgnoreError: bool, Terminate: any):
+    if EventFlowSystemActor.NetHasWherearenAuthorID() == 0:
+        EventFlowSystemActor.NetUploadPlayerIcon(IsSkipError=IgnoreError)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            EventFlowSystemActor.NetWherearenUploadProfile(IsForce=false, IsSkipError=IgnoreError)
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                    EventFlowSystemActor.ExitFlowchart()
+
+flow UserRegist(HasError: bool = false, Terminate: any, WithLogin: any, WithSave: any):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=29) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:001')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:043')
+    run UserResistCore(Terminate=Terminate)
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=WithLogin) == 0:
+        EventFlowSystemActor.NetLoginNEX(Command='cLoginNEX', IsErrorHandling=false)
+    EventFlowSystemActor.MessageSuspend()
+    run UserRegist_Save(WithSave=WithSave)
+
+flow UserRegist_CloudIslandSession(WithLogin: any, Terminate: any, WithSave: any):
+    run UserRegist_CloudIsland_Core(WithLogin=WithLogin, Terminate=Terminate, WithSave=WithSave, NexLoginOnly=false)
+
+flow UserRegist_CloudIsland_Core(HasError: bool = false, NexLoginOnly: bool, WithLogin: any, Terminate: any, WithSave: any):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=29) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:001')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:043')
+    run UserResistCore(Terminate=Terminate)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+        EventFlowSystemActor.MessageSuspend()
+    elif EventFlowSystemActor.CheckEntryVariableBool(Value=WithLogin) == 0:
+        if EventFlowSystemActor.CheckEntryVariableBool(Value=NexLoginOnly) == 0:
+            EventFlowSystemActor.NetCloudIslandNexLogInInDreamScene()
+        else:
+            if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                EventFlowSystemActor.NetLoginNEX(Command='cLoginNEX', IsErrorHandling=false)
+            else:
+                EventFlowSystemActor.NetLoginNEX(Command='cLoginNEX', IsErrorHandling=true)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run UserRegist_CloudIsland_OccurError(Terminate=Terminate)
+            EventFlowSystemActor.MessageSuspend()
+        else:
+            run Sub_Event153(HasError=HasError, WithSave=WithSave)
+    else:
+        run Sub_Event153(HasError=HasError, WithSave=WithSave)
+
+flow UserRegist_CloudIsland_InDreamScene(WithLogin: any, Terminate: any, WithSave: any):
+    run UserRegist_CloudIsland_Core(WithLogin=WithLogin, Terminate=Terminate, WithSave=WithSave, NexLoginOnly=true)
+
+flow UserRegist_CloudIsland_OccurError(Terminate: any):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+        EventFlowSystemActor.ExitFlowchart()
+
+flow UserRegist_Save(WithSave: any):
+    if (EventFlowSystemActor.NetIsDreaming() != 0) and (EventFlowSystemActor.CheckEntryVariableBool(Value=WithSave) == 0):
+        if EventFlowSystemActor.NetCloudIslandInCloudIslandStage() != 0:
+            EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:001')
+            EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+            EventFlowSystemActor.MessageSuspend()
+        elif EventFlowSystemActor.NetCloudIslandInOwner() == 0:
+            EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:001')
+            EventFlowSystemActor.SaveSimpleSave(Process='cCloudIsland')
+            EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+
+flow UserResistCore(Terminate: any):
+    if EventFlowSystemActor.NetMode() not in (0, 2):
+        EventFlowSystemActor.NetShutdown(Command='cNetShutdown', IsErrorHandling=false)
+    EventFlowSystemActor.NetConnectInit(Command='cConnectInet', IsErrorHandling=true)
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.MessageUnlockNext()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0810')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:001')
+            run UserResistCore(Terminate=Terminate)
+    elif EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+        EventFlowSystemActor.NetCheckNSA(Command='cCheckNSA', IsErrorHandling=false)
+        EventFlowSystemActor.NetGetPOPID(IsErrorHandling=false)
+        EventFlowSystemActor.NetUpdateFriendList(Type='cBestFriend')
+        EventFlowSystemActor.NetUpdateFriendLandWithInterval(Interval=1)
+        run UploadProfileCore(IgnoreError=false, Terminate=Terminate)
+        EventFlowSystemActor.NetUploadEmoticon(CheckHash=true, SkipError=false, Timeout=-1)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            EventFlowSystemActor.NetUploadCatalog(ForceUpload=false, SkipError=false)
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                    EventFlowSystemActor.ExitFlowchart()
+            else:
+                EventFlowSystemActor.NetUploadRewardUnlock(CheckHash=true, SkipError=false)
+                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                    if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                        EventFlowSystemActor.ExitFlowchart()
+                else:
+                    EventFlowSystemActor.NetUploadResortUnlock(IsForce=false, SkipError=false)
+                    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                        if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                            EventFlowSystemActor.ExitFlowchart()
+                    else:
+                        EventFlowSystemActor.NetUploadLifeTips(IsForce=false, SkipError=false)
+                        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                            if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                                EventFlowSystemActor.ExitFlowchart()
+                        else:
+                            EventFlowSystemActor.NetUploadPlayerMemories(IsForce=false, SkipError=false)
+                            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                                if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                                    EventFlowSystemActor.ExitFlowchart()
+                            else:
+                                run UploadResortProfile(IgnoreError=false, Terminate=Terminate)
+    else:
+        EventFlowSystemActor.NetCheckNSA(Command='cCheckNSA', IsErrorHandling=true)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.NetGetPOPID(IsErrorHandling=true)
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            else:
+                EventFlowSystemActor.NetUpdateFriendList(Type='cBestFriend')
+                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                else:
+                    EventFlowSystemActor.NetUpdateFriendLandWithInterval(Interval=1)
+                    run UploadProfileCore(IgnoreError=false, Terminate=Terminate)
+                    EventFlowSystemActor.NetUploadEmoticon(CheckHash=true, SkipError=false, Timeout=-1)
+                    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                    else:
+                        EventFlowSystemActor.NetUploadCatalog(ForceUpload=true, SkipError=false)
+                        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                        else:
+                            EventFlowSystemActor.NetUploadRewardUnlock(CheckHash=true, SkipError=false)
+                            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                            else:
+                                EventFlowSystemActor.NetUploadResortUnlock(IsForce=false, SkipError=false)
+                                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                                else:
+                                    EventFlowSystemActor.NetUploadLifeTips(IsForce=false, SkipError=false)
+                                    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                                    else:
+                                        EventFlowSystemActor.NetUploadPlayerMemories(IsForce=false, SkipError=false)
+                                        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                                            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                                        else:
+                                            run UploadResortProfile(IgnoreError=false, Terminate=Terminate)
+

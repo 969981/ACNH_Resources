@@ -1,0 +1,114 @@
+flow AfterMoving():
+    EventFlowSystemActor.SaveDisableBackupSettingOtherThanBackupAgent()
+    if EventFlowSystemActor.SaveIsImmediatelyAfterLandMove() == 0:
+        EventFlowSystemActor.SaveUpdateDeviceID()
+        EventFlowSystemActor.SaveReserveLandMoveMark()
+        if (EventFlowSystemActor.PlayAccountIsPlayerVillager() == 0) and (EventFlowSystemActor.SaveCompareBackupAgentNSAID() == 0):
+            EventFlowSystemActor.SaveEnableBackupSetting()
+
+flow Broken(BGUIOn: bool):
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=BGUIOn) != 0:
+        EventFlowSystemActor.UIBootBGChangeDialog()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1310')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1300')
+        EventFlowSystemActor.SaveRemove(Process='cAll')
+        EventFlowSystemActor.WaitFrame(WaitFrame=90)
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1312')
+    else:
+        run UnexpectedError(BGUIOn=true)
+
+flow Core():
+    run PreProcess()
+    EventFlowSystemActor.SaveVersionCheck()
+    switch EventFlowSystemActor.SaveVersionCheck():
+        case 0:
+            run SaveDataLoad(BGUIOn=false)
+        case 1:
+            EventFlowSystemActor.UIBootBGChangeDialog()
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1372')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1373')
+            EventFlowSystemActor.SaveVersionConvert()
+            EventFlowSystemActor.MessageSuspend()
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1374')
+            run SaveDataLoad(BGUIOn=true)
+        case 2:
+            run SaveDataLoad(BGUIOn=false)
+        case 3:
+            run Broken(BGUIOn=false)
+        case 4:
+            run UnexpectedError(BGUIOn=false)
+
+flow PreProcess(BackupInputWait: int = 45):
+    if EventFlowSystemActor.ControllerIsConnected() != 0:
+        EventFlowSystemActor.RequetCtrlConnectSupport(RequestCount=1)
+    if EventFlowSystemActor.IsGamePlayTime() != 0:
+        EventFlowSystemActor.UIBootBGChangeDialog()
+        run System_DateTimeNg::NoSave()
+        return
+    elif EventFlowSystemActor.SaveIsExist() == 1:
+entrypoint Event64:
+        if EventFlowSystemActor.SaveRestoreSeqStartCheck() == 0:
+            run System_SaveDataRestoring::StartRestoring()
+            return
+        else:
+            EventFlowSystemActor.EntryVariableAdd(AddValue=-1, Key='BackupInputWait')
+            if EventFlowSystemActor.CheckEntryVariableInt(CheckType=2, CheckValue=0, Value=BackupInputWait) == 0:
+                EventFlowSystemActor.WaitFrame(WaitFrame=0)
+                run Event64()
+            else:
+                return
+    else:
+        return
+
+flow Root():
+    run Core()
+    EventFlowSystemActor.EventFlagTempAllClear()
+
+flow SaveDataLoad(BGUIOn: bool):
+    EventFlowSystemActor.ConfirmMovedOneSaveDataExistence()
+    if EventFlowSystemActor.HasMovedOneSaveData() == 0:
+        EventFlowSystemActor.SaveSimpleLoad(Process='cMovedOne')
+        if EventFlowSystemActor.SaveProcIsSuccess() == 0:
+            run Sub_Event0(BGUIOn=BGUIOn)
+        else:
+            run Sub_grp_Event5(BGUIOn=BGUIOn)
+    else:
+        run Sub_Event0(BGUIOn=BGUIOn)
+
+local flow Sub_Event0(BGUIOn: bool):
+    EventFlowSystemActor.SaveSimpleLoad(Process='cAll')
+    if EventFlowSystemActor.SaveProcIsSuccess() == 0:
+        if (EventFlowSystemActor.PlayAccountIsPlayerVillager() != 0) and (EventFlowSystemActor.HasMovedOneSaveData() == 0):
+            EventFlowSystemActor.SaveSimpleLoad(Process='cMovedOne')
+            EventFlowSystemActor.BeginAsMovedOne(AfterReceivingData=false)
+        EventFlowSystemActor.SaveUpdateBackupCustomData()
+        EventFlowSystemActor.SaveCopyToEnv()
+        EventFlowSystemActor.CreateStaticField()
+        run System_BootSequence_LangChk::Root()
+        run System_BootSequence_PcSaveChk::Root()
+        run System_SaveDataRestoring::RestoringAgain()
+        run AfterMoving()
+    else:
+        if EventFlowSystemActor.SaveIsNotFound() == 0:
+            run Sub_grp_Event5(BGUIOn=BGUIOn)
+        else:
+            if EventFlowSystemActor.HasMovedOneSaveData() == 0:
+                EventFlowSystemActor.SaveSimpleLoad(Process='cMovedOne')
+                EventFlowSystemActor.BeginAsMovedOne(AfterReceivingData=false)
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8021')
+
+local flow Sub_grp_Event5(BGUIOn: bool):
+    if EventFlowSystemActor.SaveIsBroken() == 0:
+        run UnexpectedError(BGUIOn=BGUIOn)
+    else:
+        run Broken(BGUIOn=BGUIOn)
+
+flow UnexpectedError(BGUIOn: bool):
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=BGUIOn) != 0:
+        EventFlowSystemActor.UIBootBGChangeDialog()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1311')
+    EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+

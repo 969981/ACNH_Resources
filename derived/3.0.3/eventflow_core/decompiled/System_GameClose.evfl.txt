@@ -1,0 +1,145 @@
+flow ChkCloudIslandStatus():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIslandAll') != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.NetCloudIslandPlaying() != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif EventFlowSystemActor.NetIsInviteFriend() != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow CloudIsland_PreLeaveVisitor():
+    run System_InetClose::CloudIsland_PreLeaveVisitor()
+
+flow CloudIsland_WakeupProcess():
+    run SNPC_tap_03_InCloudIsland::WakeupProcess_CloseMenu()
+
+flow DreamClose():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:028')
+    if EventFlowSystemActor.GeneralTalkChoice3() == 0:
+        EventFlowSystemActor.MessageSuspend()
+        run SNPC_tap_02_InDreaming::Jumpup()
+    elif EventFlowSystemActor.NetIsPublicDream() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_CloseMenu:027')
+    else:
+        run ReportDream()
+
+flow LocalClose():
+    if EventFlowSystemActor.NetIsInviteFriend() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_CloseMenu:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            EventFlowSystemActor.UIShopMoneyDisappear()
+            EventFlowSystemActor.UIMenuProfileOthersHandling()
+        elif EventFlowSystemActor.NetCanRequestLeave() == 0:
+            run RetryLock()
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:007')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_CloseMenu:004')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            EventFlowSystemActor.UIShopMoneyDisappear()
+            EventFlowSystemActor.UIMenuProfileOthersHandling()
+        elif EventFlowSystemActor.NetCanRequestLeave() == 0:
+            EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:005')
+            EventFlowSystemActor.NetDemoLock(Situation=1)
+            EventFlowSystemActor.MessageUnlockNext()
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                EventFlowSystemActor.MessageLockNext(WaitIconType=2)
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:007')
+                EventFlowSystemActor.NetForceQuitSession()
+                EventFlowSystemActor.MessageUnlockNext()
+                EventFlowSystemActor.MessageSuspend()
+                if EventFlowSystemActor.MessageUseBCancel() == 1:
+                    EventFlowSystemActor.NetLeaveSessionVillage(Command='cLeaveSession', IsErrorHandling=false)
+            else:
+                EventFlowSystemActor.MessageSuspend()
+                EventFlowSystemActor.NetLeaveSessionVillage(Command='cLeaveSession', IsErrorHandling=false)
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:007')
+
+flow NetClose():
+    if EventFlowSystemActor.NetMode() in (0, 1):
+        run LocalClose()
+    else:
+        run System_InetClose::InetClose()
+
+flow ReportDream():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.NetCaptureScreenshot()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:025')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.UIIllegalReportHandling(ReportTarget=8)
+        if EventFlowSystemActor.UIIllegalReportResult() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_CloseMenu:026')
+            EventFlowSystemActor.MiniGameSilentCancel()
+            EventFlowSystemActor.StopMeasurePlayTime(Type='cDreaming')
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='', FadeInSpeed=1.0, FadeOutKindString='', FadeOutSpeed=1.0, IsUseDucking=true)
+            EventFlowSystemActor.NetExitDream(IsErrorExit=true)
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cDream', FadeInSpeed=1.0, FadeOutKindString='cDream', FadeOutSpeed=1.0, TargetStage='cDreamDemo')
+
+flow RetryLock():
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:006')
+    EventFlowSystemActor.NetDemoLock(Situation=2)
+    EventFlowSystemActor.MessageUnlockNext()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=2)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:008')
+        EventFlowSystemActor.NetForceQuitSession()
+        EventFlowSystemActor.MessageUnlockNext()
+        EventFlowSystemActor.MessageSuspend()
+        if EventFlowSystemActor.MessageUseBCancel() == 1:
+            EventFlowSystemActor.NetBreakUpSessionVillage(Command='cBreakUpSession', IsErrorHandling=false)
+    else:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.NetBreakUpSessionVillage(Command='cBreakUpSession', IsErrorHandling=false)
+
+flow Root():
+    run ChkCloudIslandStatus()
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+        case 0:
+            if EventFlowSystemActor.NetIsConnected() == 0:
+                if EventFlowSystemActor.IsMyVillage() == 0:
+                    if EventFlowSystemActor.NetHasVisitor() == 0:
+                        run NetClose()
+                    else:
+                        run Sub_grp_Event24()
+                else:
+                    run NetClose()
+            else:
+                run Sub_grp_Event24()
+        case 1, 2:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_CloseMenu:061')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run SNPC_tap_03_InCloudIsland::Wakeup_CloseMenu()
+        case 3, 4:
+            run NetClose()
+
+local flow Sub_grp_Event24():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ValidatePlayerSaveFlag') != 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:013')
+    elif (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cHotelRoom') == 0) and (EventFlowSystemActor.HotelOrderProgress() != 0):
+        run System_HotelClose::HotelClose()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol00') == 0:
+        run System_WherearenClose::WherearenClose()
+    elif EventFlowSystemActor.NetIsDreaming() == 0:
+        run DreamClose()
+    elif (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol01') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:JuneBrideCeremonyDemoAfterNow') == 0) or (EventFlowSystemActor.IsPlayerBirthdayRoom() == 0) or ((EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcInteriorCoordinate') == 0)):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:019')
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=1) == 0:
+        run System_SharePlay_Entry::ExitSharePlay()
+    else:
+        if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cKappeiIsland') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMysteryTourIsland') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cPhotoStudioIsland') != 0):
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_CloseMenu:011')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_CloseMenu:020')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            if EventFlowSystemActor.NetIsInviteFriend() == 0:
+                EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=true)
+            EventFlowSystemActor.ReserveSystemFlowDemo(EntryName='Root', FlowFile='System_SaveGameClose', IsDemoRun=false, IsImmediate=false, IsPlayerTurnAccept=false)
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cSaveGameClose')
+

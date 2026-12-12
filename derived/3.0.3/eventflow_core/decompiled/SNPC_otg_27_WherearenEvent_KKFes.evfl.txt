@@ -1,0 +1,198 @@
+flow Root():
+    run Root_AfterRave()
+
+flow Root_AfterRave():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:701')
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:702')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+        branch:
+            EventFlowSystemActor@sub.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:703')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:704')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=2)
+        branch:
+            EventFlowSystemActor@sub.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=2)
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:705')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:706')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=2)
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:707')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+        branch:
+            EventFlowSystemActor@sub.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:708')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor@sub.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='OtgPretty')
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='MncHappy')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Smiling')
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='RequestWillingness')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqKKRave1stDone')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_IsSequenceFirstKKFes')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:FirstKKFesStep', SetNum=3)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Unlock_CoordinateNpcHouse')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Is1stKKFesDone')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_IsFirstKKFesDay')
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cWherearenOfficeReturn')
+
+flow Root_BuildStage():
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:631')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:632')
+        branch:
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:633')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:634')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:635')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:636')
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:636_01')
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=2)
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=2)
+    fork:
+        branch:
+            Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:638')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=60)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:639')
+        branch:
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:640')
+    run Demo_Common_Wherearen::Demo_SetNormalPositionInOffice()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqKKRaveStageDone')
+
+flow Root_BuildStage_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+
+flow Root_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+
+flow Root_StartBuildStage():
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:621')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:626')
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:627')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:628')
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=0)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:629')
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:630')
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=10)
+    run Demo_Common_Wherearen::Demo_SetNormalPositionInOffice()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+    run SNPC_otg_01_WherearenOffice::Otg_ReturnHomePos()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqKKFesStartBuildStageDone')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+
+flow Root_StartBuildStage_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+

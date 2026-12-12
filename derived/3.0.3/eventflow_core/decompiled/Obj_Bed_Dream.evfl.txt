@@ -1,0 +1,139 @@
+flow Bed_CancelDream():
+    EventFlowSystemActor.SetCullingCeillingFtrForDreamBedWait(isCulling=false)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+
+flow Bed_EntryCloudIsland_Visitor():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='InDreamZoomIn', CameraTargetKey='Player', UseNearCulling=true)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='InDreamZoomInOut', CameraParamKey='InDreamZoomOut', CameraTargetKey='Player', UseNearCulling=true)
+    fork:
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=180)
+        branch:
+            EventFlowSystemActor@BGM.WaitFrame(WaitFrame=100)
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=198)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:TapCloudIslandFirstTalkDone')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.PlayerStartAnimeBedWaitOpenEyes()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.SetEnableDofFadeForDream()
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+
+flow Bed_MyHome():
+    if Player.PlayerBedWaitCanopy() == 0:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=true, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='ToDreamZoomOutLow', CameraTargetKey='Player', UseNearCulling=false)
+    else:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=true, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='ToDreamZoomOut', CameraTargetKey='Player', UseNearCulling=false)
+        EventFlowSystemActor.SetCullingCeillingFtrForDreamBedWait(isCulling=true)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockCloudIsland') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SelCloudIslandOnBed') == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:012')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:011')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+                run Sub_grp_Event3()
+            case 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+                run Sub_grp_Event3()
+            case 2:
+                run Bed_CancelDream()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_grp_Event3()
+        else:
+            run Bed_CancelDream()
+
+flow Bed_Wakeup():
+    run SNPC_tap_02_InDreaming::Wakeup()
+
+flow Bed_Wakeup_Cloud():
+    run SNPC_tap_03_InCloudIsland::WakeupProcess1()
+    if EventFlowSystemActor.NetIsInviteFriend() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:023')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run System_InetClose::EntryPoint_OhiakiHost_DirectReturn(DirectRetrun=true, ActionResultSlot=1)
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                run SNPC_tap_03_InCloudIsland::WakeupProcess2()
+                run SNPC_tap_03_InCloudIsland::WakeupProcess3()
+                EventFlowSystemActor.NetCloudIslandSetLeaveType(LeaveType='cBed')
+                EventFlowSystemActor.NetCloudIslandHostPurgeFromBed(Command='cCloudIslandHostPurgeFromBed', IsErrorHandling=false)
+                run SNPC_tap_03_InCloudIsland::WakeupProcess4()
+                EventFlowSystemActor.NetCloudIslandHostPurgeAfter(Command='cCloudIslandHostPurgeAfter', IsErrorHandling=false)
+            else:
+                EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+        else:
+            EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:021')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run System_InetClose::OkaeriVisitor_Core(CallLeaveVisitor=false)
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                run SNPC_tap_03_InCloudIsland::WakeupProcess2()
+                run SNPC_tap_03_InCloudIsland::WakeupProcess3()
+                run SNPC_tap_03_InCloudIsland::WakeupProcess4()
+                EventFlowSystemActor.NetCloudIslandSetLeaveType(LeaveType='cBed')
+                EventFlowSystemActor.NetLeaveSessionVillage(Command='cLeaveSession', IsErrorHandling=false)
+            else:
+                EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+        else:
+            EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+
+flow Bed_Wakeup_Cloud_ForTap():
+    run SNPC_tap_03_InCloudIsland::Wakeup()
+
+local flow Sub_grp_Event3():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:006')
+        run Bed_CancelDream()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcVisitPlayerHouse') == 0) or (EventFlowSystemActor.NetHasVisitor() == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:003')
+        run Bed_CancelDream()
+    elif EventFlowSystemActor.IsVillageGateOpened() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:002')
+        run Bed_CancelDream()
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:004')
+        run Bed_CancelDream()
+    elif Player.PlayerIsEquipToolTowel() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:008')
+        run Bed_CancelDream()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:005')
+        run Bed_CancelDream()
+    elif Player.PlayerIsUseCoordinate() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:007')
+        run Bed_CancelDream()
+    elif Player.HotelMannequinIsRentalAny() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Bed:009')
+        run Bed_CancelDream()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapDreamFirstTalk') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:TapIndoorPos')
+        else:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:TapIndoorPos')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:TapIndoorPos')
+        EventFlowSystemActor.MiniGameSilentCancel()
+        EventFlowSystemActor.SoundDuckingOn(Id=43)
+        Player.PlayerClearFoodPowerup()
+        EventFlowSystemActor.MessageSuspend()
+        Player.PlayerStartAnimeBedWaitWithHandsClasped()
+        EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:InIdrDreamZoomOut', DemoTarget='', UseNearCulling=false)
+        if Player.PlayerBedWaitCanopy() == 0:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=true, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='ToDreamZoomInOut', CameraParamKey='ToDreamZoomInLow', CameraTargetKey='Player', UseNearCulling=false)
+        else:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=true, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='ToDreamZoomInOut', CameraParamKey='ToDreamZoomIn', CameraTargetKey='Player', UseNearCulling=false)
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WipeToIdrDream', FadeHandleId=-1)
+        EventFlowSystemActor.NextLPFadeTime(FadeSec=3.5)
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:TapIndoorSelectCloudIsland')
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cDream', FadeInSpeed=1.0, FadeOutKindString='cDream', FadeOutSpeed=1.0, TargetStage='cDreamHouse')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:TapIndoorSelectCloudIsland')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SelCloudIslandOnBed')
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCloudIslandDream', FadeInSpeed=1.0, FadeOutKindString='cCloudIslandDream', FadeOutSpeed=1.0, TargetStage='cDreamHouse')
+

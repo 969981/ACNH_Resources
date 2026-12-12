@@ -1,0 +1,101 @@
+flow EntryPoint_ChangeToName():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MessageCardPayment') == 0:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:625')
+        EventFlowSystemActor.UIMoneyAppear()
+        EventFlowSystemActor.BellCountDown(Money=200, Reverse=false)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:MessageCardPayment')
+        EventFlowSystemActor.UIMoneyDisappear()
+    EventFlowSystemActor.CreateChoiceMailDestination(IsNoCancel=true)
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:621')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Obj_MessageCardRack_01_SendVillage::EntryPoint_SendVillage()
+        case 1:
+            run Obj_MessageCardRack_02_SendFuture::EntryPoint_SendFuture()
+        case 2:
+            run Obj_MessageCardRack_03_SendFriend::EntryPoint_SendFriend()
+
+flow EntryPoint_ReEditKeepCard():
+    EventFlowSystemActor.UIMoneyDisappear()
+    EventFlowSystemActor.UITempMsgCardHandling()
+    switch EventFlowSystemActor.UIManageUnfinishedMessage():
+        case 0:
+            EventFlowSystemActor.NetUpdateFriendList(Type='cFriendOnly')
+            switch EventFlowSystemActor.IsValidUnfinishMailTo():
+                case 0:
+                    switch EventFlowSystemActor.UnfinishMailToType():
+                        case 0:
+                            if EventFlowSystemActor.HasFreeInPostOffice(Type='cToNpc') == 0:
+                                run Obj_MessageCardRack_01_SendVillage::EntryPoint_EditNPC()
+                            else:
+                                run Obj_MessageCardRack::EntryPoint_StockFull()
+                        case 1:
+                            if EventFlowSystemActor.HasFreeInPostOffice(Type='cToVillagePlayer') == 0:
+                                run Obj_MessageCardRack_01_SendVillage::EntryPoint_EditPlayer()
+                            else:
+                                run Obj_MessageCardRack::EntryPoint_StockFull()
+                        case 2:
+                            run Obj_MessageCardRack_03_SendFriend::EntryPoint_EditFriend()
+                        case 3:
+                            run Obj_MessageCardRack_02_SendFuture::EntryPoint_EditFuture()
+                        case 4:
+                            run Obj_MessageCardRack_01_SendVillage::EntryPoint_EditPlayer()
+                case 1:
+                    EventFlowSystemActor.SetTagNameUnfinishMail(ID=0, TagType='cCommonNpc')
+                    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:611')
+                    run Sub_grp_Event29()
+                case 2, 3:
+                    EventFlowSystemActor.SetTagNameUnfinishMail(ID=0, TagType='cCommonPlayer')
+                    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:610')
+                    run Sub_grp_Event29()
+        case 1:
+            run EntryPoint_ChangeToName()
+        case 2:
+            run EntryPoint_RemoveCard()
+        case 3:
+            run Obj_MessageCardRack::EntryPoint_CancelNega()
+
+flow EntryPoint_RemoveCard():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MessageCardPayment') == 0:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:631')
+        EventFlowSystemActor.UIMoneyAppear()
+        EventFlowSystemActor.BellCountDown(Money=200, Reverse=false)
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:MessageCardPayment')
+        EventFlowSystemActor.UIMoneyDisappear()
+    else:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:630')
+    if EventFlowSystemActor.HasAttachedPresent() == 0:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:550')
+        EventFlowSystemActor.ReturnAttachedPresentToBaggage()
+    DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:552')
+    EventFlowSystemActor.DeleteUnfinishMail()
+    EventFlowSystemActor.UISaveIconAppear()
+    EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+    EventFlowSystemActor.UISaveIconDisappear()
+
+flow Root():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        switch EventFlowSystemActor.UnfinishMailToType():
+            case 0:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cTemporaryMailToNpc', Value=0)
+                DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:601')
+                run EntryPoint_ReEditKeepCard()
+            case 1, 2:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cTemporaryMailToPlayer', Value=0)
+                DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:600')
+                run EntryPoint_ReEditKeepCard()
+            case 3:
+                DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:602')
+                run EntryPoint_ReEditKeepCard()
+            default:
+                return
+    else:
+        DynamicCast_dod.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/dod/SP_dod_50_PostOffice:604')
+        run EntryPoint_ReEditKeepCard()
+
+local flow Sub_grp_Event29():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run EntryPoint_ChangeToName()
+    else:
+        run EntryPoint_RemoveCard()
+

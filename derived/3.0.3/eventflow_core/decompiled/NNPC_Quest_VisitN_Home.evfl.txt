@@ -1,0 +1,275 @@
+flow Free_VisitN():
+    MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+    if (EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) != 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:IsPlayedQuestMiniGame') != 0):
+        run Game_VisitN()
+    elif EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+        run NNPC_FreeC::RoomN_Chk()
+    else:
+        run NNPC_FreeC::FunitureN_Chk()
+
+flow Game_VisitN():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:200')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event88:
+                run NNPC_Game_2ChoiceQuiz::Root()
+                MainNpc.NpcAddFriendship(AddValue=1)
+            else:
+entrypoint Event90:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:203')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:204')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:205')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:201')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Yes()
+            else:
+                run RefuseGame()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:202')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Yes()
+            else:
+                run RefuseGame()
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:IsPlayedQuestMiniGame')
+    MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+
+flow Home_Buy(ItemPrice: int = 0):
+    MainNpc.NpcSetTradeFtrInfo(EntryVariableKeyInt_ItemPrice='ItemPrice')
+    if MainNpc.NpcIsTradableFtr() == 0:
+        run Present_Chk()
+        EventFlowSystemActor.UIMoneyAppear()
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:100')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Sub_grp_Event129(ItemPrice=ItemPrice)
+                else:
+                    run NotBuy()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:101')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Sub_grp_Event129(ItemPrice=ItemPrice)
+                else:
+                    run NotBuy()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:102')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Sub_grp_Event129(ItemPrice=ItemPrice)
+                else:
+                    run NotBuy()
+    else:
+        run Present_Chk()
+        MainNpc.NpcOpenTradeBanReasonMessage()
+        MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+
+flow Home_In():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FinishVisitNToday')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:NotAddIndoorTalkCount')
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:TalkCountInHouseToday', SetNum=0)
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:VisitQuestFurnitureTrade')
+    MainNpc.SystemSetVisitQuestPlayerEnterFlag()
+    EventFlowSystemActor.SetSharePlayChangeCondition(Lock=true)
+    if MainNpc.SystemVisitQuestKind(VisitType='cNpc') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:001')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:002')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:003')
+    else:
+        switch EventFlowSystemActor.EnvTimeZone():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:004')
+            case 1, 2, 3, 4:
+                if EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:005')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:006')
+            case 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:007')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerStungByBee') == 0:
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkBeefaceToday')
+
+flow Home_Talk():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:TalkEndWait')
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountInHouseToday', Border=1, FlagCheckType=3) == 0:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:VisitQuestFurnitureTrade') == 0:
+            run PreTrade()
+        elif MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:FurnitureTradeFinish') == 0:
+            run Free_VisitN()
+        elif MainNpc.IsInteriorReformed() == 0:
+            run Free_VisitN()
+        elif (MainNpc.NpcIsExistTradableFtr() == 0) and (EventFlowSystemActor.HasBellCount(Money=8000) == 0) and (EventFlowSystemActor.NowRoomFtrNum(Count=4) == 0) and (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0) and (EventFlowSystemActor.PercentChoice(Percent=30) == 0):
+            run StartTrade()
+        else:
+            run Free_VisitN()
+    else:
+        if MainNpc.SystemVisitQuestKind(VisitType='cNpc') == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:100')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:101')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:102')
+        else:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:103')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:104')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Home:105')
+        MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+
+flow NotBuy():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:103')
+    MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+
+flow PreTrade():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:TradeTalkCount', Border=2, FlagCheckType=3) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:013')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:014')
+            MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:VisitQuestFurnitureTrade')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:FurnitureTradeFinish')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:015')
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:001')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:002')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:003')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:TradeTalkCount', AddNum=1)
+    MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+
+flow Present_Chk():
+    if MainNpc.IsTouchedFtrFromPlayer(CheckTarget=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:107')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:108')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:VisitNFtrReturnToPlayer')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.NpcDeleteBuyFtr()
+                MainNpc.NpcSetQuestRewardToPlayerBaggage(SetType='cFree')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+                run Sub_Event141()
+            else:
+                if MainNpc.TradeFtrCanAttachLetter() == 0:
+                    MainNpc.NpcDeleteBuyFtr()
+                    MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitN', LabelIndex=4, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:206')
+                    run Sub_Event141()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:208')
+                    MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:109')
+            EventFlowSystemActor.ExitFlowchart()
+    elif MainNpc.IsTouchedFtrFromPlayer(CheckTarget=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:106')
+        MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+        EventFlowSystemActor.ExitFlowchart()
+
+flow RefuseGame():
+    run Event90()
+
+flow StartTrade():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:004')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Trade_Yes()
+            else:
+                run Trade_No()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:005')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Trade_Yes()
+            else:
+                run Trade_No()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:006')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Trade_Yes()
+            else:
+                run Trade_No()
+
+local flow Sub_Event141():
+    MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+    MainNpc.RegistToReleaseItemList(Route=4)
+
+local flow Sub_grp_Event129(ItemPrice: int):
+    if EventFlowSystemActor.HasBellCount(Money=ItemPrice) == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:200')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:201')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:202')
+        MainNpc.NpcDeleteBuyFtr()
+        EventFlowSystemActor.BellCountDown(Money=ItemPrice, Reverse=true)
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            MainNpc.NpcSetQuestRewardToPlayerBaggage(SetType='cFree')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            if MainNpc.TouchedFtrIsFood() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:207')
+            else:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:203')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:204')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:205')
+        else:
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitN', LabelIndex=4, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:206')
+        EventFlowSystemActor.UIMoneyDisappear()
+        MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:VisitQuestFurnitureTrade')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:FurnitureTradeFinish')
+        MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+        MainNpc.RegistToReleaseItemList(Route=6)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:104')
+        MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+
+flow Trade_No():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:010')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:011')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:012')
+    MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+
+flow Trade_Yes():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:007')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:008')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitN_Trade:009')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:VisitQuestFurnitureTrade')
+    MainNpc.EventFlagNpcAdd(AccessKey='cNpcMemory:TalkCountInHouseToday', AddNum=1)
+
+flow Yes():
+    run Event88()
+

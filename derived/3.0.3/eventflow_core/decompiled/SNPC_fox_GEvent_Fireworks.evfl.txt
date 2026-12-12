@@ -1,0 +1,242 @@
+flow BoxCheck(Price: int = 500):
+    run FirstTalkFireworks_Setting()
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=9)
+    switch EventFlowSystemActor.EventCheck(EventLabelString='Fireworks'):
+        case 0:
+            run TalkBeforeEvent()
+        case 1:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=Price)
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:001')
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=1):
+                case 0:
+                    pass
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:002_01')
+                    run Sub_Event142(Price=Price)
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:002_02')
+                    run Sub_Event142(Price=Price)
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:002_03')
+                    run Sub_Event142(Price=Price)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:003')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run PlayAgain(Price=Price)
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:004')
+        case 2:
+            run TalkAfterEvent()
+
+flow FirstTalkFireworks_Setting():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxFirstTalkFireworksFlag') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxFirstTalkTodayFireworksFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxTalk2020FireworksFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxFirstTalkFireworksFlag')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TunekichiTalkBefore') == 0:
+                run Sub_grp_Event76()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TunekichiTalkBefore')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxTalkOnlyStandShopFlag')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxFirstTalkTodayFireworksFlag') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxFirstTalkTodayFireworksFlag')
+            run Sub_grp_Event76()
+
+flow FoodComment():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxTalkIceCandyTodayFlag') == 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:313')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxTalkIceCandyTodayFlag')
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxTalkTapiocaTodayFlag') == 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:327')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxTalkTapiocaTodayFlag')
+        default:
+            return
+
+flow PlayAgain(Price: int):
+    if EventFlowSystemActor.HasBellCount(Money=Price) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:005')
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        EventFlowSystemActor.BellCountDown(Money=Price, Reverse=true)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:HowmuchBuyItem', AddNum=500)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:007')
+        Player.TurnBody(TurnAngle=180.0, TurnTarget=13)
+        Player.PlayerWaitTurn()
+        Player.PlayerRequestSimple(AsCommand='PlayerDrawLots', WaitFinish=true)
+        EventFlowSystemActor.WaitFrame(WaitFrame=35)
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:008')
+        if (EventFlowSystemActor.CatalogItemFrom(ItemFromType='FoxStand') == 0) and (EventFlowSystemActor.CatalogItemFrom(ItemFromType='FoxStandNonExpendable') == 0) and (EventFlowSystemActor.CatalogItemFrom(ItemFromType='FoxStandBalloon') == 0) and (EventFlowSystemActor.CatalogItemFrom(ItemFromType='FoxFood') == 0):
+            switch EventFlowSystemActor.PercentChoice3(PercentA=40, PercentB=10, PercentC=50):
+                case 0:
+                    MainNpc.DecideEventReward(RewardType='cFireWorksFoxExpendable')
+                case 1:
+                    MainNpc.DecideEventReward(RewardType='cFireWorksFoxNonExpendable')
+                case 2:
+                    if EventFlowSystemActor.PercentChoice(Percent=25) == 0:
+                        MainNpc.DecideEventReward(RewardType='cFireWorksFoxBalloon')
+                    else:
+                        MainNpc.DecideEventReward(RewardType='cFireWorksFoxFood')
+        else:
+            MainNpc.DecideEventReward(RewardType='cFireWorksFox')
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+        run PrizeComment()
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+        run FoodComment()
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:031')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:032')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:033')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run PlayAgain(Price=Price)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:030')
+            EventFlowSystemActor.UIMoneyDisappear()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:006')
+
+flow PrizeComment():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if MainNpc.EventRewardItem(ItemUniqueID=5743) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:010')
+    elif MainNpc.EventRewardItem(ItemUniqueID=12974) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:011')
+    elif MainNpc.EventRewardItem(ItemUniqueID=13106) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:012')
+    elif MainNpc.EventRewardItem(ItemUniqueID=4386) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:013')
+    elif MainNpc.EventRewardItem(ItemUniqueID=5319) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:014')
+    elif MainNpc.EventRewardItem(ItemUniqueID=5744) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:015')
+    elif MainNpc.EventRewardItem(ItemUniqueID=5742) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:016')
+    elif MainNpc.EventRewardItem(ItemUniqueID=7869) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:017')
+    elif MainNpc.EventRewardItem(ItemUniqueID=13123) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:018')
+    elif MainNpc.EventRewardItem(ItemUniqueID=13124) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:019')
+    elif MainNpc.EventRewardItem(ItemUniqueID=13125) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:020')
+    elif MainNpc.EventRewardItem(ItemUniqueID=13126) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:021')
+    elif MainNpc.EventRewardItem(ItemUniqueID=14632) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:310')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14633) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:311')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14631) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:312')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif MainNpc.EventRewardItem(ItemUniqueID=14629) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:318')
+    elif MainNpc.EventRewardItem(ItemUniqueID=14743) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:319')
+    elif MainNpc.EventRewardItem(ItemUniqueID=14744) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:320')
+    elif MainNpc.EventRewardItem(ItemUniqueID=14748) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:321')
+    else:
+        if MainNpc.EventRewardItem(ItemUniqueID=14628) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:322')
+        else:
+            if MainNpc.EventRewardItem(ItemUniqueID=14742) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:323')
+            elif MainNpc.EventRewardItem(ItemUniqueID=14745) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:324')
+            elif MainNpc.EventRewardItem(ItemUniqueID=14746) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:325')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:326')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow PrizeCommentFood():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxTalk2020FireworksFlag') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxTalkFireworksFoodFlag') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FoxTalkFireworksFoodFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:300')
+        switch EventFlowSystemActor.EventCheck(EventLabelString='Fireworks'):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:302')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:301')
+            default:
+                return
+
+flow Root():
+    run FirstTalkFireworks_Setting()
+    switch EventFlowSystemActor.EventCheck(EventLabelString='Fireworks'):
+        case 0:
+            run TalkBeforeEvent()
+        case 1:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=1):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:092')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:091')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:002_01')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:091')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:002_02')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:091')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:002_03')
+            run PrizeCommentFood()
+            EventFlowSystemActor.MessageSuspend()
+        case 2:
+            run TalkAfterEvent()
+
+local flow Sub_Event139():
+    run PrizeCommentFood()
+    EventFlowSystemActor.MessageSuspend()
+
+local flow Sub_Event142(Price: int):
+    run PrizeCommentFood()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:002_04')
+
+local flow Sub_grp_Event76():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2ConstructionToday') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumGrowupEnable2') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum3Built') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxPreVisitWantSellFlag') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+
+flow TalkAfterEvent():
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=1):
+        case 0:
+            if EventFlowSystemActor.FinalFireworksFes() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:202')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:201')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:203')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:204')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:205')
+
+flow TalkBeforeEvent():
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=1):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:101')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:102')
+            run Sub_Event139()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:103')
+            run Sub_Event139()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/fox/GEvent/SP_fox_GEvent_Fireworks:104')
+            run Sub_Event139()
+

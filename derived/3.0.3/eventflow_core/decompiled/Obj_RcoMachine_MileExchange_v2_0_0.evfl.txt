@@ -1,0 +1,117 @@
+flow Cmn_PhoneAppDemoRoot():
+    run Obj_RcoMachine_MileExchange::Cmn_AppUpdateDemo()
+    run Obj_RcoMachine_MileExchange::RecipeReceiveing2_End()
+entrypoint Event45:
+    switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=3):
+        case 0, 5, 6, 7, 8, 9:
+            switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=2):
+                case 5:
+                    EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_DIYRecipePlusCooking', EventFileName='Player_GetDemo_MileExchange', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 6:
+                    EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_MydesignPattern', EventFileName='Player_GetDemo_MileExchange', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 7:
+                    EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_Camera1stPersonView', EventFileName='Player_GetDemo_MileExchange', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 8:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_AccentWall_CeilingFtr', EventFileName='Player_GetDemo_MileExchange')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 9:
+                    EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_FenceRemake', EventFileName='Player_GetDemo_MileExchange')
+                    EventFlowSystemActor.ExitFlowchart()
+                default:
+                    return
+        case 1:
+            EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Hair_v200', EventFileName='Player_GetDemo_MileExchange')
+            EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_Reaction_v200', EventFileName='Player_GetDemo_MileExchange')
+            EventFlowSystemActor.ExitFlowchart()
+        case 3:
+            EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_AppTips', EventFileName='Player_GetDemo_MileExchange', IsResistNpcCast=true, MutterStartTiming='cNowDemoEnd')
+            EventFlowSystemActor.ExitFlowchart()
+        case 4:
+            EventFlowSystemActor.ReservePlayerTicketGetDemo(EntryPointName='Get_AddBridgeSlope', EventFileName='Player_GetDemo_MileExchange')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Cmn_PhoneApp_InstallDemo():
+    switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=3):
+        case 0, 5, 6, 7, 8, 9:
+            switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=2):
+                case 1, 3, 4:
+                    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                    EventFlowSystemActor.UIMenuDeviceAppear(Application='cMyDesign', EventType='cInstall')
+                case 5:
+                    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                    EventFlowSystemActor.UIMenuDeviceAppear(Application='cRecipePlus', EventType='cInstall')
+                case 6:
+                    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                    EventFlowSystemActor.UIMenuDeviceAppear(Application='cMyDesign', EventType='cInstall')
+                case 7:
+                    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                    EventFlowSystemActor.UIMenuDeviceAppear(Application='cCameraMode', EventType='cInstall')
+                default:
+                    return
+        case 3:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor.UIMenuDeviceAppear(Application='cLoadTips', EventType='cInstall')
+        default:
+            return
+
+flow Cmn_PrintOutDemo():
+    run Obj_RcoMachine_MileExchange::Cmn_PrintOutDemo()
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_RcoMachine:031')
+    Player.PlayerChangeDemoState(ChangeDemoState='cTicketTake')
+
+flow Cmn_PrintOutDemoRoot():
+    run Cmn_PrintOutDemo()
+    run Event45()
+
+flow ME_GetProcess_v2_0_0():
+    switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=3):
+        case 0, 5, 6, 7, 8, 9:
+            switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=2):
+                case 5:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuRecipe_v2')
+                    run Cmn_PhoneAppDemoRoot()
+                case 6:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuMydesignPatternPlus')
+                    run Cmn_PhoneAppDemoRoot()
+                case 7:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuCamera1stPersonView')
+                    run Cmn_PhoneAppDemoRoot()
+                case 8, 9:
+                    run Cmn_PrintOutDemoRoot()
+                default:
+                    return
+        case 1, 2:
+            run Cmn_PrintOutDemoRoot()
+        case 3:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuTips')
+            run Cmn_PhoneAppDemoRoot()
+        case 4:
+            run Cmn_PrintOutDemoRoot()
+
+flow MileExchange_SetHowToItem_v200():
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14691, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=2)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14692, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=2)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14695, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=2)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14693, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=8, SetIndex=2)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14694, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=9, SetIndex=2)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14829, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14828, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14796, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=3)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14914, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=3)
+    else:
+        run Obj_RcoMachine_MileExchange_Process::Return_SetNoItem_v200()
+

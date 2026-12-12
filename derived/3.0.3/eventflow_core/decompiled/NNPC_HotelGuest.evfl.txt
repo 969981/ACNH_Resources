@@ -1,0 +1,256 @@
+flow Check_TalkAtGuestRoom():
+    MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedHotelNpc')
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cHotelRoom') == 0:
+        MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedAtHotelRoom')
+
+flow ChkEvent_Carnival():
+    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Carnival') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:521')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkEvent_Christmaseve():
+    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='XmasEve') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:571')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkEvent_Countdown():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0) and (EventFlowSystemActor.EnvHourTwentyFour() == 23):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:581')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkEvent_Easter():
+    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Easter') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:531')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkEvent_Firework():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Fireworks') == 0) and (EventFlowSystemActor.EnvHourTwentyFour() in (19, 20, 21, 22, 23)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:541')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkEvent_Fishing():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='FishingConvention') == 0) and (EventFlowSystemActor.EnvHourTwentyFour() in (9, 10, 11, 12, 13, 14, 15, 16, 17)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:501')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkEvent_Halloween():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Halloween') == 0) and (EventFlowSystemActor.EnvHourTwentyFour() in (17, 18, 19, 20, 21, 22, 23)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:551')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkEvent_Insect():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='InsectConvention') == 0) and (EventFlowSystemActor.EnvHourTwentyFour() in (9, 10, 11, 12, 13, 14, 15, 16, 17)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:511')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkEvent_NewYear():
+    if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:TalkedAboutNewYear') == 1:
+        if EventFlowSystemActor.EnvSameDate(CheckDateType='cNewYear', TimeType='cNowTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:591')
+            run Sub_Event36()
+        elif EventFlowSystemActor.EnvSameDate(CheckDateType='cLunarNewYear', TimeType='cNowTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:596')
+            run Sub_Event36()
+
+flow ChkEvent_Thanksgiving():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='HarvestFestival') == 0) and (EventFlowSystemActor.EnvHourTwentyFour() in (9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:561')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkEvents():
+    run ChkEvent_Fishing()
+    run ChkEvent_Insect()
+    run ChkEvent_Carnival()
+    run ChkEvent_Easter()
+    run ChkEvent_Firework()
+    run ChkEvent_Halloween()
+    run ChkEvent_Thanksgiving()
+    run ChkEvent_Christmaseve()
+    run ChkEvent_Countdown()
+
+flow ChkNamePlate_StandSleepGuest():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.IsHotelNpcAcquaintedWith() == 1) and ((MainNpc.IsLivedSameNpc() == 0) or (MainNpc.IsAcquaintedWithSameNpc() == 1)) and (MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:SkipNamedTraveler') == 1):
+        MainNpc.NpcChangeNameStatus(NameStatus=4)
+
+flow Chk_Thanks_for_VIProom():
+    if (MainNpc.NowPlayersHotelVIP() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeardThanksToMakeVIPRoom') == 1):
+        run Thanks_for_VIProom()
+
+flow Free():
+    run Chk_Thanks_for_VIProom()
+    run ChkEvent_NewYear()
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+        run Free_Field()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cHotelRoom') == 0:
+        run Free_HotelGuestRoom()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMametubu') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:2001')
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTailor') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:2101')
+    elif (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumFish') == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumInsect') == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumFossil') == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumArt') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:2201')
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumCafe') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:2301')
+    else:
+        run Safety_free()
+
+flow Free_Field():
+    run ChkEvents()
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            if MainNpc.IsLivedSameNpc() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:101')
+            elif MainNpc.IsAcquaintedWithSameNpc() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:103')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:102')
+        case 1:
+            switch MainNpc.EnvWeatherNNpcTalkCustom():
+                case 0, 6:
+                    switch EventFlowSystemActor.EnvTimeZone():
+                        case 0, 1:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:201')
+                        case 2:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:202')
+                        case 3:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:203')
+                        case 4, 5:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:204')
+                case 1:
+                    if MainNpc.NpcRace(Race='flg') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:212')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:211')
+                case 2, 3:
+                    if MainNpc.NpcRace(Race='flg') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:222')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:221')
+                case 4, 5:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:231')
+        case 2:
+            run Safety_free()
+
+flow Free_HotelGuestRoom():
+    if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:TalkedAtHotelRoom') != 0:
+        MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedAtHotelRoom')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:1101')
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cEditHotelRoom') != 0:
+        run HeardThanks_1201()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:ThankedForMakingRoom') == 0:
+        run HeardThanks_1201()
+    else:
+        MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:ThankedForMakingRoom')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:1301')
+
+flow Greet_FirstTalk():
+    run Check_TalkAtGuestRoom()
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:005')
+    elif MainNpc.IsHotelNpcAcquaintedWith() != 0:
+        MainNpc.HotelNpcBecomeAcquainedWithPlayer()
+        if MainNpc.IsLivedSameNpc() == 0:
+            run No_acquaintance_001()
+        elif MainNpc.IsAcquaintedWithSameNpc() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:002')
+        else:
+            run No_acquaintance_001()
+    elif MainNpc.IsLivedSameNpc() == 0:
+        run No_acquaintance_003()
+    elif MainNpc.IsAcquaintedWithSameNpc() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:004')
+    else:
+        run No_acquaintance_003()
+
+flow HeardThanks_1201():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:1201')
+
+flow NamedOriginal():
+    if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:SkipNamedTraveler') == 1:
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.NpcChangeNameStatus(NameStatus=0)
+
+flow NamedTraveler():
+    if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:SkipNamedTraveler') == 1:
+        MainNpc.NpcChangeNameStatus(NameStatus=4)
+
+flow No_acquaintance_001():
+    run NamedTraveler()
+    switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:001_01')
+            run NamedOriginal()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:001_01_01')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:001_02')
+            run NamedOriginal()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:001_02_01')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:001_03')
+            run NamedOriginal()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:001_03_01')
+
+flow No_acquaintance_003():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:003')
+
+flow React_Shopping():
+    run NNPC_HotelGuest_Reaction::ChangeNamePlate()
+    MainNpc.SetItemColorName(ID=0, TargetItem=23)
+    MainNpc.SetItemName(ID=0, ItemTarget=23, TagType=0)
+    MainNpc.NpcOpenFacilityMessage()
+
+flow React_Watcing():
+    run NNPC_HotelGuest_Reaction::ChangeNamePlate()
+    MainNpc.NpcOpenFacilityMessage()
+
+flow Root():
+    if MainNpc.IsNpcType() == 0:
+        run NNPC_HotelGuest_Reaction::Run()
+        if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:TalkedHotelNpc') == 0:
+            run Free()
+        else:
+            run Greet_FirstTalk()
+    else:
+        run SNPC_common_HotelGuest::Root()
+
+flow Safety_free():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:301')
+
+flow StandSleep_HotelGuestRoom():
+    run ChkNamePlate_StandSleepGuest()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:1401')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:1402')
+    if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:TalkedHotelNpc') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:1403')
+    else:
+        run Greet_FirstTalk()
+    MainNpc.WakeUpInHotelRoom()
+
+local flow Sub_Event36():
+    MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedAboutNewYear')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Thanks_for_VIProom():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeardThanksToMakeVIPRoom')
+    MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:ThankedForMakingRoom')
+    switch EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayer:HotelVIPInvitePattern', ChoiceNumber=3):
+        case 0:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cHotelRoom') == 0:
+                MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedAtHotelRoom')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:3001')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:3002')
+        case 1:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cHotelRoom') == 0:
+                MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedAtHotelRoom')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:3101')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:3102')
+        case 2:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cHotelRoom') == 0:
+                MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedAtHotelRoom')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:3201')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:3202')
+    EventFlowSystemActor.ExitFlowchart()
+

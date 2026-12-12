@@ -1,0 +1,24 @@
+flow Root():
+    switch MainNpc.SelectedNpcMoveType():
+        case 0:
+            if EventFlowSystemActor.IsOnReformReserveFlag() == 0:
+                if (EventFlowSystemActor.IsOnNpcInteriorReserveFlag() != 0) and (EventFlowSystemActor.IsOnNpcExteriorReserveFlag() != 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:036')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:035')
+                run SNPC_sza_00_Common::Sza_CmnSel_Again()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:031')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:032')
+                    MainNpc.SzaUgcReset(ResetNpcUgcType='cHouse')
+                    run SNPC_sza_00_Common::Sza_CmnSel_Again()
+                else:
+                    run SNPC_sza_70_AboutVillager::AboutVillager_CmnCancel2()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:033')
+            run SNPC_sza_00_Common::Sza_CmnSel_Again()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:034')
+            run SNPC_sza_00_Common::Sza_CmnSel_Again()
+

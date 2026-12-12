@@ -1,0 +1,338 @@
+flow Check(PreCheck: bool):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if EventFlowSystemActor.WherearenNpcOrderType() != 0:
+        run SkipFtrCheck(PreCheck=PreCheck)
+    elif EventFlowSystemActor.WherearenEditEndTerms(WherearenEditEndTerms='cIsEnteredAllRoom') != 0:
+        if EventFlowSystemActor.CheckEntryVariableBool(Value=PreCheck) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:003_01')
+    elif EventFlowSystemActor.WherearenIsNpcOrderFreeTheme() == 0:
+        run SkipFtrCheck(PreCheck=PreCheck)
+    elif EventFlowSystemActor.WherearenEditEndTerms(WherearenEditEndTerms='cOpendAllCardboard') == 0:
+        if EventFlowSystemActor.WherearenEditEndTerms(WherearenEditEndTerms='cPlacedAllMustItem') == 0:
+            run SkipFtrCheck(PreCheck=PreCheck)
+        elif EventFlowSystemActor.CheckEntryVariableBool(Value=PreCheck) == 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:003_05')
+    elif EventFlowSystemActor.CheckEntryVariableBool(Value=PreCheck) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:003')
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcGarden') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcRoom1') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow EditTheme():
+    if EventFlowSystemActor.WherearenIsNpcOrderFreeTheme() == 0:
+        if EventFlowSystemActor.WherearenNpcOrderType() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:022')
+            EventFlowSystemActor.UISoftwareKeyboardHandling(FormType='cNewHouseTheme', IsClearString=true)
+            run Sub_Event45()
+        else:
+            EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='', GetFrom='cRunningOrder', TagID=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:023')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:024')
+entrypoint Event72:
+                EventFlowSystemActor.UISoftwareKeyboardHandling(FormType='cReformTheme', IsClearString=true)
+                if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                    run Sub_Event45()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:026')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run Sub_Event70()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:027')
+                        run Event72()
+            else:
+                run Sub_Event70()
+    else:
+        return
+
+flow ForceTalk_PostCameraDemo():
+    EventFlowSystemActor.SoundDuckingOff(Id=57)
+    EventFlowSystemActor.SoundDuckingOff(Id=60)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=149)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=181)
+    EventFlowSystemActor.HousingDeliveryPhotographyBGMStart()
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcGarden') == 0:
+        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+        run Event88()
+    else:
+        run Event88()
+
+flow ForceTalk_PostCameraDemo_Direct():
+    if EventFlowSystemActor.IsFirstWherearenOrderDemo() == 0:
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=11)
+        SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqHousePhotoTutorialDone') != 0:
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcGarden') != 0:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='LandingTalk', CameraTargetKey='Place:SafeArea', UseNearCulling=false)
+    if MainNpc.NpcIsEquipedHandTool(ToolType=0) != 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=true, SpecificToolKindString='cPutAway')
+    EventFlowSystemActor.WaitFrame(WaitFrame=78)
+    EventFlowSystemActor.SoundDuckingOff(Id=57)
+    EventFlowSystemActor.SoundDuckingOff(Id=60)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=149)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=181)
+    EventFlowSystemActor.HousingDeliveryPhotographyBGMStart()
+    EventFlowSystemActor.SystemBGMVolumeFadeIn(DelaySec=0.0, FadeCurveType=0, FadeSec=0.0)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+entrypoint Event88:
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_AfterCompleteDemo', SetNum=0)
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cPhotoModeStart')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqHousePhotoTutorialDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:016')
+        if EventFlowSystemActor.WherearenExistsTempSavePhoto() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:017')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:017_02')
+                EventFlowSystemActor.BGMPropertyControl(BGMProperty=180)
+            else:
+                if EventFlowSystemActor.WherearenNpcOrderType() in (0, 2, 3):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:017_01')
+                    run WorkDoneReturnOffice()
+                else:
+                    EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=true)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:017_03')
+                    run WorkDoneReturnOffice()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:017_04')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:017_05')
+                EventFlowSystemActor.BGMPropertyControl(BGMProperty=180)
+            else:
+                if EventFlowSystemActor.WherearenNpcOrderType() in (0, 2, 3):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:017_06')
+                else:
+                    EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=true)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:017_07')
+                run WorkDoneReturnOffice()
+    elif EventFlowSystemActor.IsFirstWherearenOrderDemo() == 0:
+        run SNPC_mnc_10_WherearenEvent_HouseEdit::Done()
+    else:
+        run NNPC_Spot_WherearenEvent_Once::HousePhoto_Start()
+
+flow ForceTalk_PostCameraDemo_Direct_Init():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_AfterCompleteDemo', Border=2, FlagCheckType=0) == 0:
+        MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='-Wherearen:Officer')
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    else:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcGarden') != 0:
+            MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    MainNpc.NpcAISetting(Flag=true, SettingType=21)
+    if EventFlowSystemActor.IsFirstWherearenOrderDemo() == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+
+flow ForceTalk_PostCameraDemo_Init():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcGarden') == 0:
+        MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=false, Option=0)
+        run ForceTalk_PostCameraDemo_Direct_Init()
+    else:
+        run ForceTalk_PostCameraDemo_Direct_Init()
+
+flow GivePoki():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:011')
+    MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:GiveDrinkDone')
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cWherearenPlayer:GetDrinkCount', AddNum=1)
+
+flow NPCCheckAct():
+    EventFlowSystemActor.MessageSuspend()
+    if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+            case 0:
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+                MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=17)
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            case 3:
+                EventFlowSystemActor.SetLookAtTargetObject(LookAtTargetObject='cWherearenNpcHouse')
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+                MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=13)
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            default:
+                return
+
+flow PostEditEvent():
+    run SNPC_mnc_12_WherearenEvent_DustCloth::UnlockDustClothChk()
+    run SNPC_mnc_12_WherearenEvent_DustCloth::AddDustClothChk()
+
+flow RequestReaction():
+    switch EventFlowSystemActor@NPC.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            EventFlowSystemActor.RequestHouseMateEditDoneAction(Reaction='AddExcited')
+            if MainNpc.NpcNowPosture() == 0:
+                MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=14)
+                MainNpc.NpcWaitTurn(IsWaitSkip=false)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='AddExcited')
+        case 1:
+            EventFlowSystemActor.RequestHouseMateEditDoneAction(Reaction='ExistHappyDance')
+            if MainNpc.NpcNowPosture() == 0:
+                MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=14)
+                MainNpc.NpcWaitTurn(IsWaitSkip=false)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='ExistHappyDance')
+        case 2:
+            EventFlowSystemActor.RequestHouseMateEditDoneAction(Reaction='ExistLove')
+            if MainNpc.NpcNowPosture() == 0:
+                MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=14)
+                MainNpc.NpcWaitTurn(IsWaitSkip=false)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='ExistLove')
+
+flow SkipFtrCheck(PreCheck: bool):
+    if EventFlowSystemActor.WherearenEditEndTerms(WherearenEditEndTerms='cCanPlaceNpcAllRoom') != 0:
+        if EventFlowSystemActor.CheckEntryVariableBool(Value=PreCheck) == 0:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcGarden') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+            elif EventFlowSystemActor.WherearenEditEndTerms(WherearenEditEndTerms='cCanNotPlaceNpcNowRoom') == 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcGarden') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:003_03')
+        elif EventFlowSystemActor.WherearenEditEndTerms(WherearenEditEndTerms='cCanNotPlaceNpcNowRoom') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:003_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:003_04')
+    elif EventFlowSystemActor.CheckEntryVariableBool(Value=PreCheck) == 0:
+        run PostEditEvent()
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        if (EventFlowSystemActor.WherearenEditTime(Minute=1) != 0) and (EventFlowSystemActor.IsResumeWherearenOrder() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:RoomSketchPaste') != 0):
+            EventFlowSystemActor.WaitFrame(WaitFrame=13)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:013')
+        else:
+            EventFlowSystemActor.WaitFrame(WaitFrame=13)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:004')
+        if (EventFlowSystemActor.WherearenEditTime(Minute=20) == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:GiveDrinkDone') != 0):
+            run GivePoki()
+        run EditTheme()
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        fork:
+            branch:
+                EventFlowSystemActor.SoundDuckingOn(Id=60)
+                Player.TurnBody(TurnAngle=0.0, TurnTarget=14)
+                Player.PlayerWaitTurn()
+                EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Demo_Edit_Finish_NpcHouse', FadeHandleId=-1)
+                Player.PlayerRequestLookDoneEditing()
+                EventFlowSystemActor.EditSceneBGMEnd()
+                EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cOrderDemoLogoWherearenWithDispWait', FadeInSpeed=1.0, FadeOutKindString='cOrderDemoLogoWherearenWithDispWait', FadeOutSpeed=1.0, IsUseDucking=true)
+            branch:
+                run RequestReaction()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:InCompleteDemo')
+        EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cEditEnd')
+        EventFlowSystemActor.WherearenOperateNpcWithoutOfficer(OperateType='cCreateForNpcOrder')
+        Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        EventFlowSystemActor.SetWherearenPlayerRemoveBinderSeq(IsRemove=true, IsRequest=false)
+        EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cCompleteDemoStart')
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcGarden') == 0:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:CompleteDemoStartSpot', SetNum=0)
+        else:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcRoom0') == 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:CompleteDemoStartSpot', SetNum=1)
+            else:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:CompleteDemoStartSpot', SetNum=2)
+        EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='ReqCompDemo', NpcLabel='NpcPlayer', Option=1, Value=1)
+        if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenNpcGarden') == 0) or (EventFlowSystemActor.IsFirstWherearenOrderDemo() == 0):
+            EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='ReqVisible', NpcLabel='-Wherearen:Officer', Option=1, Value=2)
+
+local flow Sub_Event229():
+    run Check(PreCheck=true)
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+        case 0, 3:
+            run NPCCheckAct()
+        case 1:
+            EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=0.10000000149011612)
+            EventFlowSystemActor.WaitFrame(WaitFrame=3)
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Demo_Complete_Edit', FadeHandleId=-1)
+            EventFlowSystemActor.MessageSuspend()
+        case 2:
+            EventFlowSystemActor.MessageSuspend()
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    run Check(PreCheck=false)
+
+local flow Sub_Event45():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cWherearenSwkbdRoomTheme')
+    EventFlowSystemActor.SaveSetFromUIResult(SaveType='cRoomTheme')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:028')
+
+local flow Sub_Event70():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:025')
+
+flow UnderOrder():
+    if MainNpc.WherearenNpcOrderRelationKind() != 0:
+        switch EventFlowSystemActor.WherearenNpcOrderType():
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:139')
+            case 2, 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:140')
+            default:
+                return
+    elif (MainNpc.WherearenIsNpcHouseExtended() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Extension') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:002_01')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run Sub_Event229()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:006')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:007')
+                    MainNpc.WherearenExpandNpcHouse()
+                    run NNPC_Spot_WherearenGarden::Omakase()
+                    EventFlowSystemActor.WherearenSetNpcOrderStartStage(NpcOrderStartStage='cNpcRoomNo1')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_CustomerTalkReserve_House')
+                    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Demo_Oshigoto_Wipe', FadeHandleId=-1)
+                    EventFlowSystemActor.WaitFrame(WaitFrame=6)
+                    EventFlowSystemActor.NextLPFadeTime(FadeSec=0.7300000190734863)
+                    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=10)
+                    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cOrderWherearen', FadeInSpeed=1.0, FadeOutKindString='cOrderWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenNpcStageSelected')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:008')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:005')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:002')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_Event229()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:005')
+
+flow UnderShooting():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqHousePhotoTutorialDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:018')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            if EventFlowSystemActor.WherearenNpcOrderType() in (0, 2, 3):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:021')
+            else:
+                run NNPC_Spot_WherearenGarden::ShareHouseTag()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:021_01')
+            run WorkDoneReturnOffice()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenGarden:020')
+    else:
+        run NNPC_Spot_WherearenEvent_Once::HousePhoto_Done()
+
+flow WorkDoneReturnOffice():
+    fork:
+        branch:
+            EventFlowSystemActor.MessageSuspend()
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Greeting')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            if EventFlowSystemActor.IsWherearenWorkMode() == 1:
+                MainNpc.NpcAISetting(Flag=false, SettingType=9)
+                MainNpc.NpcAISetting(Flag=false, SettingType=5)
+                EventFlowSystemActor.ChangeWherearenWorkMode(IsEnd=false, IsUsePerfomance=true)
+        branch:
+            EventFlowSystemActor@Npc.WaitFrame(WaitFrame=10)
+            if EventFlowSystemActor@Npc.RandomChoice2(ChoiceNumber=2) == 0:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Hello')
+            else:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Greeting')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    run Demo_Common_Wherearen::WorkDoneReturnOffice()
+

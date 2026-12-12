@@ -1,0 +1,62 @@
+flow Check_FittingRoom():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.SetNpcSpeakFlow(EntryName='Check_FittingRoom', FlowName='SNPC_hgh')
+
+flow Check_Goods():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.SetNpcSpeakFlow(EntryName='Check_MyDesign', FlowName='SNPC_hgh')
+
+flow Check_Mannequin():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    MainNpc.SetNpcSpeakFlow(EntryName='Check_Mannequin', FlowName='SNPC_hgh')
+
+flow Check_MyDesign():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    MainNpc.SetNpcSpeakFlow(EntryName='Check_MyDesign', FlowName='SNPC_hgh')
+
+flow Check_hgh():
+    if MainNpc.NpcBlackBoard(Border=0, Key='CheckItemIndex') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=9)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.SetNpcSpeakFlow(EntryName='Check', FlowName='SNPC_hgh')
+
+flow Enter_hgh():
+    MainNpc.NpcAISetting(Flag=true, SettingType=13)
+    MainNpc.NpcAISetting(Flag=true, SettingType=18)
+    run AI_NPC_Common::Speak(FlowName='SNPC_hgh_11_In', EntryName='Root')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:HghEnterBalloon')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ShopEnterMessageFlag')
+
+flow Init():
+    MainNpc.SetSightRange(Angle=0, Distance=64)
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckItemIndex', Value=-1)
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cItemCheck')
+    MainNpc.NpcRegistAIBlackBoard(Key='MyDesignRail', Value=2)
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckMyDesign', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='FittingRoomRail', Value=3)
+    MainNpc.NpcRegistAIBlackBoard(Key='MannequinRail', Value=4)
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckMannequin', Value=0)
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=false)
+    if EventFlowSystemActor.NetIsConnected() == 0:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cEnterBalloon')
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cLeaveBalloon')
+        MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    else:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cLeaveHgh')
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cEnterHgh')
+        MainNpc.NpcAISetting(Flag=false, SettingType=8)
+
+flow Leave_hgh():
+    run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_hgh_12_Out')
+
+flow Root():
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cHgh', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_hgh')
+

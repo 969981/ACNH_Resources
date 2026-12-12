@@ -1,0 +1,142 @@
+flow Root02_InTheDark():
+    Player.PlayerForceOffSharePlaySubIcon(Visible='cOff')
+    EventFlowSystemActor.SoundDuckingOn(Id=45)
+    EventFlowSystemActor.SoundDuckingOn(Id=46)
+    EventFlowSystemActor.SoundDuckingOn(Id=47)
+    if EventFlowSystemActor@Sub.SubflowResultChoice3(SetIndex=5) not in (0, 1):
+        MainNpc.NpcAISetPos(IsUseCreateOffset=true, SetAngle=270.0, SetPosX=0.0, SetPosZ=0.0, isUseEventPlazaOffset=false)
+        Player.PlayerWarp(WarpType=5)
+    EventFlowSystemActor@Sub.EventFlagSystemOn(AccessKey='cLandTemp:TukBehaviorControlFlag')
+    fork:
+        branch:
+            Player.TurnBody(TurnAngle=-90.0, TurnTarget=12)
+        branch:
+            MainNpc.TurnBody(TurnAngle=-90.0, TurnTarget=12)
+            MainNpc.NpcWaitTurn(IsWaitSkip=false)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=55)
+    EventFlowSystemActor.TukSetDishes()
+    EventFlowSystemActor.WaitFrame(WaitFrame=50)
+    run Root03_FadeIn()
+
+flow Root03_FadeIn():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='CookingFocus', CameraTargetKey='Event:HarvestCooking', UseNearCulling=true)
+    fork:
+        branch:
+            EventFlowSystemActor@Sub.SoundTriggerEmit(AssetKeyName='Bell', FadeHandleId=-1)
+            EventFlowSystemActor@Sub.FadeIn(IsWait=true)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=39)
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Expect', FadeHandleId=-1)
+            EventFlowSystemActor.SoundDuckingOff(Id=46)
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='CookingBirdview', CameraParamKey='CookingBirdview', CameraTargetKey='Place:EventPlaza', UseNearCulling=true)
+            EventFlowSystemActor.WaitFrame(WaitFrame=130)
+            EventFlowSystemActor.WaitFrame(WaitFrame=35)
+        branch:
+            EventFlowSystemActor@Sub2.WaitFrame(WaitFrame=39)
+            EventFlowSystemActor@Sub2.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor@Sub2.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoNpcStep', SetNum=2)
+            EventFlowSystemActor@Sub2.WaitFrame(WaitFrame=100)
+            EventFlowSystemActor@Sub2.WaitFrame(WaitFrame=35)
+    EventFlowSystemActor.SoundDuckingOff(Id=45)
+    fork:
+        branch:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoNpcStep', SetNum=3)
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=90)
+    MainNpc.TalkCamera(CameraInterpolateKey='cTalk', IsInterpolate=true, Option=1)
+    EventFlowSystemActor.SoundDuckingOff(Id=47)
+    Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    EventFlowSystemActor.WaitFrame(WaitFrame=0)
+    fork:
+        branch:
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        branch:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=118)
+    EventFlowSystemActor.DecideHarvestNpcHandTool()
+
+flow Root_Normal():
+    run Set_DemoParam_DishNum_Normal()
+    run Set_DemoParam_Pattern_Normal()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tuk/SP_tuk:061')
+entrypoint Event89:
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=117)
+    fork:
+        branch:
+            if EventFlowSystemActor@Sub.SubflowResultChoice3(SetIndex=5) == 0:
+                Player.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        branch:
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+            MainNpc.NpcWaitTurn(IsWaitSkip=false)
+        branch:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='CookingFinish', CameraTargetKey='Npc:tuk', UseNearCulling=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='CookingStartWipe', FadeHandleId=-1)
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=5) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tuk/SP_tuk:062')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tuk/SP_tuk:062_01')
+    EventFlowSystemActor.WaitFrame(WaitFrame=0)
+    EventFlowSystemActor.MessageCancelShortIn()
+    fork:
+        branch:
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cNormalFader', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor@Sub.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoNpcStep', SetNum=1)
+    run Root02_InTheDark()
+
+flow Root_Secret():
+    run Set_DemoParam_DishNum_Secret()
+    run Set_DemoParam_Pattern_Secret()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tuk/SP_tuk:063')
+    run Event89()
+
+flow Set_DemoParam_DishNum_Normal():
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+        case 1:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoCooking', SetNum=1)
+        case 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoCooking', SetNum=2)
+        case 3:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoCooking', SetNum=3)
+        case 4:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoCooking', SetNum=4)
+        default:
+            return
+
+flow Set_DemoParam_DishNum_Secret():
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+        case 1:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoCooking', SetNum=1)
+        case 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoCooking', SetNum=2)
+        case 3:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoCooking', SetNum=3)
+        case 4:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoCooking', SetNum=4)
+        default:
+            return
+
+flow Set_DemoParam_Pattern_Normal():
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+        case 1:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoPlayerProgress', SetNum=1)
+        case 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoPlayerProgress', SetNum=2)
+        case 3:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoPlayerProgress', SetNum=3)
+        case 4:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoPlayerProgress', SetNum=4)
+        default:
+            return
+
+flow Set_DemoParam_Pattern_Secret():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoPlayerProgress', SetNum=4)
+

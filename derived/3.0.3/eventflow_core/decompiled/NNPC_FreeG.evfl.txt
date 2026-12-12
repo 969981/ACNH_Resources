@@ -1,0 +1,22 @@
+flow Host_Chk():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkFreeGNow') == 1:
+        MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/Free/BO_FreeG_Host', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkFreeGNow')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            run Host_Chk()
+        else:
+            run Visitor_Chk()
+
+flow Visitor_Chk():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkFreeGNow') == 1:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:SameLand') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeG_Visitor:201')
+        else:
+            MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/Free/BO_FreeG_Visitor', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkFreeGNow')
+        EventFlowSystemActor.ExitFlowchart()
+

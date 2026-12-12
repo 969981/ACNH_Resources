@@ -1,0 +1,144 @@
+flow Input():
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0, 1, 2:
+            run Sub_grp_Event38()
+        case 3:
+entrypoint Event53:
+            EventFlowSystemActor.UISoftwareKeyboardHandling(FormType='cTaste', IsClearString=true)
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cRumorFavorite')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorP_Favorite:051')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Sub_grp_Event38()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorP_Favorite:052')
+                run Event53()
+        case 4:
+            if MainNpc.NpcRumorIsSelectedAllDeny() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorP_Favorite:061')
+            else:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='107', RumorMessageType='cTopic')
+                MainNpc.NpcRumorSaveAnswer()
+            run NNPC_FreeD::RumorP_Favorite_End()
+            return
+
+flow RumorOP_Favorite_Host():
+    MainNpc.NpcRumorDecidePlayer(RumorPlayerSelectType='cHostPlayer')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorOP_Favorite:101')
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        if MainNpc.NpcRumorIsExistAnswerTopic() == 0:
+            MainNpc.NpcRumorDecideTopic(TopicSelectType='cAnswerRandom')
+            MainNpc.NpcRumorTagSet()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorOP_Favorite:160')
+            if MainNpc.NpcRumorIsSelectedAllDeny() == 0:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='180', RumorMessageType='cTopic')
+            else:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='170', RumorMessageType='cCategory')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorOP_Favorite:150')
+    elif MainNpc.NpcRumorIsExistAnswerTopic() == 0:
+        MainNpc.NpcRumorDecideTopic(TopicSelectType='cAnswerRandom')
+        MainNpc.NpcRumorTagSet()
+        if MainNpc.NpcRumorIsSelectedAllDeny() == 0:
+            MainNpc.NpcRumorOpenMessage(MessageBaseLabel='120', RumorMessageType='cTopic')
+        else:
+            MainNpc.NpcRumorOpenMessage(MessageBaseLabel='110', RumorMessageType='cCategory')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorOP_Favorite:130')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorOP_Favorite:131')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorOP_Favorite:102')
+
+flow RumorOP_Favorite_Villager():
+    MainNpc.NpcRumorDecidePlayer(RumorPlayerSelectType='cRandom')
+    MainNpc.NpcRumorDecideTopic(TopicSelectType='cAllRandom')
+    if MainNpc.NpcRumorIsAnsweredTargetTopic() == 0:
+        MainNpc.NpcRumorTagSet()
+        if MainNpc.NpcRumorIsSelectedAllDeny() == 0:
+            MainNpc.NpcRumorOpenMessage(MessageBaseLabel='010', RumorMessageType='cTopic')
+        else:
+            MainNpc.NpcRumorOpenMessage(MessageBaseLabel='001', RumorMessageType='cCategory')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorOP_Favorite:020')
+        elif MainNpc.NpcRumorIsAskedOwn() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorOP_Favorite:021')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorOP_Favorite:022')
+    else:
+        MainNpc.NpcRumorOpenMessage(MessageBaseLabel='050', RumorMessageType='cCategory')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorOP_Favorite:051')
+        else:
+            MainNpc.NpcRumorOpenMessage(MessageBaseLabel='060', RumorMessageType='cTopic')
+
+flow RumorP_Favorite_CurrentPlayer():
+    MainNpc.NpcRumorDecidePlayer(RumorPlayerSelectType='cCurrentPlayer')
+    MainNpc.NpcRumorDecideTopic(TopicSelectType='cAllRandom')
+    if MainNpc.NpcRumorIsAnsweredTargetTopic() != 0:
+        if MainNpc.NpcCheckMoveInBeforePlayer() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorP_Favorite:001')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorP_Favorite:002')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorP_Favorite:003')
+        MainNpc.NpcRumorOpenMessage(MessageBaseLabel='100', RumorMessageType='cTopic')
+        run Input()
+    elif (MainNpc.NpcRumorIsSelectedAllDeny() != 0) or (MainNpc.NpcRumorCheckAllDenyProgressDays(ProgressDays=30) == 0):
+        MainNpc.NpcRumorTagSet()
+        if MainNpc.NpcRumorIsAskedOwn() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorP_Favorite:020')
+            if MainNpc.NpcRumorIsSelectedAllDeny() == 0:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='040', RumorMessageType='cTopic')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorP_Favorite:041')
+                    MainNpc.NpcRumorResetLastDenyTime()
+                    run NNPC_FreeD::RumorP_Favorite_End()
+                else:
+                    run Sub_Event26()
+            else:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='030', RumorMessageType='cCategory')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    if MainNpc.NpcRumorIsEqualNpcChoice(RumorFavoriteChoiceTarget='cPrev') in (0, 1, 2):
+                        MainNpc.NpcRumorOpenMessage(MessageBaseLabel='031', RumorMessageType='cCategory')
+                    else:
+                        MainNpc.NpcRumorOpenMessage(MessageBaseLabel='032', RumorMessageType='cCategory')
+                    run NNPC_FreeD::RumorP_Favorite_End()
+                else:
+                    run Sub_Event26()
+        elif MainNpc.NpcRumorIsSelectedAllDeny() == 1:
+            MainNpc.NpcRumorOpenMessage(MessageBaseLabel='010', RumorMessageType='cCategory')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='011', RumorMessageType='cCategory')
+                run NNPC_FreeD::RumorP_Favorite_End()
+            else:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='101', RumorMessageType='cTopic')
+                run Input()
+
+local flow Sub_Event26():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_RumorP_Favorite:049')
+    MainNpc.NpcRumorOpenMessage(MessageBaseLabel='102', RumorMessageType='cTopic')
+    run Input()
+
+local flow Sub_grp_Event38():
+    if MainNpc.NpcRumorIsEqualPreviousChoice() == 0:
+        MainNpc.NpcRumorOpenMessage(MessageBaseLabel='060', RumorMessageType='cCategory')
+        if MainNpc.NpcRumorIsAskedOwn() == 0:
+            MainNpc.NpcRumorOpenMessage(MessageBaseLabel='011', RumorMessageType='cCategory')
+        else:
+            if MainNpc.NpcRumorIsEqualNpcChoice(RumorFavoriteChoiceTarget='cCurrent') in (0, 1, 2):
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='031', RumorMessageType='cCategory')
+            else:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='032', RumorMessageType='cCategory')
+        run NNPC_FreeD::RumorP_Favorite_End()
+    else:
+        switch MainNpc.NpcRumorIsEqualNpcChoice(RumorFavoriteChoiceTarget='cCurrent'):
+            case 0:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='103', RumorMessageType='cTopic')
+            case 1:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='104', RumorMessageType='cTopic')
+            case 2:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='105', RumorMessageType='cTopic')
+            case 3:
+                MainNpc.NpcRumorOpenMessage(MessageBaseLabel='106', RumorMessageType='cTopic')
+        MainNpc.NpcRumorSaveAnswer()
+        run NNPC_FreeD::RumorP_Favorite_End()
+

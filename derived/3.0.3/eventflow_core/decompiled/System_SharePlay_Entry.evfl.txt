@@ -1,0 +1,120 @@
+flow ChkHotelEdit():
+    if EventFlowSystemActor.HotelOrderProgress() == 1:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:017')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkNpcHouseCoordinate():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcInteriorCoordinate') == 0):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:017')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Choice(Offset: int = 0, VListIndex: int = 0):
+    EventFlowSystemActor.UIMsgCardAdrCreate(MsgCardAdrType='cSharePlay')
+    if EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=1) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:019')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:003')
+    EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cSharePlay')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cGrowUpPlayerSwitch')
+    else:
+        EventFlowSystemActor.CancelSharePlayEntry()
+
+flow ExitSharePlay():
+    if (EventFlowSystemActor.CountSharePlayerNum(Border=3) != 0) and (EventFlowSystemActor.CountWaitingPlayerNum(Border=1) != 0):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_SharePlay:006_01')
+        switch EventFlowSystemActor.GeneralTalkChoice6():
+            case 0:
+                run SharePlay_ChangeLeader()
+            case 1:
+                run System_SharePlay_Exit::Root()
+            case 2:
+                run SharePlay_SaveAndGameEnd()
+            case 3:
+                EventFlowSystemActor.UIShopMoneyDisappear()
+                EventFlowSystemActor.UIMenuProfileOthersHandling()
+            case 4:
+                EventFlowSystemActor.UIShopMoneyDisappear()
+                run SharePlay_HowToPlay()
+            case 5:
+                EventFlowSystemActor.CancelSharePlayEntry()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_SharePlay:006')
+        switch EventFlowSystemActor.GeneralTalkChoice7():
+            case 0:
+                run SharePlay_ChangeLeader()
+            case 1:
+                run System_SharePlay_Exit::Root()
+            case 2:
+                EventFlowSystemActor.UIShopMoneyDisappear()
+                EventFlowSystemActor.PrepareSharePlayEntry()
+                run Choice()
+            case 3:
+                run SharePlay_SaveAndGameEnd()
+            case 4:
+                EventFlowSystemActor.UIShopMoneyDisappear()
+                EventFlowSystemActor.UIMenuProfileOthersHandling()
+            case 5:
+                EventFlowSystemActor.UIShopMoneyDisappear()
+                run SharePlay_HowToPlay()
+            case 6:
+                EventFlowSystemActor.CancelSharePlayEntry()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Mobile1stBoot_SharePlay') != 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5041')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Mobile1stBoot_SharePlay')
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:013_01')
+        EventFlowSystemActor.CancelSharePlayEntry()
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:013')
+        EventFlowSystemActor.CancelSharePlayEntry()
+    elif (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCheckStageSymbol00') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cKappeiIsland') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMysteryTourIsland') != 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cPhotoStudioIsland') != 0):
+        run ChkNpcHouseCoordinate()
+        run ChkHotelEdit()
+        if EventFlowSystemActor.IsPlayerBirthdayRoom() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:017')
+        elif EventFlowSystemActor.IsSharePlay(TargetMode=1) == 0:
+            run ExitSharePlay()
+        else:
+            run SharePlay_AppOpen_Solo()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:018')
+
+flow SharePlay_AppOpen_Solo():
+    EventFlowSystemActor.PrepareSharePlayEntry()
+    if EventFlowSystemActor.CountWaitingPlayerNum(Border=1) == 0:
+        Player.SmartPhone(ActionType=2)
+        run Choice()
+    else:
+        if EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=1) == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:020')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_SharePlay:002')
+        EventFlowSystemActor.CancelSharePlayEntry()
+
+flow SharePlay_ChangeLeader():
+    if Player.PlayerIsForbidMainChange() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:016')
+    else:
+        Player.PlayerChangeDemoState(ChangeDemoState='cSharePlayMainChangeReciveWait')
+
+flow SharePlay_HowToPlay():
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    if EventFlowSystemActor.IncludeHorizontalController() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableEmoticonUI') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5201_02')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5201_01')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableEmoticonUI') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5201_04')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:5201_03')
+
+flow SharePlay_SaveAndGameEnd():
+    EventFlowSystemActor.QuitSharePlay()
+    EventFlowSystemActor.ReserveSystemFlowDemo(EntryName='AfterSharePlay', FlowFile='System_SaveGameClose', IsDemoRun=false, IsImmediate=false, IsPlayerTurnAccept=false)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cSaveGameClose')
+

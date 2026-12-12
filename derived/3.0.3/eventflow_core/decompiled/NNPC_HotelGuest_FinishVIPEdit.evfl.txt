@@ -1,0 +1,86 @@
+flow CheckNpcFace():
+    if MainNpc.IsNpcType() == 0:
+        if (MainNpc.NpcRace(Race='bul') != 0) and (MainNpc.NpcRace(Race='ant') != 0) and (MainNpc.NpcRace(Race='elp') != 0):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    else:
+        if (MainNpc.NpcLabel(NpcLabel='cml') != 0) and (MainNpc.NpcLabel(NpcLabel='alp') != 0) and (MainNpc.NpcLabel(NpcLabel='ttlA') != 0) and (MainNpc.NpcLabel(NpcLabel='plo') != 0) and (MainNpc.NpcLabel(NpcLabel='plk') != 0) and (MainNpc.NpcLabel(NpcLabel='plm') != 0) and (MainNpc.NpcLabel(NpcLabel='ott') != 0):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+
+flow EnterRoom():
+    EventFlowSystemActor.ControlHotelRoomEntranceBox(Operation='Off')
+    fork:
+        branch:
+            MainNpc.NpcEnterWithOffsetZ(Distance=0, NextInfoKey='Entrance', OffsetX=5.0, OffsetZ=10)
+        branch:
+            run `00_Demo_Fade`::FadeIn_Cmn(IsWait=false)
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='VIPEditFinish_Walk', CameraParamKey='VIPEditFinish_WalkEnd', CameraTargetKey='Place:SafeArea', UseNearCulling=false)
+    Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+
+flow FaceToFace():
+    run CheckNpcFace()
+    fork:
+        branch:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+                Player.PlayerWaitTurn()
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+            else:
+                Player.TurnBody(TurnAngle=60.0, TurnTarget=12)
+                Player.PlayerWaitTurn()
+        branch:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                MainNpc.TurnBody(TurnAngle=270.0, TurnTarget=12)
+            else:
+                MainNpc.TurnBody(TurnAngle=300.0, TurnTarget=12)
+
+flow InvisibleCompanion():
+    if MainNpc.NpcLabel(NpcLabel='alw') == 0:
+        EventFlowSystemActor.NpcSetPos(SetAngle=0.0, SetNpc='alp', SetPosX=0.0, SetPosZ=0.0)
+        EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='RequestInvisible', NpcLabel='alp', Option=1, Value=1)
+    elif MainNpc.NpcLabel(NpcLabel='alp') == 0:
+        EventFlowSystemActor.NpcSetPos(SetAngle=0.0, SetNpc='alw', SetPosX=0.0, SetPosZ=0.0)
+        EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='RequestInvisible', NpcLabel='alw', Option=1, Value=1)
+
+flow PrepareEnterRoom():
+    SubNpc.NpcAISetPos(IsUseCreateOffset=false, SetAngle=180.0, SetPosX=0.0, SetPosZ=0.0, isUseEventPlazaOffset=false)
+    SubNpc.NpcSetVisibleAction(Visible=false)
+    run InvisibleCompanion()
+    MainNpc.NpcSetVisibleAction(Visible=false)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    Player.TurnBody(TurnAngle=45.0, TurnTarget=11)
+    EventFlowSystemActor.SetupActorPosition(Type=20)
+
+flow Root():
+    if MainNpc.IsNpcType() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:95001')
+        MainNpc.HotelNpcBecomeAcquainedWithPlayer()
+        MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedHotelNpc')
+    else:
+        run SNPC_common_HotelGuest::FinishVIPEdit()
+
+flow StartCompleteBGM():
+    EventFlowSystemActor.HotelEditBGMEnd()
+    EventFlowSystemActor.WaitFrame(WaitFrame=1)
+    EventFlowSystemActor.SystemBGMVolumeFadeIn(DelaySec=0.0, FadeCurveType=0, FadeSec=0.0)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=200)
+
+flow VIPFinish():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='VIPEditFinish_EnterRoom', CameraTargetKey='Place:SafeArea', UseNearCulling=false)
+    run PrepareEnterRoom()
+    EventFlowSystemActor.WaitFrame(WaitFrame=45)
+    run StartCompleteBGM()
+    run EnterRoom()
+    MainNpc.NpcFascinated(IsWaitEnd=true)
+    run FaceToFace()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='VIPEditFinish_Talk', CameraParamKey='VIPEditFinish_Talk', CameraTargetKey='Place:SafeArea', UseNearCulling=false)
+    run Root()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FinishEditVIPRoomToday')
+    run SNPC_kpm_HotelEdit::ReturnEntrance_VIP()
+
+flow VIPFinish_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='kpm')
+

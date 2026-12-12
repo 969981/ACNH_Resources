@@ -1,0 +1,50 @@
+flow EditStart():
+    switch EventFlowSystemActor.OtgFacilityFrontCreatePos():
+        case 0:
+            MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Departure', TalkEventFlowName='SNPC_otg_15_WherearenEvent_School')
+        case 1:
+            MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Departure', TalkEventFlowName='SNPC_otg_20_WherearenEvent_Hospital')
+        case 2:
+            MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='RestaurantDeparture', TalkEventFlowName='SNPC_otg_19_WherearenEvent_RestaurantCafe')
+        case 3:
+            MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='CafeDeparture', TalkEventFlowName='SNPC_otg_19_WherearenEvent_RestaurantCafe')
+        case 4:
+            MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Departure', TalkEventFlowName='SNPC_otg_21_WherearenEvent_Tailor')
+
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+
+flow IntroduceFacility():
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    switch EventFlowSystemActor.OtgFacilityFrontCreatePos():
+        case 0:
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_15_WherearenEvent_School', EntryName='IntroduceFacility')
+        case 1:
+            run AI_NPC_Common::ContinueSpeak(EntryName='IntroduceFacility', FlowName='SNPC_otg_20_WherearenEvent_Hospital')
+        case 2:
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_19_WherearenEvent_RestaurantCafe', EntryName='IntroduceRestaurant')
+        case 3:
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_19_WherearenEvent_RestaurantCafe', EntryName='IntroduceCafe')
+        case 4:
+            run AI_NPC_Common::ContinueSpeak(EntryName='IntroduceFacility', FlowName='SNPC_otg_21_WherearenEvent_Tailor')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFacilityIntroOngoing') == 0:
+        MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=180.0, ArgInt0=1, ArgStr1='Thinking', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root_FacilityInto', TalkEventFlowName='SNPC_otg_28_WherearenEvent_Break')
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqOtgSickDone') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqOtgSickOngoing') == 0):
+        MainNpc.SetDefaultWaitAs(NpcWaitAsType='cNpcWorried')
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_24_WherearenEvent_OtgSick', EntryName='Bridge')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_FrontFacility') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_FrontFacility')
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_01_WherearenOffice', EntryName='Force_EditBreak')
+    elif (EventFlowSystemActor.WherearenOrderStatus() not in (0, 1, 2, 3, 5, 6, 7)) and (EventFlowSystemActor.WherearenResumeOrderType() not in (0, 2)):
+        MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_otg_01_WherearenOffice')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cWherearenPlayer:IsFacilityEditStartDemo', Border=1, FlagCheckType=0) == 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cWherearenPlayer:IsFacilityEditStartDemo', SetNum=0)
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        run IntroduceFacility()
+    else:
+        MainNpc.NpcReservrForErase()
+        EventFlowSystemActor.ExitFlowchart()
+

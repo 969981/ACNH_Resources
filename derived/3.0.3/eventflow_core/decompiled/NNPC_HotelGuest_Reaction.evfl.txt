@@ -1,0 +1,136 @@
+flow ChangeNamePlate():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.IsHotelNpcAcquaintedWith() == 1) and ((MainNpc.IsLivedSameNpc() == 0) or (MainNpc.IsAcquaintedWithSameNpc() == 1)) and (MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:TalkedHotelNpc') == 1) and (MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:SkipNamedTraveler') == 1):
+        MainNpc.NpcChangeNameStatus(NameStatus=4)
+
+flow FallPit():
+    run ChangeNamePlate()
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Fall:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Fall:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Fall:003')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow HotelGuest_Contrail_OT():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G3_Ot/React/OT_React_LookingUp:005_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G3_Ot/React/OT_React_LookingUp:005_02')
+
+flow HotelGuest_SingleRainbow_GE():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G2_Ge/React/GE_React_LookingUp:002_03')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G2_Ge/React/GE_React_LookingUp:002_01')
+
+flow LookingUp():
+    MainNpc.NpcSetReactionType(ReactionType='cLookingUp')
+    switch MainNpc.SkyVariation():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_LookingUp:001')
+        case 1:
+            if MainNpc.CheckNpcLook() in (0, 2, 3, 4, 5, 6, 7):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_LookingUp:002')
+            else:
+                run HotelGuest_SingleRainbow_GE()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_LookingUp:003')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_LookingUp:004')
+        case 4:
+            if MainNpc.CheckNpcLook() in (0, 1, 3, 4, 5, 6, 7):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_LookingUp:005')
+            else:
+                run HotelGuest_Contrail_OT()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_LookingUp:006')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow MobilleFireworks():
+    MainNpc.NpcSetReactionType(ReactionType='cMobileFireWorks')
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MobileFireworks:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MobileFireworks:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MobileFireworks:003')
+
+flow Napping():
+    run ChangeNamePlate()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Napping:001')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Napping:012')
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+
+flow Poison():
+    run ChangeNamePlate()
+    MainNpc.NpcSetReactionType(ReactionType='cPoison')
+    if MainNpc.EventFlagNpcInt(AccessKey='cHotelNpcTemp:ContinuousReactionTalkCount', Border=1, FlagCheckType=5) == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.EventFlagNpcSet(AccessKey='cHotelNpcTemp:ReactionTalkLabel', SetNum=0)
+            case 1:
+                MainNpc.EventFlagNpcSet(AccessKey='cHotelNpcTemp:ReactionTalkLabel', SetNum=1)
+            case 2:
+                MainNpc.EventFlagNpcSet(AccessKey='cHotelNpcTemp:ReactionTalkLabel', SetNum=2)
+    MainNpc.SetItemName(ID=0, ItemTarget=15, TagType=2)
+    if MainNpc.EventFlagNpcInt(AccessKey='cHotelNpcTemp:ReactionTalkLabel', Border=0, FlagCheckType=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Poison:001')
+    else:
+        if MainNpc.EventFlagNpcInt(AccessKey='cHotelNpcTemp:ReactionTalkLabel', Border=1, FlagCheckType=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Poison:002')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Poison:003')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Run():
+    run ChangeNamePlate()
+    if (EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=0) == 0) or (EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=1) == 0) or (EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=2) == 0):
+        MainNpc.NpcSetReactionType(ReactionType='cRun')
+        if MainNpc.EventFlagNpcInt(AccessKey='cHotelNpcTemp:ContinuousReactionTalkCount', Border=1, FlagCheckType=5) == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.EventFlagNpcSet(AccessKey='cHotelNpcTemp:ReactionTalkLabel', SetNum=0)
+                case 1:
+                    MainNpc.EventFlagNpcSet(AccessKey='cHotelNpcTemp:ReactionTalkLabel', SetNum=1)
+                case 2:
+                    MainNpc.EventFlagNpcSet(AccessKey='cHotelNpcTemp:ReactionTalkLabel', SetNum=2)
+        MainNpc.SetItemName(ID=0, ItemTarget=15, TagType=2)
+        if MainNpc.EventFlagNpcInt(AccessKey='cHotelNpcTemp:ReactionTalkLabel', Border=0, FlagCheckType=0) == 0:
+            run Run_01()
+        else:
+            if MainNpc.EventFlagNpcInt(AccessKey='cHotelNpcTemp:ReactionTalkLabel', Border=1, FlagCheckType=0) == 0:
+                run Run_02()
+            else:
+                run Run_03()
+        MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcTemp:ReserveWarningBee')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Run_01():
+    if EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:001')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:004')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:007')
+
+flow Run_02():
+    if EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:002')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:005')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:008')
+
+flow Run_03():
+    if EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:003')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:006')
+    elif EventFlowSystemActor.IsInsectChasingPlayer(CheckInsect=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Run:009')
+

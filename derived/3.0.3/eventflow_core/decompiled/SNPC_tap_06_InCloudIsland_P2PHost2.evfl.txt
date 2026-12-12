@@ -1,0 +1,127 @@
+flow Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5114')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+
+flow ChkP2PStatus():
+    EventFlowSystemActor.UIVersionGuideAppear(InType='cNormal', Mount='cOn')
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=3):
+        case 1:
+            if EventFlowSystemActor.NetHasVisitor() == 0:
+                if EventFlowSystemActor.SubflowResultChoice5(SetIndex=1) in (0, 1):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5031')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run GateOpen()
+                    else:
+                        run Cancel()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5032')
+                    switch EventFlowSystemActor.GeneralTalkChoice3():
+                        case 0:
+                            run GateOpen()
+                        case 1:
+                            run ChkPassword()
+                        case 2:
+                            run Cancel()
+            elif EventFlowSystemActor.SubflowResultChoice5(SetIndex=1) in (0, 1):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5021')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        run GateOpen()
+                    case 1:
+                        run EndConnection_WithGateClose()
+                    case 2:
+                        run Cancel()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5022')
+                switch EventFlowSystemActor.GeneralTalkChoice4():
+                    case 0:
+                        run GateOpen()
+                    case 1:
+                        run EndConnection_WithGateClose()
+                    case 2:
+                        run ChkPassword()
+                    case 3:
+                        run Cancel()
+        case 2:
+            if EventFlowSystemActor.NetHasVisitor() != 0:
+                switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=1):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5001')
+                        run Sub_grp_Event13()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5002')
+                        run Sub_grp_Event13()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5004')
+                        run Sub_grp_Event12()
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5005')
+                        run Sub_grp_Event12()
+                    case 4:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5003')
+                        run Sub_grp_Event12()
+            elif EventFlowSystemActor.SubflowResultChoice5(SetIndex=1) in (0, 1):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5011')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run GateClose()
+                else:
+                    run Cancel()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5012')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        run GateClose()
+                    case 1:
+                        run ChkPassword()
+                    case 2:
+                        run Cancel()
+        default:
+            return
+
+flow ChkPassword():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5113')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+
+flow EndConnection():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5101')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+    run SNPC_tap_05_InCloudIsland_P2PHost::FocusGateClose(NotSetCameraTalk=false)
+    run Sub_Event59()
+
+flow EndConnection_WithGateClose():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5101')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+    run Sub_Event59()
+
+flow GateClose():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5111')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    EventFlowSystemActor.NetCloseSession(Command='cCloseSession', IsErrorHandling=false)
+    run SNPC_tap_05_InCloudIsland_P2PHost::FocusGateClose(NotSetCameraTalk=true)
+
+flow GateOpen():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5112')
+    EventFlowSystemActor.UIVersionGuideDisappear(OutType='cNormal')
+    EventFlowSystemActor.NetOpenSession(Command='cOpenSession', IsErrorHandling=false)
+    run SNPC_tap_05_InCloudIsland_P2PHost::FocusGateOpen(NotSetCameraTalk=true)
+
+local flow Sub_Event59():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_CloudIsland:5102')
+
+local flow Sub_grp_Event12():
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run EndConnection()
+        case 1:
+            run ChkPassword()
+        case 2:
+            run Cancel()
+
+local flow Sub_grp_Event13():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run EndConnection()
+    else:
+        run Cancel()
+

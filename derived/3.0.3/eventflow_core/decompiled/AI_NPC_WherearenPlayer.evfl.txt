@@ -1,0 +1,25 @@
+flow DemoCheck():
+    if MainNpc.NpcBlackBoard(Border=1, Key='ReqCompDemo') == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='ReqCompDemo', Value=0)
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcAISetting(Flag=false, SettingType=12)
+        run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_Spot_WherearenCompleteDemo', EntryName='CameraDemoDirect')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cWherearenPlayer:RequestEndShareHouseDemo', ChoiceNumber=3) in (1, 2):
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cPSInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='ReqCompDemo', Value=0)
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    run DemoCheck()
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_CustomerTalkReserve_Garden') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_CameraDemoReserve') == 0):
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcAISetting(Flag=false, SettingType=12)
+        run AI_NPC_Common::ContinueSpeak(EntryName='CameraDemo', FlowName='NNPC_Spot_WherearenCompleteDemo')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cPSInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+

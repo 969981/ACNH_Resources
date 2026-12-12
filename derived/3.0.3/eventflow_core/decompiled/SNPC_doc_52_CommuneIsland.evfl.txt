@@ -1,0 +1,227 @@
+flow AfterJuneBrideFirstEv():
+    run Event95()
+
+flow ChkUnlockDirectRoute():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DocUnlockSpnOtgDirectRoute') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1106')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DocUnlockSpnOtgDirectRoute')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DocDeliveryPurchaseExplain') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1107')
+            run ReturnDirectRoute()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1108')
+            run ReturnDirectRoute_Sel3()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Chk_CommuneExpandEvent_Arrive():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReserveCommuneExpansion') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1001')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=190.0, TurnTarget=12)
+        MainNpc.NpcWaitTurn(IsWaitSkip=false)
+        MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Eh')
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1002')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Chk_CommuneExpandEvent_Wait():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReserveCommuneExpansion') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnExpandEventAfterJuneBride') != 0:
+entrypoint Event95:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1003')
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:DocSpnExpandEventAfterJuneBride') == 0:
+            run AfterJuneBrideFirstEv()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1004')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:DocSpnExpandEventAfterJuneBride')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Doc_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:113')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Doc_CancelGo():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:104')
+
+flow Doc_CommuneExpansionWalk():
+    Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='cDemoTalk', TargetX=715.0, TargetZ=635.0, UseStateAfterWait=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='CommuneDemoSpeak', NpcLabel='spn', Option=1, Value=1)
+
+flow Doc_Delivery():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:111')
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cMoveToChest', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+    if EventFlowSystemActor.UIResultMenuDecide() != 0:
+        run Doc_Cancel()
+    elif EventFlowSystemActor.UISelectedItemCanMoveChest() == 0:
+        EventFlowSystemActor.UISelectedItemMoveChest()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:116')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:118')
+        run Doc_Thanks()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:112')
+
+flow Doc_DeliveryPurchaseExplain():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DocDeliveryPurchaseExplain') == 1:
+        if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnJuneBrideTalkEventFrag') == 0):
+            run Sub_Event53()
+        else:
+            run SNPC_spn_02_Commune::ChkEnableDonation()
+            if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (1, 2):
+                run Sub_Event53()
+
+flow Doc_FirstJuneBride():
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:001')
+    MainNpc.TurnBody(TurnAngle=190.0, TurnTarget=12)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:002')
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+
+flow Doc_FirstJuneBrideWalk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CommuneExpanded') == 0:
+        Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='cDemoTalk', TargetX=685.0, TargetZ=847.0, UseStateAfterWait=true)
+    else:
+        Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='cDemoTalk', TargetX=365.0, TargetZ=527.0, UseStateAfterWait=true)
+    EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='DemoSpeak', NpcLabel='spn', Option=1, Value=1)
+
+flow Doc_GoAOC():
+    if EventFlowSystemActor.IsWherearenAocAvailable() != 0:
+        run SNPC_dod_40_Airport_Wherearen::NoAoC()
+    elif EventFlowSystemActor.EnvHourOverGrowUp() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1105')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1102')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1103')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1104')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:DocCommuneIslandFirstTalkDone')
+            run SNPC_dod_40_Airport_Wherearen::Dod_GoToWherearen()
+        else:
+            run Doc_CancelGo()
+
+flow Doc_GoMainIsland():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:102')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:103')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:DocCommuneIslandFirstTalkDone')
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=76)
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Airplane_Takeoff_Short', FadeHandleId=-1)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:DocReturnFromIsland')
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cDALWithLoadWait', FadeOutSpeed=1.0, TargetStage='cFromOutlierToHomeland')
+    else:
+        run Doc_CancelGo()
+
+flow Doc_NoService():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:101')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Doc_GoMainIsland()
+    else:
+        run Doc_CancelGo()
+
+flow Doc_Purchase(SellTotal: int = 0):
+    if EventFlowSystemActor.PurchaseBoxFreeQuery2(PurchaseBoxQueryType='cPurchaseBoxQueryType_SavingFull', SellTotal=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:121')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:124')
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cSellBox', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindow')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:126')
+                run Doc_Thanks()
+            else:
+                run Doc_Cancel()
+        else:
+            run Doc_Cancel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:120')
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cSellBox', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cPurchaseBox')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.ShopSellCalc(EntryVariableKeyInt_SellTotal='SellTotal', ExpensivePurchase=false, IsBox=true, Rate=1.0)
+            EventFlowSystemActor.ShopSellDone(IsBox=true, Rate=1.0)
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:SellItemRcm', AddNum=1)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DocUsePurchaseServiceFalg')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:125')
+            run Doc_Thanks()
+        else:
+            run Doc_Cancel()
+
+flow Doc_Service():
+    run Chk_CommuneExpandEvent_Wait()
+    run Doc_DeliveryPurchaseExplain()
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneCompleteExpandEvent_Player') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_VisitDone') == 0):
+        run ChkUnlockDirectRoute()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DocDeliveryPurchaseExplain') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1101')
+            run ReturnDirectRoute()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:1100')
+            run ReturnDirectRoute_Sel3()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DocDeliveryPurchaseExplain') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:110')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run Doc_GoMainIsland()
+            case 1:
+                run Doc_Delivery()
+            case 2:
+                run Doc_Purchase()
+            case 3:
+                run Doc_CancelGo()
+    else:
+        run Doc_NoService()
+
+flow Doc_Thanks():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:127')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow ReturnDirectRoute():
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            run Doc_GoMainIsland()
+        case 1:
+            run Doc_GoAOC()
+        case 2:
+            run Doc_Delivery()
+        case 3:
+            run Doc_Purchase()
+        case 4:
+            run Doc_CancelGo()
+
+flow ReturnDirectRoute_Sel3():
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run Doc_GoMainIsland()
+        case 1:
+            run Doc_GoAOC()
+        case 2:
+            run Doc_CancelGo()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:DocCommuneIslandFirstTalkDone') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:DocCommuneIslandFirstTalkDone')
+        if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnJuneBrideTalkEventFrag') != 0):
+            run Doc_FirstJuneBride()
+        else:
+            run Chk_CommuneExpandEvent_Arrive()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:001')
+    elif EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') != 0:
+        run Doc_Service()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') != 0:
+        run Doc_Service()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnJuneBrideTalkEventFrag') == 0:
+        run Doc_Service()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:200')
+
+local flow Sub_Event53():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:105')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:106')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:107')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_52_CommuneIsland:108')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DocDeliveryPurchaseExplain')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerPocketUIEnableInCommuneIsland')
+    EventFlowSystemActor.ExitFlowchart()
+

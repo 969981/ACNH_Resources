@@ -1,0 +1,106 @@
+flow `Month_1.3`():
+    switch EventFlowSystemActor.EnvMonth():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:104')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:105')
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:106')
+        case 9:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:107')
+        default:
+            return
+
+flow `Month_1.4`():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        run `Northern_1.4`()
+    else:
+        run `Southern_1.4`()
+
+flow NNPC_AfterEV():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:GEventTalkAfterFlag') == 1:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:GEventTalkAfterFlag')
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:008')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:009')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:007')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow NNPC_BeforeEV():
+    switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:003')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow NNPC_OpenEV():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:GEventTalkProgressFlag') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:010')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:011')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:012')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:013')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:GEventTalkProgressFlag')
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:004')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:005')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:006')
+            case 3:
+                run `Month_1.3`()
+            case 4:
+                run `Month_1.4`()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow `Northern_1.4`():
+    switch EventFlowSystemActor.EnvMonth():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:201')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:202')
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:203')
+        case 9:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:204')
+        default:
+            return
+
+flow Root():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+        switch EventFlowSystemActor.EventCheck(EventLabelString='FishingConvention'):
+            case 0:
+                run NNPC_BeforeEV()
+            case 1:
+                run NNPC_OpenEV()
+            case 2:
+                switch EventFlowSystemActor.EnvHourCompare(Hour=19, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1):
+                    case 0, 1:
+                        run NNPC_AfterEV()
+
+flow `Southern_1.4`():
+    switch EventFlowSystemActor.EnvMonth():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:205')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:206')
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:207')
+        case 9:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchFishFes:208')
+        default:
+            return
+

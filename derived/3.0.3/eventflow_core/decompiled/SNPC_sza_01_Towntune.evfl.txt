@@ -1,0 +1,156 @@
+flow Cancel_Towntune():
+    run Event7()
+
+flow EditNewMelody():
+    EventFlowSystemActor.UIMelodyEditHandling()
+    switch EventFlowSystemActor.UIResultMelodyEdit():
+        case 0:
+            EventFlowSystemActor.SaveSetFromUIResult(SaveType='cMelody')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:007')
+            MainNpc.SzaPlayMelody()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:009')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SzaSetTownTuneOriginalRecently')
+            EventFlowSystemActor.NpcPlayerActivity(ActivityType='cActivityType_ChangeMelody')
+            MainNpc.SzaAchievementChangeSymbol(ChangeSymbolType='cMelody')
+            EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_UpdateLandMelody')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:007')
+            MainNpc.SzaPlayMelody()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:008')
+        case 2:
+entrypoint Event7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:006')
+    run SNPC_sza_00_Common::Sza_CmnSel_Again()
+
+flow Recommend():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:SzaTowntuneRecommendEntryLoop')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:009_03')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SzaSetTownTuneOriginalRecently') == 0:
+        switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cLand:SzaResetTownTuneRecentlyNo', ChoiceNumber=5):
+            case 0:
+                run Sub_Event51()
+            case 1:
+                run Sub_Event43()
+            case 2:
+                run Sub_Event45()
+            case 3:
+                run Sub_Event47()
+            case 4:
+                run Sub_Event49()
+    else:
+        switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cLand:SzaResetTownTuneRecentlyNo', ChoiceNumber=5):
+            case 0:
+                run Sub_Event51()
+            case 1:
+                run Sub_Event45()
+            case 2:
+                run Sub_Event47()
+            case 3:
+                run Sub_Event49()
+            case 4:
+                run Sub_Event43()
+    switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounter', ChoiceNumber=4):
+        case 0:
+            MainNpc.SzaPlayDefaultVillageMelody(Index=0)
+        case 1:
+            MainNpc.SzaPlayDefaultVillageMelody(Index=1)
+        case 2:
+            MainNpc.SzaPlayDefaultVillageMelody(Index=2)
+        case 3:
+            MainNpc.SzaPlayDefaultVillageMelody(Index=3)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:009_04')
+entrypoint Event55:
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounter', ChoiceNumber=4):
+                case 0:
+                    EventFlowSystemActor.SaveDefaultVillageMelody(Index=0)
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:SzaResetTownTuneRecentlyNo', SetNum=1)
+                case 1:
+                    EventFlowSystemActor.SaveDefaultVillageMelody(Index=1)
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:SzaResetTownTuneRecentlyNo', SetNum=2)
+                case 2:
+                    EventFlowSystemActor.SaveDefaultVillageMelody(Index=2)
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:SzaResetTownTuneRecentlyNo', SetNum=3)
+                case 3:
+                    EventFlowSystemActor.SaveDefaultVillageMelody(Index=3)
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:SzaResetTownTuneRecentlyNo', SetNum=4)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:009_08')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:SzaSetTownTuneOriginalRecently')
+            run SNPC_sza_00_Common::Sza_CmnSel_Again()
+        case 1:
+            run RecommendOther()
+        case 2:
+            run Cancel_Towntune()
+
+flow RecommendOther():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:009_05')
+    if EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounter', ChoiceNumber=4) in (0, 1, 2):
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounter', AddNum=1)
+    else:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounter', SetNum=0)
+    if EventFlowSystemActor.EventFlagSystemComqare(AccessKey1='cPlayerTemp:SzaTowntuneRecommendCounter', AccessKey2='cPlayerTemp:SzaTowntuneRecommendCounterStart') not in (0, 2):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:SzaTowntuneRecommendEntryLoop')
+    switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounter', ChoiceNumber=4):
+        case 0:
+            MainNpc.SzaPlayDefaultVillageMelody(Index=0)
+        case 1:
+            MainNpc.SzaPlayDefaultVillageMelody(Index=1)
+        case 2:
+            MainNpc.SzaPlayDefaultVillageMelody(Index=2)
+        case 3:
+            MainNpc.SzaPlayDefaultVillageMelody(Index=3)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:SzaTowntuneRecommendEntryLoop') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:009_07')
+        run Event55()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:009_06')
+        run Event55()
+
+flow Root():
+    EventFlowSystemActor.UIMelodyEditCreate()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ShizueCmnExplanationTowntune') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:004')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ShizueCmnExplanationTowntune')
+        run EditNewMelody()
+    elif EventFlowSystemActor.HasChangedVillageMelody() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:009_01')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:009_02')
+                run EditNewMelody()
+            case 1:
+                run Recommend()
+            case 2:
+                run Cancel_Towntune()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:005')
+        run EditNewMelody()
+
+local flow Sub_Event43():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounterStart', SetNum=0)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounter', SetNum=0)
+
+local flow Sub_Event45():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounterStart', SetNum=1)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounter', SetNum=1)
+
+local flow Sub_Event47():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounterStart', SetNum=2)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounter', SetNum=2)
+
+local flow Sub_Event49():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounterStart', SetNum=3)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:SzaTowntuneRecommendCounter', SetNum=3)
+
+local flow Sub_Event51():
+    switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+        case 0:
+            run Sub_Event43()
+        case 1:
+            run Sub_Event45()
+        case 2:
+            run Sub_Event47()
+        case 3:
+            run Sub_Event49()
+

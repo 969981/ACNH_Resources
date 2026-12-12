@@ -1,0 +1,110 @@
+local flow Sub_Event60():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:CampQuestInProgress')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampQuestAccept')
+
+local flow Sub_grp_Event6():
+    if (EventFlowSystemActor.PlayerHasCampCraftRecipe() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampQuestRecipeGet') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:003')
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=5794) == 0:
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=25)
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:005')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampQuestRecipeGet')
+            run Sub_Event60()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:004')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampQuestRecipiFailed')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:002')
+        run Sub_Event60()
+
+flow Talk_Ftr():
+    MainNpc.SetItemName(ID=0, ItemTarget=24, TagType=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampQuestAccept') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:301')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:302')
+
+flow Talk_QuestClear():
+    MainNpc.SetItemName(ID=0, ItemTarget=24, TagType=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:201')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cCamperQuest', IsSingleSelect=false, ItemFilterType='', ItemKindType='Ftr', ItemUniqueID=65534, Mode='cItemSelect')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            MainNpc.SetItemName(ID=0, ItemTarget=4, TagType=0)
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=4)
+            MainNpc.NpcDelivery(Command=0, Option='Keep')
+            switch MainNpc.CheckCamperNpcMovePoint():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:205')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:206')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:207')
+            MainNpc.NpcDelivery(Command=3, Option='Default')
+            EventFlowSystemActor.SelectRewardItemCampGame(CamperRewardType='cVeryGood')
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+            MainNpc.SetItemName(ID=0, ItemTarget=14, TagType=4)
+            switch MainNpc.CheckCamperNpcMovePoint():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:202')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:202_02')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:202_03')
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            switch MainNpc.CheckCamperNpcMovePoint():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:209')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:209_02')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:209_03')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:CampQuestClear')
+            MainNpc.SaveCampNpcQuestFtr()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:208')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:204')
+
+flow Talk_QuestProgress():
+    MainNpc.SetItemName(ID=0, ItemTarget=24, TagType=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampQuestAccept') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:101')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:102')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:103')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:CampQuestAccept')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:CampQuestInProgress')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampQuestRejected')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:104')
+
+flow Talk_QuestStart():
+    MainNpc.SetItemName(ID=0, ItemTarget=24, TagType=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampQuestRejected') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:008')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:CampQuestRejected')
+            run Sub_grp_Event6()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:009')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_grp_Event6()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:006')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampQuestRejected')
+
+flow Talk_QuestStart_Re():
+    MainNpc.SetItemName(ID=0, ItemTarget=24, TagType=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:007')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:CampQuestRecipiFailed')
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=25)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Quest:005')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:CampQuestInProgress')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampQuestAccept')
+

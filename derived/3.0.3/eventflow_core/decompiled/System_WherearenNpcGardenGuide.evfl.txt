@@ -1,0 +1,30 @@
+flow ChangeFgFailed():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Telepathy:038')
+
+flow ChangeFgFailedInSitNpc():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Telepathy:042')
+
+flow FirstTimeInteriorEdit():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:NoticeAboutGardenInteriorMode') == 0:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:NoticeAboutCreateRoad') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_CreateRoad') == 0):
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:NoticeAboutCreateRoad')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:0101_04')
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:NoticeAboutChangeBridge') != 0) and (EventFlowSystemActor.StructureIsExistBridgeSlopeCurrentField(JudgeType=3) == 0):
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:NoticeAboutChangeBridge')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:0101_05')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:NoticeAboutGardenInteriorMode')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_CreateRoad') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:NoticeAboutCreateRoad')
+            if EventFlowSystemActor.StructureIsExistBridgeSlopeCurrentField(JudgeType=3) == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:NoticeAboutChangeBridge')
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:0101_03')
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:0101_01')
+        elif EventFlowSystemActor.StructureIsExistBridgeSlopeCurrentField(JudgeType=3) == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:NoticeAboutChangeBridge')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:0101_02')
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:0101')
+    run System_CmnDialog::NoticeAboutInteriorModeMouseDialog()
+

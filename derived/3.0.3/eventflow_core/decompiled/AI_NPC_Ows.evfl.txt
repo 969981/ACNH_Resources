@@ -1,0 +1,43 @@
+flow AI_owl_changeawake():
+    run Event17()
+
+flow AI_owl_changesleep():
+    run Event16()
+
+flow AI_owl_day():
+    if (MainNpc.CheckCurrentNpcAIState(StateName='cOwlSleep') == 0) or (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0):
+entrypoint Event16:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cOwlSleep', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_ows')
+        run Sub_Event32()
+    elif MainNpc.PlayerFind() == 0:
+        run AI_owl_changeawake()
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cOwlSleepy', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_ows')
+        run Sub_Event32()
+
+flow AI_owl_night():
+    if (MainNpc.CheckCurrentNpcAIState(StateName='cOwlWait') != 0) and (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') != 0):
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cOwlAwake', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_ows')
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+    else:
+entrypoint Event17:
+        MainNpc.NpcChangeOwlWaitState(ArgFlag0=true, ArgInt0=150, ArgStr0='', IsChangePreState=true, IsChangeSameState=true, StateName='cOwlWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_ows')
+        MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=true)
+    MainNpc.NpcSetAIBlackBoard(Key='IsSleep', Value=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=3)
+    MainNpc.NpcAISetting(Flag=true, SettingType=2)
+
+flow Init():
+    return
+
+flow Root():
+    MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=true, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_ows')
+
+local flow Sub_Event32():
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+    MainNpc.NpcSetAIBlackBoard(Key='IsSleep', Value=1)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cMaReSleep')
+

@@ -1,0 +1,70 @@
+flow FirstVisitCustomer_Talk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G3_Ot/OneRoom/OT_WherearenEvent_Once:101')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G3_Ot/OneRoom/OT_WherearenEvent_Once:102')
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G3_Ot/OneRoom/OT_WherearenEvent_Once:105')
+    elif EventFlowSystemActor.WherearenExistsTempSavePhoto() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G3_Ot/OneRoom/OT_WherearenEvent_Once:103')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:VisitHouseReturn')
+        EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cReturnToMainIsland')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+        EventFlowSystemActor.SetWherearenPlayerRemoveBinderSeq(IsRemove=true, IsRequest=true)
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat', FadeHandleId=-1)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenOfficeReturnEntrance')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G3_Ot/OneRoom/OT_WherearenEvent_Once:104')
+
+flow HousePhoto_Done():
+    if EventFlowSystemActor.WherearenExistsTempSavePhoto() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:012')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.MessageSuspend()
+            EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpeg_SuspendSave')
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:013')
+            fork:
+                branch:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:014')
+                branch:
+                    EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqHousePhotoTutorialDone')
+            EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cCompleteDemoEnd')
+            run Demo_Common_Wherearen::WorkDoneReturnOffice()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:015')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:011')
+
+flow HousePhoto_Start():
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:001')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:002')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:003')
+            fork:
+                branch:
+                    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:031')
+                branch:
+                    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                    Player.TurnNeck(IsFast=false, TurnTarget=1)
+                    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:004')
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:032')
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:033')
+            run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+            SubNpc.NpcSetVisibleAction(Visible=false)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:005')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_HousePhoto')
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=180)
+            EventFlowSystemActor.ReserveSystemFlowDemo(EntryName='NoticeAboutNpcEdit', FlowFile='System_WherearenUIDialog', IsDemoRun=false, IsImmediate=true, IsPlayerTurnAccept=false)
+

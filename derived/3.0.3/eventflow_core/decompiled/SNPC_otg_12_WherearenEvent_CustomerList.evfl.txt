@@ -1,0 +1,78 @@
+flow FuncUpdate():
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:161')
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:162')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:163')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:164')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:165')
+            run Demo_Common_PhoneCall::SendingDataWithP_Otg()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:166')
+            run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:167')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Unlock_ResortPlannerAppNetwork')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+            run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+            run SNPC_otg_01_WherearenOffice::Otg_ReturnHomePos()
+
+flow GetApp():
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:021')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            fork:
+                branch:
+                    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:022')
+                branch:
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:023')
+            run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:024')
+            run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            fork:
+                branch:
+                    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:025')
+                branch:
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                    Player.TurnNeck(IsFast=false, TurnTarget=1)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+            EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpeg_CustomerNpc')
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:026')
+            fork:
+                branch:
+                    MainNpc.MessageSuspend()
+                branch:
+                    EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+            SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:027')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:028')
+            run Demo_Common_PhoneCall::SendingDataWithP_Otg()
+            EventFlowSystemActor.UIMenuDeviceAppear(Application='cWherearenPlanner', EventType='cInstall')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:029')
+            Player.SmartPhone(ActionType=4)
+            EventFlowSystemActor.WaitFrame(WaitFrame=12)
+            MainNpc.SmartPhone(ActionType=4)
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            EventFlowSystemActor.UIWherearenPhotoFirstEntryAppear()
+            EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            EventFlowSystemActor.UIWherearenPhotoFirstEntryDisappear()
+            Player.SmartPhone(ActionType=5)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:030')
+            run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:031')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Unlock_ResortPlannerApp')
+            run Demo_Common_Wherearen::Demo_SetNormalPositionInOffice()
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+            run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+
+flow GetApp_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+

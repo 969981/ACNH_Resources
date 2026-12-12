@@ -1,0 +1,298 @@
+flow BonusTalk():
+    if EventFlowSystemActor.IsKppTradeBonusTalk(BonusTalkTypeString='All', OnlyCheckMultiPlay=true) == 0:
+        if EventFlowSystemActor.IsKppTradeBonusTalk(BonusTalkTypeString='OnlyHighPrice', OnlyCheckMultiPlay=false) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:142')
+            run HighPriceBonusTalk(KppAlreadyTakingOutPhone=false)
+            run SendCoupon_End()
+        else:
+            EventFlowSystemActor.SetDIYTradeMessageTag(DIYTradeTagTypeString='cAchiveRemakeBonusTicketNum', TagID=0)
+            switch EventFlowSystemActor.CheckKppTradeBonusFlag(BonusCheckTypeString='cMultiPlay'):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:110')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:111')
+                    run Sub_Event159()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:113')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:114')
+                    run Sub_Event159()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:110')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:116')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:111')
+                    run Sub_Event159()
+                default:
+                    return
+
+flow BonusTalk_TradeBox():
+    EventFlowSystemActor.SetDIYTradeMessageTag(DIYTradeTagTypeString='cAchiveRemakeBonusTicketNum', TagID=0)
+    switch EventFlowSystemActor.CheckKppTradeBonusFlag(BonusCheckTypeString='cMultiPlay'):
+        case 0:
+            switch EventFlowSystemActor.CheckKppTradeBonusFlag(BonusCheckTypeString='cCheckTradeBox'):
+                case 0, 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:110')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:110')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:115')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:110')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:116')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:111')
+        case 1:
+            if EventFlowSystemActor.CheckKppTradeBonusFlag(BonusCheckTypeString='cCheckTradeBox') in (0, 2):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:110')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:116')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:111')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:113')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:114')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:110')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:116')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:111')
+        case 3:
+            switch EventFlowSystemActor.CheckKppTradeBonusFlag(BonusCheckTypeString='cCheckTradeBox'):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:110')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:111')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:112')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:114')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:110')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:116')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:111')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:142')
+                    run HighPriceBonusTalk(KppAlreadyTakingOutPhone=false)
+                    run SendCoupon_End()
+
+flow Check_TradeBox():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReserveFirstTradeBonus') == 0:
+        run FirstTimeBonus()
+    else:
+        run BonusTalk_TradeBox()
+    run SendCoupon_Before()
+    EventFlowSystemActor.KppReflectTradeBonus(BonusTypeString='AchiveRemake')
+    run SendCoupon_After()
+    if EventFlowSystemActor.IsKppTradeBonusTalk(BonusTalkTypeString='OnlyHighPrice', OnlyCheckMultiPlay=false) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:141')
+        run HighPriceBonusTalk(KppAlreadyTakingOutPhone=true)
+    run SendCoupon_End()
+
+flow FirstTimeBonus():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IsAchivedTradeOrderBonusOnce')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:ReserveFirstTradeBonus')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:100')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:102')
+    if EventFlowSystemActor.IsKppTradeBonusTalk(BonusTalkTypeString='All', OnlyCheckMultiPlay=false) == 0:
+        EventFlowSystemActor.SetDIYTradeMessageTag(DIYTradeTagTypeString='cAchiveRemakeBonusTicketNum', TagID=0)
+        switch EventFlowSystemActor.CheckKppTradeBonusFlag(BonusCheckTypeString='cCheckTradeBox'):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:117')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:111')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:116')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:114')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:117')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:116')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:111')
+            case 3:
+                EventFlowSystemActor.ExitFlowchart()
+    else:
+        EventFlowSystemActor.ExitFlowchart()
+
+flow HighPriceBonusTalk(KppAlreadyTakingOutPhone: bool):
+    EventFlowSystemActor.SetDIYTradeMessageTag(DIYTradeTagTypeString='cHighPriceBonusItemName', TagID=0)
+    EventFlowSystemActor.SetDIYTradeMessageTag(DIYTradeTagTypeString='cHighPriceBonusTicketNum', TagID=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:140')
+    run SendCoupon_Before()
+    EventFlowSystemActor.KppReflectTradeBonus(BonusTypeString='HighPrice')
+    run SendCoupon_After()
+
+flow Kpp_Select():
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:005')
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:008')
+    elif EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:007')
+    elif EventFlowSystemActor.NetIsConnected() == 0:
+        if EventFlowSystemActor.IsVillageGateOpened() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:006')
+        else:
+            EventFlowSystemActor.NetEndSessionVillage(Command='cEndVillageSession', IsErrorHandling=false)
+            run Sub_grp_Event207()
+    else:
+        run Sub_grp_Event207()
+
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:KppTalkFlag') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:014')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:KppTalkFlag')
+        elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:016')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:015')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppFirstTalk') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:010')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakePlayerAfterStartingKppTour') == 0:
+            run Sub_Event47()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:010_01_01')
+            run Sub_Event54()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppFirstTalkHotel') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppFirstTalkHotel_BoatTalk') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:030')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KppFirstTalkHotel_BoatTalk')
+        run Sub_Event47()
+    else:
+        run BonusTalk()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppTakeTourTodayFlag') != 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DocMysterytourExplain1st') == 0:
+                EventFlowSystemActor.UISonkatsuPointAppear()
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=1000)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:001')
+                run Kpp_Select()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:013')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelVipRoomIntroductionDone') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:009')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppTakeTour2TodayFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:009_01')
+        else:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=100)
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppTakeTour2ExplainFlag') == 0:
+                EventFlowSystemActor.UIHotelTicketAppear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:001_02')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KppTakeTour2ExplainFlag')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:001_00')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:001_00_01')
+                EventFlowSystemActor.UIHotelTicketAppear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:001_01')
+            run Kpp_Select()
+
+flow SendCoupon_After():
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.SmartPhone(ActionType=1)
+    Player.SmartPhone(ActionType=1)
+    Player.SmartPhone(ActionType=5)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+
+flow SendCoupon_Before():
+    MainNpc.DisableMeasureChattering()
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.UIHotelTicketAppear()
+    fork:
+        branch:
+            MainNpc.SmartPhone(ActionType=0)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+
+flow SendCoupon_End():
+    MainNpc.PostProcKppBonusTalk()
+    EventFlowSystemActor.UIHotelTicketDisappear()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:120')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event159():
+    run SendCoupon_Before()
+    EventFlowSystemActor.KppReflectTradeBonus(BonusTypeString='AchiveRemake')
+    run SendCoupon_After()
+    run SendCoupon_End()
+
+local flow Sub_Event38():
+    run kpp_PayMile()
+    run kpp_PreProcess()
+    MainNpc.SetKappeiIslandReturnPos()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpp/SP_kpp:003')
+    EventFlowSystemActor.SelectMysteryTour(TourSelectType=2)
+    MainNpc.NpcStartAS(ASType='NpcStandUpGround', IsContinueEmot=true, IsWaitEnd=true)
+    fork:
+        branch:
+            run `00_System_StageChange`::ChangeStage(FadeColorString='cBlack', TargetStage='cKppSeaDeparture', FadeOutKindString='cCircle', FadeInKindString='cCircle', FadeOutSpeed=0.0, FadeInSpeed='cNormal')
+        branch:
+            MainNpc.NpcStartAS(ASType='KppStandby', IsContinueEmot=true, IsWaitEnd=true)
+        branch:
+            Player.PlayerMoveToKppBoat()
+            Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+        branch:
+            EventFlowSystemActor@BgmActor.SoundTriggerEmit(AssetKeyName='Boat_Start', FadeHandleId=-1)
+
+local flow Sub_Event47():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:010_01_02')
+    run Sub_Event54()
+
+local flow Sub_Event54():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:010_02')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KppFirstTalk')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:KppTourStart') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:KppTourStartToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:KppTourStart')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DocMysterytourExplain1st') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:012')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:013')
+    if EventFlowSystemActor.IsKppTradeBonusTalk(BonusTalkTypeString='OnlyHighPrice', OnlyCheckMultiPlay=false) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:141')
+        run HighPriceBonusTalk(KppAlreadyTakingOutPhone=true)
+        run SendCoupon_End()
+
+local flow Sub_grp_Event207():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppTakeTourTodayFlag') == 0:
+        if EventFlowSystemActor.HasHotelTicketCount(TicketNum=100) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpp/SP_kpp:002_01')
+            run Sub_Event38()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:004_01')
+    elif EventFlowSystemActor.HasLifeSupportPoint(LifeSupportPointCheckType='Now', Point=1000) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpp/SP_kpp:002')
+        run Sub_Event38()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/kpp/SP_kpp:004')
+
+flow kpp_PayMile():
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppTakeTourTodayFlag') == 0:
+        EventFlowSystemActor.AddHotelTicket(Source='cFlow', TicketNum=-100)
+    else:
+        EventFlowSystemActor.LifeSupportPointCountDown(Point=-1000, Reverse=false)
+    Player.SmartPhone(ActionType=5)
+    Player.SmartPhone(ActionType=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+
+flow kpp_PreProcess():
+    EventFlowSystemActor.MiniGameSilentCancel()
+    if Player.HotelMannequinIsRentalAny() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpp/SP_kpp:011')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:EquipLicenseHelmet')
+            Player.PlayerOutfitFieldMakeToolKit(FieldMakeToolKit='cOff')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpp/SP_kpp:011_02')
+        Player.HotelMannequinRental(IsImmediateOff=false, IsOffWithLicense=true, IsOn=false, IsTurnToCamera=true)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/kpp/SP_kpp:011_01')
+        Player.HotelMannequinRental(IsImmediateOff=false, IsOffWithLicense=false, IsOn=false, IsTurnToCamera=true)
+

@@ -1,0 +1,53 @@
+flow ChkCommuneShopOpenEv():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ReserveCommuneSloOpenEvent') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DoneCommuneSloOpenEvent') == 0:
+            run Open()
+        else:
+            run Close()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ReserveCommuneCmlOpenEvent') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DoneCommuneCmlOpenEvent') == 0:
+            run Open()
+        else:
+            run Close()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ReserveCommuneFoxOpenEvent') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DoneCommuneFoxOpenEvent') == 0:
+            run Open()
+        else:
+            run Close()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ReserveCommuneBptOpenEvent') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DoneCommuneBptOpenEvent') == 0:
+            run Open()
+        else:
+            run Close()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ReserveCommuneSkkOpenEvent') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DoneCommuneSkkOpenEvent') == 0:
+            run Open()
+        else:
+            run Close()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ReserveCommuneAlpOpenEvent') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DoneCommuneAlpOpenEvent') == 0:
+            run Open()
+        else:
+            run Close()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ReserveCommuneTtlOpenEvent') != 0:
+        run Open()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DoneCommuneTtlOpenEvent') == 0:
+        run Open()
+    else:
+        run Close()
+
+flow Close():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:117')
+    EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+
+flow Open():
+    EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=0)
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CommuneExpanded') != 0:
+        run Open()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:PhotoStudioDoorClose') == 0:
+        run Close()
+    else:
+        run Open()
+

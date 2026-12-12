@@ -1,0 +1,149 @@
+flow Chest_CloudIsland():
+    EventFlowSystemActor.UIClosetCreate()
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cStartFtrName', Value=0)
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Chest:011')
+    run Event31()
+
+flow Chest_NPC():
+    run Chest_OtherCheck1st()
+    EventFlowSystemActor.UIClosetLotteryHandling()
+    if EventFlowSystemActor.UIClosetItemNum() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:002')
+    else:
+        EventFlowSystemActor.UIClosetBalloonAppearHandling()
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:015')
+        EventFlowSystemActor.UIClosetBalloonDisappear()
+
+flow Chest_Naruhodo():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:015')
+
+flow Chest_OneRoom():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cStartFtrName', Value=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:FirstOfficeChestFlag') != 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Chest:021')
+        EventFlowSystemActor.UIWherearenWorkCoordinateEditHandling(WherearenWorkCoordinateType='cFirstTime')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:FirstOfficeChestFlag')
+    elif EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Chest:024')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Chest_OneRoom_WorkCloset()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HasGottenToolChangeStick') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Closet_Explain_ChangeStick') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Closet_Explain_ChangeStick')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:0504')
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Chest:022')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run Chest_OneRoom_Closet()
+            case 1:
+                run Chest_OneRoom_WorkCloset()
+            case 2:
+                run Chest_OneRoom_Coordinate()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Chest:023')
+        if EventFlowSystemActor.GeneralTalkChoice3() == 0:
+            run Chest_OneRoom_Closet()
+        else:
+            run Chest_OneRoom_WorkCloset()
+
+flow Chest_OneRoom_Closet():
+    run ClosetUI()
+
+flow Chest_OneRoom_Coordinate():
+    if Player.PlayerIsUseCoordinate() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:012')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:017')
+    elif Player.PlayerOutfitMarinesuit() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:020')
+    elif Player.HotelMannequinIsRentalAny() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Chest:101')
+    else:
+        EventFlowSystemActor.UICoordinateEditHandling()
+
+flow Chest_OneRoom_WorkCloset():
+    EventFlowSystemActor.UIWherearenWorkCoordinateEditHandling(WherearenWorkCoordinateType='cNormal')
+
+flow Chest_OtherCheck1st():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:FtrChestCheck') == 1:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:001')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:FtrChestCheck')
+
+flow Chest_PC_Current():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HasGottenToolChangeStick') == 0:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cStartFtrName', Value=0)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Closet_Explain_ChangeStick') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Closet_Explain_ChangeStick')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:0504')
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Chest:009')
+        if EventFlowSystemActor.GeneralTalkChoice3() == 0:
+            run ClosetUI()
+        elif EventFlowSystemActor.NetIsConnected() != 0:
+            run Chest_OneRoom_Coordinate()
+        elif EventFlowSystemActor.NetHasVisitor() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Telepathy:015')
+        else:
+            run Chest_OneRoom_Coordinate()
+    else:
+        EventFlowSystemActor.UIClosetCreate()
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cStartFtrName', Value=0)
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Chest:008')
+entrypoint Event31:
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run ClosetUI()
+
+flow Chest_PC_Other():
+    run Chest_OtherCheck1st()
+    EventFlowSystemActor.UIClosetLotteryHandling()
+    if EventFlowSystemActor.UIIsExistCoordinateSet() == 0:
+        EventFlowSystemActor.UIClosetBalloonAppearHandling()
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:010')
+        EventFlowSystemActor.UIClosetBalloonDisappear()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        switch EventFlowSystemActor.UIClosetItemNum():
+            case 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:002')
+            case 1:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:003')
+            case 2:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:004')
+            case 3:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:005')
+            case 4:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:006')
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:015')
+
+flow ClosetUI():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UseCloset')
+    if Player.PlayerIsUseCoordinate() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:013')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:018')
+    elif Player.PlayerOutfitMarinesuit() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:019')
+    elif Player.HotelMannequinIsRentalAny() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Chest:100')
+    else:
+        EventFlowSystemActor.UIClosetHandling()
+
+flow Root():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerHouse') == 0:
+        run Chest_PC_Current()
+    else:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                run Chest_PC_Current()
+            else:
+                run Chest_PC_Other()
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenOffice1') == 0:
+            run Chest_OneRoom()
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') == 0:
+            run Chest_NPC()
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cOtherPlayerHouse') == 0:
+            run Chest_PC_Other()
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIslandAll') == 0:
+            run Chest_CloudIsland()
+        else:
+            run Chest_Naruhodo()
+

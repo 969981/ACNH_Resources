@@ -1,0 +1,249 @@
+flow Chk_RcoSel_DIY():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.MuseumLevel() != 3:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoEnableRemakeTrial') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+        run Rco_SelChk_FinishRemakeWs()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoEnableRemakeTrial') != 0:
+        run Rco_SelChk_FinishRemakeWs()
+    elif EventFlowSystemActor.MuseumDonationNumCheck(Border=5) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif (EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Insect') != 0) and (EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Fish') != 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow Rco_Office_CmnSelAgain():
+    run Chk_RcoSel_DIY()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCordinateNpcHouseSelEnable') == 0:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+                if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1101')
+                    run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_HintWs()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1102')
+                    run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B()
+            elif EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1103')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_6B_HintWsCe()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1104')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_Ce()
+        elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+            if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:601')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_HintWs()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:602')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B()
+        elif EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:603')
+            run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_6B_HintWsCe()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:604')
+            run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_Ce()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoPaid1stCharge') != 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+            if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:601_02')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B_2P_HintWs()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:602_02')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_3B_2P()
+        elif EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:603_02')
+            run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_2P_HintWsCe()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:604_02')
+            run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B_2P_Ce()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCordinateNpcHouseSelEnable') == 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+            if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1111')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B_2P_HintWs()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1112')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_3B_2P()
+        elif EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1113')
+            run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_2P_HintWsCe()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1114')
+            run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B_2P_Ce()
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:601_01')
+            run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B_2P_HintWs()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:602_01')
+            run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_3B_2P()
+    elif EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:603_01')
+        run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_2P_HintWsCe()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:604_01')
+        run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B_2P_Ce()
+
+flow Rco_SelChk_FinishRemakeWs():
+    if EventFlowSystemActor.MuseumDonationNumCheck(Border=5) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif (EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Insect') != 0) and (EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Fish') != 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow Root():
+    run Chk_RcoSel_DIY()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoPaid1stCharge') != 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:101')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentSel_4B_WsMh()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:102')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentSel_4B_DoMh()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:103')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentSel_3B()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:104')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentSel_5B_DoWsMh()
+        else:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:105')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentCel_5B_WsCeMh()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:106')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentCel_5B_DoCeMh()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:107')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentCel_4B_CeMh()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:108')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentCel_6B_DoWsCeMh()
+    elif EventFlowSystemActor.OfficeLevel() in (0, 1):
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:201')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentSel_4B_WsMh()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:202')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentSel_4B_DoMh()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:203')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentSel_3B()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:204')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentSel_5B_DoWsMh()
+        else:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:205')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentCel_5B_WsCeMh()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:206')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentCel_5B_DoCeMh()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:207')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentCel_4B_CeMh()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:208')
+                    run SNPC_rco_01_Tent_Selecor::RcoTentCel_6B_DoWsCeMh()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCordinateNpcHouseSelEnable') == 0:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+                switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1001')
+                        run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_HintWs()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1002')
+                        run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B()
+                    default:
+                        return
+            else:
+                switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1003')
+                        run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_6B_HintWsCe()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1004')
+                        run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_Ce()
+                    default:
+                        return
+        elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+            switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:501')
+                    run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_HintWs()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:502')
+                    run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B()
+                default:
+                    return
+        else:
+            switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:503')
+                    run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_6B_HintWsCe()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:504')
+                    run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_Ce()
+                default:
+                    return
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCordinateNpcHouseSelEnable') == 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+            switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1011')
+                    run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B_2P_HintWs()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1012')
+                    run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_3B_2P()
+                default:
+                    return
+        else:
+            switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1013')
+                    run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_2P_HintWsCe()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:1014')
+                    run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B_2P_Ce()
+                default:
+                    return
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:511')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B_2P_HintWs()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:512')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_3B_2P()
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:513')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_5B_2P_HintWsCe()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common_Choice:514')
+                run SNPC_rco_01_Office_Selecor::Rco_OfficeSel_4B_2P_Ce()
+            default:
+                return
+

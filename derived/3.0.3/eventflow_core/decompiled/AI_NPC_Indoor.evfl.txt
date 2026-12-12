@@ -1,0 +1,274 @@
+flow BBRegist():
+    MainNpc.NpcRegistAIBlackBoard(Key='SickQuest', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='SurpriseHide', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='SurpriseVisit', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='SurpriseMove', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='InitDIY', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='SpeakTypeBed', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='SpeakTypeChair', Value=0)
+
+flow Birthday():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:PlayerBirthdayPinata2') == 0:
+        run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_GEvent_BirthdayP_H', EntryName='Root_6_Pinata_2')
+        EventFlowSystemActor.ExitFlowchart()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:PlayerBirthdayCupcake3') == 0:
+        MainNpc.NpcAITalkCastSetting(SetupKey='PlayerBirthday')
+        run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_GEvent_BirthdayP_H', EntryName='Root_7_Cupcake_3')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:PlayerBirthdayPinataEnd') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=8)
+        switch MainNpc.NpcBirthdayCast():
+            case 1:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cBirthdayWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_GEvent_BirthdayP_H')
+                run Sub_Event89()
+            case 2:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cBirthdayWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_GEvent_BirthdayP_G')
+                run Sub_Event89()
+            case 3:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cBirthdayWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_GEvent_BirthdayN_H')
+                run Sub_Event89()
+            case 4:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cBirthdayWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_GEvent_BirthdayN_G')
+                run Sub_Event89()
+            default:
+                return
+    else:
+        MainNpc.NpcAISetting(Flag=false, SettingType=8)
+        switch MainNpc.NpcBirthdayCast():
+            case 1:
+                MainNpc.NpcAISetting(Flag=true, SettingType=8)
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPlayerBDHost', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_GEvent_BirthdayP_H')
+                run Sub_Event89()
+            case 2:
+                MainNpc.NpcAISetting(Flag=true, SettingType=8)
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPlayerBDGuest', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_GEvent_BirthdayP_G')
+                run Sub_Event89()
+            case 3:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cNpcBDHost', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_GEvent_BirthdayN_H')
+                run Sub_Event89()
+            case 4:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cBirthdayWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_GEvent_BirthdayN_G')
+                run Sub_Event89()
+            default:
+                return
+
+flow Carnival():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Carnival') == 0) and (MainNpc.CheckNpcSchedule(Schedule='cCarnival') == 0):
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Countdown():
+    if MainNpc.NpcIsMovingRoom() == 2:
+        switch MainNpc.DevideCountDownState():
+            case 1, 2, 3, 4, 5:
+                run Sub_Event170()
+            case 6, 7:
+                MainNpc.SetNpcFeel(Feel='cHappy', Force=true, Second=-1)
+                run Sub_Event170()
+            case 8:
+                MainNpc.SetNpcFeel(Feel='cNormal', Force=true, Second=-1)
+                run Sub_Event170()
+            default:
+                return
+
+flow ExitStrc():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cExitReaction', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow Halloween():
+    if (MainNpc.DevideHalloweenEventState() == 0) and (MainNpc.CheckNpcSchedule(Schedule='cHalloween') == 0):
+        MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Talk_Sequence')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Harvest():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='HarvestFestival') == 0) and (MainNpc.CheckNpcSchedule(Schedule='cHarvestFestival') == 0):
+        MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+        if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0:
+            MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=300, ArgStr0='', IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        else:
+            if MainNpc.NpcIsEquipedHandTool(ToolType=5) == 0:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cHarvestCooking', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cHarvestCooking', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Init():
+    run BBRegist()
+    if MainNpc.IsSurpriseVisitNpc() != 0:
+        if MainNpc.NpcIsQuestClient(CheckPlayer=false, IncludeFinish=true, QuestType='cSick') == 0:
+            MainNpc.NpcSetAIBlackBoard(Key='SickQuest', Value=1)
+        elif MainNpc.IsInTheActOfDIY() == 0:
+            MainNpc.NpcSetAIBlackBoard(Key='InitDIY', Value=1)
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:SurpriseVisitEntered') == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='SurpriseVisit', Value=1)
+        MainNpc.NpcSetAIBlackBoard(Key='SurpriseMove', Value=1)
+    else:
+        MainNpc.NpcSetAIBlackBoard(Key='SurpriseHide', Value=1)
+
+flow Normal():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:WearNewYearHat') == 0:
+        MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:WearNewYearHat')
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWearNewYearHat', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    else:
+        run Countdown()
+        run OtherNpcHouse()
+        run SeasonEvent()
+        if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+            if MainNpc.ToCatnap() == 0:
+                run Sub_Event104()
+            else:
+                run Sub_Event106()
+        else:
+            if MainNpc.ToCatnapAgain() == 0:
+                run Sub_Event104()
+            else:
+                run Sub_Event106()
+
+flow NpcBirthdayBye():
+    run AI_NPC_Common::ContinueSpeak(EntryName='Root_Out', FlowName='NNPC_GEvent_BirthdayN_H')
+
+flow NpcBirthdayWelcome():
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_GEvent_BirthdayN_H', EntryName='Root_In')
+
+flow OtherNpcHouse():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') == 0) and (MainNpc.IsTargetNpcHouse() == 0) and (MainNpc.IsVisitOtherNpc() == 0):
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cVisitFollower', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow PlayerBirthdayBye():
+    MainNpc.NpcAITalkCastSetting(SetupKey='PlayerBirthday')
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_GEvent_BirthdayP_H', EntryName='Root_8_Out')
+
+flow PlayerBirthdayCandleBlow():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    MainNpc.NpcAITalkCastSetting(SetupKey='PlayerBirthday')
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cContinueSpeak', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    MainNpc.SetNpcSpeakFlow(EntryName='Root_4_Main', FlowName='NNPC_GEvent_BirthdayP_H')
+
+flow PlayerBirthdayPinata():
+    MainNpc.NpcAITalkCastSetting(SetupKey='PlayerBirthday')
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_GEvent_BirthdayP_H', EntryName='Root_6_Pinata_1')
+
+flow PlayerBirthdayPresent():
+    MainNpc.NpcAITalkCastSetting(SetupKey='PlayerBirthday')
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_GEvent_BirthdayP_H', EntryName='Root_5_Present')
+
+flow PlayerBirthdayStop():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cContinueSpeak', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    MainNpc.SetNpcSpeakFlow(EntryName='Root_3_Stop', FlowName='NNPC_GEvent_BirthdayP_H')
+
+flow PlayerBirthdayStop2():
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_GEvent_BirthdayP_H', EntryName='Root_9_Stop2')
+
+flow PlayerBirthdayWelcome():
+    MainNpc.NpcAITalkCastSetting(SetupKey='PlayerBirthday')
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_GEvent_BirthdayP_H', EntryName='Root_2_In')
+
+flow Pumpking_Chk():
+    if (EventFlowSystemActor.EventCheck(EventLabelString='Halloween') == 1) and (EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=12987, ItemUniqueID2=13002, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=false, ReferenceLook=true) == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HalloweenTerrifyFlag') == 1):
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+    if MainNpc.NpcBlackBoard(Border=1, Key='SickQuest') == 0:
+        if MainNpc.NpcIsQuestClient(CheckPlayer=false, IncludeFinish=false, QuestType='cSick') == 0:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cSickWander', SubEntryName='', TalkEntryPointName='End', TalkEventFlowName='NNPC_Quest_Sick_End')
+        else:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='Cured', TalkEventFlowName='NNPC_Quest_Sick_Begin')
+    elif (MainNpc.IsInTheActOfDIY() != 0) and (MainNpc.IsCooking() != 0):
+        run Birthday()
+        run Surprise()
+        run Normal()
+    elif (MainNpc.InDIYArea() != 0) and (MainNpc.CheckNowNpcFeel() == 0):
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cReturnDIYPos', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+    elif MainNpc.IsCooking() == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cCooking', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cDIY', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Talk_Sequence')
+
+flow SeasonEvent():
+    run Halloween()
+    run Harvest()
+    run Carnival()
+
+local flow Sub_Event104():
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=true, SettingType=14)
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cStandSleep', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_Reaction_Napping')
+
+local flow Sub_Event106():
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=true)
+    MainNpc.SetIsStartNeedActivity(UpdateRequest='cOn')
+
+local flow Sub_Event170():
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event89():
+    MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event108():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:ForceFurnitureNow') == 1:
+        run Pumpking_Chk()
+        if MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeCFurniture') == 0:
+            run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_Talk_Force', EntryName='Talk_Furniture')
+
+flow Surprise():
+    if MainNpc.NpcBlackBoard(Border=1, Key='SurpriseHide') == 0:
+        MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cSurpriseHide', SubEntryName='', TalkEntryPointName='Begin', TalkEventFlowName='NNPC_Spot_VisitP')
+        EventFlowSystemActor.ExitFlowchart()
+    elif MainNpc.NpcBlackBoard(Border=1, Key='SurpriseVisit') == 0:
+        MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+        if MainNpc.NpcBlackBoard(Border=1, Key='SurpriseMove') == 0:
+            MainNpc.NpcSetAIBlackBoard(Key='SurpriseMove', Value=0)
+            MainNpc.SetSurpriseMoveSetting()
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:AtHomeAI') == 0:
+                MainNpc.SetNpcTalkFlowName(EntryPointName='Talk', EventFlowName='NNPC_Spot_VisitP')
+                MainNpc.SetIsStartNeedActivity(UpdateRequest='cOnKeepTalkFlow')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cSurpriseWander', SubEntryName='', TalkEntryPointName='Talk', TalkEventFlowName='NNPC_Spot_VisitP')
+                EventFlowSystemActor.ExitFlowchart()
+        elif (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:TalkEndWait') == 0):
+            MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Talk', TalkEventFlowName='NNPC_Spot_VisitP')
+            MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:TalkEndWait')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:AtHomeAI') == 0:
+                MainNpc.SetNpcTalkFlowName(EntryPointName='Talk', EventFlowName='NNPC_Spot_VisitP')
+                MainNpc.SetIsStartNeedActivity(UpdateRequest='cOnKeepTalkFlow')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cSurpriseWander', SubEntryName='', TalkEntryPointName='Talk', TalkEventFlowName='NNPC_Spot_VisitP')
+                EventFlowSystemActor.ExitFlowchart()
+
+flow SurpriseCall():
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_Spot_VisitP', EntryName='Begin')
+
+flow SurpriseGoHome():
+    run AI_NPC_Common::ContinueSpeak(EntryName='End', FlowName='NNPC_Spot_VisitP')
+
+flow TouchedFurniture():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillage') == 0):
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cAnyNpcHouse') == 0:
+            MainNpc.SelectFreeCFurnitureFurniture(SelectType=2)
+            run Sub_grp_Event108()
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerHouse') == 0:
+            MainNpc.SelectFreeCFurnitureFurniture(SelectType=3)
+            run Sub_grp_Event108()
+        else:
+            run Normal()
+

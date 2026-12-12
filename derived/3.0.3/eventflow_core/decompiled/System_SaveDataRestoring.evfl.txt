@@ -1,0 +1,75 @@
+flow EndRestoring():
+    if EventFlowSystemActor.NetHasPOPID(IsRawDataCheck=false) == 0:
+        run UserRegist(WithLogin=false, Terminate=false)
+        EventFlowSystemActor.NetReissuePassword()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:NeedUpdatePassword')
+    else:
+        if EventFlowSystemActor.NetHasPOLID() == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:NeedUpdatePassword')
+    EventFlowSystemActor.SaveUpdateDeviceID()
+    EventFlowSystemActor.SaveReserveBackupRestoreFlagOff()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9016')
+    fork:
+        branch:
+            EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+            if (EventFlowSystemActor.PlayAccountIsPlayerVillager() == 0) and (EventFlowSystemActor.SaveCompareBackupAgentNSAID() == 0):
+                EventFlowSystemActor.SaveRegisterBackupAgent()
+                EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+                EventFlowSystemActor.SaveEnableBackupSetting()
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.MessageUnlockNext()
+
+flow RestoringAgain():
+    if EventFlowSystemActor.RestoreFlagCheck() == 0:
+        EventFlowSystemActor.UIBootBGChangeDialog()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9012')
+        EventFlowSystemActor.NetForceSetUser()
+        run EndRestoring()
+        EventFlowSystemActor.NetForceResetUser()
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9013')
+
+flow StartRestoring():
+    EventFlowSystemActor.UIBootBGChangeDialog()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9001')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9015')
+    else:
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        EventFlowSystemActor.SaveStartRestoreSeq()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow UserRegist(HasError: bool = false, WithLogin: bool, Terminate: bool):
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:001')
+    run UserResistCore(Terminate=Terminate)
+    if EventFlowSystemActor.CheckEntryVariableBool(Value=WithLogin) == 0:
+        EventFlowSystemActor.NetLoginNEX(Command='cLoginNEX', IsErrorHandling=false)
+    EventFlowSystemActor.MessageSuspend()
+
+flow UserResistCore(Terminate: bool):
+    if EventFlowSystemActor.NetMode() not in (0, 2):
+        EventFlowSystemActor.NetShutdown(Command='cNetShutdown', IsErrorHandling=false)
+    EventFlowSystemActor.NetConnectInit(Command='cConnectInet', IsErrorHandling=true)
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.MessageUnlockNext()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:0810')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            if EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Network:001')
+            run UserResistCore(Terminate=Terminate)
+    elif EventFlowSystemActor.CheckEntryVariableBool(Value=Terminate) == 0:
+        EventFlowSystemActor.NetCheckNSA(Command='cCheckNSA', IsErrorHandling=false)
+    else:
+        EventFlowSystemActor.NetCheckNSA(Command='cCheckNSA', IsErrorHandling=true)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+

@@ -1,0 +1,20 @@
+flow Root():
+    switch EventFlowSystemActor.MuseumLevel():
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:VisitorTalkedOwl') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:202')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:VisitorTalkedOwl')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:201')
+        case 1, 2, 4:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:VisitorTalkedOwl') != 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:VisitorTalkedOwl')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:009')
+            if EventFlowSystemActor.MuseumComplete() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:501')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:502')
+            run SNPC_owl_24_Museum_StampRally::From2ndTime()
+        default:
+            return
+

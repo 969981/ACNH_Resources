@@ -1,0 +1,67 @@
+flow Chk_HowManyType(MaterialRemain: int = 0):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_Wood') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='MaterialRemain')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_HardWood') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='MaterialRemain')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_SoftWood') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='MaterialRemain')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_Iron') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='MaterialRemain')
+    if EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=0, Value=MaterialRemain) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=1, Value=MaterialRemain) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=2, Value=MaterialRemain) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=3, Value=MaterialRemain) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+
+flow Chk_Materials():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_Wood') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_HardWood') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_SoftWood') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=3)
+
+flow Chk_Materials2(Material2: int = 0):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_Wood') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_HardWood') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=2)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_SoftWood') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=2)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=2)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_HardWood') != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_SoftWood') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=2)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+
+flow Chk_Materials3():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_Wood') != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_HardWood') != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_SoftWood') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+
+flow Root():
+    run Chk_HowManyType()
+    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+        case 1:
+            run Chk_Materials()
+        case 2:
+            run Chk_Materials2()
+        case 3:
+            run Chk_Materials3()
+        default:
+            return
+

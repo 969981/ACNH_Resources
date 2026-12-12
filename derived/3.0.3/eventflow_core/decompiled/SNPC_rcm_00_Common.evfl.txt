@@ -1,0 +1,349 @@
+flow AfterNewServiceExlpain():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:014')
+    run Event0()
+
+flow BlackFriday():
+    if (EventFlowSystemActor.ShopLevel() == 2) and (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='BlackFriday') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmTalkSceneFlag') == 1):
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeBlackFridayToday') == 1:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeBlackFridayToday')
+                run Sub_Event172()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:NoticeBlackFriday') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:NoticeBlackFriday')
+            run Sub_Event172()
+
+flow BuyCancelNoAsk():
+    run Event43()
+
+flow BuyCheckUI_50():
+    if MainNpc.ShopHasBellCount(Rate=50.0) != 0:
+        run Event33()
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        run DecideBuy_50()
+    else:
+        run Event1()
+
+flow CmnCloseShoppingUI():
+    fork:
+        branch:
+            EventFlowSystemActor.MessageSuspend()
+        branch:
+            EventFlowSystemActor@Sub.UIShopBuyDisappear()
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+
+flow DecideBuy_50():
+    MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=true, Set5=false, UseTailorTicket=false)
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:BuyItemRcm', AddNum=50)
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cRcShopItem50Price')
+    run Event98()
+
+flow End_Shopping():
+    run CmnCloseShoppingUI()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmBoughtGrocery') != 0:
+        EventFlowSystemActor.WaitFrame(WaitFrame=5)
+        if EventFlowSystemActor.ShopLevel() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rcm/SP_rcm_00_common:903_01')
+            run SNPC_rcm::Rcm_SeqClose()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmShopshelfCheck') == 0:
+                EventFlowSystemActor.CloseMarketShowcase()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:903_02')
+            run SNPC_rcm::Rcm_SeqClose()
+    elif EventFlowSystemActor.ShopLevel() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:903_03')
+        run SNPC_rcm::Rcm_SeqClose()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmShopshelfCheck') == 0:
+            EventFlowSystemActor.CloseMarketShowcase()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:903_04')
+        run SNPC_rcm::Rcm_SeqClose()
+
+flow FishingRodBuy():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:096')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Event42()
+    else:
+        run BuyCancelNoAsk()
+
+flow ItemFullBuyRecipecard():
+    run Event1()
+
+flow ItemFullBuySolo():
+    run Event1()
+
+flow NotEnoughMoneySolo():
+    run Event33()
+
+flow Rcm_Cmn_BuySel_Cancel():
+    run Event21()
+
+flow Rcm_Common_Buy():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:091')
+    run Rcm_Common_BuyAgain2()
+
+flow Rcm_Common_BuyAgain():
+    EventFlowSystemActor.UIShopBuyReselectionAppear()
+    run Event39()
+
+flow Rcm_Common_BuyAgain2():
+    EventFlowSystemActor.UIShopBuyAppear(ItemBitType='cMamekichi')
+entrypoint Event39:
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cRcShopItemPrice')
+        EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cRcShopItem5Price')
+        EventFlowSystemActor.SetTagFromUIResult(TagID=2, TagType='cRcShopItem50Price')
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='FishingRod', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+                run Sub_Event22()
+            else:
+                run FishingRodBuy()
+        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DummyRecipe', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run SNPC_rcm_11_BuyDIYbook::Root()
+        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DummyDIYRecipe', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run SNPC_rcm_12_BuyDIYcard::Root()
+        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DummyHowtoBook', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run SNPC_rcm_16_BuyHowToBook::Root()
+        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Candy', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run SNPC_rcm_15_BuyCandy::Root()
+        elif (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='VegeSeedling', ItemKindType2='BlowBubble', ItemKindType3='FierworkHand', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) or (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='FlowerSeed', ItemKindType2='TreeSeedling', ItemKindType3='Fruit', ItemKindType4='Medicine', ItemKindType5='WrappingPaper', ItemKindType6='PartyPopper', ItemKindType7='CraftRemake', ItemKindType8='', JudgeTarget='cItemSelect') == 0):
+            run SNPC_rcm_13_BuyMultipleItems::Root()
+        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='SpeakerMegaphone', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run SNPC_rcm_17_BuyMegaphone::Root()
+        else:
+            if (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='MarineSuit', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmTalkAboutMarinesuitFlag') != 0):
+                run SNPC_rcm_14_BuyMarinesuit::Root()
+            else:
+                run Sub_Event22()
+    else:
+        run End_Shopping()
+
+flow Rcm_Common_BuyCheck():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event199:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+            case 0:
+                if MainNpc.ShopHasBellCount(Rate=1.0) == 0:
+                    run Sub_grp_Event84()
+                else:
+                    run NotEnoughMoneySolo()
+            case 1:
+                if MainNpc.ShopHasBellCount(Rate=5.0) == 0:
+                    run Sub_grp_Event84()
+                else:
+entrypoint Event33:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:111')
+                    run Sub_grp_Event82()
+            case 2:
+                run BuyCheckUI_50()
+    else:
+entrypoint Event21:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:902_01')
+        run Sub_grp_Event82()
+
+flow Rcm_Common_BuyCheckUI():
+    run Event199()
+
+flow Rcm_Common_TurnipChk():
+    if EventFlowSystemActor.EnvDayOfWeek() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:082')
+        run Event6()
+    else:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='""', SetTagType='"cDegit"', TagID=0, TagType='cKabuka', Value=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:081')
+        run Event6()
+
+flow Rcm_Groceries_Buy_Cancel():
+    run Event46()
+
+flow Rcm_Groceries_Buy_Process():
+    run Event42()
+
+flow Rcm_OpenShoppingUI():
+    EventFlowSystemActor.MarketShowcase(ShowcaseAction='cOpen')
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:061')
+    run BlackFriday()
+    run Rcm_Common_BuyAgain2()
+
+flow Rcm_OpenShoppingUI_EX():
+    EventFlowSystemActor.MarketShowcase(ShowcaseAction='cOpen')
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    run Rcm_Common_BuyAgain2()
+
+flow Root():
+    EventFlowSystemActor.UIMoneyAppear()
+    switch EventFlowSystemActor.ShopLevel():
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmTalkSceneFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:003')
+            else:
+                if EventFlowSystemActor.IsMyVillage() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:001')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:002')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run SNPC_rcm_00_Common_Sell::Root()
+                case 1:
+                    run Rcm_Common_Buy()
+                case 2:
+                    run rcm_Common_End()
+        case 1:
+            run SkipBlackFridayNotice()
+        case 2:
+            if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='BlackFriday') != 0:
+                run SkipBlackFridayNotice()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmTalkSceneFlag') == 0:
+                run SkipBlackFridayNotice()
+            elif EventFlowSystemActor.IsMyVillage() == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeBlackFridayToday') == 0:
+                    run SkipBlackFridayNotice()
+                else:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeBlackFridayToday')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3005')
+                    run Sub_Event161()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:NoticeBlackFriday') == 0:
+                run SkipBlackFridayNotice()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:NoticeBlackFriday')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3006')
+                run Sub_Event161()
+
+flow SkipBlackFridayNotice():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmTalkSceneFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:013')
+    else:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:011')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:012')
+entrypoint Event0:
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run SNPC_rcm_00_Common_Sell::Root()
+        case 1:
+            run Rcm_Common_TurnipChk()
+        case 2:
+            run rcm_Common_TodaysFurniture()
+        case 3:
+            run rcm_Common_End()
+
+local flow Sub_Event161():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3007')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmTalkSceneFlag')
+
+local flow Sub_Event172():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3008')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmTalkSceneFlag')
+
+local flow Sub_Event22():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:094')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event42:
+        run Rcm_Common_BuyCheckUI()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmBoughtGrocery')
+        run SNPC_rcm_14_BuyMarinesuit::MarinesuitLecture_v200()
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Candy', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run SNPC_rcm_15_BuyCandy::Buy_After()
+entrypoint Event43:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:092')
+    else:
+entrypoint Event46:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:902_02')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    run Rcm_Common_BuyAgain()
+
+local flow Sub_Event79():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:121_02')
+entrypoint Event6:
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:019')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run SNPC_rcm_00_Common_Sell::Root()
+        case 1:
+            run Rcm_Common_TurnipChk()
+        case 2:
+            run rcm_Common_TodaysFurniture()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:904')
+
+local flow Sub_grp_Event76():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=false, UseTailorTicket=false)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:BuyItemRcm', AddNum=1)
+    else:
+        MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=true, UseTailorTicket=false)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:BuyItemRcm', AddNum=5)
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItem5Price')
+entrypoint Event98:
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmShopshelfCheck') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:113')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:114')
+        if (EventFlowSystemActor.MultiFromItemSelectInclude(ItemFromType1='Carnival', ItemFromType2='', ItemFromType3='', ItemFromType4='', ItemFromType5='', ItemFromType6='', ItemFromType7='', ItemFromType8='', JudgeTarget='cItemSelect') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableEmoticonUI') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BuyReactionBook17') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmChkCarnivalFtr') == 1):
+            if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=0, EventLabelString='Carnival', StartDays=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3004')
+            else:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cCarnivalMonth', Value=0)
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cCarnivalDay', Value=0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3002')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmChkCarnivalFtr')
+    elif (EventFlowSystemActor.NetIsConnected() == 0) or (EventFlowSystemActor.ShopLevel() == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:113')
+    elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DummyRecipe', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rcm/SP_rcm_00_common:113')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:113')
+
+local flow Sub_grp_Event82():
+    fork:
+        branch:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmShopshelfCheck') == 0:
+                EventFlowSystemActor.CloseMarketShowcase()
+        branch:
+            EventFlowSystemActor@Sub.UIMoneyDisappear()
+        branch:
+            EventFlowSystemActor@Sub1.MessageSuspend()
+        branch:
+            EventFlowSystemActor@Sub2.UIShopBuyDisappear()
+    run SNPC_rcm::Rcm_SeqClose()
+
+local flow Sub_grp_Event84():
+    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DummyDIYRecipe', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            run Sub_grp_Event76()
+        else:
+            run ItemFullBuyRecipecard()
+    else:
+        if (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DummyRecipe', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) or (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DummyHowtoBook', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0):
+            run Sub_grp_Event76()
+        else:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cShopping', ItemUniqueId=65534) == 0:
+                    run Sub_grp_Event76()
+                else:
+                    run ItemFullBuySolo()
+            else:
+                if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cShopping5', ItemUniqueId=65534) == 0:
+                    run Sub_grp_Event76()
+                else:
+entrypoint Event1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:112')
+                    run Sub_grp_Event82()
+
+flow rcm_Common_End():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:905')
+
+flow rcm_Common_TodaysFurniture():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cExpensivePurchase1', Value=0)
+    switch EventFlowSystemActor.ShopLevel():
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:121')
+            run Sub_Event79()
+        case 2:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=1, TagType='cExpensivePurchase2', Value=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:121_01')
+            run Sub_Event79()
+        default:
+            return
+

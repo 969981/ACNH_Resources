@@ -1,0 +1,501 @@
+flow AfterFirstTalk_Normal():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:2003')
+
+flow Delively_Cmn():
+    run SNPC_tuk_02_SystemProcess::Set_RequestFood_CookingDish_Name()
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:051')
+            run Sub_Event161()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:051_01')
+            run Sub_Event161()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:051_02')
+            run Sub_Event161()
+        default:
+            return
+
+flow Delively_First(ItemPrice: int = 0):
+    run SNPC_tuk_02_SystemProcess::Set_RequestFood_CookingDish_Name()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:011')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:012')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:013')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:014')
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='HarvestFoodStuff3', ItemKindType='', ItemUniqueID=65534, Mode='')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+            MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cStoreTmpTool')
+            EventFlowSystemActor.MessageSuspend()
+            MainNpc.NpcDelivery(Command=0, Option='Keep')
+            run SNPC_tuk_02_SystemProcess::Chk_ResultShowFood()
+            switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=3):
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:015')
+                    EventFlowSystemActor.MessageSuspend()
+                    MainNpc.NpcDelivery(Command=3, Option='Default')
+                    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+                    run SNPC_tuk_02_SystemProcess::Chk_PlayerTuk_Move()
+                    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:HarvestProgress', AddNum=1)
+                    if EventFlowSystemActor.EventFlagSystemComqare(AccessKey1='cPlayer:HarvestProgress', AccessKey2='cLand:HarvestProgress') == 0:
+                        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:HarvestProgress', AddNum=1)
+                        run DemoTest()
+                    else:
+                        run DemoTest()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:043')
+                    EventFlowSystemActor.MessageSuspend()
+                    MainNpc.NpcDelivery(Command=10, Option='Default')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:043_01')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TukCancel1stRequest')
+                default:
+                    return
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:042')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:041')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:041_01')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TukCancel1stRequest')
+
+flow Delivery_Secret(ItemPrice: int = 0):
+    run SNPC_tuk_02_SystemProcess::Set_SecretFood_Dish_Name()
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=4) in (0, 2):
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+            case 1, 3, 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:101')
+                switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=4):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:102')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:103')
+                        run Sub_Event94(ItemPrice=ItemPrice)
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:114')
+                        run Sub_Event94(ItemPrice=ItemPrice)
+                    default:
+                        return
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:111')
+                switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=4):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:112')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:103')
+                        run Sub_Event170(ItemPrice=ItemPrice)
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:114_01')
+                        run Sub_Event170(ItemPrice=ItemPrice)
+                    default:
+                        return
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+            case 1, 3, 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:115')
+                run Sub_grp_Event121(ItemPrice=ItemPrice)
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:115_01')
+                run Sub_grp_Event121(ItemPrice=ItemPrice)
+            default:
+                return
+
+flow DemoTest():
+    run SNPC_tuk_01_DemoCooking::Root_Normal()
+    run SNPC_tuk_02_SystemProcess::Set_RequestFood_CookingDish_Name()
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoNpcStep', SetNum=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:021')
+    run GetReward_First()
+
+flow GetRewardAfterEvent():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:088')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TukTalkAfterEvent')
+
+flow GetReward_Cmn():
+    run SNPC_tuk_02_SystemProcess::Set_NormalReward()
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+        case 2, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:081_01')
+            run Event201()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:081_02')
+            run PassReward_Cmn()
+            run GetReward_Cooking_Recipe()
+            run Event47()
+        default:
+            return
+
+flow GetReward_Cooking_Recipe():
+    if (EventFlowSystemActor.PlayerHasCookingRecipe(ItemUniqueId=65534, UnlockType='DishHarvestRecipeBook') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe_v2') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tuk/SP_tuk:081_03')
+        MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=12823)
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=1)
+        MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cStoreTmpTool')
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:081_04')
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+        EventFlowSystemActor.PlayerSetCookingRecipe(ItemUniqueId=65534, UnlockType='DishHarvestRecipeBook')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:081_05')
+
+flow GetReward_First():
+    run SNPC_tuk_02_SystemProcess::Set_NormalReward()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:022')
+    run Event201()
+
+flow GetReward_Retry():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        run SNPC_tuk_02_SystemProcess::Set_RetryReward()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:086')
+        switch EventFlowSystemActor.FlagSystemIntValue9(AccessKey='cPlayer:HarvestKeepReward', ChoiceNumber=9):
+            case 1, 2, 3, 4:
+entrypoint Event201:
+                run PassReward_Cmn()
+entrypoint Event47:
+                run SNPC_tuk_02_SystemProcess::Set_RequestFood_CookingDish_Name()
+                switch EventFlowSystemActor.EventCheck(EventLabelString='HarvestFestival'):
+                    case 1:
+                        switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+                            case 1:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:026')
+                                switch EventFlowSystemActor.GeneralTalkChoice2():
+                                    case 0, 1:
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:027')
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:028')
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:029')
+                                        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:HarvestTalkAboutNextDishProgress', AddNum=1)
+                            case 2:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:092')
+                                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:HarvestTalkAboutNextDishProgress', AddNum=1)
+                            case 3:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:093')
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:093_01')
+                                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:HarvestTalkAboutNextDishProgress', AddNum=1)
+                            case 4:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:082')
+                                switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+                                    case 0:
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:083_01')
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:084')
+                                    case 1:
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:083')
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:084')
+                                    default:
+                                        return
+                            default:
+                                return
+                    case 2:
+                        run GetRewardAfterEvent()
+                    default:
+                        return
+            case 5, 6, 7, 8:
+entrypoint Event298:
+                run PassReward_Cmn()
+                run SNPC_tuk_02_SystemProcess::Chk_SecretFood_Process()
+                switch EventFlowSystemActor.EventCheck(EventLabelString='HarvestFestival'):
+                    case 1:
+                        switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+                            case 1, 2, 3:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:122')
+                            case 4:
+                                switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+                                    case 1:
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:123')
+                                    case 2:
+entrypoint Event311:
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:128')
+                                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:129')
+                                    default:
+                                        return
+                            default:
+                                return
+                    case 2:
+                        run GetRewardAfterEvent()
+                    default:
+                        return
+            default:
+                return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:087')
+
+flow GetReward_Secret_Cmn():
+    run SNPC_tuk_02_SystemProcess::Set_SecretReward()
+    if EventFlowSystemActor.FlagSystemIntValue9(AccessKey='cPlayer:HarvestKeepReward', ChoiceNumber=9) in (0, 1, 2, 3, 4, 5, 6, 7):
+        run UnlockedAllRecipe()
+    else:
+        EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_ThanksGiving_CookingComplete')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='HarvestFtr') == 0:
+                run UnlockedAllRecipe()
+            else:
+                run GetReward_Secret_Recipe()
+        else:
+            run UnlockedAllRecipe()
+
+flow GetReward_Secret_Recipe():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestKeepReward', SetNum=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:124')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:125')
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5794, RemakePatternIndex=0)
+    MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cStoreTmpTool')
+    EventFlowSystemActor.MessageSuspend()
+    MainNpc.NpcDelivery(Command=1, Option='Keep')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:126')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:127')
+    EventFlowSystemActor.MessageSuspend()
+    MainNpc.NpcDelivery(Command=2, Option='Default')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='HarvestFtr')
+    run Event311()
+
+flow Host_Root():
+    if EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5) == 0:
+        if EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestTalkAboutNextDishProgress', ChoiceNumber=5) == 0:
+            run Request_First()
+        else:
+            run Delively_First()
+    elif EventFlowSystemActor.FlagSystemIntValue9(AccessKey='cPlayer:HarvestKeepReward', ChoiceNumber=9) == 0:
+        run SNPC_tuk_02_SystemProcess::Chk_HaveSecretFood()
+        if EventFlowSystemActor.SubflowResultChoice5(SetIndex=2) == 0:
+            switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+                case 1, 2, 3:
+                    run Delively_Cmn()
+                case 4:
+                    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=1) not in (0, 1):
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:151')
+                    elif EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:150')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:150_01')
+                default:
+                    return
+        else:
+            run Delivery_Secret()
+    else:
+        run GetReward_Retry()
+
+flow PassReward_Cmn():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cStoreTmpTool')
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestKeepReward', SetNum=0)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:TukSecretRewardType', SetNum=0)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:089')
+        MainNpc.MessageSuspend()
+        MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSetTmpTool')
+        Player.PlayerForceOffSharePlaySubIcon(Visible='cOn')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoNpcStep', SetNum=0)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoCooking', SetNum=0)
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoPlayerProgress', SetNum=0)
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Request_First():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TukTalkBeforeEvent') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:001_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:001')
+        if EventFlowSystemActor.EnvWeatherArea() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:002')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:002_01')
+    if EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cLand:HarvestProgress', ChoiceNumber=5) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:003')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:003_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:004')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:005')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HarvestTalkAboutNextDishProgress', SetNum=1)
+
+flow Root():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TukTalkFirst')
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        run SNPC_tuk_02_SystemProcess::Chk_SecretFood_Process()
+        switch EventFlowSystemActor.EventCheck(EventLabelString='HarvestFestival'):
+            case 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TukTalkBeforeEvent') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:1021')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:1001')
+                    if EventFlowSystemActor.EnvWeatherArea() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:1002')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:1002_01')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:1003')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TukTalkBeforeEvent')
+            case 1:
+                run Host_Root()
+                MainNpc.MessageSuspend()
+                MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSetTmpTool')
+                Player.PlayerForceOffSharePlaySubIcon(Visible='cOn')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoNpcStep', SetNum=0)
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoCooking', SetNum=0)
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoPlayerProgress', SetNum=0)
+            case 2:
+                if EventFlowSystemActor.FlagSystemIntValue9(AccessKey='cPlayer:HarvestKeepReward', ChoiceNumber=9) != 0:
+                    run GetReward_Retry()
+                    MainNpc.MessageSuspend()
+                    MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cSetTmpTool')
+                elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TukTalkAfterEvent') != 0:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TukTalkAfterEvent')
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TukTalkBeforeEvent') == 0:
+                        run AfterFirstTalk_Normal()
+                    elif EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestTalkAboutNextDishProgress', ChoiceNumber=5) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:2001')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:2002')
+                    else:
+                        run AfterFirstTalk_Normal()
+                elif EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5) in (0, 1, 2, 3):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:2011')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:2012')
+    else:
+        switch EventFlowSystemActor.EventCheck(EventLabelString='HarvestFestival'):
+            case 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_TukTalkBeforeEvent') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:1021')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:1011')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_TukTalkBeforeEvent')
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_TukTalkRunningEvent') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:511')
+                else:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_TukTalkBeforeEvent') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:502')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:501')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_TukTalkRunningEvent')
+            case 2:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_TukTalkAfterEvent') == 0:
+                    if EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cLand:HarvestProgress', ChoiceNumber=5) in (0, 1, 2, 3):
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:2111')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:2112')
+                else:
+                    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_TukTalkRunningEvent') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_TukTalkBeforeEvent') != 0):
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:2101')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:2102')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:2103')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_TukTalkAfterEvent')
+
+local flow Sub_Event125(ItemPrice: int):
+    run SNPC_tuk_01_DemoCooking::Root_Secret()
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoNpcStep', SetNum=0)
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:072')
+            run GetReward_Secret_Cmn()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:073')
+            run GetReward_Secret_Cmn()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:074')
+            run GetReward_Secret_Cmn()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:075')
+            run GetReward_Secret_Cmn()
+        default:
+            return
+
+local flow Sub_Event161():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:052')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:053')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:054')
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='HarvestFoodStuff2', ItemKindType='', ItemUniqueID=65534, Mode='')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+            MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cStoreTmpTool')
+            EventFlowSystemActor.MessageSuspend()
+            MainNpc.NpcDelivery(Command=0, Option='Keep')
+            run SNPC_tuk_02_SystemProcess::Chk_ResultShowFood()
+            switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=3):
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:055')
+                    EventFlowSystemActor.MessageSuspend()
+                    MainNpc.NpcDelivery(Command=3, Option='Default')
+                    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+                    run SNPC_tuk_02_SystemProcess::Chk_PlayerTuk_Move()
+                    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:HarvestProgress', AddNum=1)
+                    if EventFlowSystemActor.EventFlagSystemComqare(AccessKey1='cPlayer:HarvestProgress', AccessKey2='cLand:HarvestProgress') == 0:
+                        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:HarvestProgress', AddNum=1)
+                    run SNPC_tuk_01_DemoCooking::Root_Normal()
+                    run SNPC_tuk_02_SystemProcess::Set_RequestFood_CookingDish_Name()
+                    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:HarvestDemoNpcStep', SetNum=0)
+                    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5):
+                        case 2:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:071_01')
+                            run GetReward_Cmn()
+                        case 3:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:071_02')
+                            run GetReward_Cmn()
+                        case 4:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:071_03')
+                            run GetReward_Cmn()
+                        default:
+                            return
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:058')
+                    EventFlowSystemActor.MessageSuspend()
+                    MainNpc.NpcDelivery(Command=10, Option='Default')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:058_01')
+                default:
+                    return
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:057')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:056')
+
+local flow Sub_Event169(ItemPrice: int):
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:105')
+    run Sub_grp_Event121(ItemPrice=ItemPrice)
+
+local flow Sub_Event170(ItemPrice: int):
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:113')
+    run Sub_Event169(ItemPrice=ItemPrice)
+
+local flow Sub_Event94(ItemPrice: int):
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:104')
+    run Sub_Event169(ItemPrice=ItemPrice)
+
+local flow Sub_grp_Event121(ItemPrice: int):
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cStoreTmpTool')
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.NpcDelivery(Command=0, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:106')
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.NpcDelivery(Command=3, Option='Default')
+        run SNPC_tuk_02_SystemProcess::Chk_PlayerTuk_Move()
+        run SNPC_tuk_02_SystemProcess::Delete_SecretFood_InPocket()
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=2):
+            case 1:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HarvestHQDish1P')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HarvestHQDish1Island')
+                run Sub_Event125(ItemPrice=ItemPrice)
+            case 2:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HarvestHQDish2P')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HarvestHQDish2Island')
+                run Sub_Event125(ItemPrice=ItemPrice)
+            case 3:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HarvestHQDish3P')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HarvestHQDish3Island')
+                run Sub_Event125(ItemPrice=ItemPrice)
+            case 4:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HarvestHQDish4P')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HarvestHQDish4Island')
+                run Sub_Event125(ItemPrice=ItemPrice)
+            default:
+                return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:107')
+        run SNPC_tuk_02_SystemProcess::Set_RefuseGiveSecretFoodFlag()
+        if EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayer:HarvestProgress', ChoiceNumber=5) in (1, 2, 3):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:108')
+            run Delively_Cmn()
+
+flow UnlockedAllRecipe():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tuk/SP_tuk:121')
+    run Event298()
+

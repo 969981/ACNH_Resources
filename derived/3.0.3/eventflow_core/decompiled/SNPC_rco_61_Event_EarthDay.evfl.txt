@@ -1,0 +1,34 @@
+flow HedgePresent():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_61_Event_EarthDay:0004')
+    MainNpc.SmartPhone(ActionType=0)
+    run Demo_Common_PhoneCall::SendingDataWithP()
+    MainNpc.SmartPhone(ActionType=1)
+    Player.SmartPhone(ActionType=1)
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=12758, UnlockType='Slo001')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoEarthDayGetHedge')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_61_Event_EarthDay:0005')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoEarthDayAnnouncement') == 0:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoEarthDayGetHedge') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EarthdayDailyAllClear') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12758, UnlockType='Slo001') == 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_61_Event_EarthDay:0006')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+            run HedgePresent()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_61_Event_EarthDay:0002')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoEarthDayAnnouncement')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoEarthDayGetHedge') == 0:
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EarthdayDailyAllClear') != 0:
+            EventFlowSystemActor.ExitFlowchart()
+        elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12758, UnlockType='Slo001') == 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_61_Event_EarthDay:0003')
+            run HedgePresent()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoEarthDayAnnouncementPre') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_61_Event_EarthDay:0001')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoEarthDayAnnouncementPre')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+        EventFlowSystemActor.ExitFlowchart()
+

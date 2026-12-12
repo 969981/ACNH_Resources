@@ -1,0 +1,26 @@
+flow Init():
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cLeaveWherearenFacility')
+    MainNpc.NpcRegistAIBlackBoard(Key='ReqVisible', Value=0)
+
+flow Leave():
+    run AI_NPC_Common::ContinueSpeak(EntryName='Gate', FlowName='SNPC_otg_03_WherearenFacility')
+
+flow RequestCheck():
+    if (MainNpc.NpcBlackBoard(Border=1, Key='ReqVisible') == 0) or (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cWherearenPlayer:IsFacilityEditEndIndoorDemo', Border=1, FlagCheckType=3) == 0):
+        MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_otg_03_WherearenFacility')
+        MainNpc.NpcSetAIBlackBoard(Key='ReqVisible', Value=0)
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    run RequestCheck()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Facility')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHREAREN_IsFacilityEndDemoTakePicture') != 0:
+            MainNpc.NpcAISetting(Flag=false, SettingType=4)
+            MainNpc.NpcAISetting(Flag=true, SettingType=21)
+            MainNpc.NpcAISetting(Flag=false, SettingType=5)
+            EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:FacilityRoomEditStart', DemoTarget='Place:SafeArea', UseNearCulling=false)
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_03_WherearenFacility', EntryName='Visit')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_otg_03_WherearenFacility')
+

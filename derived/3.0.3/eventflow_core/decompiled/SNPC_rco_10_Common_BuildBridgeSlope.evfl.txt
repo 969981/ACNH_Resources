@@ -1,0 +1,284 @@
+flow `0_OrderSeq`():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:003')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Bridge_Catalog()
+        case 1:
+            run Slope_Catalog()
+        case 2:
+            run BridgeSlope_Remove()
+        case 3:
+            run BridgeSlope_Cancel()
+
+flow `1_FindPlaceSeq`(ItemPrice: int = 0):
+    EventFlowSystemActor.PublicWorksSetName(TagID=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoBuildBridgeSlopeMyself') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:401')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildBridgeSlopeSelector') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:402_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:402')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:403')
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildBridgeSlopeSelector') == 0:
+                    EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=4311)
+                else:
+                    EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=4310)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:404')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoBuildBridgeSlopeStatusCounter', SetNum=0)
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:RcoBuildBridgeSlopeSelector')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:405')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:601')
+
+flow `2_RunningDonateSeq`():
+    EventFlowSystemActor.PublicWorksSetName(TagID=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoBuildBridgeSlopeMyself') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:501')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:502')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:504')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:503')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoBuildBridgeSlopeStatusCounter', SetNum=4)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:504')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:602')
+
+flow `3_FinishDonateSeq`():
+    EventFlowSystemActor.PublicWorksSetName(TagID=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:603')
+
+flow `4_CancelDonate`():
+    EventFlowSystemActor.PublicWorksSetName(TagID=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:604')
+
+flow `5_RemoveSeq`():
+    EventFlowSystemActor.PublicWorksSetName(TagID=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:605')
+
+flow BridgeSlope_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:004')
+
+flow BridgeSlope_Remove():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=10000)
+    EventFlowSystemActor.UIMapRemoveCreate()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutDeleteBridgeSlope') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutDeleteBridgeSlope')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:301')
+        if (EventFlowSystemActor.BridgeNum(BridgeJudgeType='cNoReserve', Num=1) != 0) and (EventFlowSystemActor.SlopeNum(Num=1, SlopeJudgeType='cNoReserve') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:302')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:303')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:305')
+                EventFlowSystemActor.UIMoneyDisappear()
+                EventFlowSystemActor.UIMapRemoveHandling()
+                EventFlowSystemActor.UIMoneyAppear()
+                if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cBridgeSlopeName')
+                    if EventFlowSystemActor.UIRemoveStructureType() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:306')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:306_01')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:308')
+                    elif EventFlowSystemActor.HasBellCount(Money=10000) == 0:
+                        EventFlowSystemActor.BellCountDown(Money=10000, Reverse=true)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:307')
+                        EventFlowSystemActor.StructureOrderRemoveBridgeSlope()
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoDeleteBridgeSlopeReservedAnyone')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoRemoveBridgeSlopeMyself')
+                        if EventFlowSystemActor.UIRemoveStructureType() == 0:
+                            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:RcoRemoveBridgeSlopeSelector')
+                            EventFlowSystemActor.ExitFlowchart()
+                        else:
+                            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoRemoveBridgeSlopeSelector')
+                            EventFlowSystemActor.ExitFlowchart()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:310')
+                        EventFlowSystemActor.ExitFlowchart()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:308')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:308')
+    elif (EventFlowSystemActor.BridgeNum(BridgeJudgeType='cNoReserve', Num=1) != 0) and (EventFlowSystemActor.SlopeNum(Num=1, SlopeJudgeType='cNoReserve') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:309')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:304')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:305')
+        EventFlowSystemActor.UIMoneyDisappear()
+        EventFlowSystemActor.UIMapRemoveHandling()
+        EventFlowSystemActor.UIMoneyAppear()
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cBridgeSlopeName')
+            if EventFlowSystemActor.UIRemoveStructureType() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:306')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:306_01')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:308')
+            elif EventFlowSystemActor.HasBellCount(Money=10000) == 0:
+                EventFlowSystemActor.BellCountDown(Money=10000, Reverse=true)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:307')
+                EventFlowSystemActor.StructureOrderRemoveBridgeSlope()
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoDeleteBridgeSlopeReservedAnyone')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoRemoveBridgeSlopeMyself')
+                if EventFlowSystemActor.UIRemoveStructureType() == 0:
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:RcoRemoveBridgeSlopeSelector')
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoRemoveBridgeSlopeSelector')
+                    EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:310')
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:308')
+
+flow Bridge_Catalog():
+    if EventFlowSystemActor.BridgeNum(BridgeJudgeType='cAll', Num=8) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:101')
+        run v200_EnableAdditionalBridge()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoUnlockBridgeSlopePlus2') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:1001')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:1002')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:1003')
+    elif EventFlowSystemActor.BridgeNum(BridgeJudgeType='cAll', Num=10) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:1011')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BuildAddtionalBridgeSlopeIntroduction') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:1021')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:BuildAddtionalBridgeSlopeIntroduction')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:101')
+        run v200_EnableAdditionalBridge()
+
+flow FirstSeq():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:001')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutBuildBridgeSlope')
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:002')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run Bridge_Catalog()
+                case 1:
+                    run Slope_Catalog()
+                case 2:
+                    run BridgeSlope_Remove()
+                case 3:
+                    run BridgeSlope_Cancel()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:011')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:012')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:013')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:014')
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:015')
+
+flow ReservedChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoDeleteBridgeSlopeReservedAnyone') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoBuildBridgeSlopeStatusCounter', Border=4, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoBuildBridgeSlopeStatusCounter', Border=3, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoBuildBridgeSlopeStatusCounter', Border=2, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoBuildBridgeSlopeStatusCounter', Border=1, FlagCheckType=3) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow Root():
+    run ReservedChk()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutBuildBridgeSlope') == 0:
+        switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+            case 0:
+                run `0_OrderSeq`()
+            case 1:
+                run `1_FindPlaceSeq`()
+            case 2:
+                run `2_RunningDonateSeq`()
+            case 3:
+                run `3_FinishDonateSeq`()
+            case 4:
+                run `4_CancelDonate`()
+            case 5:
+                run `5_RemoveSeq`()
+    else:
+        run FirstSeq()
+
+flow Slope_Catalog():
+    if EventFlowSystemActor.SlopeNum(Num=8, SlopeJudgeType='cAll') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:201')
+        run v200_EnableAdditionalSlope()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoUnlockBridgeSlopePlus2') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:1001_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:1002')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:1003')
+    elif EventFlowSystemActor.SlopeNum(Num=10, SlopeJudgeType='cAll') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:1011_01')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BuildAddtionalBridgeSlopeIntroduction') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:1021_01')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:BuildAddtionalBridgeSlopeIntroduction')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:201')
+        run v200_EnableAdditionalSlope()
+
+flow v200_EnableAdditionalBridge():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:102')
+    EventFlowSystemActor.UIShopBuyHandling(ItemBitType='cBridge')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:103')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:104')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:105')
+                MainNpc.SetBridgeSlopeKitToPlayerBaggage(ItemType=0)
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoBuildBridgeSlopeStatusCounter', SetNum=1)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoBuildBridgeSlopeMyself')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:RcoBuildBridgeSlopeSelector')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:106')
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:107')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:107')
+
+flow v200_EnableAdditionalSlope():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:202')
+    EventFlowSystemActor.UIShopBuyHandling(ItemBitType='cSlope')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:203')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:204')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:205')
+                MainNpc.SetBridgeSlopeKitToPlayerBaggage(ItemType=1)
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoBuildBridgeSlopeStatusCounter', SetNum=1)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoBuildBridgeSlopeMyself')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoBuildBridgeSlopeSelector')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:206')
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:207')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_12_Infra_BridgeSlope:207')
+

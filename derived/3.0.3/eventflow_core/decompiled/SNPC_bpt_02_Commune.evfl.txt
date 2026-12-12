@@ -1,0 +1,67 @@
+flow Bpt_First():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BptFirstTalk') == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BptFirstTalk')
+
+flow Bpt_NoThanks():
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:011_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:011_02')
+    EventFlowSystemActor.UIMoneyDisappear()
+
+flow OfficeHour():
+    if EventFlowSystemActor.EnvHourCompare(Hour=1, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) in (1, 2):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:401')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    run OfficeHour()
+    run Bpt_First()
+    run SNPC_bpt_02_Commune_1_ChkFlow::Bpt_Chk_FinishFortunes()
+    if MainNpc.BptTalkFront() == 0:
+        EventFlowSystemActor.UIMoneyAppear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:000')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Bpt_1stTalk') == 0:
+            switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:002')
+                    switch EventFlowSystemActor.GeneralTalkChoice3():
+                        case 0:
+                            run SNPC_bpt_02_Commune_1_ChkFlow::Bpt_Chk_Have1000Bell()
+                            run SNPC_bpt_03_Commune_TodaysFortune::Root()
+                        case 1:
+                            run SNPC_bpt_02_Commune_1_ChkFlow::Bpt_Chk_Have1000Bell()
+                            run SNPC_bpt_04_Commune_NpcFriendship::Root()
+                        case 2:
+                            run Bpt_NoThanks()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:004')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run SNPC_bpt_02_Commune_1_ChkFlow::Bpt_Chk_Have1000Bell()
+                        run SNPC_bpt_03_Commune_TodaysFortune::Root()
+                    else:
+                        run Bpt_NoThanks()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:005')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run SNPC_bpt_02_Commune_1_ChkFlow::Bpt_Chk_Have1000Bell()
+                        run SNPC_bpt_04_Commune_NpcFriendship::Root()
+                    else:
+                        run Bpt_NoThanks()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:001')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run SNPC_bpt_02_Commune_1_ChkFlow::Bpt_Chk_Have1000Bell()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:003')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        run SNPC_bpt_03_Commune_TodaysFortune::Root()
+                    case 1:
+                        run SNPC_bpt_04_Commune_NpcFriendship::Root()
+                    case 2:
+                        run Bpt_NoThanks()
+            else:
+                run Bpt_NoThanks()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:301')
+

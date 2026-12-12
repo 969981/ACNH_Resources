@@ -1,0 +1,20 @@
+flow DisableWorkMotion():
+    MainNpc.NpcDisableServiceMotion()
+    MainNpc.NpcAISetExitStrc(Frame=0, Reaction='Greeting', TriggerType='cTriggerType_ExitStrc')
+
+flow Init():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrOffice') == 0:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cSitDownOffice')
+        if EventFlowSystemActor.NetIsConnected() == 0:
+            run DisableWorkMotion()
+
+flow Root():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrOffice') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cOfficeWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza')
+        if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0:
+            MainNpc.NpcAISetExitStrc(Frame=0, Reaction='Greeting', TriggerType='cTriggerType_ExitStrc')
+        elif (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0) and (EventFlowSystemActor.NetIsConnected() == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoFirstTalkNewOffice') == 1):
+            run DisableWorkMotion()
+    else:
+        MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=true, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza')
+

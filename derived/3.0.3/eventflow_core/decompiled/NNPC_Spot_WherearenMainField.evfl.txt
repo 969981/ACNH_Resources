@@ -1,0 +1,251 @@
+flow GiveGift():
+    run StandingUp_Chk()
+    fork:
+        branch:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenMainIsland') == 0:
+                EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:002')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        run GiveGiftAction()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:002_002')
+        MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:GiveGiftFaild')
+        MainNpc.EventFlagNpcOff(AccessKey='cWherearenNpcMemory:KeepStandingUpFlag')
+
+flow GiveGiftAction():
+    MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+    MainNpc.SelectRewardItemWherearenNPC()
+    MainNpc.SetItemName(ID=0, ItemTarget=14, TagType=0)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:002_001')
+    MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:GiveGiftDone')
+    MainNpc.EventFlagNpcOff(AccessKey='cWherearenNpcMemory:KeepStandingUpFlag')
+
+flow GiveGiftRe():
+    run StandingUp_Chk()
+    fork:
+        branch:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenMainIsland') == 0:
+                EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:002_003')
+    MainNpc.EventFlagNpcOff(AccessKey='cWherearenNpcMemory:GiveGiftFaild')
+    run GiveGiftAction()
+
+flow Root():
+    if EventFlowSystemActor.WherearenOrderStatus() in (0, 2, 3, 4, 5, 6, 7):
+        run Sub_grp_Event13()
+    else:
+        switch MainNpc.WherearenNpcOrderRelationKind():
+            case 0:
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+                fork:
+                    branch:
+                        EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+                    branch:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:110')
+                fork:
+                    branch:
+                        EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+                    branch:
+                        MainNpc.MessageSuspend()
+            case 1, 3:
+                run Sub_grp_Event13()
+            default:
+                return
+
+flow Root_Init():
+    if ((MainNpc.IsChocolateWherearenNpc() != 0) or (MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:Chocolate1stTalkDone') == 0)) and (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 2) and (EventFlowSystemActor.WherearenOrderStatus() == 0):
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+
+flow SalesTalk():
+    run Demo_Common_Wherearen::KKFesCheck()
+    run SeaNPC_Chk()
+    if (EventFlowSystemActor.IsWherearenWorkMode() != 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Prohibit_NewOrder') == 0):
+        if (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 0) and (MainNpc.WherearenNpcIsLocatedSea() != 0):
+            fork:
+                branch:
+                    EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+                branch:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:006')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:007')
+                case 1:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Prohibit_NewOrder') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:008')
+                    else:
+                        run Sub_Event66()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:012')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:006')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:007')
+                case 1:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Prohibit_NewOrder') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:008')
+                    else:
+                        run Sub_Event66()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:012')
+    elif (MainNpc.WherearenIsNpcLiveTogether() == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_ShareHouse') != 0):
+        if (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 0) and (MainNpc.WherearenNpcIsLocatedSea() != 0):
+            fork:
+                branch:
+                    EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+                branch:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:004')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run Sub_Event66()
+                case 1:
+                    run NNPC_Spot_WherearenGarden::Reform()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:012')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:004')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run Sub_Event66()
+                case 1:
+                    run NNPC_Spot_WherearenGarden::Reform()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:012')
+    elif (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 0) and (MainNpc.WherearenNpcIsLocatedSea() != 0):
+        fork:
+            branch:
+                EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:003')
+        run Sub_grp_Event2()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:003')
+        run Sub_grp_Event2()
+
+flow SeaNPC_Chk():
+    if (MainNpc.WherearenIsBuiltNpc() == 0) and (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 0) and (MainNpc.WherearenNpcIsLocatedSea() == 0):
+        fork:
+            branch:
+                EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:013')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_SeaTalkedNow') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_SeaTalkedNow')
+
+flow SkipGiveItem():
+    run Event70()
+
+flow StandingUp_Chk():
+    switch MainNpc.NpcIsSitting():
+        case 0:
+            fork:
+                branch:
+                    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenMainIsland') == 0:
+                        EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+                branch:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:014')
+            run Sub_Event40()
+        case 1, 2, 3, 5:
+            fork:
+                branch:
+                    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenMainIsland') == 0:
+                        EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+                branch:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:015')
+            run Sub_Event40()
+        default:
+            return
+
+local flow Sub_Event40():
+    MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:StandingUpFlag')
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenMainIsland') == 0:
+        fork:
+            branch:
+                EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+            branch:
+                MainNpc.MessageSuspend()
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event66():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_CustomerTalkReserve_Garden')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:005')
+        branch:
+            EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+    MainNpc.WherearenSetNpcVisitInfo()
+    EventFlowSystemActor.WherearenSetNpcGardenVisitBy(VisitBy='cTalkNpc')
+    EventFlowSystemActor.PlayReport(Num0=0, PlayReportKind='cWherearenVisit')
+    run Demo_Common_Wherearen::SetCamera_GardenVisit()
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat', FadeHandleId=-1)
+    if MainNpc.IsWherearenMainFieldNpcShareHousePosition() == 0:
+        MainNpc.ReserveEnterGardenPattern(Pattern=3)
+    else:
+        MainNpc.ReserveEnterGardenPattern(Pattern=2)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenNpcGarden')
+
+local flow Sub_grp_Event101():
+    fork:
+        branch:
+            EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+        branch:
+            MainNpc.MessageSuspend()
+
+local flow Sub_grp_Event13():
+    if (MainNpc.IsChocolateWherearenNpc() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:Chocolate1stTalkDone') != 0):
+        fork:
+            branch:
+                EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegMainNpcActor')
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:305')
+        fork:
+            branch:
+                EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+            branch:
+                MainNpc.MessageSuspend()
+        MainNpc.EventFlagNpcOn(AccessKey='cWherearenNpcMemory:Chocolate1stTalkDone')
+    elif EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) != 0:
+        run SkipGiveItem()
+    elif MainNpc.WherearenNpcIsLocatedSea() == 0:
+        run SkipGiveItem()
+    elif MainNpc.ExistSelectRewardItemWherearenNPC() != 0:
+        run SkipGiveItem()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:GiveGiftFaild') == 0:
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            run GiveGiftRe()
+            run Sub_grp_Event101()
+        else:
+            run SkipGiveItem()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:GiveGiftDone') == 0:
+        run SkipGiveItem()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cWherearenNpcMemory:GiveDrinkDone') == 0:
+        run GiveGift()
+        run Sub_grp_Event101()
+    else:
+entrypoint Event70:
+        switch EventFlowSystemActor.WherearenOrderStatus():
+            case 0:
+                run SalesTalk()
+                run Sub_grp_Event101()
+            case 1:
+                run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+            default:
+                return
+
+local flow Sub_grp_Event2():
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Sub_Event66()
+        case 1:
+            run NNPC_Spot_WherearenGarden::Reform()
+        case 2:
+            run NNPC_Spot_WherearenGarden::StartShareHouse()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenMainField:012')
+

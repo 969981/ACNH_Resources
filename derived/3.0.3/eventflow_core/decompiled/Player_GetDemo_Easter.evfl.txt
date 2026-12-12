@@ -1,0 +1,63 @@
+flow GetDemo_Normal():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:515')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PynInventRecipeFlag')
+    if (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12446, UnlockType='EasterCapHat') == 1) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12439, UnlockType='EasterGround') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12440, UnlockType='EasterRock') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12441, UnlockType='EasterLeaf') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12442, UnlockType='EasterForest') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12443, UnlockType='EasterSky') == 0) and (EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=12444, UnlockType='EasterFish') == 0):
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=12446, UnlockType='EasterCapHat')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=12448, UnlockType='EasterTops')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:518')
+
+flow GetEarthEgg():
+    if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_ScoopFullItem') == 0:
+        if Player.PlayerHasExchaneableItem(CheckKindBury=false, CheckKindFishAndDiveFish=true, CheckKindInsect=true, CheckKindPut=true) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:003')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                Player.PlayerPlayPutawayWaitAnimation()
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cScoopDigFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByScoop')
+                if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                    run Sub_grp_Event10()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:016')
+    else:
+        run Sub_grp_Event10()
+
+flow GetWaterEgg():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cChachFish', Value=0)
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Get_Fish:021')
+    else:
+        Player.PlayerOpenFishGetMessage()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyDaily_QuestStart') == 0:
+            run Player_GetDemo_BeyDaily::BeyDailyQ_GetFish()
+        elif EventFlowSystemActor.CatchFesFreeQuery2(CatchFesQueryType='cCatchFesQueryType_IsEntryQuestBey') == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Get_Insect_Fish_Fes:003')
+    if Player.PlayerCheckAI(PlayerEventFlowAI='cGetDemo_FishFullItem') == 0:
+        if Player.PlayerHasExchaneableItem(CheckKindBury=false, CheckKindFishAndDiveFish=true, CheckKindInsect=true, CheckKindPut=true) == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:005')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                Player.PlayerPlayPutawayWaitAnimation()
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cFishGetFull', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cExchangeByHarvest')
+                if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                    run Sub_grp_Event5()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:016')
+    else:
+        run Sub_grp_Event5()
+
+flow Root():
+    if EventFlowSystemActor.PlayerGetEasterEggRecipe() == 0:
+        run GetDemo_Normal()
+
+local flow Sub_grp_Event10():
+    if EventFlowSystemActor.NetIsDreaming() == 1:
+        EventFlowSystemActor.PlayerDrawEasterEggRecipe(EggType='cGround')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+            run Event7()
+
+local flow Sub_grp_Event5():
+    if EventFlowSystemActor.NetIsDreaming() == 1:
+        EventFlowSystemActor.PlayerDrawEasterEggRecipe(EggType='cFish')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+entrypoint Event7:
+            if EventFlowSystemActor.PlayerGetEasterEggRecipe() == 0:
+                EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='GetDemo_Normal', EventFileName='Player_GetDemo_Easter', IsResistNpcCast=false, MutterStartTiming='cNextDemoEnd_Simple')
+

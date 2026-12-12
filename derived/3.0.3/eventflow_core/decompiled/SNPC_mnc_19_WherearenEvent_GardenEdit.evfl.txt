@@ -1,0 +1,50 @@
+flow ChkMncTalk():
+    if EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='mnc', Type='cOfficer') == 0:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncGardenThemeTalk') != 0) and (EventFlowSystemActor.IsWherearenNpcOrderIncludeOutdoorMustItem() == 0):
+            run VisitTalk_GardenTheme()
+        elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncGardenInsectTalk') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Insect') == 0) and (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0) and (EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='chm', Type='cCustomer') == 1):
+            run VisitTalk_Insect()
+
+flow TalkSetting():
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.SetNpcName(ID=0, NpcNameType=0)
+
+flow VisitTalk_GardenEdit():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:041')
+    run TalkSetting()
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:021')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=1)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:022')
+    if EventFlowSystemActor.PlayerHouseLevel() in (0, 1, 2, 3, 4):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:NeedNoticeHouseDesign')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqMncGardenEditTalk')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OtgTipsUnlockGardenEdit')
+
+flow VisitTalk_GardenTheme():
+    run TalkSetting()
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_05_WherearenEvent_Sub:021')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqMncGardenThemeTalk')
+
+flow VisitTalk_Insect():
+    run TalkSetting()
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_05_WherearenEvent_Sub:031')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=1)
+    SubNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=583, RemakePatternIndex=0)
+    SubNpc.NpcDelivery(Command=1, Option='Keep')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_05_WherearenEvent_Sub:032')
+    SubNpc.NpcDelivery(Command=2, Option='Default')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqMncGardenInsectTalk')
+

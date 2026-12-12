@@ -1,0 +1,121 @@
+flow End():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:VisitPNPCGoHomeMyself') != 0:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:NotAddIndoorTalkCount')
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:001')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event87:
+                    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                        case 0:
+                            MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:004')
+                            run Sub_Event7()
+                        case 1:
+                            MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:005')
+                            run Sub_Event7()
+                        case 2:
+                            MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:006')
+                            run Sub_Event7()
+                else:
+                    run No()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:002')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Yes()
+                else:
+                    run No()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:003')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Yes()
+                else:
+                    run No()
+    elif MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:ExtendStayTimeVisitP') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:100')
+                run Sub_Event7()
+            case 1:
+                MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:101')
+                run Sub_Event7()
+            case 2:
+                MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:102')
+                run Sub_Event7()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:200')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:203')
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:VisitPStayExtendTime', SetNum=10)
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:ExtendStayTimeVisitP')
+            MainNpc.SetVisitPGoHomeCheckCondition()
+        else:
+            MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=true, IsEnd=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:204')
+            run Sub_Event7()
+
+flow No():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:007')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:008')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_VisitP_End:009')
+    Player.PlayerDemoMove(Direction='cNextInfoAngle', Distance=3)
+
+flow Send_Letter():
+    switch MainNpc.VisitPLayoutTalkedRandomChoice():
+        case 1:
+            MainNpc.NpcDecideVisitPQuestReward(RewardType=1, RewardTypeSub=0)
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitP', LabelIndex=1, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        case 2:
+            MainNpc.NpcDecideVisitPQuestReward(RewardType=1, RewardTypeSub=0)
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitP', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        case 3:
+            MainNpc.NpcDecideVisitPQuestReward(RewardType=1, RewardTypeSub=0)
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitP', LabelIndex=4, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        case 4:
+            MainNpc.NpcDecideVisitPQuestReward(RewardType=1, RewardTypeSub=2)
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitP', LabelIndex=5, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        case 5:
+            MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=0)
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitP', LabelIndex=6, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        case 6:
+            MainNpc.NpcDecideVisitPQuestReward(RewardType=1, RewardTypeSub=1)
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitP', LabelIndex=7, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        case 7:
+            MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=0)
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitP', LabelIndex=8, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        case 8:
+            MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=0)
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitP', LabelIndex=9, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        case 9:
+            MainNpc.NpcDecideVisitPQuestReward(RewardType=1, RewardTypeSub=0)
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitP', LabelIndex=10, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        case 10:
+            MainNpc.NpcDecideVisitPQuestReward(RewardType=1, RewardTypeSub=0)
+            MainNpc.NpcMailSend(FileIndex='MAIL_XX_Quest_VisitP', LabelIndex=12, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone')
+        default:
+            return
+
+local flow Sub_Event7():
+    run Send_Letter()
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    MainNpc.NpcVisitQuestGoHome()
+    Player.PlayerWarp(WarpType=8)
+    EventFlowSystemActor.CameraResetRoomAngle(IsInterpolate=true, ResetAngle=0.0)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='AddWaveHands')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.NpcQuestControl(Next='cFinish')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLifeSupportDaily:AchieveQuest')
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:AchieveVillagersQuest', AddNum=1)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NpcVisitPlayerHouse')
+    EventFlowSystemActor.SetSharePlayChangeCondition(Lock=false)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:VisitPReceivedGift')
+    MainNpc.NpcPlayReport(NpcPlayReportKind='cVisitPResult', Num0=0)
+
+flow Yes():
+    run Event87()
+

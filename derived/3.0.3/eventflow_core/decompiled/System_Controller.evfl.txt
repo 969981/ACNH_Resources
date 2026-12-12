@@ -1,0 +1,22 @@
+flow SetupSoloController():
+    if EventFlowSystemActor.ControllerIsConnected() == 0:
+        if EventFlowSystemActor.IsSoloPlayController() == 0:
+            EventFlowSystemActor.SetControllerStyle(ControllerStyle=0)
+        elif EventFlowSystemActor.IncludeHorizontalController() == 0:
+            run Sub_Event4()
+        else:
+            EventFlowSystemActor.SetControllerStyle(ControllerStyle=0)
+            if EventFlowSystemActor.IsSoloPlayController() == 1:
+                run Sub_Event4()
+    else:
+        run Sub_Event7()
+
+local flow Sub_Event4():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_SharePlay:014')
+    run Sub_Event7()
+
+local flow Sub_Event7():
+    EventFlowSystemActor.SetControllerStyle(ControllerStyle=0)
+    EventFlowSystemActor.RequetCtrlConnectSupport(RequestCount=1)
+    EventFlowSystemActor.MessageSuspend()
+

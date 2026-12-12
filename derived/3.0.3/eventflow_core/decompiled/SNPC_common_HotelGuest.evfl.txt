@@ -1,0 +1,65 @@
+flow ChkExist_bey():
+    if (EventFlowSystemActor.NowVisitSpNpc() not in (0, 1, 2, 4, 5, 6, 7, 13, 8, 9, 10, 11, 12)) or (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='FishingConvention') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow ChkExist_chy():
+    if (EventFlowSystemActor.NowVisitSpNpc() not in (0, 1, 2, 3, 5, 6, 7, 13, 8, 9, 10, 11, 12)) or (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='InsectConvention') == 0):
+        if MainNpc.NpcLabel(NpcLabel='bey') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow ChkHHPMember():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if ((MainNpc.NpcLabel(NpcLabel='otg') == 0) or (MainNpc.NpcLabel(NpcLabel='otgB') == 0) or (MainNpc.NpcLabel(NpcLabel='mnc') == 0) or (MainNpc.NpcLabel(NpcLabel='man') == 0)) and (EventFlowSystemActor.SaveHasWherearenIslands() == 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+
+flow ChkReactSNPC():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:TalkedAboutTodayVisitedSnpc') == 1:
+        if MainNpc.NpcLabel(NpcLabel='bev') == 0:
+            run ChkExist_bey()
+            run ChkExist_chy()
+        elif MainNpc.NpcLabel(NpcLabel='bey') == 0:
+            run ChkExist_chy()
+        elif MainNpc.NpcLabel(NpcLabel='chm') == 0:
+            run ChkExist_bey()
+            run ChkExist_chy()
+        elif MainNpc.NpcLabel(NpcLabel='chy') == 0:
+            run ChkExist_bey()
+        elif MainNpc.NpcLabel(NpcLabel='grf') == 0:
+            if EventFlowSystemActor.NowVisitSpNpc() == 11:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        elif (MainNpc.NpcLabel(NpcLabel='boa') == 0) and (EventFlowSystemActor.NowVisitSpNpc() == 6):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow FinishVIPEdit():
+    MainNpc.SetReplaceSNPCMsgLabel()
+    if (MainNpc.NpcLabel(NpcLabel='otg') == 0) or (MainNpc.NpcLabel(NpcLabel='otgB') == 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelInvitedOtg')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/alp/SP_alp_HotelGuest:001')
+
+flow Root():
+    MainNpc.SetReplaceSNPCMsgLabel()
+    if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcMemory:TalkedHotelNpc') == 0:
+        run ChkReactSNPC()
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+            case 0:
+                run ChkHHPMember()
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_HotelGuest:201')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_HotelGuest:202')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_HotelGuest:301')
+                MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedAboutTodayVisitedSnpc')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_HotelGuest:302')
+                MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedAboutTodayVisitedSnpc')
+    else:
+        MainNpc.EventFlagNpcOn(AccessKey='cHotelNpcMemory:TalkedHotelNpc')
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cEditHotelRoom') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_HotelGuest:101')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alp/SP_alp_HotelGuest:102')
+

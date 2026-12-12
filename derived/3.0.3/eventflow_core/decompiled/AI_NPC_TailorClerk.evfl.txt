@@ -1,0 +1,34 @@
+flow Check_TailorNpc():
+    if MainNpc.NpcBlackBoard(Border=0, Key='CheckItemIndex') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=9)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.SetNpcSpeakFlow(EntryName='Root', FlowName='NNPC_TailorClerk_ItemCheck')
+
+flow EnterBalloon():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cEnterBalloon', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_TailorClerk')
+
+flow EnterFacility():
+    MainNpc.NpcSetAIBlackBoard(Key='EnterTalked', Value=1)
+    run AI_NPC_Common::ContinueSpeak(EntryName='EnterFacility', FlowName='NNPC_TailorClerk')
+
+flow ExitBalloon():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cExitBalloon', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_TailorClerk')
+
+flow ExitFacility():
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_TailorClerk', EntryName='ExitFacility')
+
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckItemIndex', Value=-1)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cItemCheck')
+    MainNpc.NpcRegistAIBlackBoard(Key='EnterBalloonFacility', Value=0)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cEnterBaloonWherearenFacility')
+    MainNpc.NpcRegistAIBlackBoard(Key='EnterTalked', Value=0)
+    if EventFlowSystemActor.IsInspectingWherearen() == 1:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cLeaveBaloonWherearenFacility')
+
+flow Root():
+    MainNpc.SetSightRange(Angle=0, Distance=64)
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    MainNpc.SetNpcTalkFlowName(EntryPointName='Root', EventFlowName='NNPC_TailorClerk')
+    MainNpc.ChangeHouseMode()
+

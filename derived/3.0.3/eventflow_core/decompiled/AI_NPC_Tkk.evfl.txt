@@ -1,0 +1,23 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cTkkAGuitarWait')
+    MainNpc.NpcAISetLookIKParamKey(ParamKey='NeckOnly')
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cSitDownTkk')
+    MainNpc.NpcAISetting(Flag=true, SettingType=14)
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+
+flow Root():
+    run SetupTalk()
+    if MainNpc.TkkFreeQuery2(TkkQueryType='cTkkQueryType_PlayReady') == 0:
+        MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=0, ArgStr0='', IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_tkk')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cTkkWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_tkk')
+
+flow SetupTalk():
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+
+flow SitDown_tkk():
+    MainNpc.SetNpcSpeakFlow(EntryName='Root', FlowName='SNPC_tkk_Live')
+

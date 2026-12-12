@@ -1,0 +1,189 @@
+flow ChkNpcTentStatus():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Prologue4BuiltNpcAN') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4HaGetTent') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Prologue4BuiltNpcHA') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4AnGetTent') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4AnGetTent') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4HaGetTent') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4HaGetTent') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow NormalTalk_BeforeTentGet():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:001')
+
+flow NormalTalk_BeforeTentSet():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:002')
+
+flow Prologue4_AfterBuiltTent():
+    MainNpc.SetNpcName(ID=0, NpcNameType=14)
+    MainNpc.SetNpcName(ID=1, NpcNameType=13)
+    run Event9()
+
+flow Root():
+    MainNpc.SetNpcName(ID=0, NpcNameType=14)
+    MainNpc.SetNpcName(ID=1, NpcNameType=13)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueAfterBuiltTentTalk') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerPocketUIEnable') != 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') != 0:
+                run NormalTalk_BeforeTentGet()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMovingBelongings') == 0:
+                run NormalTalk_BeforeTentGet()
+            else:
+                run Talk_AboutMovingBelongings()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Prologue4BuiltPlayer') == 0:
+entrypoint Event9:
+            run ChkNpcTentStatus()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Prologue4AfterBuiltPcTent') == 0:
+                switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:012')
+                    case 1, 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:019')
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:016')
+                    case 4:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:013')
+                    case 5:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:018')
+                    case 6:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:014')
+                    case 7:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:017')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Prologue4AfterBuiltPcTent')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:011')
+                switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:012')
+                    case 1, 2, 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:015')
+                    case 4:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:013')
+                    case 5, 7:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:015')
+                    case 6:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:014')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') != 0:
+            run NormalTalk_BeforeTentSet()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMovingBelongings') == 0:
+            run NormalTalk_BeforeTentSet()
+        else:
+            run Talk_AboutMovingBelongings()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueForCampfire1') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:011')
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=79)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PrologueForCampfire1')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerPickupEnable')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=4)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueForCampfire2') != 0:
+        if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2500, NeedNum=11) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:013_01')
+            run Sub_Event24()
+        elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=2500, NeedNum=10) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:013')
+            run Sub_Event24()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:012')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrologueStartedCampfire') != 0:
+        run TownFruitTypeChk()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HaveTownFruit4CampFire') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:031')
+            run Sub_Event55()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:021')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AllowPcTentEntering') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:061')
+    elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=4081) == 0:
+        if EventFlowSystemActor.EnvTimeZone() in (0, 1, 2, 3):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:051_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:051')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:052')
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=4081, RemakePatternIndex=0)
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:053')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:054')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AllowPcTentEntering')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:057')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:058')
+    else:
+        if EventFlowSystemActor.EnvTimeZone() in (0, 1, 2, 3):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:055_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:055_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:056')
+
+local flow Sub_Event24():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2500, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=0, Option='Keep')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:014')
+    EventFlowSystemActor.DeleteTargetItem(DeleteNum=10, IsPriorityFewItems=false, ItemUniqueId=2500)
+    MainNpc.NpcDelivery(Command=3, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:015')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PrologueForCampfire2')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ConfirmedFruit')
+    run TownFruitTypeChk()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HaveTownFruit4CampFire') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:017')
+        run Sub_Event55()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation3:016')
+
+local flow Sub_Event55():
+    MainNpc.NpcDelivery(Command=0, Option='Keep')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.699999988079071, FadeOutKindString='cCircle', FadeOutSpeed=0.699999988079071, IsUseDucking=true)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=78)
+    EventFlowSystemActor.EnvSetDemoTime(Hour=20, Minute=0, Second=0)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SetPrologueBonfire')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PrologueStartedCampfire')
+    EventFlowSystemActor.SystemReenterStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, Type=3)
+
+flow Talk_AboutMovingBelongings():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmRctTalkAboutMovingBelongings') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:1002')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Tutorials/Tutorials_Prologue4_Orientation2_Rco:1001')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutMovingBelongings')
+
+flow TownFruitTypeChk():
+    switch EventFlowSystemActor.LandFruit():
+        case 0:
+            if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2287, NeedNum=6) == 0:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=6, IsPriorityFewItems=false, ItemUniqueId=2287)
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2287, RemakePatternIndex=0)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HaveTownFruit4CampFire')
+        case 1:
+            if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2214, NeedNum=6) == 0:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=6, IsPriorityFewItems=false, ItemUniqueId=2214)
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2214, RemakePatternIndex=0)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HaveTownFruit4CampFire')
+        case 2:
+            if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2285, NeedNum=6) == 0:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=6, IsPriorityFewItems=false, ItemUniqueId=2285)
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2285, RemakePatternIndex=0)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HaveTownFruit4CampFire')
+        case 3:
+            if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2286, NeedNum=6) == 0:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=6, IsPriorityFewItems=false, ItemUniqueId=2286)
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2286, RemakePatternIndex=0)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HaveTownFruit4CampFire')
+        case 4:
+            if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2213, NeedNum=6) == 0:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=6, IsPriorityFewItems=false, ItemUniqueId=2213)
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2213, RemakePatternIndex=0)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HaveTownFruit4CampFire')
+

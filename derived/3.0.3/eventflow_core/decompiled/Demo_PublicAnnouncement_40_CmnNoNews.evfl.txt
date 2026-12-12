@@ -1,0 +1,342 @@
+flow April():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_04_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_04_02')
+
+flow August():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_08_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_08_02')
+
+flow BeforeNoticeChk():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=16)
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='Carnival', StartDays=5) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=16)
+    elif EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='HarvestFestival', StartDays=5) != 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AnnounceBeforeHarvest')
+        if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cReadyOnly', EventLabelString='Halloween') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=16)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AnnounceBeforeHarvest') == 1:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=16)
+
+flow February():
+    if EventFlowSystemActor.EnvHourCompare(Hour=21, IsMidNight=true, IsOverGrowUpTime=false, Minute=-1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_02_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_02_02')
+
+flow Finish_SzaNoNews_Normal():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:901')
+
+flow Jan():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_01_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_01_02')
+
+flow July():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_07_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_07_02')
+
+flow May():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_05_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_05_02')
+
+flow October():
+    if EventFlowSystemActor.EnvHourCompare(Hour=22, IsMidNight=true, IsOverGrowUpTime=false, Minute=-1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_10_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_10_02')
+
+flow RcoNoNews_Normal():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceHintRnd') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:801')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:802')
+        if EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:701')
+            run Demo_PublicAnnouncement_41_CmnNoNews_Hint::Root()
+        else:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounceHintRnd')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:803')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:799')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHintRnd')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:800')
+        run Demo_PublicAnnouncement_41_CmnNoNews_Hint::Root()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:799')
+
+flow Rco_FoxHint():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:400')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:799')
+
+flow Root():
+    run Demo_PublicAnnouncement_22_CmnNoNewsChk::Root()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if EventFlowSystemActor.SubflowResultChoice9(SetIndex=16) != 0:
+            run Demo_PublicAnnouncement_35_CmnNewsEventNotice::Root()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:901')
+        elif (EventFlowSystemActor.NowVisitSpNpc() not in (0, 2, 3, 4, 5, 6, 7, 13, 8, 9, 10, 11, 12)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:FoxMovedToMarket') != 0):
+            run Rco_FoxHint()
+        elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:901')
+        elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=12) != 0:
+            run Demo_PublicAnnouncement_41_CmnNoNews_Hint::SeasonNews_Rco()
+        elif EventFlowSystemActor.EnvSameDate(CheckDateType='cEndOfTheYear', TimeType='cNowTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:601')
+        else:
+            switch EventFlowSystemActor.EnvSpecialWeather():
+                case 0:
+                    run RcoNoNews_Normal()
+                case 1, 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:602')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:799')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:600')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:603')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:799')
+                case 4, 5, 6, 7, 8, 9:
+                    run RcoNoNews_Normal()
+    elif EventFlowSystemActor.SubflowResultChoice8(SetIndex=21) not in (0, 1, 2, 3, 4, 5, 6):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:902')
+    elif EventFlowSystemActor.EnvSameDate(CheckDateType='cEndOfTheYear', TimeType='cGrowUpTime') == 0:
+        if EventFlowSystemActor.EnvHourCompare(Hour=2, IsMidNight=true, IsOverGrowUpTime=false, Minute=-1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:007_03')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:007_04')
+    elif EventFlowSystemActor.SubflowResultChoice9(SetIndex=16) != 0:
+        run Demo_PublicAnnouncement_35_CmnNewsEventNotice::Root()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:901')
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:901')
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=12) == 0:
+        switch EventFlowSystemActor.EnvSpecialWeather():
+            case 0, 4, 5, 6, 7, 8, 9:
+                run SzaNoNews_Normal()
+            case 1, 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:600')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:602')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:901')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:600')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:603')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:901')
+    else:
+        run Demo_PublicAnnouncement_41_CmnNoNews_Hint::SeasonNews_Sza()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:901')
+
+flow SeasonMaterialFlagOff():
+    switch EventFlowSystemActor.SubflowResultChoice9(SetIndex=11):
+        case 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_SummerShell')
+        case 1:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_AutumnNuts')
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_AutumnMushroom')
+        case 3:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_AutumnRedLeaf')
+        case 4:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_WinterSnowball')
+        case 5:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_WinterSnowFlake')
+        case 6:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_SpringBamboo')
+        case 7:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_SpringSakura')
+        case 8:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PAnnounce_WinterOrnament')
+
+flow September():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_09_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_09_02')
+
+flow SzaNoNews_Normal():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TownNewsHeard1st') == 0:
+        run SzaNoNews_VisitorSnpcTalk()
+    elif EventFlowSystemActor.EnvSameDate(CheckDateType='cEndOfTheMonth', TimeType='cGrowUpTime') == 0:
+        run Sza_LastDayOfMonthCommon()
+    else:
+        run Event111()
+
+flow SzaNoNews_Normal_SmallTalk():
+    if EventFlowSystemActor.EnvSameDate(CheckDateType='cEndOfTheMonth', TimeType='cGrowUpTime') == 0:
+        run Sza_LastDayOfMonthCommon()
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:701')
+                if EventFlowSystemActor.PercentChoice(Percent=5) == 0:
+                    if EventFlowSystemActor.LandFruit() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:703_01')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:703_02')
+                else:
+                    if EventFlowSystemActor.PercentChoice(Percent=95) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:702')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:831')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:899')
+                run Finish_SzaNoNews_Normal()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:820')
+                switch EventFlowSystemActor.EnvDayOfWeek():
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:821')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:822')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:823')
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:824')
+                    case 4:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:825')
+                    case 5:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:826')
+                    case 6:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:827')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:828')
+                run Finish_SzaNoNews_Normal()
+            case 2:
+entrypoint Event111:
+                switch EventFlowSystemActor.EnvDayOfWeek():
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:805')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:806')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:807')
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:808')
+                    case 4:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:809')
+                    case 5:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:810')
+                    case 6:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:811')
+
+flow SzaNoNews_VisitorSnpcTalk():
+    switch EventFlowSystemActor.NowVisitSpNpc():
+        case 0:
+            run SzaNoNews_Normal_SmallTalk()
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:FoxMovedToMarket') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:651')
+                run Finish_SzaNoNews_Normal()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:651_01')
+                run Finish_SzaNoNews_Normal()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:652')
+            run Finish_SzaNoNews_Normal()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:653')
+            run Finish_SzaNoNews_Normal()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:654')
+            run Finish_SzaNoNews_Normal()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:655')
+            run Finish_SzaNoNews_Normal()
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:656')
+            run Finish_SzaNoNews_Normal()
+        case 7, 13:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:657')
+            run Finish_SzaNoNews_Normal()
+        case 8:
+            if EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=55) == 0:
+                if EventFlowSystemActor.EnvDayOfWeek() in (0, 1, 2, 3, 4, 5):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:658_02')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:658_01')
+                run Finish_SzaNoNews_Normal()
+            else:
+                run SzaNoNews_Normal_SmallTalk()
+        case 9:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:659')
+            run Finish_SzaNoNews_Normal()
+        case 10:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:660')
+            run Finish_SzaNoNews_Normal()
+        case 11:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:661')
+            run Finish_SzaNoNews_Normal()
+        case 12:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:662')
+            run Finish_SzaNoNews_Normal()
+
+flow Sza_LastDayOfMonthA():
+    switch EventFlowSystemActor.EnvMonth():
+        case 0:
+            run Jan()
+        case 1:
+            run February()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_03')
+        case 3:
+            run April()
+        case 4:
+            run May()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_06')
+        case 6:
+            run July()
+        case 7:
+            run August()
+        case 8:
+            run September()
+        case 9:
+            run October()
+        case 10:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_11')
+        default:
+            return
+
+flow Sza_LastDayOfMonthB():
+    switch EventFlowSystemActor.EnvMonth():
+        case 1:
+            run Jan()
+        case 2:
+            run February()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_03')
+        case 4:
+            run April()
+        case 5:
+            run May()
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_06')
+        case 7:
+            run July()
+        case 8:
+            run August()
+        case 9:
+            run September()
+        case 10:
+            run October()
+        case 11:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:804_11')
+        default:
+            return
+
+flow Sza_LastDayOfMonthCommon():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:801')
+    if EventFlowSystemActor.EnvHourCompare(Hour=2, IsMidNight=true, IsOverGrowUpTime=false, Minute=-1) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:901')
+    elif EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=false, Minute=-1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:802')
+        run Sza_LastDayOfMonthA()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:803')
+        run Sza_LastDayOfMonthB()
+

@@ -1,0 +1,91 @@
+flow CHK_RecipeAndBag():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe_v2') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:003')
+        run Sub_Event33()
+    elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=65534) == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:004')
+        run Sub_Event33()
+
+flow Cook_AfterItemGet():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:GotRecipeorMaterial')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:GotRecipeorMaterial')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkDIY')
+    MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Cook_GetItem():
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenDIYGetItem', Border=0, FlagCheckType=0) == 1:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenDIYGetItem', Border=1, FlagCheckType=0) == 0:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4525, RemakePatternIndex=0, SetNum=5)
+        else:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13197, RemakePatternIndex=0, SetNum=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:031')
+        run Event49()
+
+flow Cook_PumpkinFtr():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:032')
+    if EventFlowSystemActor.PercentChoice(Percent=70) == 0:
+        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenDIYGetItem', SetNum=1)
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=4525, RemakePatternIndex=0, SetNum=5)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:033')
+    else:
+        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenDIYGetItem', SetNum=2)
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=13197, RemakePatternIndex=0, SetNum=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:035')
+entrypoint Event49:
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cNpcTrade', ItemUniqueId=65534) == 0:
+        MainNpc.MessageSuspend()
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:HalloweenDIYGetItem', Border=1, FlagCheckType=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:034')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:036')
+        run Cook_AfterItemGet()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:030')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:GotMaterialItemFull')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if MainNpc.IsCooking() == 0:
+        run NNPC_FreeH_Progress::Conceal_NpcHouseBuilt()
+        MainNpc.SetItemName(ID=0, ItemTarget=16, TagType=0)
+        MainNpc.NpcSetRewardRecipe(DIYNpcItem=true, ItemUniqueId=65534)
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:GotRecipeorMaterial') == 1:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:GotMaterialItemFull') == 0:
+                run Cook_GetItem()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:008')
+                run Sub_Event37()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:001')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:002')
+                    if MainNpc.IsNpcDIYRecipeCollected() != 0:
+                        MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:HalloweenDIYGetItem', SetNum=0)
+                        run Sub_Event37()
+                    elif MainNpc.IsDIYHalloweenItem() == 0:
+                        run Cook_PumpkinFtr()
+                        run Sub_Event37()
+                    else:
+                        run Sub_Event37()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:007')
+                    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event33():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:GotMaterialItemFull')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event37():
+    run CHK_RecipeAndBag()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:005')
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    if MainNpc.IsNpcDIYRecipeCollected() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:006_02')
+        run Cook_AfterItemGet()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Cooking:006_01')
+        run Cook_AfterItemGet()
+

@@ -1,0 +1,131 @@
+flow ReturnSel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:003')
+    run Event3()
+
+flow ReturnSel0():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1014')
+    run Event28()
+
+flow Root():
+    run Ttl_First()
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=10, Month0=9, Month1=12, TimeType='cLastGrowUpTime') == 0:
+            run Sub_Event51()
+        else:
+            run Sub_grp_Event16()
+    else:
+        if EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=10, Month0=3, Month1=6, TimeType='cLastGrowUpTime') == 0:
+            run Sub_Event51()
+        else:
+            run Sub_grp_Event16()
+
+local flow Sub_Event48():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1012')
+    run Sub_grp_Event52()
+
+local flow Sub_Event51():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TtlTodayFirstTalkFlag') == 0:
+        run Sub_grp_Event16()
+    else:
+        run TtlB()
+
+local flow Sub_grp_Event16():
+    if EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) in (0, 1):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TtlTodayTalkFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:002')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TtlTodayTalkFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:001')
+entrypoint Event3:
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cMoveToChest', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cPutInStorage')
+                EventFlowSystemActor.UISelectedItemMoveChest()
+                run ReturnSel()
+            case 1:
+                EventFlowSystemActor.UIStorageHandling()
+                run ReturnSel()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:004')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1001')
+
+local flow Sub_grp_Event26():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.DecideEventReward(RewardType='cDonguri')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TtlB_Acorn_Today')
+        run Sub_Event48()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1006')
+        run Event28()
+
+local flow Sub_grp_Event38():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1016')
+        run Sub_grp_Event26()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1017')
+        run Sub_Event48()
+
+local flow Sub_grp_Event52():
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cMoveToChest', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cPutInStorage')
+            EventFlowSystemActor.UISelectedItemMoveChest()
+            run ReturnSel0()
+        case 1:
+            EventFlowSystemActor.UIStorageHandling()
+            run ReturnSel0()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:004')
+
+flow TtlB():
+    if EventFlowSystemActor.EnvHourCompare(Hour=22, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) not in (0, 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1001')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TtlBFirstTalkFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1003')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TtlBFirstTalkFlag')
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1004')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1005')
+            run Sub_grp_Event26()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1012')
+entrypoint Event28:
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cMoveToChest', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cPutInStorage')
+                    EventFlowSystemActor.UISelectedItemMoveChest()
+                    run ReturnSel0()
+                case 1:
+                    EventFlowSystemActor.UIStorageHandling()
+                    run ReturnSel0()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:004')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TtlTodayTalkFlag') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TtlB_Acorn_Today') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:1013')
+            run Sub_grp_Event52()
+        else:
+            run Sub_grp_Event38()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TtlTodayTalkFlag')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TtlB_Acorn_Today') == 0:
+            run Sub_Event48()
+        else:
+            run Sub_grp_Event38()
+
+flow Ttl_First():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Ttl1stmet') == 1:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkTtlCommuneOpenEvent') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:102')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:101')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ttl/SP_ttl_02_Commune:103')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TtlTodayTalkFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Ttl1stmet')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TtlTodayFirstTalkFlag')
+        EventFlowSystemActor.ExitFlowchart()
+

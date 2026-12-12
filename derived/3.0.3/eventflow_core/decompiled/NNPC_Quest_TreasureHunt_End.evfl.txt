@@ -1,0 +1,141 @@
+flow End():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        run ForVisitor()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TreasurePlayerWin') == 0:
+        run End_Win()
+    else:
+        run End_Lose()
+
+flow End_Lose():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2545, NeedNum=1) == 0:
+        if MainNpc.NpcIsTreasureHuntLimitOver2() == 0:
+            MainNpc.NpcAddFriendship(AddValue=1)
+        run End_Lose_HasTreasure()
+    else:
+        if MainNpc.NpcIsTreasureHuntLimitOver2() == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:300')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:301')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:302')
+        else:
+            MainNpc.NpcAddFriendship(AddValue=-1)
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:200')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:201')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:202')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:UncollectedFishishTreasureHunt')
+        run Treasure_Finish()
+
+flow End_Lose_HasTreasure():
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=0)
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:TreasureHuntJustMissed', Border=1, FlagCheckType=0) == 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:TreasureHuntJustMissed', SetNum=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:502')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:401')
+    MainNpc.NpcDelivery(Command=0, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:402')
+    run Treasure_Finish()
+
+flow End_Win():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:TreasureHuntGiveCancel') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:012')
+    else:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:TreasureHuntJustMissed', Border=2, FlagCheckType=0) == 0:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:TreasureHuntJustMissed', SetNum=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:501')
+        else:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:001')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:002')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:003')
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cQuest', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+    if MainNpc.IsSelectNpcRequestedItem() == 0:
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+        MainNpc.NpcDelivery(Command=0, Option='Keep')
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:004')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:005')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:006')
+        run NNPC_Quest_AllReward::Root()
+        MainNpc.NpcDelivery(Command=6, Option='"Default"')
+        switch MainNpc.NpcQuestReward():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:007')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:008')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:009')
+        MainNpc.SetDeliveryItemApplySave()
+        MainNpc.NpcDelivery(Command=10, Option='"Default"')
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:100')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:101')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:102')
+        MainNpc.NpcSetQuestRewardToPlayerBaggage(SetType='cSwap')
+        MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+        run Treasure_Finish()
+    else:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:010')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_End:011')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:TreasureHuntGiveCancel')
+
+flow ForVisitor():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_Talk:100')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_Talk:101')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_Talk:102')
+
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        run ForVisitor()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TreasurePlayerWin') == 0:
+        run End_Win()
+    elif EventFlowSystemActor.NpcQuestIsLimitOver(QuestType='cTreasure') == 0:
+        run End_Lose()
+    else:
+        run Talk()
+
+flow Talk():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_Talk:200')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_Talk:201')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_TreasureHunt_Talk:202')
+    else:
+        run ForVisitor()
+
+flow Treasure_Finish():
+    MainNpc.NpcQuestControl(Next='cFinish')
+    MainNpc.NpcTreasureToDust()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLifeSupportDaily:AchieveQuest')
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:AchieveVillagersQuest', AddNum=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HasPlayedTreasureHunt')
+    EventFlowSystemActor.SetSharePlayChangeCondition(Lock=false)
+    EventFlowSystemActor.SetSharePlaySubToolCondition(IsEnable=true)
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:OrderQuest')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:TreasureHuntGiveCancel')
+

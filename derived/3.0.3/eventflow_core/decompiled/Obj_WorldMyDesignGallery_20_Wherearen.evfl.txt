@@ -1,0 +1,51 @@
+flow BackToAuthorOpus():
+    EventFlowSystemActor.UIMyDesignExchangeInfoHandling(Type='cSaveFromNet')
+    if EventFlowSystemActor.MyDesignExchangeNetworkError() == 0:
+        run Obj_WorldMyDesignGallery_01_MainScene::Seq_Close()
+    elif EventFlowSystemActor.UIMyDesignDownloadWindowChoiceResult() == 0:
+        run BackToList()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:2439')
+        if EventFlowSystemActor.IsMyDesignProInMyDesignExchange() == 0:
+            EventFlowSystemActor.UIMyDesignSelectHandling(Author=0, Category=2, Holder=0, Mode=1, UsageType=0)
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                run BackToList()
+            else:
+                run BackToAuthorOpus()
+        else:
+            EventFlowSystemActor.UIMyDesignSelectHandling(Author=0, Category=1, Holder=0, Mode=1, UsageType=0)
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                run BackToList()
+            else:
+                run BackToAuthorOpus()
+
+flow BackToList():
+    run Event7()
+
+flow SearchByAuthorID():
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:2431')
+    EventFlowSystemActor.NetSearchMyDesign(Type='cWherearenAuthor')
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+    switch EventFlowSystemActor.CheckErrorType(ErrorType=2):
+        case 0, 1:
+            if EventFlowSystemActor.MyDesignExchangeNetworkError() == 0:
+                run Obj_WorldMyDesignGallery_01_MainScene::Seq_Close()
+            elif EventFlowSystemActor.NetIsFoundMyDesign(Type='cWherearenAuthor') == 0:
+entrypoint Event7:
+                EventFlowSystemActor.UIMyDesignExchangeListHandling()
+                if EventFlowSystemActor.MyDesignExchangeNetworkError() == 0:
+                    run Obj_WorldMyDesignGallery_01_MainScene::Seq_Close()
+                else:
+                    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                        run Obj_WorldMyDesignGallery_02_SubFlow::WaitForPreview()
+                        run BackToAuthorOpus()
+                    else:
+                        run Obj_WorldMyDesignGallery_01_MainScene::Seq_Close()
+            else:
+                EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cWherearenInspectDesignerID')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:MyDesignExchangeNotFoundOpus')
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:2434_01')
+                run Obj_WorldMyDesignGallery_01_MainScene::Seq_Close()
+

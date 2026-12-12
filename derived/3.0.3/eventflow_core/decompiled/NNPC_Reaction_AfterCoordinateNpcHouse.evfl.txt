@@ -1,0 +1,27 @@
+flow EndProcess():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TodayHeardReactTalkAboutCoordinateHouse')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TodayHeardReactTalkAboutCoordinateHouse') == 1:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TodayReserveCoordinateHouseInterior') == 0:
+            if (EventFlowSystemActor.PercentChoice(Percent=40) == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:InteriorCoordinator') == 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_AfterCoordinateNpcHouse:002')
+                run EndProcess()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_AfterCoordinateNpcHouse:001')
+                run EndProcess()
+        elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TodayReserveCoordinateHouseExterior') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_AfterCoordinateNpcHouse:005')
+            run EndProcess()
+        elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TodayCompleteCoordinateHouseInterior') != 0:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TodayCompleteCoordinateHouseExterior') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_AfterCoordinateNpcHouse:006')
+                run EndProcess()
+        elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingNpcHouse') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_AfterCoordinateNpcHouse:003')
+            run EndProcess()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_AfterCoordinateNpcHouse:004')
+            run EndProcess()
+

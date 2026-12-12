@@ -1,0 +1,202 @@
+flow Check():
+    run SNPC_rcm::Check_ShopEnable()
+    run Regulation()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:TailorChkObject')
+    MainNpc.ShopCheckItemSet(BlackBoardKey='CheckItemIndex', ShopType='cTailor')
+    run Hgh_Common_TagSet()
+    EventFlowSystemActor.UIMoneyAppear()
+    run Hgh_Common_Greetings()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:TailorChkObject') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:021_04')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:TailorChkObject')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+    Player.TurnNeck(IsFast=false, TurnTarget=13)
+    if MainNpc.HghFreeQuery2(HghQueryType='cHghQueryType_HgcItem') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:052')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:051')
+    run Hgh_Chk_UseTicket()
+    run Hgh_Select_BuyBell_Chk()
+
+flow Check_FittingRoom():
+    run SNPC_rcm::Check_ShopEnable()
+    run Regulation()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:TailorChkObject')
+    run Hgh_Common_Greetings()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:TailorChkObject') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:021_02')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:TailorChkObject')
+    run SNPC_hgh_20_FittingRoom::Root()
+
+flow Check_Mannequin():
+    run SNPC_rcm::Check_ShopEnable()
+    run Regulation()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:TailorChkObject')
+    if MainNpc.CheckMannequinCamera() == 0:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='Mannequin0', CameraTargetKey='CameraTag:MannequinCenter', UseNearCulling=false)
+    else:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='Mannequin1', CameraTargetKey='CameraTag:MannequinCenter', UseNearCulling=false)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+    Player.TurnNeck(IsFast=false, TurnTarget=13)
+    run Hgh_Common_Greetings()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:TailorChkObject') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:021_03')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:TailorChkObject')
+    run SNPC_hgh_30_Mannequin::Root()
+
+flow Check_MyDesign():
+    run SNPC_rcm::Check_ShopEnable()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:TailorChkObject')
+    if MainNpc.NpcBlackBoard(Border=130, Key='CheckMyDesign') == 0:
+        if MainNpc.NpcBlackBoard(Border=131, Key='CheckMyDesign') == 0:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='MyDesignCenter', CameraTargetKey='CameraTag:MyDesignCenter3', UseNearCulling=false)
+        else:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='MyDesignCenter', CameraTargetKey='CameraTag:MyDesignCenter2', UseNearCulling=false)
+    else:
+        if MainNpc.NpcBlackBoard(Border=129, Key='CheckMyDesign') == 0:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='MyDesignCenter', CameraTargetKey='CameraTag:MyDesignCenter1', UseNearCulling=false)
+        else:
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='MyDesignCenter', CameraTargetKey='CameraTag:MyDesignCenter0', UseNearCulling=false)
+    run Hgh_Common_Greetings()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:TailorChkObject') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:021_01')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:TailorChkObject')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoChkMydesginFlag')
+    run SNPC_hgh_10_Mydesign::Root()
+
+flow Hgh_BuyAfter():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTalkInTailorFlag') == 0:
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTalkInTailorFlag')
+        Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:060')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTalkBoforeFlag') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTailorBuildFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:061')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:062')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:004')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTalkBoforeFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:063')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:006')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Hgh_Chk_BuyMannequin():
+    run Hgh_Common_TagSet()
+    run Hgh_Chk_UseTicket()
+    run Hgh_Select_BuyBell_Mannequin()
+
+flow Hgh_Chk_UseTicket():
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='TailorTicket') == 0:
+        if EventFlowSystemActor.ReserveRegulation() in (0, 1, 2, 3, 5, 6):
+            if EventFlowSystemActor.UICheckSelectedItemPrice(Border=3001, JudgeTarget='cItemSelect') == 1:
+                run Sub_grp_Event73()
+        else:
+            if EventFlowSystemActor.UICheckSelectedItemPrice(Border=2501, JudgeTarget='cItemSelect') == 1:
+                run Sub_grp_Event73()
+
+flow Hgh_Common_Buy():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:011')
+
+flow Hgh_Common_BuyTicket():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:014')
+
+flow Hgh_Common_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:008')
+
+flow Hgh_Common_Greetings():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:KinuyoTalkSceneFlag') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:TailorChkObject')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:KinuyoTalkSceneFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:013')
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            run SNPC_hgh_11_In::Hgh_1stExplain()
+        else:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:TailorChkObject')
+
+flow Hgh_Common_ItemFull():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:009')
+
+flow Hgh_Common_NoMoney():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:010')
+
+flow Hgh_Common_Process_BuyBell():
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cShopping', ItemUniqueId=65534) != 0:
+        run Hgh_Common_ItemFull()
+        EventFlowSystemActor.ExitFlowchart()
+    elif MainNpc.ShopHasBellCount(Rate=1.0) == 0:
+        MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=false, UseTailorTicket=false)
+    else:
+        run Hgh_Common_NoMoney()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Hgh_Common_TagSet():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTailor') == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cTailorItemPrice')
+    else:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemPrice')
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=1, TagType='cFlow', Value=3000)
+
+flow Hgh_Select_BuyBell_Chk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:054')
+entrypoint Event60:
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Hgh_Common_Process_BuyBell()
+        run Hgh_Common_Buy()
+    else:
+        run Hgh_Common_Cancel()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Hgh_Select_BuyBell_Mannequin():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:032')
+    run Event60()
+
+flow Hgh_Select_BuyTicket():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:HghNoticeTicket') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:055')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HghNoticeTicket')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:056')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            MainNpc.ShopBuyDone(Flag1=false, Flag2=false, Flag3=false, Set5=false, UseTailorTicket=true)
+            run Hgh_Common_BuyTicket()
+            EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            run Hgh_Common_Process_BuyBell()
+            run Hgh_Common_Buy()
+            EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            run Hgh_Common_Cancel()
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Regulation():
+    EventFlowSystemActor.SetExpensiveReguretion()
+
+flow Root():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+        run SNPC_hgh_00_Peddler::Root()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoForcesTalkTodayFlag') == 0:
+        run Hgh_Common_Greetings()
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:070')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:071')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:072')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:073')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:074')
+    else:
+        run SNPC_hgh_11_In::Root()
+
+local flow Sub_grp_Event73():
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cShoppingTC', ItemUniqueId=65534) == 0:
+        run Hgh_Select_BuyTicket()
+

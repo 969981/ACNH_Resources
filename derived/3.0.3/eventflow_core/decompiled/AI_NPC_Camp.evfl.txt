@@ -1,0 +1,15 @@
+flow ExitStrc():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cExitReaction', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow Root():
+    if not ((EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampFirstCamperVisit') == 0)):
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cCampWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_Camp')
+    elif (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0) or (EventFlowSystemActor.NetHasVisitor() == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampFirstTalk_FirstVisitor') == 0):
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cCampWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_Camp')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.NpcAISetting(Flag=true, SettingType=13)
+        MainNpc.NpcAISetting(Flag=true, SettingType=18)
+        run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='NNPC_Spot_Camp')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cCampWander', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Spot_Camp')
+

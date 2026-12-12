@@ -1,0 +1,68 @@
+flow AfterTalk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:191')
+
+flow ReceiveRecipe():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:131')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5794, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        EventFlowSystemActor.MncEventSetRecipeItem()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:132')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncCannotGetRecipe')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:133')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncTalkDIYCatalog') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:134')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:121')
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5793, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=17, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:122')
+        MainNpc.NpcDelivery(Command=3, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:123')
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5794, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=17, Option='Keep')
+        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:123_01')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:124')
+                if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                    MainNpc.NpcDelivery(Command=18, Option='Default')
+                    EventFlowSystemActor.MncEventSetRecipeItem()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:125')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:MncCannotGetRecipe')
+                    MainNpc.NpcDelivery(Command=3, Option='Default')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:126')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:127')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqMncTalkDIYCatalog')
+
+flow Root_DIYCatalogMerge():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:181')
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:182')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:183')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:184')
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Explain')
+            run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cNormalFader', FadeColor='cBlack', SoundDucking='cWorldDucking', FadeSpeed='cSlow')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            run `00_Demo_Fade`::FadeIn_Cmn(IsWait=false)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:185')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:186')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqMncTalkDIYCatalog')
+            run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+            MainNpc.NpcSetVisibleAction(Visible=false)
+            EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=12)
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+

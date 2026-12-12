@@ -1,0 +1,15 @@
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='IsFinishHotelTutorial', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='CancelWorkMotion', Value=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cSitDownHotelEntranceKps')
+
+flow Root():
+    if MainNpc.NpcBlackBoard(Border=1, Key='CancelWorkMotion') == 0:
+        MainNpc.NpcDisableServiceMotion()
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_kps')
+    elif MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_kps')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWherearenOfficerWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_kps')
+

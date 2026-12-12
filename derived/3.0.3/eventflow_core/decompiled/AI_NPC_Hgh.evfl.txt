@@ -1,0 +1,28 @@
+flow Init():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMametubu') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:HghStayMarketNow')
+    else:
+        MainNpc.NpcAISetting(Flag=true, SettingType=8)
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMametubu') == 0:
+            MainNpc.NpcAISetting(Flag=false, SettingType=3)
+            MainNpc.NpcAISetting(Flag=false, SettingType=2)
+            MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='rcm', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_hgh')
+        else:
+            MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=0, ArgStr0='', IsChangePreState=true, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_hgh')
+    elif MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0:
+        MainNpc.NpcAISetting(Flag=true, SettingType=9)
+        MainNpc.NpcAISetting(Flag=true, SettingType=5)
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTailor') == 0:
+            MainNpc.NpcSetAIBlackBoard(Key='CheckItemIndex', Value=-1)
+            MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=2, ArgStr1='', IsChangePreState=true, IsChangeSameState=true, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_hgh')
+        else:
+            if MainNpc.NpcIsInvisible() == 0:
+                MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=true, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_hgh')
+            else:
+                MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=2, ArgStr1='', IsChangePreState=true, IsChangeSameState=true, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_hgh')
+    else:
+        MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=0, ArgStr0='', IsChangePreState=true, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_hgh')
+

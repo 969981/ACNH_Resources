@@ -1,0 +1,235 @@
+flow CannotSellTurnip(SellTotal: int = 0):
+    run Event92()
+
+flow ChkSellSpecificItem():
+    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='SculptureFake', ItemKindType2='PictureFake', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:025')
+        run Sell_NoSunday0()
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='LostQuestDust', ItemKindType2='TreasureQuestDust', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeardEatingHintAtShop') != 0) and (EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=2287, ItemUniqueID2=2214, ItemUniqueID3=2285, ItemUniqueID4=2286, ItemUniqueID5=2213, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:StoreSellFruitChk')
+            if (EventFlowSystemActor.ShopLevel() == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:VillageDaysCount', Border=3, FlagCheckType=5) == 0) and (EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=4081, ItemUniqueID2=1432, ItemUniqueID3=3697, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmSellCampingStuff')
+
+flow Cmn_After_Sell_Confirm():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmSellItemSingle') == 0:
+        MainNpc.NpcDelivery(Command=3, Option='Default')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:RcmSellItemSingle')
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeardEatingHintAtShop') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:StoreSellFruitChk') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:056_01')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumBuilt') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:056_03')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:056_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:056_04')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeardEatingHintAtShop')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:StoreSellFruitChk')
+
+flow MovingPlayer2P():
+    run Event52()
+
+flow RcmSellSeveralItemNormal():
+    if EventFlowSystemActor.ItemValuables() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:043')
+        run Sub_grp_Event88()
+    elif EventFlowSystemActor.DIYRecipeSelectInclude(ItemUniqueID1=13792, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:043_01')
+        run Sub_grp_Event88()
+    else:
+        run Event81()
+
+flow RcmSellSingleItemNormal():
+    run Event37()
+
+flow Root(SellTotal: int = 0):
+    if EventFlowSystemActor.ShopLevel() == 0:
+        run Sub_Event32(SellTotal=SellTotal)
+    else:
+        if EventFlowSystemActor.EnvDayOfWeek() != 0:
+entrypoint Event1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:021')
+            MainNpc.SetKabuka()
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cSell', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmNoTurnipSellToday') == 0:
+            run Sub_Event32(SellTotal=SellTotal)
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmNoTurnipSellToday')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:022')
+            run Sell_Sunday(SellTotal=SellTotal)
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        switch EventFlowSystemActor.EnvDayOfWeek():
+            case 0:
+entrypoint Event92:
+                if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Turnip', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:024')
+                    run Sell_Sunday()
+                else:
+                    run Sub_Event20(SellTotal=SellTotal)
+            case 1, 2, 3, 4, 5:
+                run Sub_Event20(SellTotal=SellTotal)
+            case 6:
+                if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                    run Sub_Event20(SellTotal=SellTotal)
+                else:
+                    run CannotSellTurnip()
+    else:
+        run rcm_Sell_Cancel()
+
+flow Sell_NoSunday0(SellTotal: int = 0):
+    run Event1()
+
+flow Sell_Sunday(SellTotal: int = 0):
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cSellWithoutTurnip', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+
+local flow Sub_Event20(SellTotal: int):
+    run ChkSellSpecificItem()
+    MainNpc.ShopSellCalc(EntryVariableKeyInt_SellTotal='SellTotal', ExpensivePurchase=true, IsBox=false, Rate=1.0)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=SellTotal)
+    if EventFlowSystemActor.UIResultItemWindowNumCheck(JudgeTarget='cItemSelect', Num=2) == 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmSellCampingStuffReaction') == 0:
+entrypoint Event81:
+                if EventFlowSystemActor.ExpensivePurchase() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:041_02')
+entrypoint Event105:
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:042')
+                        run rcm_Sell_Confirm()
+                    elif EventFlowSystemActor.UICheckSelectedItemPrice(Border=1, JudgeTarget='cItemSelect') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:045')
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+                        run rcm_Sell_Confirm()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:046')
+                        run rcm_Sell_Confirm()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:041')
+entrypoint Event105:
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:042')
+                        run rcm_Sell_Confirm()
+                    elif EventFlowSystemActor.UICheckSelectedItemPrice(Border=1, JudgeTarget='cItemSelect') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:045')
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+                        run rcm_Sell_Confirm()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:046')
+                        run rcm_Sell_Confirm()
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmSellCampingStuff') == 0:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmSellCampingStuffReaction')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:041_01')
+entrypoint Event105:
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:042')
+                        run rcm_Sell_Confirm()
+                    elif EventFlowSystemActor.UICheckSelectedItemPrice(Border=1, JudgeTarget='cItemSelect') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:045')
+                        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+                        run rcm_Sell_Confirm()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:046')
+                        run rcm_Sell_Confirm()
+                else:
+                    run RcmSellSeveralItemNormal()
+        else:
+            run RcmSellSeveralItemNormal()
+    else:
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='FlowerBud', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2626, RemakePatternIndex=0)
+        else:
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+        MainNpc.NpcDelivery(Command=0, Option='Keep')
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmSellItemSingle')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmSellCampingStuffReaction') == 0:
+            run RcmSellSingleItemNormal()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmSellCampingStuff') == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmSellCampingStuffReaction')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:035')
+            else:
+entrypoint Event37:
+                if EventFlowSystemActor.ItemValuables() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:037')
+                elif EventFlowSystemActor.DIYRecipeSelectInclude(ItemUniqueID1=13792, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:037_01')
+                elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DIYRecipe', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:036')
+                elif EventFlowSystemActor.ExpensivePurchase() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:122')
+                elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:031')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:038')
+            run rcm_Sell_Confirm()
+
+local flow Sub_Event32(SellTotal: int):
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:021')
+    run Sell_Sunday(SellTotal=SellTotal)
+
+local flow Sub_Event5(SellTotal: int):
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:SellItemRcm', AddNum=1)
+    run Cmn_After_Sell_Confirm()
+
+local flow Sub_grp_Event88():
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        run rcm_Sell_Cancel_GoldenToolRecipe()
+    elif EventFlowSystemActor.ExpensivePurchase() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:044_02')
+        run Event105()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:044_01')
+        run Event105()
+
+flow rcm_Sell_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:901')
+entrypoint Event78:
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:StoreSellFruitChk')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:RcmSellCampingStuff')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmSellItemSingle') == 0:
+        MainNpc.NpcDelivery(Command=10, Option='Default')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:RcmSellItemSingle')
+
+flow rcm_Sell_Cancel_GoldenToolRecipe():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:905')
+    run Event78()
+
+flow rcm_Sell_Confirm(SellTotal: int = 0):
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        run rcm_Sell_Cancel()
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+        MainNpc.ShopSellCalc(EntryVariableKeyInt_SellTotal='SellTotal', ExpensivePurchase=true, IsBox=false, Rate=1.0)
+        switch EventFlowSystemActor.MoneyCapacity(AddMoney=SellTotal, SellType='cShop'):
+            case 0:
+                MainNpc.ShopSellDone(IsBox=false, Rate=1.0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:051')
+                run Sub_Event5(SellTotal=SellTotal)
+            case 1:
+                MainNpc.ShopSellDone(IsBox=false, Rate=1.0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:052')
+                run Sub_Event5(SellTotal=SellTotal)
+            case 2:
+                if EventFlowSystemActor.PlayerHouseLevel() != 0:
+entrypoint Event52:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rcm/SP_rcm_00_common:053')
+                    MainNpc.ShopSellDone(IsBox=false, Rate=1.0)
+                    run Sub_Event5(SellTotal=SellTotal)
+                elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NotBuilt2PMyHomeAfterMoving') == 0:
+                    run MovingPlayer2P()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rcm/SP_rcm_00_common:054')
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmSellItemSingle') == 0:
+                        MainNpc.NpcDelivery(Command=10, Option='Default')
+                        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:RcmSellItemSingle')
+    else:
+        MainNpc.ShopSellDone(IsBox=false, Rate=1.0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:051_01')
+        run Cmn_After_Sell_Confirm()
+

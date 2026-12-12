@@ -1,0 +1,87 @@
+flow ChkRcoImmQClearChkA():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Complete') == 0:
+        run ChkRcoImmQClearChkASub()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Interior1Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Interior2Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Interior3Donate') == 0) and (EventFlowSystemActor.IsSettlerQuestOutsideComplete(OutsideCheckType=3, SettlerType=0) == 0):
+        EventFlowSystemActor.CompleteSettlerQuestSubject(SettlerType=0)
+        EventFlowSystemActor.DecideSettlerNpc(SettlerType=0)
+entrypoint Event16:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQHeardClearInfoA') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQHeardNoticeRemoveFtr')
+
+flow ChkRcoImmQClearChkASub():
+    run Event16()
+
+flow ChkRcoImmQClearChkB():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Complete') == 0:
+        run ChkRcoImmQClearChkBSub()
+        return
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Interior1Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Interior2Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Interior3Donate') == 0) and (EventFlowSystemActor.IsSettlerQuestOutsideComplete(OutsideCheckType=3, SettlerType=1) == 0):
+        EventFlowSystemActor.CompleteSettlerQuestSubject(SettlerType=1)
+        EventFlowSystemActor.DecideSettlerNpc(SettlerType=1)
+entrypoint Event17:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQHeardClearInfoB') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQHeardNoticeRemoveFtr')
+        else:
+            return
+    else:
+        return
+
+flow ChkRcoImmQClearChkBSub():
+    run Event17()
+
+flow ChkRcoImmQClearChkC():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Complete') == 0:
+        run ChkRcoImmQClearChkCSub()
+        return
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Interior1Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Interior2Donate') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Interior3Donate') == 0) and (EventFlowSystemActor.IsSettlerQuestOutsideComplete(OutsideCheckType=3, SettlerType=2) == 0):
+        EventFlowSystemActor.CompleteSettlerQuestSubject(SettlerType=2)
+        EventFlowSystemActor.DecideSettlerNpc(SettlerType=2)
+entrypoint Event18:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQHeardClearInfoC') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQHeardNoticeRemoveFtr')
+        else:
+            return
+    else:
+        return
+
+flow ChkRcoImmQClearChkCSub():
+    run Event18()
+
+flow CountClearNum(ClearCount: int = 0):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_Complete') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ClearCount')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_Complete') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ClearCount')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_Complete') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ClearCount')
+    if EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=2, Value=ClearCount) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow CountReportNum(ReportCount: int = 0):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQHeardClearInfoA') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ReportCount')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQHeardClearInfoB') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ReportCount')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQHeardClearInfoC') == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='ReportCount')
+    if EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=1, Value=ReportCount) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+
+flow ImmQClearChk():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQRunningForPlayer') == 0):
+        run ChkRcoImmQClearChkA()
+        run ChkRcoImmQClearChkB()
+        run ChkRcoImmQClearChkC()
+        run RcoChkClearReportSkip()
+
+flow RcoChkClearReportSkip():
+    run CountClearNum()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 1:
+        run CountReportNum()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 1:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:ImmQHeardNoticeRemoveFtr')
+

@@ -1,0 +1,18 @@
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelUnlockDIYTrade') != 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:1801')
+    elif (EventFlowSystemActor.NetIsDreaming() != 0) and (EventFlowSystemActor.IsMyVillage() == 0):
+        fork:
+            branch:
+                GeneralObject.StartAnimation(ActionName='BoxOpen', ActionType='cTrigger')
+                EventFlowSystemActor@Sub.WaitFrame(WaitFrame=15)
+                Player.PlayerPurchaseBoxThinking()
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=5)
+                EventFlowSystemActor.UIDIYTradeHandling()
+        GeneralObject.StartAnimation(ActionName='BoxClose', ActionType='cTrigger')
+        if (EventFlowSystemActor.NetHasVisitor() == 1) and (EventFlowSystemActor.IsKppTradeBonusTalk(BonusTalkTypeString='FromTradeBox', OnlyCheckMultiPlay=false) == 0):
+            EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='TradeBoxSpeak', NpcLabel='kpp', Option=1, Value=1)
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_TradeBox:001')
+

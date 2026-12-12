@@ -1,0 +1,254 @@
+flow OpenEnd():
+    MainNpc.SetItemName(ID=0, ItemTarget=11, TagType=0)
+    MainNpc.SetNpcName(ID=1, NpcNameType=3)
+    switch MainNpc.DeliveryQuestType():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:201')
+            if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:206')
+                MainNpc.SetDeliveryItemApplySave()
+                MainNpc.NpcDelivery(Command=3, Option='Default')
+                MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+                MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+            else:
+                run OpenEnd_Entry()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:202')
+            if EventFlowSystemActor.PercentChoice(Percent=20) == 0:
+                run OpenEnd_Entry()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:207')
+                MainNpc.SetDeliveryItemApplySave()
+                MainNpc.NpcDelivery(Command=3, Option='Default')
+                MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+                MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:203')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:230')
+                MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryWiseUp')
+                if MainNpc.CheckNpcFavorLevel() in (0, 1):
+                    if EventFlowSystemActor.PercentChoice(Percent=70) == 0:
+                        if MainNpc.CheckNpcLook() in (0, 1, 2, 3):
+                            if EventFlowSystemActor.PlayerGender() == 0:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:236')
+                            else:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:235')
+                        else:
+                            if EventFlowSystemActor.PlayerGender() == 0:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:235')
+                            else:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:236')
+                        MainNpc.SetDeliveryItemApplySave()
+                        MainNpc.NpcDelivery(Command=3, Option='Default')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:237')
+                    else:
+                        MainNpc.NpcDecideDeliveryQuestReward(RewardType=2, RewardTypeSub=1)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:238')
+                        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=11)
+                        MainNpc.NpcDelivery(Command=10, Option='Default')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:239')
+                        MainNpc.RegistToReleaseItemList(Route=1)
+                        MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC_Delivery')
+                    MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+                    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:231')
+                    MainNpc.SetDeliveryItemApplySave()
+                    MainNpc.NpcDelivery(Command=3, Option='Default')
+                    if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:232')
+                    else:
+                        MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=2)
+                        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:233')
+                        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+                        MainNpc.NpcDelivery(Command=1, Option='Default')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:234')
+                        MainNpc.RegistToReleaseItemList(Route=4)
+                        MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+                    MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+                    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:208')
+                run Sub_Event54()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:204')
+            if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:209')
+                run Sub_Event54()
+            else:
+                run OpenEnd_Entry()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:205')
+            if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+                run OpenEnd_Entry()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:210')
+                run Sub_Event54()
+
+flow OpenEnd_Entry():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:220')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:221')
+        MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryWiseUp')
+        switch MainNpc.CheckNpcFavorLevel():
+            case 0, 1:
+                run Sub_Event11()
+            case 2, 3:
+                if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+                    run Sub_Event11()
+                else:
+                    run Sub_Event41()
+            case 4, 5:
+                run Sub_Event41()
+        MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+        MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+    else:
+        switch MainNpc.DeliveryQuestType():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:225')
+                run Sub_Event42()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:226')
+                run Sub_Event42()
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:227')
+                run Sub_Event42()
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:228')
+                run Sub_Event42()
+            default:
+                return
+
+flow QuizEnd():
+    MainNpc.SetNpcName(ID=1, NpcNameType=3)
+    MainNpc.SetDeliveryQuizChoice()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:001')
+    MainNpc.SetDeliveryCategoryTag()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:002')
+    MainNpc.NpcDelivery(Command=6, Option='Default')
+    MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryItemOpen')
+    if MainNpc.IsDeliveryQuizRightAnswer() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:003')
+        MainNpc.NpcDecideDeliveryQuestReward(RewardType=2, RewardTypeSub=1)
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+        MainNpc.SetDeliveryItemApplySave()
+        switch MainNpc.DeliveryQuestType():
+            case 0:
+                MainNpc.NpcDelivery(Command=10, Option='Default')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:005')
+                run Sub_Event310()
+            case 1:
+                MainNpc.NpcDelivery(Command=10, Option='Default')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:006')
+                run Sub_Event310()
+            case 2:
+                MainNpc.NpcDelivery(Command=10, Option='Default')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:007')
+                run Sub_Event310()
+            default:
+                return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:004')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:009')
+        MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryQuizPlay')
+        MainNpc.SetDeliveryItemApplySave()
+        MainNpc.NpcDelivery(Command=3, Option='Default')
+        MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+        MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+
+local flow Sub_Event11():
+    EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindowSub')
+    MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=2)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+    MainNpc.RegistToReleaseItemList(Route=4)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:223')
+    MainNpc.NpcDelivery(Command=3, Option='Default')
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:224')
+    MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+
+local flow Sub_Event310():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:008')
+    MainNpc.RegistToReleaseItemList(Route=1)
+    MainNpc.NpcQuestFlagOff(QuestFlag='cDeliveryItemOpen')
+    MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryQuizPlay')
+    MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+    MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC_Delivery')
+
+local flow Sub_Event41():
+    MainNpc.SetDeliveryItemApplySave()
+    MainNpc.NpcDelivery(Command=3, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:222')
+
+local flow Sub_Event42():
+    MainNpc.SetDeliveryItemApplySave()
+    MainNpc.NpcDelivery(Command=3, Option='Default')
+    MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+
+local flow Sub_Event54():
+    MainNpc.SetDeliveryItemApplySave()
+    MainNpc.NpcDelivery(Command=3, Option='Default')
+    MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+
+flow Thanks1():
+    MainNpc.SetNpcName(ID=1, NpcNameType=3)
+    MainNpc.SetDeliveryItemApplySave()
+    MainNpc.NpcDelivery(Command=3, Option='Default')
+    MainNpc.SetItemToNpcStockList(GetRoute=2, NpcStockTarget=2)
+    MainNpc.NpcQuestFlagOff(QuestFlag='cDeliveryItemOpen')
+    if MainNpc.DeliveryQuestType() in (0, 1, 2, 3):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:101')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:102')
+    MainNpc.NpcDecideDeliveryQuestReward(RewardType=2, RewardTypeSub=2)
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    switch MainNpc.NpcRewardType():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:104')
+        case 1, 2, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:105')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:106')
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:103')
+    MainNpc.RegistToReleaseItemList(Route=4)
+    MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+    MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+
+flow Thanks2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:107')
+entrypoint Event2:
+    if (MainNpc.NpcIsQuestFlagOn(QuestFlag='cDeliveryOriginalClothFromPlayer') != 0) and (MainNpc.NpcIsQuestFlagOn(QuestFlag='cDeliveryClothChange') == 0) and (MainNpc.NpcIsQuestFlagOn(QuestFlag='cDeliveryClothChangeKeep') == 0):
+        MainNpc.NpcDecideDeliveryQuestReward(RewardType=2, RewardTypeSub=0)
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:109')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:110')
+    else:
+        MainNpc.NpcDecideGeneralQuestReward(RewardType=0, RewardTypeSub=2)
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:111')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:112')
+    MainNpc.RegistToReleaseItemList(Route=4)
+    MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+    MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryEnd')
+    MainNpc.NpcQuestFlagOff(QuestFlag='cDeliveryItemOpen')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcMemory:StoodUpFlag')
+
+flow Thanks3():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_End:108')
+    run Event2()
+

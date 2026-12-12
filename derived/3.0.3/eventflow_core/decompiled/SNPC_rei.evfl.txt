@@ -1,0 +1,231 @@
+flow AnnaijoBuilt():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiGetReward3') == 0:
+        if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) in (0, 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:080')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:081')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiStartQuest2') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiGetReward1') == 0:
+            if (EventFlowSystemActor.EnvHourCompare(Hour=4, IsMidNight=true, IsOverGrowUpTime=true, Minute=59) in (0, 1)) and ((EventFlowSystemActor.IsExistSantaPresentNpcSleeping() != 0) or (EventFlowSystemActor.EnvTimeZone() in (0, 1, 2, 3, 4))):
+                if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:052')
+                    run Sub_Event28()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:051')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:072_02')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward3')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiFinishQuest1') == 0:
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:028')
+                run Sub_Event67()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:027')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiStartQuest1') != 0:
+            if EventFlowSystemActor.EnvHourCompare(Hour=4, IsMidNight=true, IsOverGrowUpTime=true, Minute=59) in (0, 1):
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiTalkFirst') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:019')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:001')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiTalkFirst')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:020')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:023')
+                elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:021_1')
+                    MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13792)
+                    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+                    MainNpc.NpcDelivery(Command=1, Option='Default')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiStartQuest1')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:022')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:021_2')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:081')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiTalkFirst')
+        elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=13792, NeedNum=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:025')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13792, RemakePatternIndex=0)
+                MainNpc.NpcDelivery(Command=0, Option='Default')
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=3, IsPriorityFewItems=true, ItemUniqueId=13792)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiFinishQuest1')
+                if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:026')
+                    run Sub_Event67()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:027')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:030')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:024')
+    elif EventFlowSystemActor.CheckChristmasSantaPresentsProgress(CheckEnableTrade=false, ChristmasPresentProgress=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:057')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:058')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiGetReward2') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:068')
+            run ReturnBigbag()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:071')
+            run Sub_Event91()
+        elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:073')
+            run ReturnBigbag()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:074')
+            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13244)
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward2')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:076')
+            run Sub_Event91()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:077')
+    elif EventFlowSystemActor.CheckChristmasSantaPresentsProgress(CheckEnableTrade=false, ChristmasPresentProgress=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:057_01')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:058')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiGetReward2') == 0:
+            if EventFlowSystemActor.EnvHourCompare(Hour=4, IsMidNight=true, IsOverGrowUpTime=true, Minute=59) not in (0, 1):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:068_02')
+                run Sub_Event88()
+            elif (EventFlowSystemActor.IsExistSantaPresentNpcSleeping() == 0) and (EventFlowSystemActor.EnvTimeZone() not in (0, 1, 2, 3, 4)):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:068_01')
+                run Sub_Event88()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:067')
+        elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:061')
+            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13244)
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward2')
+            if EventFlowSystemActor.EnvHourCompare(Hour=4, IsMidNight=true, IsOverGrowUpTime=true, Minute=59) not in (0, 1):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:068_02')
+                run Sub_Event108()
+            elif (EventFlowSystemActor.IsExistSantaPresentNpcSleeping() == 0) and (EventFlowSystemActor.EnvTimeZone() not in (0, 1, 2, 3, 4)):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:068_01')
+                run Sub_Event108()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:066')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:065')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:057_02')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:058')
+        elif EventFlowSystemActor.CheckChristmasSantaPresentsProgress(CheckEnableTrade=false, ChristmasPresentProgress=0) == 0:
+            if EventFlowSystemActor.EnvHourCompare(Hour=4, IsMidNight=true, IsOverGrowUpTime=true, Minute=59) not in (0, 1):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:068_02')
+                run Sub_Event129()
+            elif (EventFlowSystemActor.IsExistSantaPresentNpcSleeping() == 0) and (EventFlowSystemActor.EnvTimeZone() not in (0, 1, 2, 3, 4)):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:068_01')
+                run Sub_Event129()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:067_01')
+        elif EventFlowSystemActor.EnvHourCompare(Hour=4, IsMidNight=true, IsOverGrowUpTime=true, Minute=59) not in (0, 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:068_02')
+            run Sub_Event130()
+        elif (EventFlowSystemActor.IsExistSantaPresentNpcSleeping() == 0) and (EventFlowSystemActor.EnvTimeZone() not in (0, 1, 2, 3, 4)):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:068_01')
+            run Sub_Event130()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:060')
+
+flow AnnaijoTent():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiTalkFirst') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiGetReward1') == 0:
+            if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:080')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:081')
+        else:
+            run Sub_Event9()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:001')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiTalkFirst')
+        run Sub_Event9()
+
+flow ReturnBigbag():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rei/SP_rei:070')
+    Player.PlayerUnequipPresentBag()
+    EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=13836)
+
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.OfficeLevel() in (0, 1):
+            run AnnaijoTent()
+        else:
+            run AnnaijoBuilt()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiTalkFirst') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:100')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiTalkFirst')
+    elif EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:101')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:081')
+
+local flow Sub_Event108():
+    run ReturnBigbag()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:072_01')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward3')
+
+local flow Sub_Event129():
+    run ReturnBigbag()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:072_01')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward3')
+
+local flow Sub_Event130():
+    run ReturnBigbag()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:072_01')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward3')
+
+local flow Sub_Event28():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rei/SP_rei:050')
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=13836, SetNum=1)
+    Player.PlayerEquipPresentBag()
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiStartQuest2')
+    MainNpc.NpcDecideSantaMission()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:053')
+
+local flow Sub_Event67():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cRemakePattern0', ItemUniqueID=13248, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward1')
+    if EventFlowSystemActor.PlayerHouseLevel() not in (0, 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:029')
+    if (EventFlowSystemActor.EnvHourCompare(Hour=4, IsMidNight=true, IsOverGrowUpTime=true, Minute=59) in (0, 1)) and ((EventFlowSystemActor.IsExistSantaPresentNpcSleeping() != 0) or (EventFlowSystemActor.EnvTimeZone() in (0, 1, 2, 3, 4))):
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            run Sub_Event28()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:051')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:072_01')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward3')
+
+local flow Sub_Event88():
+    run ReturnBigbag()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:072_01')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward3')
+
+local flow Sub_Event9():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:010')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cRemakePattern0', ItemUniqueID=13248, RemakePatternIndex=0)
+        MainNpc.WrapDeliveryItem(WrappingType='cPresentBox')
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward1')
+        if EventFlowSystemActor.PlayerHouseLevel() not in (0, 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:029')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:011')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:012')
+
+local flow Sub_Event91():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13241, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_ChristmasEvent_GetSled')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ReiGetReward3')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rei/SP_rei:072')
+

@@ -1,0 +1,146 @@
+flow Book():
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolStudent')
+        run FacilityName_Chk()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:002')
+        run KKFes_Chk()
+    else:
+        run ShareHouseMate_Chk()
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TeacherTalkedNow') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:GetPlumeriaToday') != 0) and (MainNpc.NpcNowPosture() == 0):
+            run StartPlumeriaEvent()
+        else:
+            MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolStudent')
+            run FacilityName_Chk()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:002')
+            run KKFes_Chk()
+
+flow Demand_Chk():
+    if MainNpc.IsWherearenFacilityInteraction() == 0:
+        MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolStudent')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:201')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow FacilityName_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cSchool') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cSchool', GetFrom='cSelectFacility', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:004')
+        run KKFes_Chk()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow GivePlumeria_Chk():
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayerTemp:WHEREAREN_TeacherFlag', ChoiceNumber=3) in (0, 1):
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13348, RemakePatternIndex=0)
+    else:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=13262, RemakePatternIndex=0)
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_School:107')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:GetPlumeriaToday')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:TeacherGiveItemFailed')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:WHEREAREN_TeacherFlag', SetNum=0)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:TeacherTalkedNow')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_School:113')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:TeacherGiveItemFailed')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow KKFes_Chk():
+    if (EventFlowSystemActor.IsInspectingWherearen() == 1) and (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 2):
+        MainNpc.TurnNeck(IsFast=true, TurnTarget=10)
+        MainNpc.NpcKKFesJoinOpenMessage(MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:101')
+            run Demo_Common_Wherearen::ToKKFesDemoLive()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:200')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        run Event3()
+    else:
+        run ShareHouseMate_Chk()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TeacherTalkedNow') == 0:
+            run Event3()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:GetPlumeriaToday') == 0:
+            run Event3()
+        elif MainNpc.NpcNowPosture() == 0:
+            run StartPlumeriaEvent()
+        else:
+            run Event3()
+
+flow ShareHouseMate_Chk():
+    if EventFlowSystemActor.WherearenOrderStatus() == 1:
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow StandSleep():
+    run NNPC_RestaurantCustomer::`StandSleep_2.1`()
+
+flow StartPlumeriaEvent():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TeacherGiveItemFailed') == 0:
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayerTemp:WHEREAREN_TeacherFlag', ChoiceNumber=3) in (0, 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_School:115_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_School:115_02')
+        run GivePlumeria_Chk()
+    else:
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=11)
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_School:101')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_School:102')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_School:103')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            if EventFlowSystemActor.PercentChoice(Percent=50) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_School:106_01')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:WHEREAREN_TeacherFlag', SetNum=1)
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_School:106_02')
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:WHEREAREN_TeacherFlag', SetNum=2)
+            run GivePlumeria_Chk()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_FacilityEvent_School:108')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:TeacherTalkedNow')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Walk():
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        run Demand_Chk()
+entrypoint Event3:
+        MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolStudent')
+        run FacilityName_Chk()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:001')
+        run KKFes_Chk()
+    else:
+        run ShareHouseMate_Chk()
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TeacherTalkedNow') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:GetPlumeriaToday') != 0) and (MainNpc.NpcNowPosture() == 0):
+            run StartPlumeriaEvent()
+            return
+        else:
+            run Demand_Chk()
+entrypoint Event3:
+            MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolStudent')
+            run FacilityName_Chk()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:001')
+            run KKFes_Chk()
+
+flow WatchWindow():
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolStudent')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:003')
+        run KKFes_Chk()
+    else:
+        run ShareHouseMate_Chk()
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TeacherTalkedNow') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:GetPlumeriaToday') != 0) and (MainNpc.NpcNowPosture() == 0):
+            run StartPlumeriaEvent()
+            return
+        else:
+            MainNpc.WherearenSetTagFacilityNpcName(ID=0, IsFar=false, IsFirstNpcOnCastUI=false, WherearenNpcRole='cSchoolStudent')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_School:003')
+            run KKFes_Chk()
+

@@ -1,0 +1,114 @@
+flow Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:104')
+
+flow ChkUnlockDirectRoute():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DocUnlockSpnOtgDirectRoute') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:306')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DocUnlockSpnOtgDirectRoute')
+        if EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) in (0, 1, 3):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:307')
+            run ReturnDirectRoute_sel3()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:308')
+            run ReturnDirectRoute_sel4()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow GoToCommune():
+    if EventFlowSystemActor.EnvHourOverGrowUp() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:305')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:302')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:303')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:304')
+            EventFlowSystemActor.StopMeasurePlayTime(Type='cWherearenIslands')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_DocMainEreaFirstTalkDone')
+            run SNPC_dod_01_Airport_NormalSeq::Dod_GoToCommune()
+        else:
+            run Cancel()
+
+flow GoToMainIsland():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:102')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:103')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_DocMainEreaFirstTalkDone')
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=144)
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Airplane_Takeoff_Short', FadeHandleId=-1)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:DocReturnFromIsland')
+        EventFlowSystemActor.StopMeasurePlayTime(Type='cWherearenIslands')
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cDALWherearenWithLoadWait', FadeOutSpeed=1.0, TargetStage='cFromOutlierToHomeland')
+    else:
+        run Cancel()
+
+flow ReturnDirectRoute_sel3():
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run GoToMainIsland()
+        case 1:
+            run GoToCommune()
+        case 2:
+            run Cancel()
+
+flow ReturnDirectRoute_sel4():
+    run Event54()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:VisitToday') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:VisitToday')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cWherearenPlayer:VisitTotal', AddNum=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_DocMainEreaFirstTalkDone') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_DocMainEreaFirstTalkDone')
+        MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='DodRoger')
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TutorialDone') != 0:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Player.TurnBody(TurnAngle=255.0, TurnTarget=12)
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='OpDemoState', NpcLabel='mnc', Option=1, Value=1)
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:MncMovetoBridge') == 0:
+            EventFlowSystemActor.SoundDuckingOn(Id=59)
+            EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='FirstTalk', NpcLabel='mnc', Option=1, Value=1)
+            EventFlowSystemActor.WaitFrame(WaitFrame=1)
+            EventFlowSystemActor.SoundDuckingOff(Id=59)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TutorialDone') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:201')
+    elif EventFlowSystemActor.WherearenOrderStatus() not in (0, 2, 3, 4, 5, 6, 7):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:106')
+    elif EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) in (0, 1, 3):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneCompleteExpandEvent_Player') == 0:
+            run ChkUnlockDirectRoute()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:300')
+            run ReturnDirectRoute_sel3()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:101')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run GoToMainIsland()
+            else:
+                run Cancel()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneCompleteExpandEvent_Player') == 0:
+        run ChkUnlockDirectRoute()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:301')
+entrypoint Event54:
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run GoToMainIsland()
+            case 1:
+                run GoToCommune()
+            case 2:
+                run Sub_Event31()
+            case 3:
+                run Cancel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:101_01')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run GoToMainIsland()
+            case 1:
+                run Sub_Event31()
+            case 2:
+                run Cancel()
+
+local flow Sub_Event31():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_53_Wherearen:105')
+    run Demo_Common_Wherearen::ToKKFesDemoLive()
+

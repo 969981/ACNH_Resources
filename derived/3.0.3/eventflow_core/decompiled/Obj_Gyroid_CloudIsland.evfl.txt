@@ -1,0 +1,366 @@
+flow Bridge():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:301')
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=909, NeedNum=1) == 0:
+        EventFlowSystemActor.SetTagFromCloudIslandBridgeSlopeKit(BridgeSlope='cBridge', TagID=0)
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:311')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run EndeExplain_Bridge()
+            case 1:
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:321')
+                run ReExplain_Bridge()
+            case 2:
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:331')
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=909)
+    elif EventFlowSystemActor.CloudIslandBridgeNum(Num=10) == 0:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:351')
+        run ReSelect()
+    else:
+        run ChkGetKit()
+        run ReSel_BridgeCatalog()
+
+flow ChkDeleteExplain():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:IsExplainedDeleteBridgeSlopeCloudIsland') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:IsExplainedDeleteBridgeSlopeCloudIsland')
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:501_01')
+    if (EventFlowSystemActor.NetHasVisitor() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:IsExplainedDeleteBridgeSlopeMultiCloudIsland') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:IsExplainedDeleteBridgeSlopeMultiCloudIsland')
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:501_02')
+
+flow ChkGetGoods():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 1:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:701')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:631')
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='CloudIslandGyroid_Pitfall', ItemKindType='', ItemUniqueID=65534, Mode='')
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindow')
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:632')
+            else:
+                run Pitfall_Resel()
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            run Pitfall_Resel()
+            EventFlowSystemActor.ExitFlowchart()
+
+flow ChkGetKit():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 1:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:700')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:631')
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='CloudIslandGyroid_Pitfall', ItemKindType='', ItemUniqueID=65534, Mode='')
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindow')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:632')
+            else:
+                run ReSelect()
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            run ReSelect()
+            EventFlowSystemActor.ExitFlowchart()
+
+flow ChkHaveGoods():
+    if (EventFlowSystemActor.HasTargetItem(ItemUniqueId=2578, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=1301, NeedNum=1) == 1):
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:633')
+        run Pitfall_Resel()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow DeleteBridgeSlope():
+    EventFlowSystemActor.UICloudIslandMapRemoveCreate()
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:501')
+    run ChkDeleteExplain()
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:502')
+    EventFlowSystemActor.UICloudIslandMapRemoveHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cBridgeSlopeName')
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:503')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run ReSelect()
+        else:
+            EventFlowSystemActor.CloudIslandStructureRequestLock(CloudIslandStructureBuildType='cBridgeSlopeRemove', CloudIslandStructureRangeType='cBuildRange', StructureType='cBridge')
+            if EventFlowSystemActor.CloudIslandStructureIsLockSuccess(CloudIslandStructureBuildType='cBridgeSlopeRemove', CloudIslandStructureRangeType='cBuildRange') == 0:
+                EventFlowSystemActor.CloudIslandStructureLockEffect()
+                EventFlowSystemActor.CloudIslandStructureRemoveBridgeSlope()
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:504')
+            else:
+                EventFlowSystemActor.CloudIslandStructureCancelLock()
+entrypoint Event89:
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:505')
+            run ReSelect()
+    else:
+        run ReSelect()
+
+flow Delete_Failure():
+    run Event89()
+
+flow EndeExplain_Bridge():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:312')
+
+flow EndeExplain_Slope():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:412')
+
+flow Explain_Pitfall():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:642')
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:643')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SelectPitfallCloudIslnad')
+    run Pitfall_Resel()
+
+flow GetGold():
+    run ChkGetGoods()
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:621')
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=1301, SetNum=10)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:GetGoldThisConversation') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:GetGoldThisConversation')
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:622')
+    run Pitfall_Resel()
+
+flow GetPitFalls():
+    run ChkGetGoods()
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:611')
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2578, SetNum=10)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:GetPitfallThisConversation') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:GetPitfallThisConversation')
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:612')
+    run Pitfall_Resel()
+
+flow GoodBye_Guest():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:005')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:GetPitfallThisConversation')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:GetGoldThisConversation')
+
+flow HostSelect():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:002')
+entrypoint Event87:
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:002_01')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run Reform()
+                case 1:
+                    run Move()
+                case 2:
+                    run ReSelect()
+        case 1:
+            if (EventFlowSystemActor.CloudIslandBridgeNum(Num=1) != 0) and (EventFlowSystemActor.CloudIslandSlopeNum(Num=1) != 0):
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:003_01')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        run Bridge()
+                    case 1:
+                        run Slope()
+                    case 2:
+                        run ReSelect()
+            else:
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:003')
+                switch EventFlowSystemActor.GeneralTalkChoice4():
+                    case 0:
+                        run Bridge()
+                    case 1:
+                        run Slope()
+                    case 2:
+                        run DeleteBridgeSlope()
+                    case 3:
+                        run ReSelect()
+        case 2:
+            run Pitfall()
+        case 3:
+            run GoodBye_Guest()
+
+flow Move(ItemPrice: int = 0):
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:201')
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=906, NeedNum=1) == 0:
+entrypoint Event96:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:203')
+        if EventFlowSystemActor.NetHasVisitor() == 0:
+            HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:204')
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:205')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:206')
+            case 1:
+                run ReExplain_Move()
+            case 2:
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:208')
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=906)
+    else:
+        run ChkGetKit()
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:202')
+        EventFlowSystemActor.SetItemToPocket(ItemUniqueId=906, SetNum=1)
+        EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=906, TagID=0)
+
+flow Pitfall():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SelectPitfallCloudIslnad') == 0:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:600')
+    else:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:641')
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:642')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SelectPitfallCloudIslnad')
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:601')
+entrypoint Event24:
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            run GetPitFalls()
+        case 1:
+            run GetGold()
+        case 2:
+            run RemoveGoods()
+        case 3:
+            run Explain_Pitfall()
+        case 4:
+            if EventFlowSystemActor.NetHasVisitor() != 0:
+                run ReSelect()
+            elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+                run ReSelect()
+            else:
+                run GoodBye_Guest()
+
+flow Pitfall_Guest():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:603')
+    run Event24()
+
+flow Pitfall_Resel():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:602')
+    run Event24()
+
+flow ReExplain_Bridge():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:322')
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:323')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run EndeExplain_Bridge()
+    else:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:324')
+        run ReExplain_Bridge()
+
+flow ReExplain_Move():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:207')
+    run Event96()
+
+flow ReExplain_Slope():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:422')
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:423')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run EndeExplain_Slope()
+    else:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:424')
+        run ReExplain_Slope()
+
+flow ReSel_BridgeCatalog():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:302')
+    EventFlowSystemActor.UIShopBuyHandling(ItemBitType='cCloudIslandBridge')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:303')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:304')
+                EventFlowSystemActor.SetBridgeSlopeKitToPlayerBaggageCloudIsland(ItemType=0)
+            case 1:
+                run ReSel_BridgeCatalog()
+            case 2:
+                run ReSelect()
+    else:
+        run ReSelect()
+
+flow ReSel_SlopeCatalog():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:402')
+    EventFlowSystemActor.UIShopBuyHandling(ItemBitType='cCloudIslandSlope')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:403')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:404')
+                EventFlowSystemActor.SetBridgeSlopeKitToPlayerBaggageCloudIsland(ItemType=1)
+            case 1:
+                run ReSel_SlopeCatalog()
+            case 2:
+                run ReSelect()
+    else:
+        run ReSelect()
+
+flow ReSelect():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:051')
+    run Event87()
+
+flow Reform():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:101')
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:102')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            if EventFlowSystemActor.CloudIslandStructureIsExistPlayerInHouse() == 0:
+                run Reform_Failure()
+            else:
+                run Sub_Event12()
+        else:
+            run ReSelect()
+    else:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:101_01')
+        run Sub_Event12()
+
+flow Reform_Failure():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:151')
+    EventFlowSystemActor.CloudIslandStructureCancelLock()
+    run ReSelect()
+
+flow RemoveGoods():
+    run ChkHaveGoods()
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:631')
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='CloudIslandGyroid_Pitfall', ItemKindType='', ItemUniqueID=65534, Mode='')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SystemDeletePlayerItem(DeleteNum=1, DeleteType='cItemWindow')
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:632')
+    run Pitfall_Resel()
+
+flow Root(ItemPrice: int = 0):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:FirstTalkedCloudIslandGyroid') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:FirstTalkedCloudIslandGyroid')
+        if EventFlowSystemActor.IsCloudIslandIdOverwrited() == 0:
+            HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:001')
+        else:
+            HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:001_01')
+    if EventFlowSystemActor.NetHasVisitor() != 0:
+        run HostSelect()
+    elif EventFlowSystemActor.NetIsInviteFriend() == 0:
+        run HostSelect()
+    else:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:004')
+        run Pitfall_Guest()
+
+flow Slope():
+    HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:401')
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=910, NeedNum=1) == 0:
+        EventFlowSystemActor.SetTagFromCloudIslandBridgeSlopeKit(BridgeSlope='cSlope', TagID=0)
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:411')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run EndeExplain_Slope()
+            case 1:
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:421')
+                run ReExplain_Slope()
+            case 2:
+                HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:431')
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=910)
+    elif EventFlowSystemActor.CloudIslandSlopeNum(Num=10) == 0:
+        HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:451')
+        run ReSelect()
+    else:
+        run ChkGetKit()
+        run ReSel_SlopeCatalog()
+
+local flow Sub_Event12():
+    EventFlowSystemActor.CloudIslandStructureRequestLock(CloudIslandStructureBuildType='cHouseChange', CloudIslandStructureRangeType='cBuildRange', StructureType='cCloudIslandPlayerHouse')
+    if EventFlowSystemActor.CloudIslandStructureIsLockSuccess(CloudIslandStructureBuildType='cHouseChange', CloudIslandStructureRangeType='cBuildRange') == 0:
+        EventFlowSystemActor.CloudIslandStructureLockEffect()
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.UICloudIslandCustomHomeHandling()
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.CloudIslandStructureWaitHouseChange()
+            HaniwaKun.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_Gyroid_CloudIsland:103')
+            run ReSelect()
+        else:
+            EventFlowSystemActor.CloudIslandStructureCancelLock()
+            run ReSelect()
+    else:
+        run Reform_Failure()
+

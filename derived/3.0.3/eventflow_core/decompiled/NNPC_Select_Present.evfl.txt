@@ -1,0 +1,252 @@
+flow AocChocolate():
+    if EventFlowSystemActor.KindBitParamItemSelectInclude(BitParamType='植える', JudgeTarget='cItemSelect') == 0:
+        run NNPC_Select_Creature::Plant()
+        run Select_Finish_Disappear()
+    elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='CraftMaterial', ItemKindType2='CraftRemake', ItemKindType3='Ore', ItemKindType4='ShellDrift', ItemKindType5='Honeycomb', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        run NNPC_Select_Tool::DIY()
+        run Select_Finish_Disappear()
+    elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Flower', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        run NNPC_Select_Creature::Flower()
+        run Select_Finish()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLifeSupportDaily:EDSendFlower')
+    else:
+        switch EventFlowSystemActor.MultiKindItemSelectIncludeChoice5(ChoiceNumber=5, ItemKindTypeA='PitFallSeed', ItemKindTypeB='PartyPopper', ItemKindTypeC='Medicine', ItemKindTypeD='FishBait', JudgeTarget='cItemSelect'):
+            case 0:
+                switch EventFlowSystemActor.MultiKindItemSelectIncludeChoice5(ChoiceNumber=5, ItemKindTypeA='LoveCrystal', ItemKindTypeB='BlowBubble', ItemKindTypeC='EasterEgg', ItemKindTypeD='FierworkHand', JudgeTarget='cItemSelect'):
+                    case 0:
+                        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='SouvenirChocolate', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+                            run NNPC_Select_Chocolate::Chocolate()
+                            run Select_Finish_Disappear()
+                        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Vine', ItemKindType2='CookingMaterial', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+                            run NNPC_Select_Etc::Etc_Plural()
+                            run Select_Finish_Disappear()
+                        else:
+                            run SelectPresent_Part4_Single()
+                    case 1:
+                        run NNPC_Select_Etc::Love()
+                        run Select_Finish_Disappear()
+                    case 2:
+                        run NNPC_Select_Tool::Nouse_Plural()
+                        run Select_Finish_Disappear()
+                    case 3:
+                        run NNPC_Select_Etc::Etc_Plural()
+                        run Select_Finish_Disappear()
+                    case 4:
+                        run NNPC_Select_Tool::MobileFireWorks()
+                        run Select_Finish()
+            case 1:
+                run NNPC_Select_Etc::Etc_Plural()
+                run Select_Finish_Disappear()
+            case 2:
+                run NNPC_Select_Tool::Nouse_Plural()
+                run Select_Finish_Disappear()
+            case 3, 4:
+                run NNPC_Select_Etc::Etc_Plural()
+                run Select_Finish_Disappear()
+
+flow Dish_v200():
+    run Event120()
+
+flow Eat_v200():
+    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Vegetable', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') != 0:
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Dishes', ItemKindType2='Drink', ItemKindType3='Ftr', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run Sel_Dish_Jump()
+        else:
+            run Return_Fromv200()
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=2295, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        run Return_Fromv200()
+    else:
+        run NNPC_Select_Creature::VegetableOtherThanPumpkin()
+        run Select_Finish()
+
+flow ItemAdd_Chk():
+    if EventFlowSystemActor.MultiKindItemSelectIncludeChoice4(ChoiceNumber=4, ItemKindTypeA='Flower', ItemKindTypeB='', ItemKindTypeC='', JudgeTarget='cItemSelect') in (1, 2, 3):
+        MainNpc.SetItemToNpcStockList(GetRoute=1, NpcStockTarget=0)
+    else:
+        if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Ftr', ItemKindType2='DoorDeco', ItemKindType3='Music', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+entrypoint Event120:
+            if (EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13488, ItemUniqueID2=14029, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') != 0) or (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='Valentine') == 1):
+                MainNpc.SetItemToNpcStockList(GetRoute=1, NpcStockTarget=0)
+        elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Dishes', ItemKindType2='Drink', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+            run Dish_v200()
+        else:
+            if (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Gyroid', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) or (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Net', ItemKindType2='Watering', ItemKindType3='FishingRod', ItemKindType4='FierworkHand', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) or (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Tops', ItemKindType2='OnePiece', ItemKindType3='Cap', ItemKindType4='Accessory', ItemKindType5='Umbrella', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) or ((EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Helmet', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) and (MainNpc.NpcIsAbleEquipSelectItem() == 0)) or (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Shoes', ItemKindType2='Socks', ItemKindType3='Bottoms', ItemKindType4='Bag', ItemKindType5='Helmet', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0):
+                MainNpc.SetItemToNpcStockList(GetRoute=1, NpcStockTarget=0)
+
+flow ReturnFurniture_Fromv200():
+    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Sculpture', ItemKindType2='SculptureFake', ItemKindType3='Picture', ItemKindType4='PictureFake', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        run NNPC_Select_Furniture::Art()
+        MainNpc.SetItemToNpcStockList(GetRoute=1, NpcStockTarget=0)
+        run Select_Finish()
+    elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Fossil', ItemKindType2='FossilUnknown', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        run NNPC_Select_Furniture::Fossil()
+        run Select_Finish_Disappear()
+    elif (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Net', ItemKindType2='Watering', ItemKindType3='FishingRod', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) or (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='SubToolSensu', ItemKindType2='SubToolRemakeable', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0):
+        run NNPC_Select_Tool::Useful()
+        run Select_Finish()
+    elif (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='SettingLadder', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) or (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Axe', ItemKindType2='Slingshot', ItemKindType3='ChangeStick', ItemKindType4='Timer', ItemKindType5='Shovel', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0):
+        run NNPC_Select_Tool::Nouse()
+        run Select_Finish_Disappear()
+    elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Umbrella', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        run NNPC_Select_Tool::Umbrella()
+        run Select_Finish()
+    elif (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Tops', ItemKindType2='OnePiece', ItemKindType3='Cap', ItemKindType4='Accessory', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) or (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Helmet', ItemKindType2='Bottoms', ItemKindType3='Socks', ItemKindType4='Shoes', ItemKindType5='Bag', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0):
+        run NNPC_Select_Equipment::Root()
+        run Select_Finish()
+    elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='HandBag', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        run NNPC_Select_Equipment::HandBag_v200()
+        run Select_Finish()
+    elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='GyroidScrap', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        run NNPC_Select_Etc::Etc()
+        run Select_Finish_Disappear()
+    else:
+        switch EventFlowSystemActor.MultiKindItemSelectIncludeChoice5(ChoiceNumber=5, ItemKindTypeA='Money', ItemKindTypeB='Trash', ItemKindTypeC='TurnipExpired', ItemKindTypeD='Music', JudgeTarget='cItemSelect'):
+            case 0:
+                run NNPC_Select_Etc::Etc()
+                run Select_Finish_Disappear()
+            case 1:
+                run NNPC_Select_Etc::Money()
+            case 2, 3:
+                run NNPC_Select_Etc::Garbage()
+            case 4:
+                run NNPC_Select_Etc::Music()
+                run Select_Finish()
+
+flow Return_Fromv200():
+    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Fruit', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+        run NNPC_Select_Creature::Food()
+        run Select_Finish_Disappear()
+        return
+    else:
+        run NNPC_Select_Creature::GeneralFood()
+        run Select_Finish()
+
+flow Root():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:003')
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:PresentSelectOnlyChocolate') == 0:
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemName', IsSingleSelect=true, ItemFilterType='', ItemKindType='', ItemUniqueID=13104, Mode='cItemSelect')
+    else:
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cGiftToNpc', IsSingleSelect=true, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+entrypoint Event25:
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        MainNpc.SetPriceCalcItem(ItemType=0)
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+        MainNpc.NpcDelivery(Command=0, Option='Keep')
+        if (EventFlowSystemActor.UISelectedItemIsWrapping(JudgeTarget='cItemSelect') == 0) and (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='DummyWrappingOtoshidama', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') != 0):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:004')
+            MainNpc.NpcDelivery(Command=6, Option='Keep')
+            MainNpc.SetItemName(ID=0, ItemTarget=14, TagType=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        run ItemAdd_Chk()
+        run SelectPresent_Part2()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:005')
+
+flow Sel_Dish_Jump():
+    MainNpc.SetDeliveryItemApplySave()
+    switch EventFlowSystemActor.MultiKindItemSelectIncludeChoice4(ChoiceNumber=4, ItemKindTypeA='Fish', ItemKindTypeB='Insect', ItemKindTypeC='DiveFish', JudgeTarget='cItemSelect'):
+        case 0:
+            if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13488, ItemUniqueID2=14029, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') != 0:
+                if EventFlowSystemActor.KindBitParamItemSelectInclude(BitParamType='食べる', JudgeTarget='cItemSelect') == 0:
+                    run NNPC_Select_Furniture::Dish_Food_Drink()
+                    run Select_Finish()
+                    return
+                elif EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='Ftr', ItemKindType2='DoorDeco', ItemKindType3='Gyroid', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+                    run NNPC_Select_Furniture::Furniture()
+                    run Select_Finish()
+                else:
+                    run ReturnFurniture_Fromv200()
+                    return
+            elif EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='Valentine') == 0:
+                MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:ValentinePresentFlag')
+                run NNPC_Select_Furniture::ValentinePresent()
+                run Select_Finish()
+                return
+            elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13488, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+                run NNPC_Select_Furniture::Dish_Food_Drink()
+                run Select_Finish()
+                return
+            else:
+                run NNPC_Select_Furniture::Furniture()
+                run Select_Finish()
+        case 1:
+            run NNPC_Select_Creature::Fish()
+            run Sub_Event32()
+        case 2:
+            run NNPC_Select_Creature::Insect()
+            run Sub_Event32()
+        case 3:
+            run NNPC_Select_Creature::DiveFish()
+            run Sub_Event32()
+
+flow SelectPresent_Part2():
+    if EventFlowSystemActor.KindBitParamItemSelectInclude(BitParamType='食べる', JudgeTarget='cItemSelect') == 0:
+        run SelectPresent_Part3_CanEat()
+    else:
+        run AocChocolate()
+
+flow SelectPresent_Part3_CanEat():
+    run v200_BirthDayCupCake()
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=13104, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        run AocChocolate()
+        return
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=4526, ItemUniqueID2=4528, ItemUniqueID3=4527, ItemUniqueID4=4525, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        run NNPC_Select_Creature::pumpkin()
+        run Select_Finish()
+    else:
+        run Eat_v200()
+        return
+
+flow SelectPresent_Part4_Single():
+    run Sel_Dish_Jump()
+
+flow Select_Finish():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.NpcAddFriendship(AddValue=1)
+    else:
+        EventFlowSystemActor.SetCalcPriceBySolo()
+    if EventFlowSystemActor.UICheckSelectedItemPrice(Border=1000, JudgeTarget='cItemSelect') == 0:
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            run NNPC_Select_Sell_Gift::Root()
+        else:
+            run NNPC_Select_Sell_Gift::Root_OverFlow()
+entrypoint Event20:
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:IsReceiptWrappingItem')
+    MainNpc.AddMemoryEventPlayerForNpc(Key='Present_ToNNPC')
+
+flow Select_Finish_Disappear():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.NpcAddFriendship(AddValue=1)
+    else:
+        EventFlowSystemActor.SetCalcPriceBySolo()
+    if EventFlowSystemActor.UICheckSelectedItemPrice(Border=1000, JudgeTarget='cItemSelect') != 0:
+        run Event20()
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        run NNPC_Select_Sell_Gift::Root_Disappear()
+        run Event20()
+    else:
+        run NNPC_Select_Sell_Gift::Root_OverFlow()
+        run Event20()
+
+local flow Sub_Event32():
+    MainNpc.SetItemToNpcStockList(GetRoute=1, NpcStockTarget=0)
+    run Select_Finish()
+
+flow Valentine():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:003')
+    EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cValentine', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='')
+    run Event25()
+
+flow v200_BirthDayCupCake():
+    if (EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='BdayCupcake', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BirhdayPCupcakeFlag') == 1):
+        if EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=false) == 0:
+            switch EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=false, Minute=-1):
+                case 0, 1, 2:
+                    run NNPC_GEvent_BirthdayP::Give_Capcake_fromGeneral()
+        else:
+            if (EventFlowSystemActor.IsTheDayAfterTalkPlayerBithday() == 0) and (EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=false, Minute=-1) == 0):
+                run NNPC_GEvent_BirthdayP::Give_Capcake_fromGeneral()
+

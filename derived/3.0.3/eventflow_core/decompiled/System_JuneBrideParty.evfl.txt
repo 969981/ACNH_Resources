@@ -1,0 +1,46 @@
+flow PartyEnd_Wipe():
+    EventFlowSystemActor.AfterWeddingBGMEnd()
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=6, FlagCheckType=3) == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:JuneBridePlacementDataClearFlag')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:JuneBrideCeremonyDemoAfterNow')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:RemakeJuneBrideTalkTimeAfterNow')
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cHeartWipe', FadeInSpeed=1.0, FadeOutKindString='cHeartWipe', FadeOutSpeed=1.0, TargetStage='cJuneBrideStudio')
+    else:
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.NextLPFadeOff()
+        EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=3, FadeSec=5.0)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:JuneBridePlacementDataClearFlag')
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cNormalFader', FadeOutSpeed=0.125, TargetStage='cPhotoStudioIslandHouse')
+
+flow PartyStart_Wipe():
+    run SNPC_alw_01_Studio::Alw_DayChk()
+    EventFlowSystemActor.CalcJuneBrideScore()
+    run SNPC_alw_01_Studio::Alw_ScoreCount()
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.WeddingBGMStart()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AlwJuneBrideBalloonFlag')
+    EventFlowSystemActor.UIGuideBalloonWeddingParty(GuideType=0)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cHeartWipe', FadeInSpeed=1.0, FadeOutKindString='cHeartWipe', FadeOutSpeed=1.0, TargetStage='cJuneBrideDemo')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:JuneBrideCeremonyDemoAfterNow') == 0:
+        run Root_PartyEnd()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_GEvent:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.CalcJuneBrideScore()
+            if EventFlowSystemActor.JuneBrideScoreCheck(Num=1, ScoreTypeString='cFurnitureNum') != 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_GEvent:003')
+            elif EventFlowSystemActor.CheckCalledNpcNumNormal(NpcNum=1) != 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_GEvent:004')
+            elif EventFlowSystemActor.AlwAlpIsOnBedJuneBride() == 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_GEvent:005')
+            else:
+                run PartyStart_Wipe()
+
+flow Root_PartyEnd():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_GEvent:002')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run PartyEnd_Wipe()
+

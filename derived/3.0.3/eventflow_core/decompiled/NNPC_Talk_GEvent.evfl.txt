@@ -1,0 +1,54 @@
+flow Birthday_Judge():
+    if EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=false) == 0:
+        if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=false, Minute=-1) == 0:
+            run NNPC_GEvent_BirthdayP::Root()
+        else:
+            run NNPC_GEvent_BirthdayP::Root_NextDay()
+    else:
+        if (EventFlowSystemActor.IsTheDayAfterTalkPlayerBithday() == 0) and (EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=false, Minute=-1) == 0):
+            run NNPC_GEvent_BirthdayP::Root_NextDay()
+
+flow Root():
+    if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+        switch EventFlowSystemActor.EventBranch(AddDay=0, CheckNowTime=false):
+            case 4:
+                run NNPC_GEvent_Easter::Root()
+            case 5:
+                run NNPC_GEvent_Fireworks::Root()
+            case 7:
+                if EventFlowSystemActor.EventCheck(EventLabelString='HarvestFestival') == 2:
+                    run NNPC_GEvent_Harvest::Root()
+            case 8:
+                if EventFlowSystemActor.EventCheck(EventLabelString='XmasEve') == 1:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiStartQuest2') == 0:
+                        if ((MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasSantaPresentsFlag') != 0) or (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasSantaPresentsNoGetFlag') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReiGetReward3') == 0)) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasGiftExchangeFlag') == 1):
+                            run NNPC_Reaction_Sitting::StandingUp_Chk()
+                    else:
+                        if (EventFlowSystemActor.CheckChristmasSantaPresentsProgress(CheckEnableTrade=true, ChristmasPresentProgress=0) == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChristmasGiftExchangeFlag') == 1):
+                            run NNPC_Reaction_Sitting::StandingUp_Chk()
+            default:
+                return
+    else:
+        run Birthday_Judge()
+        switch EventFlowSystemActor.EventBranch(AddDay=0, CheckNowTime=false):
+            case 1:
+                run NNPC_GEvent_CatchFishFes::Root()
+            case 2:
+                run NNPC_GEvent_CatchInsectFes::Root()
+            case 3:
+                run NNPC_GEvent_Countdown::Root()
+            case 4:
+                run NNPC_GEvent_Easter::Root()
+            case 5:
+                run NNPC_GEvent_Fireworks::Root()
+            case 6:
+                run NNPC_GEvent_Halloween::Root()
+            case 7:
+                run NNPC_GEvent_Harvest::Root()
+            case 8:
+                run NNPC_GEvent_ChristmasEve::Root()
+            case 9:
+                run NNPC_GEvent_Carnival::Root()
+            default:
+                return
+

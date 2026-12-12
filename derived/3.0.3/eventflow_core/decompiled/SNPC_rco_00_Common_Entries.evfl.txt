@@ -1,0 +1,11 @@
+flow Rco_CmnSel_Cancel():
+    if EventFlowSystemActor.OfficeLevel() not in (0, 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_06_Office:015_01')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoAwaitingExplanation') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_06_Office:015_02')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTentAdviceCanceled') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:021_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:021_01')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTentAdviceCanceled')
+

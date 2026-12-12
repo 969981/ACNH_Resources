@@ -1,0 +1,421 @@
+flow ChkNoticeUnlockPoster():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+    run ChkNoticeUnlockPosterBug()
+    run ChkNoticeUnlockPosterFish()
+    run ChkNoticeUnlockPosterSealife()
+    run ChkNoticeUnlockPosterFossil()
+    run ChkNoticeUnlockPosterPainting()
+
+flow ChkNoticeUnlockPosterBug():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagbug') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockMyselfBug') == 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterUnlockMyselfBug')
+
+flow ChkNoticeUnlockPosterFish():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagfish') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockMyselfFish') == 1):
+        if EventFlowSystemActor.SubflowResultChoice7(SetIndex=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=3)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterUnlockMyselfFish')
+
+flow ChkNoticeUnlockPosterFossil():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagfossil') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockMyselfFossil') == 1):
+        if EventFlowSystemActor.SubflowResultChoice7(SetIndex=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=3)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=3)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterUnlockMyselfFossil')
+
+flow ChkNoticeUnlockPosterPainting():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagpainting') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockMyselfPainting') == 1):
+        if EventFlowSystemActor.SubflowResultChoice7(SetIndex=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=3)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=3)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterUnlockMyselfPainting')
+
+flow ChkNoticeUnlockPosterSealife():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagsea') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockMySelfSea') == 1):
+        if EventFlowSystemActor.SubflowResultChoice7(SetIndex=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=3)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=3)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterUnlockMySelfSea')
+
+flow Chk_PosterSelUnlock():
+    run ChkNoticeUnlockPoster()
+    if EventFlowSystemActor.SubflowResultChoice7(SetIndex=3) in (1, 2, 3, 4, 5, 6):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockBuySel') == 0:
+            switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=3):
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:024')
+                    run Sub_Event153()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:024_01')
+                    run Sub_Event153()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:024_02')
+                    run Sub_Event153()
+                case 4:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:024_03')
+                    run Sub_Event153()
+                case 5:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:024_04')
+                    run Sub_Event153()
+                case 6:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:024_05')
+                    run Sub_Event153()
+                default:
+                    return
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterUnlockBuySel')
+            if EventFlowSystemActor.SubflowResultChoice7(SetIndex=3) in (0, 1, 2, 3, 4, 5):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:021')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:021_pl')
+            switch EventFlowSystemActor.SubflowResultChoice7(SetIndex=3):
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:022')
+                    run Sub_Event146()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:022_01')
+                    run Sub_Event146()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:022_02')
+                    run Sub_Event146()
+                case 4:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:022_03')
+                    run Sub_Event146()
+                case 5:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:022_04')
+                    run Sub_Event146()
+                case 6:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:022_05')
+                    run Sub_Event146()
+                default:
+                    return
+
+flow Owl_BuyPoster():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=5000)
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:OwlSellPosterCount', Border=2, FlagCheckType=3) == 0:
+        MainNpc.OwlPosterBuySelect()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:010')
+        switch EventFlowSystemActor.PosterBuyChoice():
+            case 0:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12039, RemakePatternIndex=0, SetNum=1)
+                run Sub_grp_Event65()
+            case 1:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12040, RemakePatternIndex=0, SetNum=1)
+                run Sub_grp_Event65()
+            case 2:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12985, RemakePatternIndex=0, SetNum=1)
+                run Sub_grp_Event65()
+            case 3:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12961, RemakePatternIndex=0, SetNum=1)
+                run Sub_grp_Event65()
+            case 4:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14589, RemakePatternIndex=0, SetNum=1)
+                run Sub_grp_Event65()
+            case 5:
+                run Sub_Event32()
+    else:
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:018')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_grp_Event65()
+        else:
+            run Sub_Event32()
+
+flow Owl_Common_PutInOrSend():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=2):
+        case 0:
+            MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+            EventFlowSystemActor.SystemMailSendVillager(FileIndex='MAIL_SNpc_owl', FromType='cOwl', LabelIndex=2, Present='cReward', Route='cFastToday', TagType='cMuseumPoster')
+        case 1:
+            EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_owl', FromType='cOwl', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastToday', TagType='cMuseumPoster', ToSharePlayer=false)
+            EventFlowSystemActor.SystemMailSendVillager(FileIndex='MAIL_SNpc_owl', FromType='cOwl', LabelIndex=2, Present='cReward', Route='cFastToday', TagType='cMuseumPoster')
+        case 2:
+            EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_owl', FromType='cOwl', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cMuseumPoster', ToSharePlayer=false)
+            EventFlowSystemActor.SystemMailSendVillager(FileIndex='MAIL_SNpc_owl', FromType='cOwl', LabelIndex=2, Present='cReward', Route='cFastTomorrow', TagType='cMuseumPoster')
+
+flow Owl_GetPoster():
+    if (EventFlowSystemActor.MuseumLevel() in (2, 4)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlMultiDonateExplain') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlShowDiveFishReport') == 0):
+        run Owl_Poster_CompJudge()
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:OwlGetPosterCount', Border=0, FlagCheckType=0) == 1:
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=4) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:1100')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:001')
+                if (EventFlowSystemActor.MuseumComplete() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FutaExplanationDonationComp') != 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:001_01')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaExplanationDonationComp')
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:OwlGetPosterCount', Border=2, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:002_pl')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:002')
+            switch EventFlowSystemActor.FlagSystemIntValue6(AccessKey='cPlayerTemp:OwlGetPosterCount', ChoiceNumber=6):
+                case 1:
+                    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                        run Sub_Event241()
+                    else:
+                        run Sub_Event24()
+                case 2:
+                    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=2, CheckTargrt='cPocketBag') == 0:
+                        run Sub_Event241()
+                    else:
+                        run Sub_Event24()
+                case 3:
+                    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=3, CheckTargrt='cPocketBag') == 0:
+                        run Sub_Event241()
+                    else:
+                        run Sub_Event24()
+                case 4:
+                    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=4, CheckTargrt='cPocketBag') == 0:
+                        run Sub_Event241()
+                    else:
+                        run Sub_Event24()
+                case 5:
+                    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=5, CheckTargrt='cPocketBag') == 0:
+                        run Sub_Event241()
+                    else:
+                        run Sub_Event24()
+                default:
+                    return
+
+flow Owl_New_GetPoster():
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) == 0:
+        MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+    else:
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_owl', FromType='cOwl', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastToday', TagType='cMuseumPoster', ToSharePlayer=false)
+
+flow Owl_Poster_CompJudge():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:OwlGetPosterCount', SetNum=0)
+    run Owl_Poster_CompJudge_Bug()
+    run Owl_Poster_CompJudge_Fish()
+    run Owl_Poster_CompJudge_Sealife()
+    run Owl_Poster_CompJudge_Fossil()
+    run Owl_Poster_CompJudge_Painting()
+
+flow Owl_Poster_CompJudge_Bug():
+    if EventFlowSystemActor.MuseumKindDonateRate(MuseumKindType='cKindInsect', Rate=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagbug') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterTodayflagbug') == 1:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlGetPosterCount', AddNum=1)
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterTodayflagbug') == 1:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlGetPosterCount', AddNum=1)
+
+flow Owl_Poster_CompJudge_Fish():
+    if EventFlowSystemActor.MuseumKindDonateRate(MuseumKindType='cKindFish', Rate=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagfish') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterTodayflagfish') == 1:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlGetPosterCount', AddNum=1)
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterTodayflagfish') == 1:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlGetPosterCount', AddNum=1)
+
+flow Owl_Poster_CompJudge_Fossil():
+    if EventFlowSystemActor.MuseumKindDonateRate(MuseumKindType='cKindFossil', Rate=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagfossil') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterTodayflagfossil') == 1:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlGetPosterCount', AddNum=1)
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterTodayflagfossil') == 1:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlGetPosterCount', AddNum=1)
+
+flow Owl_Poster_CompJudge_Painting():
+    if EventFlowSystemActor.MuseumKindDonateRate(MuseumKindType='cKindArt', Rate=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagpainting') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterTodayflagpainting') == 1:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlGetPosterCount', AddNum=1)
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterTodayflagpainting') == 1:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlGetPosterCount', AddNum=1)
+
+flow Owl_Poster_CompJudge_Sealife():
+    if EventFlowSystemActor.MuseumKindDonateRate(MuseumKindType='cKindSeafood', Rate=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagsea') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterTodayflagsea') == 1:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlGetPosterCount', AddNum=1)
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterTodayflagsea') == 1:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlGetPosterCount', AddNum=1)
+
+flow Owl_Poster_SellJudge():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:OwlSellPosterCount', SetNum=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagbug') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlSellPosterCount', AddNum=1)
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12039, RemakePatternIndex=0, SetNum=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagfish') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlSellPosterCount', AddNum=1)
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12040, RemakePatternIndex=0, SetNum=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagsea') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlSellPosterCount', AddNum=1)
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12985, RemakePatternIndex=0, SetNum=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagfossil') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlSellPosterCount', AddNum=1)
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12961, RemakePatternIndex=0, SetNum=1)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagpainting') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:OwlSellPosterCount', AddNum=1)
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14589, RemakePatternIndex=0, SetNum=1)
+
+flow Owl_SendPoster():
+    run Owl_SendPoster_Bug()
+    run Owl_SendPoster_Fish()
+    run Owl_SendPoster_Sealife()
+    run Owl_SendPoster_Fossil()
+    run Owl_SendPoster_Painting()
+
+flow Owl_SendPoster_Bug():
+    if EventFlowSystemActor.MuseumKindDonateRate(MuseumKindType='cKindInsect', Rate=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagbug') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterTodayflagbug') == 1:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12039, RemakePatternIndex=0, SetNum=1)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterTodayflagbug')
+                run Owl_New_GetPoster()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterTodayflagbug') == 1:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12039, RemakePatternIndex=0, SetNum=1)
+            if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (0, 1):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumPosterflagbug')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumPosterTodayflagbug')
+            EventFlowSystemActor.EventFlagOnAllLiver(AccessKey='cPlayer:MuseumPosterTodayflagbug')
+            run Owl_Common_PutInOrSend()
+
+flow Owl_SendPoster_Fish():
+    if EventFlowSystemActor.MuseumKindDonateRate(MuseumKindType='cKindFish', Rate=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagfish') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterTodayflagfish') == 1:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12040, RemakePatternIndex=0, SetNum=1)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterTodayflagfish')
+                run Owl_New_GetPoster()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterTodayflagfish') == 1:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12040, RemakePatternIndex=0, SetNum=1)
+            if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (0, 1):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumPosterflagfish')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumPosterTodayflagfish')
+            EventFlowSystemActor.EventFlagOnAllLiver(AccessKey='cPlayer:MuseumPosterTodayflagfish')
+            run Owl_Common_PutInOrSend()
+
+flow Owl_SendPoster_Fossil():
+    if EventFlowSystemActor.MuseumKindDonateRate(MuseumKindType='cKindFossil', Rate=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagfossil') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterTodayflagfossil') == 1:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12961, RemakePatternIndex=0, SetNum=1)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterTodayflagfossil')
+                run Owl_New_GetPoster()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterTodayflagfossil') == 1:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12961, RemakePatternIndex=0, SetNum=1)
+            if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (0, 1):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumPosterflagfossil')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumPosterTodayflagfossil')
+            EventFlowSystemActor.EventFlagOnAllLiver(AccessKey='cPlayer:MuseumPosterTodayflagfossil')
+            run Owl_Common_PutInOrSend()
+
+flow Owl_SendPoster_Painting():
+    if EventFlowSystemActor.MuseumKindDonateRate(MuseumKindType='cKindArt', Rate=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagpainting') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterTodayflagpainting') == 1:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14589, RemakePatternIndex=0, SetNum=1)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterTodayflagpainting')
+                run Owl_New_GetPoster()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterTodayflagpainting') == 1:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14589, RemakePatternIndex=0, SetNum=1)
+            if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (0, 1):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumPosterflagpainting')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumPosterTodayflagpainting')
+            EventFlowSystemActor.EventFlagOnAllLiver(AccessKey='cPlayer:MuseumPosterTodayflagpainting')
+            run Owl_Common_PutInOrSend()
+
+flow Owl_SendPoster_Sealife():
+    if EventFlowSystemActor.MuseumKindDonateRate(MuseumKindType='cKindSeafood', Rate=100) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterflagsea') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterTodayflagsea') == 1:
+                EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12985, RemakePatternIndex=0, SetNum=1)
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterTodayflagsea')
+                run Owl_New_GetPoster()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumPosterTodayflagsea') == 1:
+            EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12985, RemakePatternIndex=0, SetNum=1)
+            if EventFlowSystemActor.SubflowResultChoice3(SetIndex=2) in (0, 1):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumPosterflagsea')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MuseumPosterTodayflagsea')
+            EventFlowSystemActor.EventFlagOnAllLiver(AccessKey='cPlayer:MuseumPosterTodayflagsea')
+            run Owl_Common_PutInOrSend()
+
+flow Root():
+    EventFlowSystemActor.UIMoneyAppear()
+    run Owl_Poster_SellJudge()
+    run Owl_BuyPoster()
+    EventFlowSystemActor.UIMoneyDisappear()
+
+local flow Sub_Event146():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:023')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event153():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:025')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event24():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:003')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    run Sub_Event86()
+
+local flow Sub_Event241():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=12039, RemakePatternIndex=0)
+    MainNpc.MessageSuspend()
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    run Sub_Event86()
+
+local flow Sub_Event32():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:011')
+    EventFlowSystemActor.UIMoneyDisappear()
+    run SNPC_owl_00_Common::Again()
+
+local flow Sub_Event86():
+    run Owl_SendPoster()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumPosterUnlockBuySel')
+    run ChkNoticeUnlockPoster()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=4) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:1100_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:004')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event65():
+    if EventFlowSystemActor.HasBellCount(Money=5000) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:013')
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:OwlSellPosterCount', Border=2, FlagCheckType=3) == 0:
+            MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:012')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:015')
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2118, RemakePatternIndex=0)
+            MainNpc.NpcDelivery(Command=0, Option='Default')
+            EventFlowSystemActor.BellCountDown(Money=5000, Reverse=true)
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportDaily:BuyItem', AddNum=5000)
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:HowmuchBuyItem', AddNum=5000)
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:OwlSellPosterCount', Border=2, FlagCheckType=3) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:016')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Owl_BuyPoster()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:017')
+            else:
+                EventFlowSystemActor.UIMoneyDisappear()
+                run SNPC_owl_00_Common::Again()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:011')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_25_Museum_Poster:014')
+

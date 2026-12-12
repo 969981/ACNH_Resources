@@ -1,0 +1,48 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=false, SettingType=17)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cCommuneSitDown')
+
+flow Poo_Pos():
+    switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayerTemp:PooCheckPlace', ChoiceNumber=5):
+        case 0:
+            EventFlowSystemActor.NpcSetPos(SetAngle=90.0, SetNpc='poo', SetPosX=625.0, SetPosZ=815.0)
+        case 1:
+            EventFlowSystemActor.NpcSetPos(SetAngle=0.0, SetNpc='poo', SetPosX=750.0, SetPosZ=600.0)
+        case 2:
+            EventFlowSystemActor.NpcSetPos(SetAngle=0.0, SetNpc='poo', SetPosX=690.0, SetPosZ=650.0)
+        case 3:
+            EventFlowSystemActor.NpcSetPos(SetAngle=0.0, SetNpc='poo', SetPosX=753.0, SetPosZ=580.0)
+        case 4:
+            EventFlowSystemActor.NpcSetPos(SetAngle=90.0, SetNpc='poo', SetPosX=685.0, SetPosZ=580.0)
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReserveCommuneExpansion') == 0:
+        run Demo_Common_Commune::CommuneExpand_PooPos()
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+        MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='spn', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='')
+    else:
+        if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+            run Poo_Pos()
+        switch EventFlowSystemActor.FlagSystemIntValue5(AccessKey='cPlayerTemp:PooCheckPlace', ChoiceNumber=5):
+            case 0:
+                MainNpc.NpcAISetting(Flag=true, SettingType=8)
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_poo_02_Commune')
+            case 1:
+                MainNpc.NpcAISetting(Flag=false, SettingType=8)
+                MainNpc.NpcDisableServiceMotion()
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cCommuneWanderWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_poo_02_Commune')
+            case 2:
+                MainNpc.NpcAISetting(Flag=true, SettingType=8)
+                MainNpc.NpcDisableServiceMotion()
+                if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cPlayerTemp:SpnCheckPlace', ChoiceNumber=3) in (0, 1):
+                    MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_poo_02_Commune')
+                else:
+                    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_poo_02_Commune')
+            case 3:
+                MainNpc.NpcAISetting(Flag=true, SettingType=8)
+                MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_poo_02_Commune')
+            case 4:
+                MainNpc.NpcAISetting(Flag=true, SettingType=8)
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_poo_02_Commune')
+

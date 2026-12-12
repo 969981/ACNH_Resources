@@ -1,0 +1,47 @@
+flow BeeFace_GetMedicineRecipe():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Beeface:011')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/React/BO_React_Beeface:012')
+    MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=2777)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.NpcDelivery(Command=1, Option='Keep')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Beeface:013')
+    MainNpc.NpcDelivery(Command=2, Option='Default')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:GotMedicineRecipe')
+
+flow BeeFace_NormalTalk():
+    run Event3()
+
+flow Medicine():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2777, RemakePatternIndex=0)
+    if (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0) and (MainNpc.NpcIsSitting() not in (0, 1, 2, 3, 5)) and (MainNpc.CheckNpcFavorLevel() in (0, 1, 2, 3, 4)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Beeface:006')
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Beeface:007')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Beeface:005')
+
+flow Root():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerStungByBee') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkBeefaceToday') == 1) and (EventFlowSystemActor.SystemIsCanNotLookFace() == 1):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:GotMedicineRecipe') == 0:
+entrypoint Event3:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Beeface:001')
+                    run Sub_Event6()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_Beeface:002')
+                    run Sub_Event6()
+                case 2:
+                    run Medicine()
+                    run Sub_Event6()
+        elif (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0) and (MainNpc.NpcIsSitting() not in (0, 1, 2, 3, 5)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0):
+            run BeeFace_GetMedicineRecipe()
+            run Sub_Event6()
+        else:
+            run BeeFace_NormalTalk()
+
+local flow Sub_Event6():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkBeefaceToday')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:AcquaintanceshipFlagOff')
+    EventFlowSystemActor.ExitFlowchart()
+

@@ -1,0 +1,43 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=false, SettingType=17)
+    MainNpc.NpcRegistAIBlackBoard(Key='TradeBoxSpeak', Value=0)
+
+flow Root():
+    switch MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit'):
+        case 0, 1:
+            if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+                if EventFlowSystemActor.CheckHotelTutorialReserved(TutorialTypeString='cHotelIntroduction') == 0:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='')
+                elif MainNpc.NpcBlackBoard(Border=1, Key='TradeBoxSpeak') == 0:
+                    MainNpc.NpcSetAIBlackBoard(Key='TradeBoxSpeak', Value=0)
+                    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_kpp', EntryName='Check_TradeBox')
+                else:
+                    run SetWaitState(FlowName='SNPC_kpp', EntryName='Root')
+            elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cHotelEntrance') == 0:
+                if EventFlowSystemActor.CheckHotelTutorialReserved(TutorialTypeString='cHotelIntroduction') == 0:
+                    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+                    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+                    MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='rco', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_kpp')
+                else:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='')
+            elif EventFlowSystemActor.DuringTransitionByUIStage() == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:KppTalkSceneFlag')
+                run SetWaitState(FlowName='SNPC_kpp_02_TourIsland', EntryName='Root')
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:KppTalkSceneFlag') == 0:
+                    run SetWaitState(FlowName='SNPC_kpp_02_TourIsland', EntryName='Root')
+                else:
+                    if EventFlowSystemActor.CheckFirstEnterPlayerCreateParam(Param='cFaintStandupDemo') == 0:
+                        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_kpp_02_TourIsland', EntryName='FaintEntry')
+                    else:
+                        run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_kpp_02_TourIsland')
+                    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+
+flow SetWaitState(FlowName: str, EntryName: str):
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cKppPostTalk', SubEntryName='', TalkEntryPointName=EntryName, TalkEventFlowName=FlowName)
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cKppWait', SubEntryName='', TalkEntryPointName=EntryName, TalkEventFlowName=FlowName)
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+

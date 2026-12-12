@@ -1,0 +1,202 @@
+flow CastChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:GenerateSecondCustomer') == 0:
+        MainNpc.NpcAITalkSubCastEntry(CastID=3, FindLabel='-Wherearen:SecondCustomer')
+        MainNpc.NpcAITalkSubCastEntry(CastID=2, FindLabel='man')
+
+flow Done():
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+    run SNPC_otg_01_WherearenOffice::HouseCompleteActing()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:211')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:212')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:213')
+    Player.TurnNeck(IsFast=false, TurnTarget=1)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:214')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:215')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:216')
+    run SNPC_otg_01_WherearenOffice::SetSalaryForEvent()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:217')
+    run SNPC_otg_01_WherearenOffice::GetSalaryForEvent()
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:218')
+    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:219')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:220')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqShareHouseOngoing')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:Prohibit_SuspendEdit')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OtgTipsUnlockHouseShare')
+    run Demo_Common_Wherearen::Demo_SetNormalPositionInOffice()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+    run SNPC_otg_01_WherearenOffice::OrderClose_Complete()
+
+flow Done_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+
+flow Resume_LookForHousemate():
+    EventFlowSystemActor.SetupWherearenSharehouseLookForHousemate()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:201')
+    EventFlowSystemActor.RequestDuckingNextWiping()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+    EventFlowSystemActor.ChangeWherearenWorkMode(IsEnd=false, IsUsePerfomance=true)
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cStart')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cStartLookForHousemate')
+    EventFlowSystemActor.SetupActorPosition(Type=16)
+    MainNpc.NpcSetAIBlackBoard(Key='FirstSharehouseResume', Value=1)
+
+flow Resume_LookForHousemateStart():
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=false)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:202')
+    EventFlowSystemActor.UIThemeAppear(ThemeType='cSharehouse')
+
+flow Root():
+    Npc_3.SetNpcName(ID=0, NpcNameType=0)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:181')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=191)
+            EventFlowSystemActor.EmitDoorSound(DoorSoundType='cDoorEnter')
+    run Demo_Common_Wherearen::Demo_OfficeOverlookRightCamera()
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    DynamicCast_mnc.TurnNeck(IsFast=false, TurnTarget=11)
+    DynamicCast_mnc.NpcAISetting(Flag=true, SettingType=12)
+    fork:
+        branch:
+            DynamicCast_mnc.NpcRailMove(IsReverse=false, IsWarp=true, MoveType=1, PointA=-1, PointB=-1, RailID=3)
+            DynamicCast_mnc.TurnBody(TurnAngle=0.0, TurnTarget=0)
+        branch:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=1)
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=1)
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:182')
+    DynamicCast_mnc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:183')
+    Npc_3.TurnNeck(IsFast=false, TurnTarget=11)
+    Npc_3.NpcAISetting(Flag=true, SettingType=12)
+    DynamicCast_mnc.TurnNeck(IsFast=false, TurnTarget=11)
+    DynamicCast_mnc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    fork:
+        branch:
+            EventFlowSystemActor@Sound.EmitDoorSound(DoorSoundType='cDoorEnter')
+            EventFlowSystemActor.BGMPropertyControl(BGMProperty=192)
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=60)
+            Npc_3.NpcEnter(Distance=1, NextInfoKey='Entrance', OffsetX=0.0)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Eh')
+            EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            DynamicCast_mnc.TurnNeck(IsFast=false, TurnTarget=3)
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=3)
+            Player.TurnBody(TurnAngle=0.0, TurnTarget=3)
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=3)
+    EventFlowSystemActor.SystemBGMVolumeChange(DelaySec=0.0, FadeCurveType=0, FadeSec=0.5, TargetDecibel=-10.0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:184')
+    Npc_3.TurnNeck(IsFast=false, TurnTarget=0)
+    Npc_3.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:061')
+    DynamicCast_mnc.TurnNeck(IsFast=false, TurnTarget=0)
+    fork:
+        branch:
+            DynamicCast_mnc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:185')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:186')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=188)
+    run TalkAtCounter()
+
+flow TalkAtCounter():
+    run Demo_Common_Wherearen::Demo_OfficeSetCounterPosition()
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=190)
+    EventFlowSystemActor.SystemBGMVolumeReset(DelaySec=0.0, FadeCurveType=0, FadeSec=0.10000000149011612)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=189)
+    Npc_3.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:062')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:188')
+    Npc_3.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:063')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:189')
+    DynamicCast_mnc.TurnNeck(IsFast=false, TurnTarget=0)
+    fork:
+        branch:
+            DynamicCast_mnc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:190')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+    DynamicCast_mnc.TurnNeck(IsFast=false, TurnTarget=10)
+    DynamicCast_mnc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:191')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+        DynamicCast_mnc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:192')
+    else:
+        DynamicCast_mnc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:193')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:194')
+    Player.TurnNeck(IsFast=false, TurnTarget=3)
+    DynamicCast_mnc.TurnNeck(IsFast=false, TurnTarget=3)
+    Npc_3.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_WherearenEvent_Once:064')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:195')
+    MainNpc.TurnNeck(IsFast=true, TurnTarget=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:196')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            DynamicCast_mnc.TurnNeck(IsFast=false, TurnTarget=0)
+    Player.TurnNeck(IsFast=false, TurnTarget=1)
+    Npc_3.TurnNeck(IsFast=false, TurnTarget=1)
+    DynamicCast_mnc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:197')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:198')
+    DynamicCast_mnc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    DynamicCast_mnc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    DynamicCast_mnc.TurnNeck(IsFast=false, TurnTarget=3)
+    fork:
+        branch:
+            DynamicCast_mnc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:199')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=20)
+            Player.TurnNeck(IsFast=false, TurnTarget=3)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=3)
+    Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=0, FadeSec=0.5)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncEntryOfficeReserve')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:GenerateSecondCustomer')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_ShareHouse')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqShareHouseOngoing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Prohibit_SuspendEdit')
+    Npc_3.WherearenTakeOnNpcOrder(MovingType='', NewType='', OrderType='cShareHouse', ReformType='', ThemeIndex='')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cStart')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=187)
+    run NNPC_Spot_WherearenGarden::GoToShareHouseOrder()
+

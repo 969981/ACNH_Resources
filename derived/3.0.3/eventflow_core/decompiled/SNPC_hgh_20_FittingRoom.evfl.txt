@@ -1,0 +1,82 @@
+flow Hgh_BuyFitting():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:010')
+
+flow Hgh_BuyFittingRoom():
+    MainNpc.MessageSuspend()
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:EquipLicenseHelmet')
+        Player.PlayerOutfitFieldMakeToolKit(FieldMakeToolKit='cOff')
+    if MainNpc.HghFreeQuery2(HghQueryType='cHghQueryType_IsOnFittingRoom') == 0:
+        MainNpc.NpcMoveDirection(Angle=0.0, Distance=10.0, IsEndWaitAction=false, IsUseFollower=false, MoveType=0)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    Player.PlayerChangeDemoState(ChangeDemoState='cGoInFittingRoom')
+    EventFlowSystemActor.UIShopBuyHandling(ItemBitType='cTailor')
+    Player.PlayerChangeDemoState(ChangeDemoState='cGoOutFittingRoom')
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    switch EventFlowSystemActor.UIShopBuyTailorResult():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:012')
+            EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            if EventFlowSystemActor.UIShopBuyTailorIsWear() == 0:
+                run Hgh_BuyFitting()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:011')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:015')
+        case 2:
+            if EventFlowSystemActor.UIShopBuyTailorIsWear() == 0:
+                run Hgh_BuyFitting()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:012')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:016')
+        case 3:
+            if EventFlowSystemActor.UIShopBuyTailorIsWear() == 0:
+                run Hgh_BuyFitting()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:013')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:017')
+        case 4:
+            run Hgh_BuyFitting()
+
+flow Hgh_ExplainFittingRoom():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoExplainFittingRoomFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:003')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoExplainFittingRoomFlag')
+        if Player.PlayerIsUseCoordinate() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:020')
+            EventFlowSystemActor.ExitFlowchart()
+        elif Player.PlayerOutfitMarinesuit() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:022')
+            EventFlowSystemActor.ExitFlowchart()
+        elif Player.HotelMannequinIsRentalAny() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:101')
+            EventFlowSystemActor.ExitFlowchart()
+    elif Player.PlayerIsUseCoordinate() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:019')
+        EventFlowSystemActor.ExitFlowchart()
+    elif Player.PlayerOutfitMarinesuit() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:021')
+        EventFlowSystemActor.ExitFlowchart()
+    elif Player.HotelMannequinIsRentalAny() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:100')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:001')
+
+flow Hgh_TicketNotice():
+    if (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5932, NeedNum=1) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:HghNoticeTicket') == 1):
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=1, TagType='cFlow', Value=3000)
+        if EventFlowSystemActor.HasTargetItem(ItemUniqueId=5932, NeedNum=2) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:002_pl')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_20_FittingRoom:002')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HghNoticeTicket')
+
+flow Root():
+    EventFlowSystemActor.UIShopBuyTailorCreate()
+    run Hgh_ExplainFittingRoom()
+    run Hgh_TicketNotice()
+    run Hgh_BuyFittingRoom()
+

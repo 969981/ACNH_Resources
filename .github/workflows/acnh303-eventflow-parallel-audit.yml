@@ -1,0 +1,45 @@
+name: ACNH EventFlow V3.3 parallel dependency audit
+on:
+  pull_request:
+    paths:
+      - 'Scripts/acnh303_eventflow_parallel_audit.py'
+      - 'Scripts/test_acnh303_eventflow_parallel_audit.py'
+      - 'Scripts/acnh303_eventflow_edge_editor.py'
+      - 'docs/ACNH303_EVENTFLOW_PARALLEL_AUDIT.md'
+      - '.github/workflows/acnh303-eventflow-parallel-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  parallel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/1/EventFlow/
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install evfl==1.2.0 bitstring==3.1.7
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46551040009
+          name: acnh303-eventflow-full-writer
+          path: artifacts/v31
+      - run: python -m unittest discover -s Scripts -p test_acnh303_eventflow_parallel_audit.py
+      - run: python Scripts/acnh303_eventflow_parallel_audit.py --baseline artifacts/v31
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-eventflow-parallel-audit
+          path: artifacts/eventflow-parallel-audit/
+          if-no-files-found: error
+          retention-days: 90

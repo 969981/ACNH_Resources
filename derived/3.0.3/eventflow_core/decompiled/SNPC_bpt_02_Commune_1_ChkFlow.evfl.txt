@@ -1,0 +1,16 @@
+flow Bpt_Chk_FinishFortunes():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Bpt_FinishFortune_Today') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Bpt_FinishCompatibilityToday') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Bpt_FinishCompatibilityToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:013')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow Bpt_Chk_Have1000Bell():
+    if EventFlowSystemActor.HasBellCount(Money=1000) == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:012')
+        EventFlowSystemActor.UIMoneyDisappear()
+        EventFlowSystemActor.ExitFlowchart()
+

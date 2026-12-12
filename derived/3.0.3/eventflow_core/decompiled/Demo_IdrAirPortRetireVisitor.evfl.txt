@@ -1,0 +1,30 @@
+flow Root():
+    if EventFlowSystemActor.NetIsDemoPlayer() == 0:
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=84)
+    else:
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=85)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='Cut0', CameraTargetKey='CameraTag:Root', UseNearCulling=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    if EventFlowSystemActor.NetIsDemoPlayer() == 0:
+        SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/dod/SP_dod_AirPort:810')
+        SubNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        SubNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=0, PointA=-1, PointB=-1, RailID=0)
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        SubNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=0, PointA=-1, PointB=-1, RailID=1)
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=76)
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Airplane_Takeoff', FadeHandleId=-1)
+        EventFlowSystemActor.NetDemoNextStep(Step='cLeaveVisitor')
+    else:
+        fork:
+            branch:
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+                SubNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=0, PointA=-1, PointB=-1, RailID=0)
+                SubNpc.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=0, PointA=-1, PointB=-1, RailID=1)
+            branch:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cNetDemoPlayerName', Value=0)
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cNetDemoPlayerLandName', Value=0)
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Network:021')
+        EventFlowSystemActor.NetDemoNextStep(Step='cSeeOffVisitor')
+

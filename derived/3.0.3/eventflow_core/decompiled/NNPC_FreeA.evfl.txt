@@ -1,0 +1,229 @@
+flow AlwaysAB_Chk():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkAlwaysABNow') == 1:
+        if MainNpc.CheckNpcTalkType() == 0:
+            MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/Free/BO_FreeA_AlwaysA', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+        else:
+            MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/Free/BO_FreeA_AlwaysB', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkAlwaysABNow')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Always_Chk():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkAlwaysNow') == 1:
+        MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/Free/BO_FreeA_Always', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkAlwaysNow')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ClothesN1_Chk():
+    if (EventFlowSystemActor.EnvWeather() in (0, 1, 2, 7)) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BanClothesN1Today') == 1) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BanClothesN1Now') == 1) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeAClothesN_A') == 0):
+        MainNpc.SetClothesXItemsTag(MessageType=0)
+        MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeAClothesN')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BanClothesN1Today')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BanClothesN2Now')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ClothesN2_Chk():
+    if (EventFlowSystemActor.EnvWeather() in (0, 1, 2, 7)) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:BanClothesN2Now') == 1) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeAClothesN_B') == 0):
+        MainNpc.SetClothesXItemsTag(MessageType=0)
+        MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeAClothesN')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BanClothesN2Now')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BanClothesN1Now')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ClothesP_Chk():
+    run SpecialMake()
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:TalkClothesPNow') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:TalkPresentNow') == 1) and (Player.PlayerIsUseCoordinate() == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 1) and (Player.HotelMannequinIsRentalAny() == 1) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeAClothesP') == 0):
+        MainNpc.SetClothesXItemsTag(MessageType=1)
+        MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeAClothesP')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:TalkClothesPNow')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow FieldQuestions_Chk():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkQuestionsNow') == 0:
+        run NNPC_Free2_Field::ReSelection()
+    else:
+        MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/Free/BO_FreeA_Questions', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkQuestionsNow')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Fireworks_Chk():
+    if EventFlowSystemActor.EventCheck(EventLabelString='Fireworks') in (0, 1, 2):
+        if EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=59) == 0:
+            run ToFreeA_First()
+        else:
+            if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) in (0, 1):
+                if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+                    run NNPC_Free_Field::`Fireworks_1.4`()
+                else:
+                    run NNPC_Free_FieldV::`FireworksV_1.4`()
+            else:
+                run ToFreeA_First()
+    else:
+        run ToFreeA_First()
+
+flow First_Chk():
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountToday', Border=1, FlagCheckType=3) == 1:
+        run Fireworks_Chk()
+        run ToFreeA_First()
+
+flow HouseQuestions_Chk():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkQuestionsNow') == 0:
+        run NNPC_Free2_House::ReSelection()
+    else:
+        MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/Free/BO_FreeA_Questions', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkQuestionsNow')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ReSelection_Week():
+    switch EventFlowSystemActor.EnvDayOfWeek():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Week:007')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Week:001')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Week:002')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Week:003')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Week:004')
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Week:005')
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Week:006')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkWeekNow')
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcMemory:TalkReSelectLast', SetNum=2)
+    EventFlowSystemActor.ExitFlowchart()
+
+flow SpecialMake():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:TalkSpecialMakeNow') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpecialMakeChanged') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_ClothesP:501')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:TalkSpecialMakeNow')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        return
+
+local flow Sub_Event130():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkWantToday')
+    MainNpc.SetItemToNpcStockList(GetRoute=0, NpcStockTarget=3)
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event26():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingNpcHouse') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_FirstTent:001')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_FirstTent:002')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow TentFirst_Chk():
+    if (MainNpc.IsNnpcTent() == 0) and (MainNpc.EventFlagNpcInt(AccessKey='cNpcMemory:TalkCountToday', Border=1, FlagCheckType=3) == 1):
+        switch MainNpc.CheckNpcLook():
+            case 3:
+                if EventFlowSystemActor.EnvHourCompare(Hour=9, IsMidNight=true, IsOverGrowUpTime=true, Minute=30) in (0, 1):
+                    run Sub_grp_Event26()
+            case 5:
+                if EventFlowSystemActor.EnvHourCompare(Hour=6, IsMidNight=true, IsOverGrowUpTime=true, Minute=30) in (0, 1):
+                    run Sub_grp_Event26()
+            default:
+                return
+
+flow ToFreeA_First():
+    if MainNpc.CheckNpcActivity(Activity='cThoughtWalk') == 0:
+        switch MainNpc.EnvWeatherNNpcTalkCustom():
+            case 0:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First01', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cFineWeather', StartType2='', StartType3='')
+            case 1:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First01', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cCloudWeather', StartType2='', StartType3='')
+            case 2:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First01', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cRainWeather', StartType2='', StartType3='')
+            case 3:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First01', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cHardRainWeather', StartType2='cRainWeather', StartType3='')
+            case 4:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First01', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cSnowWeather', StartType2='', StartType3='')
+            case 5:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First01', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cHardSnowWeather', StartType2='cSnowWeather', StartType3='')
+            case 6:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First01', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cBlossomShower', StartType2='', StartType3='')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        switch MainNpc.EnvWeatherNNpcTalkCustom():
+            case 0:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First02', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cFineWeather', StartType2='', StartType3='')
+            case 1:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First02', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cCloudWeather', StartType2='', StartType3='')
+            case 2:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First02', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cRainWeather', StartType2='', StartType3='')
+            case 3:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First02', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cHardRainWeather', StartType2='cRainWeather', StartType3='')
+            case 4:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First02', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cSnowWeather', StartType2='', StartType3='')
+            case 5:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First02', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cHardSnowWeather', StartType2='cSnowWeather', StartType3='')
+            case 6:
+                MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/BO_FreeA_First02', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='cBlossomShower', StartType2='', StartType3='')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Want_Chk():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkWantToday') == 1) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeAWant') == 0):
+        MainNpc.SetPriceCalcItem(ItemType=1)
+        MainNpc.SetItemName(ID=0, ItemTarget=12, TagType=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Want:001')
+        switch MainNpc.CheckNpcFavorLevel():
+            case 0, 1:
+                if EventFlowSystemActor.PercentChoice(Percent=70) == 0:
+entrypoint Event116:
+                    MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cSpecialHigh')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Want:002')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Want:003')
+                        EventFlowSystemActor.UIMoneyAppear()
+                        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=12)
+                        MainNpc.NpcDelivery(Command=7, Option='"Default"')
+                        EventFlowSystemActor.UIMoneyDisappear()
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Want:005')
+                        MainNpc.NpcAddFriendship(AddValue=1)
+                        run Sub_Event130()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Want:004')
+                        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkWantToday')
+                        EventFlowSystemActor.ExitFlowchart()
+                else:
+entrypoint Event117:
+                    MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cSuperHigh')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Want:102')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Want:103')
+                        EventFlowSystemActor.UIMoneyAppear()
+                        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=12)
+                        MainNpc.NpcDelivery(Command=7, Option='"Default"')
+                        EventFlowSystemActor.UIMoneyDisappear()
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Want:105')
+                        MainNpc.NpcAddFriendship(AddValue=1)
+                        run Sub_Event130()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeA_Want:104')
+                        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkWantToday')
+                        EventFlowSystemActor.ExitFlowchart()
+            case 2, 3:
+                if EventFlowSystemActor.PercentChoice(Percent=80) == 0:
+                    MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cSpecialHigh')
+                    run Want_High()
+                else:
+                    MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cSuperHigh')
+                    run Want_VeryHigh()
+            case 4, 5:
+                if EventFlowSystemActor.PercentChoice(Percent=90) == 0:
+                    MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cSpecialHigh')
+                    run Want_High()
+                else:
+                    MainNpc.NpcDecideSelectSellBuyPrice(BuyPriceType='cSuperHigh')
+                    run Want_VeryHigh()
+
+flow Want_High():
+    run Event116()
+
+flow Want_VeryHigh():
+    run Event117()
+
+flow Week_Chk():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkWeekNow') == 1:
+        run ReSelection_Week()
+

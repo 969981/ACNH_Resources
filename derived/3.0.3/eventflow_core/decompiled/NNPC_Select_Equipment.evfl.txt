@@ -1,0 +1,66 @@
+flow HandBag_v200():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:002')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:221')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:222')
+    MainNpc.NpcAddFriendship(AddValue=1)
+
+flow Root():
+    if MainNpc.NpcIsAbleEquipSelectItem() != 0:
+        run HandBag_v200()
+    elif EventFlowSystemActor.UISelectedItemIsEquiped(JudgeTarget='cItemSelect', ReferenceLook=false, TargetCharacter=0) == 0:
+        if EventFlowSystemActor.MultiKindItemSelectIncludeChoice5(ChoiceNumber=5, ItemKindTypeA='Tops', ItemKindTypeB='OnePiece', ItemKindTypeC='Cap', ItemKindTypeD='Accessory', JudgeTarget='cItemSelect') in (1, 2):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:100')
+            if MainNpc.IsNpcPlayerRelativeItem() != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:104')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:101')
+            MainNpc.NpcDelivery(Command=3, Option='"Default"')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:102')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:110')
+            if MainNpc.IsNpcPlayerRelativeItem() != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:104')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:111')
+            MainNpc.NpcDelivery(Command=3, Option='"Default"')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:112')
+        MainNpc.NpcAddFriendship(AddValue=1)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_General:001')
+        if MainNpc.IsNpcPlayerRelativeItem() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:104')
+        switch EventFlowSystemActor.MultiKindItemSelectIncludeChoice5(ChoiceNumber=5, ItemKindTypeA='Tops', ItemKindTypeB='OnePiece', ItemKindTypeC='Cap', ItemKindTypeD='Accessory', JudgeTarget='cItemSelect'):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:206')
+                MainNpc.NpcDelivery(Command=4, Option='"Default"')
+                MainNpc.UpdateNpcUsuallyTops(Target='cCap')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:201')
+                run Sub_Event27()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:202')
+                run Sub_Event27()
+            case 3:
+                if EventFlowSystemActor.MultiMessageCategoryItemSelectInclude(ItemCategoryType1='HeadHairAcce', ItemCategoryType2='', ItemCategoryType3='', ItemCategoryType4='', ItemCategoryType5='', ItemCategoryType6='', ItemCategoryType7='', ItemCategoryType8='', JudgeTarget='cItemSelect') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:203')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:204')
+                MainNpc.NpcDelivery(Command=4, Option='"Default"')
+                MainNpc.UpdateNpcUsuallyTops(Target='cCap')
+            case 4:
+                if EventFlowSystemActor.MultiMessageCategoryItemSelectInclude(ItemCategoryType1='EyeAcce', ItemCategoryType2='EyeAcceBlind', ItemCategoryType3='', ItemCategoryType4='', ItemCategoryType5='', ItemCategoryType6='', ItemCategoryType7='', ItemCategoryType8='', JudgeTarget='cItemSelect') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:205')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:206')
+                MainNpc.NpcDelivery(Command=4, Option='"Default"')
+                MainNpc.UpdateNpcUsuallyTops(Target='cAccessory')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Select/BO_Select_Present:207')
+        if MainNpc.DeliveryItemIsFavor() == 0:
+            MainNpc.NpcSetShowFlag()
+            MainNpc.NpcAddFriendship(AddValue=2)
+        else:
+            MainNpc.NpcAddFriendship(AddValue=1)
+
+local flow Sub_Event27():
+    MainNpc.NpcDelivery(Command=4, Option='"Default"')
+    MainNpc.UpdateNpcUsuallyTops(Target='cTops')
+

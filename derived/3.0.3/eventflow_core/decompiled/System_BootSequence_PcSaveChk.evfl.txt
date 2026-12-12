@@ -1,0 +1,184 @@
+flow ExtendSaveDataSize():
+    if EventFlowSystemActor.SaveExtensionCheck(SaveExtensionData='cVillager') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9121')
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        EventFlowSystemActor.SaveExtend(SaveExtensionData='cVillager')
+        EventFlowSystemActor.MessageSuspend()
+        if EventFlowSystemActor.SaveExtensionIsSuccess() == 1:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9122')
+            EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+
+flow NACheckAgain():
+    if EventFlowSystemActor.NetIsAvailableNA() == 0:
+        if EventFlowSystemActor.NetIsRegisteredSameNA() == 1:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8101')
+            run v300_ResetPOPIDSeq()
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8102')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8111')
+        run Sub_grp_Event70()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8112')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8113')
+            run v300_ResetPOPIDSeq()
+        else:
+            run Sub_grp_Event70()
+
+flow NACheckAgain_ExistP():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cVillagerPlayerNameD')
+    run Event41()
+
+flow NACheck_ExistP():
+    if EventFlowSystemActor.NetMode() not in (0, 2):
+        EventFlowSystemActor.NetShutdown(Command='cNetShutdown', IsErrorHandling=false)
+    EventFlowSystemActor.NetEnsureNSA()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    run NACheckAgain_ExistP()
+
+flow ReSelect():
+    if EventFlowSystemActor.IsFullPlayerVillager() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8009')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sel_ExistP()
+        elif EventFlowSystemActor.IsUnconnectedVillageLeader() != 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8011')
+            run Sel_Delete_User()
+        elif EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=2) == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8010')
+            run Sel_Delete_User()
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8012')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8013')
+            EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8001')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sel_ExistP()
+        else:
+            run ExtendSaveDataSize()
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8002')
+
+flow Root():
+    if EventFlowSystemActor.PlayAccountIsPlayerVillager() != 0:
+        EventFlowSystemActor.ConfirmMovedOneSaveDataExistence()
+        if EventFlowSystemActor.HasMovedOneSaveData() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8021')
+        elif EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=1) == 0:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            EventFlowSystemActor.UIBootBGChangeDialog()
+            run ReSelect()
+        else:
+            run ExtendSaveDataSize()
+    elif EventFlowSystemActor.NetHasPOPID(IsRawDataCheck=false) == 0:
+        run NACheckAgain()
+
+flow Sel_Delete_User():
+    EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cPlayerRemove')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cVillagerPlayerNameD')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:0012')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            EventFlowSystemActor.MessageSuspend()
+            run System_Cmn_UserSaveDataAccess::Cmn_User_Delete()
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8002')
+        else:
+            run Sel_Rethink()
+    else:
+        run Sel_Rethink()
+
+flow Sel_ExistP():
+    if EventFlowSystemActor.IsUnconnectedPlayerVillagerGreaterThan(Count=2) == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8004')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8003')
+    EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cAccountChange')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cVillagerPlayerNameD')
+        if EventFlowSystemActor.NetHasPOPIDInAccountChange() == 0:
+entrypoint Event41:
+            if EventFlowSystemActor.NetIsAvailableNA() == 0:
+                if EventFlowSystemActor.NetIsRegisteredSameNA() == 0:
+                    run Sub_Event17()
+                else:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8101')
+                    run v300_ResetPOPIDSeq_ExistP()
+            elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8131')
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8111')
+                run NACheck_ExistP()
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8112')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8133')
+                    run v300_ResetPOPIDSeq_ExistP()
+                else:
+                    run NACheck_ExistP()
+        else:
+            run Sub_Event17()
+    else:
+        run Sel_Rethink()
+
+flow Sel_Rethink():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8005')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8006')
+        EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+    else:
+        run ReSelect()
+
+local flow Sub_Event17():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8007')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run v300_SeqSetRethink()
+    else:
+        run v300_ResetPOPID_ExistP()
+
+local flow Sub_grp_Event70():
+    if EventFlowSystemActor.NetMode() not in (0, 2):
+        EventFlowSystemActor.NetShutdown(Command='cNetShutdown', IsErrorHandling=false)
+    EventFlowSystemActor.NetEnsureNSA()
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    run NACheckAgain()
+
+flow v300_ResetPOPID():
+    run System_Cmn_UserSaveDataAccess::Cmn_UserAcc_ResetOnline()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8019')
+
+flow v300_ResetPOPIDSeq():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8121')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8121_01')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8122')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8123')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run v300_ResetPOPID()
+    else:
+        run v300_SeqStop()
+
+flow v300_ResetPOPIDSeq_ExistP():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cVillagerPlayerNameD')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8131')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8121_01')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8122')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cVillagerPlayerNameD')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8132')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run v300_ResetPOPID_ExistP()
+    else:
+        run v300_SeqSetRethink()
+
+flow v300_ResetPOPID_ExistP():
+    run System_Cmn_UserSaveDataAccess::Cmn_UserAcc_Connect()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8008')
+
+flow v300_SeqSetRethink():
+    run Sel_Rethink()
+
+flow v300_SeqStop():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8141')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:8013')
+    EventFlowSystemActor.WaitFrame(WaitFrame=-1)
+

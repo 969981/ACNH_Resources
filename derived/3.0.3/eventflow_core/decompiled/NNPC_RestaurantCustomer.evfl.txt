@@ -1,0 +1,96 @@
+flow Cutlery():
+    run TalkChk()
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+        case 0:
+            run FacilityNameCutlery_Chk()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:202')
+        case 1:
+            run FacilityNameCutlery_Chk()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:202')
+            run NewBuildOrder_Cutlery()
+        case 2:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+
+flow DrinkCoffee():
+    run Root()
+
+flow DrinkTea():
+    run Root()
+
+flow FacilityNameCutlery_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cRestaurant') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cRestaurant', GetFrom='cSelectFacility', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:203')
+        run TalkChk()
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=1) not in (0, 2):
+            run NewBuildOrder_Cutlery()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow FacilityNameRoot_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cRestaurant') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cRestaurant', GetFrom='cSelectFacility', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:203')
+        run TalkChk()
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=1) not in (0, 2):
+            run NewBuildOrder_Root()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow NewBuildOrder_Cutlery():
+    if EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+        EventFlowSystemActor.WaitFrame(WaitFrame=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::NewBuildInFacility()
+
+flow NewBuildOrder_Root():
+    if EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::NewBuildInFacility()
+
+flow Root():
+    run TalkChk()
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+        case 0:
+            run FacilityNameRoot_Chk()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:201')
+        case 1:
+            run FacilityNameRoot_Chk()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Restaurant:201')
+            run NewBuildOrder_Root()
+        case 2:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+            run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+
+flow StandSleep():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Sleeping:101')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Sleeping:102')
+    MainNpc.WakeUpInWherearenFacility()
+
+flow `StandSleep_2.1`():
+    run StandSleep()
+
+flow TalkChk():
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    else:
+        run NNPC_Spot_WherearenMainFieldVisitor::OrderStateChk()
+        switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=0):
+            case 1:
+                if MainNpc.WherearenIsBuiltNpc() == 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+                else:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            case 2, 3:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            case 4:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+            default:
+                return
+

@@ -1,0 +1,76 @@
+flow InDreamTalk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:2001')
+entrypoint Event35:
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:2012')
+            run Return_InDreamTalk()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:2021')
+            run Return_InDreamTalk()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:2031')
+            run Return_InDreamTalk()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:2041')
+
+flow Jumpup():
+    EventFlowSystemActor.MiniGameSilentCancel()
+    EventFlowSystemActor.StopMeasurePlayTime(Type='cDreaming')
+    EventFlowSystemActor.NetExitDream(IsErrorExit=false)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=103)
+    EventFlowSystemActor.SoundDuckingOn(Id=42)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WipeDreamingToHome', FadeHandleId=-1)
+    EventFlowSystemActor.NextLPFadeTime(FadeSec=3.5)
+    EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=0)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cDream', FadeInSpeed=1.0, FadeOutKindString='cDream', FadeOutSpeed=1.0, TargetStage='cDreamDemo')
+
+flow Return_InDreamTalk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:2002')
+    run Event35()
+
+flow Root():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=105)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='InDreamZoomIn', CameraTargetKey='Player', UseNearCulling=true)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='InDreamZoomInOut', CameraParamKey='InDreamZoomOut', CameraTargetKey='Player', UseNearCulling=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=150)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_InDream:001')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.PlayerStartAnimeBedWaitOpenEyes()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:001_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:002')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TapFirstDreamIn') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:003')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TapFirstDreamIn')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_InDream:004')
+    EventFlowSystemActor.PlayerBaggageOperationForEvent(OperationType='cRemove')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:TapDreamFirstTalkDone')
+    EventFlowSystemActor.StartMeasurePlayTime(Type='cDreaming')
+    EventFlowSystemActor.SetEnableDofFadeForDream()
+
+flow Wakeup():
+    Player.PlayerStartAnimeBedWaitOpenEyes()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='InDreamZoomOut', CameraTargetKey='Player', UseNearCulling=true)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:1001')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=102)
+        EventFlowSystemActor.SoundDuckingOn(Id=42)
+        EventFlowSystemActor.MiniGameSilentCancel()
+        EventFlowSystemActor.StopMeasurePlayTime(Type='cDreaming')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:1002')
+        EventFlowSystemActor.ChangeSwitchIdrDreamAromaPot(IsOn=true)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/tap/SP_tap_InDream:1003')
+        Player.PlayerStartAnimeBedWaitWithHandsClasped()
+        EventFlowSystemActor.WaitFrame(WaitFrame=50)
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='InDreamZoomInOut', CameraParamKey='InDreamZoomIn', CameraTargetKey='Player', UseNearCulling=true)
+        EventFlowSystemActor.TapSmoke(SmokeTypeString='cMainFieldSmoke')
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WipeDreamingToHome', FadeHandleId=-1)
+        EventFlowSystemActor.NetExitDream(IsErrorExit=false)
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=103)
+        EventFlowSystemActor.SoundSceneChangeFadeOutDucking(Id=0)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cDream', FadeInSpeed=1.0, FadeOutKindString='cDream', FadeOutSpeed=1.0, TargetStage='cDreamDemo')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/tap/SP_tap_InDream:1004')
+

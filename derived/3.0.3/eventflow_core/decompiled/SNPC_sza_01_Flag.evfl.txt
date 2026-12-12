@@ -1,0 +1,60 @@
+flow Cancel_Flag():
+    run Event3()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ShizueCmnExplanationTownflag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:010')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ShizueCmnExplanationTownflag')
+entrypoint Event8:
+        EventFlowSystemActor.UIMyDesignSelectHandling(Author=0, Category=1, Holder=0, Mode=0, UsageType=0)
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.SaveSetFromUIResult(SaveType='cFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:012')
+            EventFlowSystemActor.NpcPlayerActivity(ActivityType='cActivityType_ChangeFlag')
+            MainNpc.SzaAchievementChangeSymbol(ChangeSymbolType='cFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SzaChangeSymbol')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:SzaResetSymbolRecently')
+            EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_UpdateLandFlag')
+            run SNPC_sza_00_Common::Sza_CmnSel_Again()
+        else:
+entrypoint Event3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:006')
+            run SNPC_sza_00_Common::Sza_CmnSel_Again()
+    elif (EventFlowSystemActor.HasChangedLandFlag() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SzaResetSymbolRecently') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:012_01')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:012_02')
+                run SelectNewdesign()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:012_03')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:012_04')
+                    EventFlowSystemActor.SaveDefaultLandFlag()
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SzaResetSymbolRecently')
+                    run SNPC_sza_00_Common::Sza_CmnSel_Again()
+                else:
+                    run Cancel_Flag()
+            case 2:
+                run Cancel_Flag()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/SP_sza_0_common:011')
+entrypoint Event8:
+        EventFlowSystemActor.UIMyDesignSelectHandling(Author=0, Category=1, Holder=0, Mode=0, UsageType=0)
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.SaveSetFromUIResult(SaveType='cFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:012')
+            EventFlowSystemActor.NpcPlayerActivity(ActivityType='cActivityType_ChangeFlag')
+            MainNpc.SzaAchievementChangeSymbol(ChangeSymbolType='cFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:SzaChangeSymbol')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:SzaResetSymbolRecently')
+            EventFlowSystemActor.SetMemoryEventLand(AccessKey='cBlancoEventLand:LE_UpdateLandFlag')
+            run SNPC_sza_00_Common::Sza_CmnSel_Again()
+        else:
+entrypoint Event3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:006')
+            run SNPC_sza_00_Common::Sza_CmnSel_Again()
+
+flow SelectNewdesign():
+    run Event8()
+

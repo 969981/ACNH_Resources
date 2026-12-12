@@ -1,0 +1,90 @@
+flow AI_owl_changeawake():
+    run Event24()
+
+flow AI_owl_changesleep():
+    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cOwlSleep', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_owl')
+    MainNpc.NpcAISetting(Flag=true, SettingType=14)
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+    MainNpc.NpcSetAIBlackBoard(Key='IsSleep', Value=1)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cMaReSleep')
+
+flow AI_owl_day():
+    MainNpc.NpcDisableServiceMotion()
+    if MainNpc.CheckCurrentNpcAIState(StateName='cOwlSleep') == 0:
+        run AI_owl_changesleep()
+    elif MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        run AI_owl_changesleep()
+    elif MainNpc.PlayerFind() == 0:
+        run AI_owl_changeawake()
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cOwlSleepy', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_owl')
+entrypoint Event41:
+        MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+        MainNpc.NpcAISetting(Flag=false, SettingType=14)
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=true)
+        MainNpc.NpcSetAIBlackBoard(Key='IsSleep', Value=0)
+        MainNpc.NpcAISetting(Flag=true, SettingType=3)
+        MainNpc.NpcAISetting(Flag=true, SettingType=2)
+
+flow AI_owl_night():
+    if (MainNpc.CheckCurrentNpcAIState(StateName='cOwlWait') != 0) and (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') != 0) and (MainNpc.NpcBlackBoard(Border=1, Key='IsSleep') == 0):
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cOwlAwake', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_owl')
+        run Event41()
+    else:
+entrypoint Event24:
+        MainNpc.NpcChangeOwlWaitState(ArgFlag0=true, ArgInt0=150, ArgStr0='', IsChangePreState=true, IsChangeSameState=true, StateName='cOwlWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_owl')
+        run Event41()
+
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='IsSleep', Value=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    run MasterQuest()
+
+flow MasterQuest():
+    MainNpc.NpcRegistAIBlackBoard(Key='IsPgeQuest', Value=0)
+    if (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 1) and (EventFlowSystemActor.NetHasVisitor() == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TkkFirstLive') == 0) and (EventFlowSystemActor.MuseumLevel() == 2) and (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='InternationalMuseum') == 1) and (EventFlowSystemActor.MuseumDonatedCountKind(MuseumItemKind=0, Num=1) == 0) and (EventFlowSystemActor.MuseumDonatedCountKind(MuseumItemKind=1, Num=1) == 0) and (EventFlowSystemActor.MuseumRoomDonateNum(MuseumRoomType=1, Num=1) == 0) and (EventFlowSystemActor.MuseumRoomDonateNum(MuseumRoomType=2, Num=1) == 0) and (EventFlowSystemActor.MuseumRoomDonateNum(MuseumRoomType=3, Num=1) == 0) and (EventFlowSystemActor.EventFlagMainPlayer(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) and (EventFlowSystemActor.EventFlagMainPlayer(AccessKey='cPlayer:MuseumCafeEv_1_HeardExplanation') == 1) and (EventFlowSystemActor.EventFlagMainPlayer(AccessKey='cPlayer:OwlFinished1stTalk') == 0) and (EventFlowSystemActor.EventFlagMainPlayer(AccessKey='cPlayer:Owl1stTalkMuseum2') == 0) and (EventFlowSystemActor.NetIsDreaming() == 1):
+        MainNpc.NpcSetAIBlackBoard(Key='IsPgeQuest', Value=1)
+
+flow Root():
+    if (MainNpc.NpcBlackBoard(Border=1, Key='IsPgeQuest') == 0) and (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0):
+        MainNpc.NpcDisableServiceMotion()
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_owl_30_CafeEvent')
+        MainNpc.SetDefaultWaitAs(NpcWaitAsType='cNpcThinking')
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=true, SettingType=14)
+    elif MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=14)
+        MainNpc.NpcChangeOwlPostTalkState(ArgInt0=30, IsChangePreState=true, IsChangeSameState=false, StateName='cOwlPostTalk', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_owl')
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=true)
+    elif MainNpc.CheckCurrentNpcAIState(StateName='cOwlPostTalk') == 0:
+        MainNpc.NpcChangeTurnDefaultState(ArgFlag0=false, ArgFloat0=0.0, ArgInt0=2, ArgStr1='', IsChangePreState=true, IsChangeSameState=true, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_owl')
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+    elif (EventFlowSystemActor.NetIsDreaming() != 0) and (EventFlowSystemActor.NetIsConnected() != 0) and (MainNpc.CheckCurrentNpcAIState(StateName='cTurn') != 0):
+        switch EventFlowSystemActor.MuseumLevel():
+            case 0:
+                run AI_owl_changeawake()
+            case 1, 2, 4:
+                if MainNpc.CheckCurrentNpcAIState(StateName='cOwlSleepy') == 0:
+                    run AI_owl_changesleep()
+                elif MainNpc.CheckCurrentNpcAIState(StateName='cOwlAwake') == 0:
+                    run AI_owl_changeawake()
+                else:
+                    switch EventFlowSystemActor.EnvHourTwentyFour():
+                        case 0, 1, 2, 3, 4:
+                            run AI_owl_night()
+                        case 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17:
+                            run AI_owl_day()
+                        case 18, 19, 20, 21, 22, 23:
+                            run AI_owl_night()
+            default:
+                return
+    else:
+        run AI_owl_changeawake()
+

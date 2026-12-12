@@ -1,0 +1,106 @@
+flow HGS_FriendshipChk():
+    if (MainNpc.NpcLabel(NpcLabel='hgs') == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=3, FlagCheckType=3) == 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow KppFamily_HotelBuiltChk():
+    if ((MainNpc.NpcLabel(NpcLabel='kppB') == 0) or (MainNpc.NpcLabel(NpcLabel='kpmB') == 0) or (MainNpc.NpcLabel(NpcLabel='kpgB') == 0) or (MainNpc.NpcLabel(NpcLabel='kpsB') == 0)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelBuilt') == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+
+flow Man_Emot():
+    switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            MainNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Greeting')
+        case 1:
+            MainNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='QuestionMark')
+        case 2:
+            MainNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Nodding')
+    EventFlowSystemActor.WaitFrame(WaitFrame=45)
+
+flow Root():
+    run KppFamily_HotelBuiltChk()
+    run Takumi_FriendshipChk()
+    run HGS_FriendshipChk()
+    run Twins_SetInvitationChk()
+    run XCT_TalkedCheck()
+    run SubFlow1Chk()
+    if (MainNpc.NpcLabel(NpcLabel='pyn') == 0) and (MainNpc.NpcIsTalkedFromBehind() == 0):
+        run SNPC_pyn::Pyn_TalkFromBack()
+    elif MainNpc.MuseumCafeNpcTalkCount() == 0:
+        MainNpc.AddMuseumCafeTalkCount()
+        if MainNpc.NpcLabel(NpcLabel='man') == 0:
+            MainNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Greeting')
+            EventFlowSystemActor.WaitFrame(WaitFrame=45)
+        elif MainNpc.MuseumCafeAmiiboNpc() == 0:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+                case 0, 2:
+                    if MainNpc.NpcMuseumCafeCallCount() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:001_01')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:002_01')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:201')
+                case 3:
+                    if MainNpc.NpcMuseumCafeCallCount() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:301')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:302')
+        elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:003_01')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:202')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:001_01')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:303')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:401')
+    else:
+        MainNpc.AddMuseumCafeTalkCount()
+        if MainNpc.NpcLabel(NpcLabel='man') != 0:
+            switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=0):
+                case 0, 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:101')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:203')
+                case 3:
+                    if MainNpc.NpcLabel(NpcLabel='mnc') != 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:304')
+                    elif EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:304')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:101')
+        elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            run Man_Emot()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Amiibo/SP_CafeAmiibo_alp:101')
+
+flow SubFlow1Chk():
+    if MainNpc.NpcLabel(NpcLabel='boc') == 0:
+        if EventFlowSystemActor.EnvDayOfWeek() == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    elif MainNpc.NpcLabel(NpcLabel='bey') == 0:
+        if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='FishingConvention') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    elif MainNpc.NpcLabel(NpcLabel='doc') == 0:
+        if EventFlowSystemActor.EnvDayOfWeek() in (1, 2, 3, 4, 5, 6):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+    elif MainNpc.NpcLabel(NpcLabel='hgh') == 0:
+        switch EventFlowSystemActor.EnvTimeZone():
+            case 0, 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+
+flow Takumi_FriendshipChk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:CefeInvitingTakumiStuff') == 0) and (EventFlowSystemActor.SaveHasWherearenIslands() == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+
+flow Twins_SetInvitationChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:CafeInvitingTwins') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+
+flow XCT_TalkedCheck():
+    if MainNpc.NpcLabel(NpcLabel='xct') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumCafe_Telephone_Calledxct')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumCafe_Tel_CalledThisYearXct')
+

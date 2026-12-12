@@ -1,0 +1,95 @@
+flow CallVillager():
+    EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1610')
+
+flow Call_squ19squ20():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cAmiiboCallNpcNameToDialog', Value=0)
+    if EventFlowSystemActor.WherearenAmiiboNpcFreeQuery2(Type='cIsExistAnotherTkk') == 0:
+        EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:3505')
+    elif EventFlowSystemActor.WherearenAmiiboNpcFreeQuery2(Type='cIsAmiiboNpc') == 0:
+        EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:3504')
+    elif EventFlowSystemActor.WherearenAmiiboNpcFreeQuery2(Type='cIsResidentNpc') == 0:
+        EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:3503')
+    elif EventFlowSystemActor.WherearenAmiiboNpcFreeQuery2(Type='cIsOfficerNpc') == 0:
+        EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:3502')
+    elif EventFlowSystemActor.IsCallableAmiiboNpc(Purpose='cWherearen') == 0:
+        if EventFlowSystemActor.CheckAmiiboNPC(Kind='cOtg') == 0:
+            if EventFlowSystemActor.CheckAmiiboNPC(Kind='cOtgMakeUp') == 0:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:OtgWithoutMakeup')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:OtgWithoutMakeup')
+        EventFlowSystemActor.CreateWherearenAmiiboNpc()
+    else:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cAmiiboCallNpcNameToDialog', Value=0)
+        EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:1606')
+
+flow Chk_Mantaro():
+    if EventFlowSystemActor.CheckAmiiboNPC(Kind='cSpltMantaro') == 0:
+        EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1615')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.ChangeAmiiboNPC(Kind='cSqu19')
+        else:
+            EventFlowSystemActor.ChangeAmiiboNPC(Kind='cSqu20')
+        run Call_squ19squ20()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow LoadNFP_Error():
+    EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+    switch EventFlowSystemActor.NfpErrorType():
+        case 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1614')
+        case 1:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1613')
+        case 2:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:1601')
+
+flow PostLoadNFP():
+    if EventFlowSystemActor.WherearenAmiiboNpcFreeQuery2(Type='cExistSpace') != 0:
+        EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1608')
+    elif EventFlowSystemActor.WherearenAmiiboNpcFreeQuery2(Type='cIsFullNpc') == 0:
+        EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:3501')
+    elif EventFlowSystemActor.IsAcceptableAmiibo() == 0:
+        run Chk_Mantaro()
+        if EventFlowSystemActor.CheckAmiiboNPC(Kind='cRcmAndRct') == 0:
+            EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1609')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.ChangeAmiiboNPC(Kind='cRcm')
+                run Call_squ19squ20()
+            else:
+                EventFlowSystemActor.ChangeAmiiboNPC(Kind='cRct')
+                run Call_squ19squ20()
+        elif EventFlowSystemActor.CheckAmiiboNPC(Kind='cVillager') == 0:
+            run CallVillager()
+        else:
+            run Call_squ19squ20()
+    else:
+        EventFlowSystemActor.UIPhotoIslandInteriorEditGuideOff()
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1614')
+
+flow PostOpenNFP(NpadId: int = 0, ReadPadId: int = 0):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Amiibo') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:NoticeAboutAmibo_NpcMode') != 0:
+            EventFlowSystemActor.UIAmiiboPreviousNoticeGuideCreate()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:NoticeAboutAmibo_NpcMode')
+        if EventFlowSystemActor.NfcDisabled() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:NFPFlightModeAssertDone') != 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1612')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:NFPFlightModeAssertDone')
+        else:
+            EventFlowSystemActor.CheckNfpController(EntryVariableKeyInt_NpadId='NpadId')
+            if (EventFlowSystemActor.CheckEntryVariableInt(CheckType=3, CheckValue=0, Value=NpadId) != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:NFPControllerAssertDone') != 0):
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1602')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:NFPControllerAssertDone')
+        run System_CmnDialog::NoticeAboutInteriorModeMouseDialog()
+    else:
+        run System_CmnDialog::NoticeAboutInteriorModeMouseDialog()
+

@@ -1,0 +1,50 @@
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestComplete') != 0:
+        if MainNpc.IsSettlerQuestInducedNpc() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:MysteryTourInviteFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:009')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:010')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:MysteryTourInviteFlag')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:MysteryTourTalkSceneFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:004')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestOpen') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:006')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:007')
+                    switch EventFlowSystemActor.GeneralTalkChoice2():
+                        case 0, 1:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:008')
+                MainNpc.SetSettlerQuestInduceNpc()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:005')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:MysteryTourTalkSceneFlag')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:001')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:MysteryTourTalkSceneFlag')
+    elif MainNpc.CheckNpcMoveIn(MoveInCheckType='cDefault') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:MysteryTourInviteFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:009')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:010')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:MysteryTourInviteFlag')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:MysteryTourTalkSceneFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:001')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:MysteryTourTalkSceneFlag')
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:MysteryTourNotInviteFlag') == 0) and (EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true) in (0, 1, 2)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:009')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:004')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:007')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                case 0, 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:008')
+                    MainNpc.NpcFixedInducement()
+                    MainNpc.MoveIntoLandForSale()
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:InduceInMysteriTourIslandToday')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_MysteryTour:005')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:MysteryTourNotInviteFlag')
+

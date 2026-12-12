@@ -1,0 +1,125 @@
+flow `Month_1.3`():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        run Northern()
+    else:
+        run Southern()
+
+flow `Month_1.4`():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        run `Northern_1.4`()
+    else:
+        run `Southern_1.4`()
+
+flow NNPC_AfterEV():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:GEventTalkAfterFlag') == 1:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:GEventTalkAfterFlag')
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:008')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:009')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:007')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow NNPC_BeforeEV():
+    switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:003')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow NNPC_OpenEV():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:GEventTalkProgressFlag') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:010')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:011')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:012')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:013')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:GEventTalkProgressFlag')
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:004')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:005')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:006')
+            case 3:
+                run `Month_1.3`()
+            case 4:
+                run `Month_1.4`()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Northern():
+    switch EventFlowSystemActor.EnvMonth():
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:104')
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:105')
+        case 7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:106')
+        case 8:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:107')
+        default:
+            return
+
+flow `Northern_1.4`():
+    switch EventFlowSystemActor.EnvMonth():
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:201')
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:202')
+        case 7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:203')
+        case 8:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:204')
+        default:
+            return
+
+flow Root():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0:
+        switch EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention'):
+            case 0:
+                run NNPC_BeforeEV()
+            case 1:
+                run NNPC_OpenEV()
+            case 2:
+                switch EventFlowSystemActor.EnvHourCompare(Hour=19, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1):
+                    case 0, 1:
+                        run NNPC_AfterEV()
+
+flow Southern():
+    switch EventFlowSystemActor.EnvMonth():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:106')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:107')
+        case 10:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:104')
+        case 11:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:105')
+        default:
+            return
+
+flow `Southern_1.4`():
+    switch EventFlowSystemActor.EnvMonth():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:207')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:208')
+        case 10:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:205')
+        case 11:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_CatchInsectFes:206')
+        default:
+            return
+

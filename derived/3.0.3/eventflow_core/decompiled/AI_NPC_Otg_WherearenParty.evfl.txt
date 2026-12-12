@@ -1,0 +1,32 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    MainNpc.NpcAISetting(Flag=true, SettingType=21)
+    MainNpc.NpcDisableServiceMotion()
+    MainNpc.NpcRegistAIBlackBoard(Key='IsEndSpeak', Value=0)
+
+flow Leave():
+    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_18_WherearenEvent_Party', EntryName='Leave')
+
+flow Leave_NotEntrance():
+    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_18_WherearenEvent_Party', EntryName='Leave_NotEntrance')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_IsPartyPlaceInFacility') == 0:
+        if (EventFlowSystemActor.SystemCheckPreStage(PreStage='cWhrerearenOffice') == 0) and (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0):
+            EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:Party', DemoTarget='Place:EditArea', UseNearCulling=false)
+            run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_otg_25_WherearenEvent_PartyAtRestaurant')
+        elif MainNpc.NpcBlackBoard(Border=1, Key='IsEndSpeak') == 0:
+            MainNpc.NpcSetAIBlackBoard(Key='IsEndSpeak', Value=0)
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_18_WherearenEvent_Party', EntryName='Leave')
+        else:
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWherearenPartyInFacility', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_otg_18_WherearenEvent_Party')
+    elif (EventFlowSystemActor.SystemCheckPreStage(PreStage='cWhrerearenOffice') == 0) and (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0):
+        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:Party', DemoTarget='CameraTag:Party', UseNearCulling=false)
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_18_WherearenEvent_Party', EntryName='PartyInOffice')
+    elif MainNpc.NpcBlackBoard(Border=1, Key='IsEndSpeak') == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='IsEndSpeak', Value=0)
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_18_WherearenEvent_Party', EntryName='Leave')
+    else:
+        MainNpc.NpcAISetting(Flag=true, SettingType=8)
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWherearenPartyInOffice', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_otg_18_WherearenEvent_Party')
+

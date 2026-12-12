@@ -1,0 +1,262 @@
+flow CameraReserve_Right():
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:Overlook', DemoTarget='CameraTag:RoomCenter', UseNearCulling=false)
+
+flow CheckRob():
+    if EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='CheckRobResult', Value=0)
+    else:
+        MainNpc.NpcSetAIBlackBoard(Key='CheckRobResult', Value=1)
+
+flow ChkDelete():
+    if EventFlowSystemActor.OtgFacilityFrontCreatePos() in (0, 1, 2, 3, 4):
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenOffice') == 0:
+            run Sub_Event116()
+    else:
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqOtgSickDone') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqOtgSickOngoing') == 0):
+            run Sub_Event116()
+
+flow ContinueDisableWorkMotion():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:IsDisableOtgWorkMotion') == 0) and (EventFlowSystemActor.DuringTransitionByUIStage() == 0):
+        MainNpc.NpcDisableServiceMotion()
+
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcRegistAIBlackBoard(Key='IsReturnHouseCompleteActing', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckWorkContinue', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckRobResult', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='WaitMutter', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='ItemCatalogGetDemoEnd', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='FixWorkMotion', Value=0)
+    MainNpc.NpcAISetCheckRobFunc(AIEntryPointName='CheckRob', CheckRobType='cWherearenAmiiboDevice', IsUnregist=false, RobContinue=false, TalkEntryPointName='OtgTalk', TalkEventFlowName='Obj_WherearenAmiiboDevice')
+
+flow Root():
+    run ChkDelete()
+    if EventFlowSystemActor.IsWherearenWorkMode() == 0:
+        MainNpc.NpcAISetExitStrc(Frame=0, Reaction='Smiling', TriggerType='cTriggerType_ExitStrc')
+    else:
+        MainNpc.NpcAISetExitStrc(Frame=0, Reaction='AddWaveHands', TriggerType='cTriggerType_ExitStrc')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcAISetting(Flag=true, SettingType=21)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp') == 0:
+            switch EventFlowSystemActor.WherearenOrderInfoType():
+                case 0, 4294967295:
+                    run Sub_Event159()
+                case 1:
+                    if (EventFlowSystemActor.WherearenFacilityTypeOnOrder() not in (0, 1, 2, 3)) and (EventFlowSystemActor.WherearenFacilityOrderType() == 0):
+                        EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:PostTailorCeremony', DemoTarget='Npc:otg', UseNearCulling=false)
+                        run Sub_Event78()
+                    else:
+                        run Sub_Event163()
+                default:
+                    return
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:MncMovetoBridge') == 0:
+                run Sub_Event159()
+            else:
+                run Sub_Event163()
+    else:
+        run ContinueDisableWorkMotion()
+        if MainNpc.NpcBlackBoard(Border=1, Key='CheckWorkContinue') == 0:
+            MainNpc.NpcSetAIBlackBoard(Key='CheckWorkContinue', Value=0)
+            MainNpc.NpcAISetting(Flag=false, SettingType=4)
+            MainNpc.NpcAISetting(Flag=true, SettingType=21)
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_01_WherearenOffice', EntryName='CheckWorkContinue')
+        elif MainNpc.NpcBlackBoard(Border=1, Key='ItemCatalogGetDemoEnd') == 0:
+            MainNpc.NpcAISetting(Flag=false, SettingType=4)
+            MainNpc.NpcAISetting(Flag=true, SettingType=21)
+            MainNpc.NpcSetAIBlackBoard(Key='ItemCatalogGetDemoEnd', Value=0)
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_26_WherearenEvent_ItemCatalog', EntryName='ContinueEventTalk')
+        else:
+            MainNpc.NpcAISetting(Flag=true, SettingType=4)
+            if EventFlowSystemActor.WherearenLookForHousemateState() == 0:
+                run AI_NPC_Wherearen_Common::DoOfficerWait(FlowName='SNPC_otg_01_WherearenOffice', EntryName='LookforHouseMate')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqUniformTutorialOngoing') == 0:
+                MainNpc.NpcDisableServiceMotion()
+                if EventFlowSystemActor.SystemCheckPreStage(PreStage='cWherearenOffice2F') == 0:
+                    MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=2, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='ClothesChk', TalkEventFlowName='SNPC_otg_10_WherearenEvent_Tutorial')
+                else:
+                    run AI_NPC_Wherearen_Common::DoOfficerWait(FlowName='SNPC_otg_10_WherearenEvent_Tutorial', EntryName='ClothesChk')
+            else:
+                run AI_NPC_Wherearen_Common::DoOfficerWait(FlowName='SNPC_otg_01_WherearenOffice', EntryName='Root')
+
+flow SetPhoneCall():
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=true, SettingType=15)
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+
+flow StoryEventChk_Entry():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqEventReserveInOffice') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TutorialDone') != 0:
+            run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_otg_10_WherearenEvent_Tutorial')
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqExchangeMachineEventReady') == 0:
+            run AI_NPC_Common::ContinueSpeak(EntryName='Root_OfficeMachine', FlowName='SNPC_otg_31_WherearenEvent_EntryOffice')
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqResortStudyEventReady') == 0:
+            run AI_NPC_Common::ContinueSpeak(EntryName='Root_ResortStudy', FlowName='SNPC_otg_31_WherearenEvent_EntryOffice')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow StoryEventChk_Facility():
+    switch EventFlowSystemActor.WherearenFacilityTypeOnOrder():
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Faclility_School') == 1:
+                run AI_NPC_Common::ContinueSpeak(EntryName='ReturnOffice', FlowName='SNPC_otg_15_WherearenEvent_School')
+                EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Faclility_Hospital') == 1:
+                run AI_NPC_Common::ContinueSpeak(EntryName='ReturnOffice', FlowName='SNPC_otg_20_WherearenEvent_Hospital')
+                EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Faclility_Restaurant') == 0:
+                run Sub_grp_Event30()
+            else:
+                run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_19_WherearenEvent_RestaurantCafe', EntryName='ReturnOffice')
+                EventFlowSystemActor.ExitFlowchart()
+        case 3:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Faclility_Cafe') == 0:
+                run Sub_grp_Event30()
+            else:
+                run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_19_WherearenEvent_RestaurantCafe', EntryName='ReturnOffice')
+                EventFlowSystemActor.ExitFlowchart()
+        case 4:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Faclility_Tailor') == 1:
+                run AI_NPC_Common::ContinueSpeak(EntryName='ReturnOffice', FlowName='SNPC_otg_21_WherearenEvent_Tailor')
+                EventFlowSystemActor.ExitFlowchart()
+
+flow StoryEventChk_House():
+    run Demo_Common_Wherearen::StoryEventChk_AfterNewBuild()
+    switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=11):
+        case 0:
+            switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=12):
+                case 0:
+                    switch EventFlowSystemActor.SubflowResultChoice4(SetIndex=13):
+                        case 1:
+                            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_18_WherearenEvent_Party', EntryName='PartyPatterned')
+                            EventFlowSystemActor.ExitFlowchart()
+                        case 2:
+                            run AI_NPC_Common::ContinueSpeak(EntryName='EventStart_EnvSound03', FlowName='SNPC_otg_30_WherearenEvent_EnvSound')
+                            EventFlowSystemActor.ExitFlowchart()
+                        case 3:
+                            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_28_WherearenEvent_Break', EntryName='Root_Choco')
+                            EventFlowSystemActor.ExitFlowchart()
+                        default:
+                            return
+                case 1:
+                    run AI_NPC_Common::ContinueSpeak(EntryName='EventStart_EnvSound01', FlowName='SNPC_otg_30_WherearenEvent_EnvSound')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 2:
+                    run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_otg_23_WherearenEvent_ExtentionHouse')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 3:
+                    run SetPhoneCall()
+                    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_18_WherearenEvent_Party', EntryName='Party2')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 4:
+                    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_24_WherearenEvent_OtgSick', EntryName='Finish')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 5:
+                    run AI_NPC_Common::ContinueSpeak(EntryName='EventStart_EnvSound02', FlowName='SNPC_otg_30_WherearenEvent_EnvSound')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 6:
+                    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_27_WherearenEvent_KKFes', EntryName='Root_StartBuildStage')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 7:
+                    run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_otg_26_WherearenEvent_ItemCatalog')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 8:
+                    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_18_WherearenEvent_Party', EntryName='Party3')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 9:
+                    run AI_NPC_Common::ContinueSpeak(EntryName='Root_BuildStage', FlowName='SNPC_otg_27_WherearenEvent_KKFes')
+                    EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_10_WherearenEvent_Tutorial', EntryName='Root_StartingSalary')
+            EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_12_WherearenEvent_CustomerList', EntryName='GetApp')
+            EventFlowSystemActor.ExitFlowchart()
+        case 3:
+            EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:OverlookRight', DemoTarget='CameraTag:RoomCenter', UseNearCulling=false)
+            run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_otg_13_WherearenEvent_DustCloth')
+            EventFlowSystemActor.ExitFlowchart()
+        case 4:
+            run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_otg_28_WherearenEvent_Break')
+            EventFlowSystemActor.ExitFlowchart()
+        case 5:
+            run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_otg_17_WherearenEvent_DIYCatalog')
+            EventFlowSystemActor.ExitFlowchart()
+        case 6:
+            run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_otg_16_WherearenEvent_Kabetasu')
+            EventFlowSystemActor.ExitFlowchart()
+        case 7:
+            run SetPhoneCall()
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_18_WherearenEvent_Party', EntryName='Party1')
+            EventFlowSystemActor.ExitFlowchart()
+        case 8:
+            run AI_NPC_Common::ContinueSpeak(EntryName='FuncUpdate', FlowName='SNPC_otg_12_WherearenEvent_CustomerList')
+            EventFlowSystemActor.ExitFlowchart()
+        case 9:
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_17_WherearenEvent_DIYCatalog', EntryName='Root_DIYCatalogMerge')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow StoryEventChk_ShareHouse():
+    run Demo_Common_Wherearen::StoryEventChk_AfterShareHouse()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 1:
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_22_WherearenEvent_ShareHouse', EntryName='Done')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event116():
+    MainNpc.NpcReservrForErase()
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event159():
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:OverlookRight', DemoTarget='CameraTag:RoomCenter', UseNearCulling=false)
+    run Sub_Event78()
+
+local flow Sub_Event163():
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:Overlook', DemoTarget='CameraTag:RoomCenter', UseNearCulling=false)
+    run Sub_Event78()
+
+local flow Sub_Event78():
+    MainNpc.NpcDisableServiceMotion()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+    run StoryEventChk_Entry()
+    switch EventFlowSystemActor.WherearenOrderStatus():
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:VisitHouseReturn') != 0:
+                MainNpc.NpcSetAIBlackBoard(Key='FixWorkMotion', Value=1)
+                run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_31_WherearenEvent_EntryOffice', EntryName='Root')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqFirstVistCustomerOngoing') == 0:
+                run AI_NPC_Common::ContinueSpeak(EntryName='Return_FirstVisitCustomer', FlowName='SNPC_otg_11_WherearenEvent_StartWork')
+            else:
+                run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_01_WherearenOffice', EntryName='NotWorkReturn')
+        case 3:
+            switch EventFlowSystemActor.WherearenOrderInfoType():
+                case 0:
+                    switch EventFlowSystemActor.WherearenNpcOrderType():
+                        case 0:
+                            run StoryEventChk_House()
+                            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_01_WherearenOffice', EntryName='Force_CommonWorkDone')
+                        case 1:
+                            run StoryEventChk_ShareHouse()
+                            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_01_WherearenOffice', EntryName='Force_CommonWorkDone')
+                        case 2, 3:
+                            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_01_WherearenOffice', EntryName='Force_CommonWorkDone')
+                case 1:
+                    MainNpc.NpcAISetPos(IsUseCreateOffset=true, SetAngle=270.0, SetPosX=0.0, SetPosZ=0.0, isUseEventPlazaOffset=false)
+                    run StoryEventChk_Facility()
+                    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_01_WherearenOffice', EntryName='Force_CommonWorkDone')
+                default:
+                    return
+        case 5:
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_01_WherearenOffice', EntryName='Force_EditCanceled')
+        default:
+            return
+
+local flow Sub_grp_Event30():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqRestaurantEdit2Ongoing') == 0:
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_19_WherearenEvent_RestaurantCafe', EntryName='ReturnOffice_2nd')
+        EventFlowSystemActor.ExitFlowchart()
+

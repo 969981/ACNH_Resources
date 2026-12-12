@@ -1,0 +1,392 @@
+flow GulAfterQuest():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:JohnnyTalkShareplay') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:120')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='JohnnyQuest') == 0:
+        if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2381, NeedNum=2) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:082_pl')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:082')
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2381, RemakePatternIndex=0)
+        MainNpc.NpcDelivery(Command=0, Option='Keep')
+        MainNpc.GulFreeAction(GulActionType='cGulActionType_PresentParts')
+        MainNpc.NpcDelivery(Command=3, Option='"Default"')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:083')
+        run GulClear()
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        run GulAfterQuestChat()
+
+flow GulAfterQuestChat():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gul/SP_gul:040_01')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gul/SP_gul:040_02')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gul/SP_gul:040_03')
+    MainNpc.SmartPhone(ActionType=0)
+    MainNpc.SmartPhone(ActionType=4)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gul/SP_gul:041')
+    MainNpc.SmartPhone(ActionType=1)
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:042')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:043')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:044')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow GulAfterQuest_Sleep():
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='JohnnyQuest') == 0:
+        run GulSitUp()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:080')
+        if MainNpc.GulFreeQuery2(GulQueryType='cGulQueryType_OtherPlayerQuestNow') == 0:
+            if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2381, NeedNum=2) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:084_pl')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:084')
+            run GulGivePartsForced()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:085')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:081')
+            if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2381, NeedNum=2) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:082_pl')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:082')
+            run GulGivePartsForced()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:083')
+        run GulClear()
+    else:
+        run GulKeepSleep()
+
+flow GulClear():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestFinishFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:HelpGul', AddNum=1)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:JohnnyHelpCount', AddNum=1)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:JohnnyQuestFinishFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:JohnnyQuestFinishFlagIsland')
+        EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_GulA_Help')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:JohnnyQuestStartFlag')
+    MainNpc.GulFreeAction(GulActionType='cGulActionType_SetAnotherPlayerClearFlag')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:JohnnyTalkShareplay')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:JohnnyClearShareplay')
+
+flow GulGivePartsForced():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2381, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=0, Option='Keep')
+    MainNpc.GulFreeAction(GulActionType='cGulActionType_PresentParts')
+    MainNpc.NpcDelivery(Command=3, Option='"Default"')
+
+flow GulKeepSleep():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:060')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow GulQuestClear():
+    EventFlowSystemActor.WaitFrame(WaitFrame=4)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Dance')
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gul/SP_gul:033')
+    MainNpc.SmartPhone(ActionType=0)
+    MainNpc.SmartPhone(ActionType=4)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gul/SP_gul:036')
+    MainNpc.SmartPhone(ActionType=1)
+    MainNpc.DecideEventReward(RewardType='cJohnny')
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:034')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gul/SP_gul:035')
+    run GulClear()
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:JohnnyHelpCount', Border=30, FlagCheckType=0) == 0:
+        MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=8574)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_gul', FromType='cGul', LabelIndex=6, Present='cReward', PrimaryItem=true, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+    else:
+        switch EventFlowSystemActor.RandomChoice5(ChoiceNumber=5):
+            case 0:
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_gul', FromType='cGul', LabelIndex=1, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+            case 1:
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_gul', FromType='cGul', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+            case 2:
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_gul', FromType='cGul', LabelIndex=3, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+            case 3:
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_gul', FromType='cGul', LabelIndex=4, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+            case 4:
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_gul', FromType='cGul', LabelIndex=5, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+
+flow GulQuestNow():
+    if MainNpc.GulFreeQuery2(GulQueryType='cGulQueryType_IsQuestClear') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:030')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2381, RemakePatternIndex=0)
+            MainNpc.NpcDelivery(Command=0, Option='Keep')
+            MainNpc.GulFreeAction(GulActionType='cGulActionType_PresentParts')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gul/SP_gul:032')
+            MainNpc.NpcDelivery(Command=3, Option='"Default"')
+            run GulQuestClear()
+        else:
+            run Sub_grp_Event211()
+    else:
+        run Sub_grp_Event211()
+
+flow GulQuestNow_OtherClear():
+    run Event173()
+
+flow GulSitUp():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/gul/SP_gul:065')
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+    MainNpc.RequestSimple(AsCommand='GulGetUp', WaitFinish=true)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:JohnnySitUpFlag')
+
+flow GulStart():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestStartFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:023')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:022')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:JohnnyQuestStartFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:JohnnyTalkShareplay')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:JohnnyAnotherPlayerClearFlag')
+
+flow GulTalkChk():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:JohnnyTalkBeforeFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:JohnnyTalkAnyPlayerFlag')
+
+flow GulTalkSleep():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious10(ChoiceNumber=10, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:001_01')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:001_02')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:001_03')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:001_04')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:001_05')
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:001_06')
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:001_07')
+        case 7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:001_08')
+        case 8:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:001_09')
+        case 9:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:001_10')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Gul_DC():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') != 0:
+        run GulKeepSleep()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:JohnnyTalkShareplay') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:062_01')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:062_02')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:062_03')
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:061_01')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:061_02')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:061_03')
+
+flow Gul_GetUp_NotStart():
+    run GulSitUp()
+    if MainNpc.GulFreeQuery2(GulQueryType='cGulQueryType_OtherPlayerQuestNow') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:100')
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:100_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:101')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:102')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:103')
+    else:
+        if MainNpc.GulFreeQuery2(GulQueryType='cGulQueryType_OtherPlayerClear') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:100')
+            if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:100_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:101')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:105')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:106')
+            MainNpc.SmartPhone(ActionType=6)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:106_01')
+            MainNpc.SmartPhone(ActionType=4)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:107')
+            MainNpc.SmartPhone(ActionType=5)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:108')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnySitUpBeforeFlag') == 0:
+                switch EventFlowSystemActor.RandomChoice4(ChoiceNumber=4):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:005')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:006')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:008')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:009')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:011')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:012')
+                    case 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:014')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:015')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:JohnnySitUpBeforeFlag')
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:002')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:002_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:003')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:004')
+            MainNpc.SmartPhone(ActionType=6)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:018')
+            MainNpc.SmartPhone(ActionType=4)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:018_01')
+            MainNpc.SmartPhone(ActionType=5)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:018_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:019')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:020')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:021')
+    run GulStart()
+    MainNpc.SmartPhone(ActionType=1)
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Gul_GetUp_Start():
+    run GulSitUp()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:080')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyAnotherPlayerClearFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:112')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:113')
+        MainNpc.SmartPhone(ActionType=6)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:113_01')
+        MainNpc.SmartPhone(ActionType=4)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:107')
+        MainNpc.SmartPhone(ActionType=5)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:114')
+        MainNpc.SmartPhone(ActionType=1)
+        run GulStart()
+        MainNpc.SmartPhone(ActionType=1)
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:110')
+        run GulStart()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Gul_Share():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestFinishFlag') == 0:
+            run GulKeepSleep()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestStartFlag') == 0:
+            run Gul_GetUp_Start()
+        else:
+            run Gul_GetUp_NotStart()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:JohnnyClearShareplay') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:JohnnyTalkShareplay') == 0:
+            run Sub_grp_Event93()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestFinishFlag') == 0:
+                run GulAfterQuestChat()
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestStartFlag') == 0:
+entrypoint Event173:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:126')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:121')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:125')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:112')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:127')
+                MainNpc.SmartPhone(ActionType=6)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:127_01')
+                MainNpc.SmartPhone(ActionType=4)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:128')
+                MainNpc.SmartPhone(ActionType=5)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:128_01')
+                run GulStart()
+                MainNpc.SmartPhone(ActionType=1)
+                EventFlowSystemActor.ExitFlowchart()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:JohnnyTalkShareplay')
+        run Sub_grp_Event93()
+
+flow MegaphoneWakeUp():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') == 1:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cLand:JohnnyRequirePartsNum', SetTagType='cDegit', TagID=0, TagType='cEventFlag', Value=0)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnySitUpBeforeFlag') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        run GulTalkChk()
+        if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            run Gul_Share()
+        elif EventFlowSystemActor.IsMyVillage() != 0:
+            run Gul_DC()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestFinishFlag') == 0:
+            run GulAfterQuest_Sleep()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestStartFlag') == 0:
+            run Gul_GetUp_Start()
+        else:
+            run Gul_GetUp_NotStart()
+
+flow Root():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='cLand:JohnnyRequirePartsNum', SetTagType='cDegit', TagID=0, TagType='cEventFlag', Value=0)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    run GulTalkChk()
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        run Gul_Share()
+    elif EventFlowSystemActor.IsMyVillage() != 0:
+        run Gul_DC()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestFinishFlag') == 0:
+            run GulAfterQuest()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestStartFlag') == 0:
+            run GulQuestNow()
+        else:
+            run GulAfterQuest()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestFinishFlag') == 0:
+        run GulAfterQuest_Sleep()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestStartFlag') == 0:
+        run Gul_GetUp_Start()
+    else:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:JonnyTalkCount', AddNum=1)
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:JonnyTalkCount', Border=1, FlagCheckType=0) == 0:
+            run GulTalkSleep()
+        elif EventFlowSystemActor.PercentChoice(Percent=10) == 0:
+            run Gul_GetUp_NotStart()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:JonnyTalkCount', Border=6, FlagCheckType=3) == 0:
+            run Gul_GetUp_NotStart()
+        else:
+            run GulTalkSleep()
+
+local flow Sub_grp_Event211():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:031_01')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:031_02')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:031_03')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:031_04')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:031_05')
+
+local flow Sub_grp_Event93():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestFinishFlag') == 0:
+        run GulAfterQuest()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyQuestStartFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:121')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:122')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/gul/SP_gul:123')
+        run GulStart()
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:JohnnyAnotherPlayerClearFlag') == 0:
+        run GulQuestNow_OtherClear()
+    else:
+        run GulQuestNow()
+

@@ -1,0 +1,55 @@
+flow Rcm_InNormal():
+    if (EventFlowSystemActor.ShopLevel() not in (0, 1)) and (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='BlackFriday') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeBlackFridayToday') != 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeBlackFridayToday')
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3005')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3006')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3007')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmTalkSceneFlag')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:201')
+
+flow Rcm_Market1_First():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:202')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:204')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:205')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmHeardAboutNewOpen1')
+    run Event1()
+
+flow Rcm_Market2_First():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:202')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:204')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:206')
+    if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='BlackFriday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3008')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeBlackFridayToday')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmHeardAboutNewOpen2')
+entrypoint Event1:
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmTalked1stAfterPrologue')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmTalkSceneFlag')
+
+flow Root():
+    MainNpc.SetTwinsTag()
+    SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmForcedTalkTodayFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:RcmEnterBalloon')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:RctEnterBalloon')
+    run SNPC_rcm_03_RenualOpen::Chk_RenualOpen_Talk()
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+        case 0:
+            run Rcm_InNormal()
+        case 1:
+            run SNPC_rcm_03_RenualOpen::Rcm_RenualOpen1()
+        case 2:
+            run Rcm_Market1_First()
+        case 3:
+            run SNPC_rcm_03_RenualOpen::Rcm_RenualOpen2()
+        case 4:
+            run Rcm_Market2_First()
+        case 5:
+            run SNPC_rcm_02_BeforeRenual::Rcm_BeforeRenualFor2()
+
+flow Root_Init():
+    run SNPC_rcm::EntrySubCast()
+

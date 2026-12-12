@@ -1,0 +1,17 @@
+flow BgmStop():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=2)
+    EventFlowSystemActor.DisappearChatBaloon(BaloonType='cBaloonType_TimerEvent')
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChmQuestFinish')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChmQuestFinish')
+
+flow FinishTimer():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=3)
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        EventFlowSystemActor.SetSharePlayChangeCondition(Lock=false)
+
+flow StartTimer():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=5)
+    EventFlowSystemActor.UIMiniGameTimerAppear(CounterUIType='cInsectFes', Time=180)
+

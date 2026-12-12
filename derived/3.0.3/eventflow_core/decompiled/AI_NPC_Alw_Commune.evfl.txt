@@ -1,0 +1,25 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=false, SettingType=17)
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') != 0:
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=true)
+        run Sub_grp_Event8()
+    elif MainNpc.NpcCommuneShopOpen() == 0:
+        if EventFlowSystemActor.CommuneShopEvent(ShopEvent='cAlpShop') == 0:
+            run Demo_Common_Commune::AlpOpen_AlwPos()
+            MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+            MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='spn', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Alp_Shop_alw', TalkEventFlowName='SNPC_spn_12_Commune_ShopOpen')
+        else:
+            run Sub_grp_Event8()
+    else:
+        MainNpc.NpcDisableServiceMotion()
+        MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=true, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_alw_02_Commune')
+
+local flow Sub_grp_Event8():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_alw_02_Commune')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWherearenOfficerWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_alw_02_Commune')
+

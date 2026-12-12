@@ -1,0 +1,38 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.ServiceMotionControl(CanServiceMotion=false)
+
+flow Root():
+    switch MainNpc.DevideCountDownState():
+        case 0, 1, 2, 3:
+            MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza_GEvent_Countdown')
+        case 4:
+            run Sub_grp_Event15()
+        case 5, 6:
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cCountdownWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza_GEvent_Countdown')
+        case 7:
+            MainNpc.SetDefaultWaitAs(NpcWaitAsType='cNpcStickLightCountdown')
+            switch MainNpc.CountdownTalkPrevState():
+                case 0, 3:
+                    run Sub_grp_Event15()
+                case 1:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cSwingStickLight', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza_GEvent_Countdown')
+                case 2:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cUseCracker', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza_GEvent_Countdown')
+        case 8:
+            MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+            if MainNpc.NpcIsEquipedHandTool(ToolType=1) == 0:
+                MainNpc.NpcChangeChangeHandToolState(HandToolItem=65534, IsChangePreState=false, IsChangeSameState=false, StateName='cChangeHandToolSimple', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza_GEvent_Countdown')
+            else:
+                MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza_GEvent_Countdown')
+
+local flow Sub_grp_Event15():
+    if MainNpc.NpcIsCreateAngle() != 0:
+        MainNpc.NpcChangeTurnDefaultState(ArgFlag0=false, ArgFloat0=0.0, ArgInt0=2, ArgStr1='', IsChangePreState=false, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza_GEvent_Countdown')
+    elif MainNpc.NpcIsEquipedHandTool(ToolType=1) == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cSpNpcNewYearWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza_GEvent_Countdown')
+    else:
+        MainNpc.NpcChangeChangeHandToolState(HandToolItem=5741, IsChangePreState=false, IsChangeSameState=false, StateName='cChangeHandToolSimple', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_sza_GEvent_Countdown')
+

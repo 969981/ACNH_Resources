@@ -1,0 +1,28 @@
+flow Root():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        run Storeroom_RndText()
+    elif not ((EventFlowSystemActor.IsMyVillage() == 0) and ((EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerHouse') == 0))):
+        run Storeroom_RndText()
+    elif EventFlowSystemActor.PlayerHouseLevel() in (0, 1):
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Storeroom:002')
+    else:
+        run StoreRoom_UseAtMyField()
+
+flow StoreRoom_UseAtMyField():
+    run Storeroom_ChkFirstWhereren()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Storeroom:011')
+    if EventFlowSystemActor.GeneralTalkChoice3() == 0:
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cMoveToChest', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cPutInStorage')
+        EventFlowSystemActor.UISelectedItemMoveChest()
+    else:
+        EventFlowSystemActor.UIStorageHandling()
+
+flow Storeroom_ChkFirstWhereren():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenOffice1') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:FirstOfficeStoreroomFlag') == 1):
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkFtr/FTR_Storeroom:003')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_WherearenMsg:0126')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:FirstOfficeStoreroomFlag')
+
+flow Storeroom_RndText():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_Storeroom:001')
+

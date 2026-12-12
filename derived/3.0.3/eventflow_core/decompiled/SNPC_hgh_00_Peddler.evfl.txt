@@ -1,0 +1,225 @@
+flow CheckHghSel():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HghEndRequestHousingKit') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HghHeardRequestHousingKit') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow HghPeddlerClosed():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTalkTodayFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:902')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTalkTodayFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:901')
+
+flow HghPeddler_NormalSeq():
+    run CheckHghSel()
+    if EventFlowSystemActor.EnvHourCompare(Hour=22, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) != 0:
+        run HghPeddlerClosed()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTalkTodayFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTalkTodayFlag')
+        switch EventFlowSystemActor.EnvTimeZone():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:101_01')
+            case 2, 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:101_02')
+            case 4, 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:101_03')
+entrypoint Event145:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:106')
+            run hgh_Peddler_Sel_3B_Housing()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:102')
+            run Sub_grp_Event93()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HghPeddlerPurchaceToday') == 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:107')
+            run hgh_Peddler_Sel_3B_Housing()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:105_01')
+            run Sub_grp_Event93()
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:108')
+        run hgh_Peddler_Sel_3B_Housing()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:105_02')
+        run Sub_grp_Event93()
+
+flow HghShoppingCancelUI_1st():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:007')
+    run Event49()
+
+flow Hgh_AfterCancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:112')
+entrypoint Event58:
+    EventFlowSystemActor.UIShopBuyReselectionAppear()
+    run Event51()
+
+flow Hgh_AfterNoMoney():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:113_02')
+    run Event58()
+
+flow Hgh_AfterPurchase():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:115')
+    run Event58()
+
+flow Hgh_PeddlerShopping_Visitor():
+    run Event50()
+
+flow Hgh_TailorBuildEvent():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TailorGetHousingkit') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:221')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HghHeardRequestHousingKit') == 0:
+        run Retry_Request()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HghHeardRequestHousingKit')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTalkTodayFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:201')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:202')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:203')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:204')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:205')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:206')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:207')
+entrypoint Event26:
+                if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:210')
+                    run Request_Failed()
+                elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:208')
+                    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=4411, RemakePatternIndex=0)
+                    MainNpc.NpcDelivery(Command=1, Option='Default')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:209')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:TailorGetHousingkit')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HghGetTailorHousingKit')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:212')
+                    run Request_Failed()
+
+flow Hgh_Visit_OpenUI():
+    EventFlowSystemActor.UIMoneyAppear()
+    EventFlowSystemActor.UIShopBuyAppear(ItemBitType='cKinuyo')
+entrypoint Event51:
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        run SNPC_hgh::Hgh_Common_TagSet()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:111')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            run Hgh_AfterCancel()
+        elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cShopping', ItemUniqueId=65534) != 0:
+            run SNPC_hgh::Hgh_Common_ItemFull()
+            fork:
+                branch:
+                    EventFlowSystemActor.UIMoneyDisappear()
+                branch:
+                    EventFlowSystemActor@Sub.MessageSuspend()
+                branch:
+                    EventFlowSystemActor@Sub1.UIShopBuyDisappear()
+        elif MainNpc.ShopHasBellCount(Rate=1.0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:114_01')
+            run Demo_Common::Demo_Cmn_Shopping()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:114_02')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HghPeddlerPurchaceToday')
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HghPeddlerPurchaceToday') != 0:
+                    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:CountTailorBuild', AddNum=1)
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HghPeddlerPurchaceToday')
+                run Hgh_AfterPurchase()
+            else:
+                run Hgh_AfterPurchase()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:113_01')
+            run Hgh_AfterNoMoney()
+    else:
+        fork:
+            branch:
+                EventFlowSystemActor.UIMoneyDisappear()
+            branch:
+                EventFlowSystemActor@Sub.UIShopBuyDisappear()
+        if EventFlowSystemActor.IsMyVillage() != 0:
+            run NormalEnd()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTalkBoforeFlag') == 0:
+            run NormalEnd()
+        else:
+            run HghShoppingCancelUI_1st()
+
+flow NormalEnd():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HghPeddlerPurchaceToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:116_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:116_02')
+
+flow Request_Failed():
+    run Event145()
+
+flow Retry_Request():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:211')
+    run Event26()
+
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EnvHourCompare(Hour=22, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:HghPeddlerVisitorTalk1st') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:153')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:HghPeddlerVisitorTalk1st')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:151')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Hgh_PeddlerShopping_Visitor()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:152')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:902')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTalkBoforeFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:001')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoMetShopFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:002_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:002_02')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:003')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:004')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+entrypoint Event50:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:006')
+            run Hgh_Visit_OpenUI()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:005_01')
+entrypoint Event49:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:005_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTalkBoforeFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTalkTodayFlag')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:EnableTailorBuild') != 0:
+        run HghPeddler_NormalSeq()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') != 0:
+        run HghPeddler_NormalSeq()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HghHeardRequestHousingKit') != 0:
+        run Hgh_TailorBuildEvent()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:TailorReserved') != 0:
+        run HghPeddler_NormalSeq()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HghEndRequestHousingKit') == 0:
+        run HghPeddler_NormalSeq()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:222')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HghEndRequestHousingKit')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTalkTodayFlag')
+
+local flow Sub_grp_Event93():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:104')
+        run Hgh_Visit_OpenUI()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:103')
+
+flow hgh_Peddler_Sel_3B_Housing():
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:104')
+            run Hgh_Visit_OpenUI()
+        case 1:
+            run Hgh_TailorBuildEvent()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh_00_Peddler:103')
+

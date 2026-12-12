@@ -1,0 +1,43 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+
+flow Root():
+    if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0) and (EventFlowSystemActor.EventCheck(EventLabelString='HarvestFestival') not in (0, 1, 2)):
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_bey_event')
+    elif (EventFlowSystemActor.NetIsConnected() != 0) and (EventFlowSystemActor.IsSharePlay(TargetMode=0) != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HarvestProgress', Border=0, FlagCheckType=2) != 0):
+        run SetNoCooking()
+        if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+            MainNpc.NpcAISetPos(IsUseCreateOffset=true, SetAngle=0.0, SetPosX=0.0, SetPosZ=15.0, isUseEventPlazaOffset=false)
+        MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=false, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_tuk')
+    else:
+        switch EventFlowSystemActor.EventCheck(EventLabelString='HarvestFestival'):
+            case 0, 2:
+                run SetNoCooking()
+                MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=false, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_tuk')
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:HarvestProgress', Border=0, FlagCheckType=2) == 0:
+                    if MainNpc.NpcIsEquipedHandTool(ToolType=2) == 0:
+                        run SetCooking()
+                        MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=false, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_tuk')
+                    else:
+                        MainNpc.NpcChangeChangeHandToolState(HandToolItem=13783, IsChangePreState=false, IsChangeSameState=false, StateName='cChangeHandToolSimple', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_tuk')
+                else:
+                    run SetNoCooking()
+                    MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=false, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_tuk')
+            default:
+                return
+
+flow SetCooking():
+    MainNpc.ServiceMotionControl(CanServiceMotion=true)
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=true)
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:TukBehaviorControlFlag')
+
+flow SetNoCooking():
+    MainNpc.ServiceMotionControl(CanServiceMotion=false)
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=true)
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:TukBehaviorControlFlag')
+

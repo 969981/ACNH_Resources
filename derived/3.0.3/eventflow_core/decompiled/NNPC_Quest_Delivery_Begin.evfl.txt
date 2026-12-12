@@ -1,0 +1,87 @@
+flow Begin():
+    MainNpc.SetDeliveryQuestInfo()
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=0)
+    MainNpc.SetNpcName(ID=0, NpcNameType=8)
+    switch MainNpc.DeliveryQuestType():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:001')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:004')
+                run Yes()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:007')
+                MainNpc.NpcQuestControl(Next='cFinish')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:002')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:005')
+                run Yes()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:008')
+                MainNpc.NpcQuestControl(Next='cFinish')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:003')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:006')
+                run Yes()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:009')
+                MainNpc.NpcQuestControl(Next='cFinish')
+        case 3:
+            run TypeD()
+        case 4:
+            run TypeE()
+
+flow Begin_Ap():
+    MainNpc.SetDeliveryQuestInfo()
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=0)
+    MainNpc.SetNpcName(ID=0, NpcNameType=8)
+    switch MainNpc.DeliveryQuestType():
+        case 0, 1, 2:
+            run NNPC_Approach::Reselection()
+        case 3:
+            run TypeD()
+        case 4:
+            run TypeE()
+
+flow Confirm():
+    MainNpc.SetNpcName(ID=0, NpcNameType=8)
+    switch MainNpc.DeliveryQuestType():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:201')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:202')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:203')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:204')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:205')
+
+flow TypeD():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:101')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:103')
+        run Yes()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:105')
+        MainNpc.NpcQuestControl(Next='cFinish')
+
+flow TypeE():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:102')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:104')
+        run Yes()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:106')
+        MainNpc.NpcQuestControl(Next='cFinish')
+
+flow Yes():
+    MainNpc.NpcDelivery(Command=1, Option='"Default"')
+    if EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:108')
+    else:
+        MainNpc.QuestStartOpenMessageWindow(IsCloseMessageWindow=false, IsEnd=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Begin:109')
+    MainNpc.NpcQuestControl(Next='cStart')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:OrderQuest')
+

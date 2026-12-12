@@ -1,0 +1,287 @@
+flow AfterSetZociacRecipe():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwsPresentThisZodiacRecipe')
+    run Event33()
+
+flow Chat():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:010')
+
+flow ChkHaveZodiacPiece():
+    run HaveZodiacChk()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+        run Chat()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:011')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cAsterism', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+                MainNpc.NpcDelivery(Command=0, Option='Keep')
+                EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:012')
+                run TalkAboutZodiac()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:063')
+                MainNpc.NpcDelivery(Command=10, Option='Default')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:064')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:013')
+        else:
+            run Chat()
+
+flow ChkZodiacRecipe():
+    switch EventFlowSystemActor.EnvConstellation(ConstellationCheckType='cGrowUpTime'):
+        case 0:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5957, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5957)
+                run AfterSetZociacRecipe()
+        case 1:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5956, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5956)
+                run AfterSetZociacRecipe()
+        case 2:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5963, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5963)
+                run AfterSetZociacRecipe()
+        case 3:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5954, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5954)
+                run AfterSetZociacRecipe()
+        case 4:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5961, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5961)
+                run AfterSetZociacRecipe()
+        case 5:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5960, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5960)
+                run AfterSetZociacRecipe()
+        case 6:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5959, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5959)
+                run AfterSetZociacRecipe()
+        case 7:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5964, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5964)
+                run AfterSetZociacRecipe()
+        case 8:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5955, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5955)
+                run AfterSetZociacRecipe()
+        case 9:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=3774, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=3774)
+                run AfterSetZociacRecipe()
+        case 10:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5962, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5962)
+                run AfterSetZociacRecipe()
+        case 11:
+            if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=5958, UnlockType='') == 0:
+                run NotSetZodiacRecipe()
+            else:
+                MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=5958)
+                run AfterSetZociacRecipe()
+
+flow GetStarPiece():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:014')
+    switch EventFlowSystemActor.PercentChoice3(PercentA=60, PercentB=20, PercentC=20):
+        case 0:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5983, RemakePatternIndex=0)
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5983, SetNum=5)
+            run Event36()
+        case 1:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5984, RemakePatternIndex=0)
+            run Event36()
+        case 2:
+            run SetZodiacStarPiece()
+            run Event36()
+
+flow HaveZodiacChk():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    if (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5985, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5957, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5986, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5956, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5987, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5963, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5988, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5954, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5989, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5961, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5990, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5960, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5991, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5959, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5992, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5964, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5993, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5955, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5994, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=3774, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5995, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5962, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5996, NeedNum=1) == 1) and (EventFlowSystemActor.HasTargetItem(ItemUniqueId=5958, NeedNum=1) == 1):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+
+flow NotSetZodiacRecipe():
+    run Event39()
+
+flow PresentRecipe():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwsPresentFirstRecipe') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:108')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:109')
+        MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=2544)
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:110')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:111')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwsPresentFirstRecipe')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwsPresentTodayRecipe')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwsPresentThisZodiacRecipe') == 0:
+entrypoint Event39:
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='Ows01') == 0:
+            run GetStarPiece()
+        else:
+            MainNpc.DecideEventRewardDIYRecipe(UnlockType='Ows01')
+entrypoint Event33:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:003')
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+entrypoint Event36:
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:004')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwsPresentTodayRecipe')
+    else:
+        run ChkZodiacRecipe()
+
+flow Root(ItemPrice: int = 0):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwsFirstTalk') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwsTalkedToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwsFirstTalk')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:101')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:102')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:103')
+        if EventFlowSystemActor.EnvSpecialWeather() in (0, 1, 2, 4, 5, 6, 7, 8, 9):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:104')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:105')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:106')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:104_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:105')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:106_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:107')
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            run PresentRecipe()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:112')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwsTalkedToday') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwsTalkedToday')
+        if EventFlowSystemActor.EnvSpecialWeather() in (0, 1, 2, 4, 5, 6, 7, 8, 9):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:001')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                run PresentRecipe()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:004')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:002')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                run PresentRecipe()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwsPresentTodayRecipe') == 0:
+        run ChkHaveZodiacPiece()
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        run PresentRecipe()
+    else:
+        run ChkHaveZodiacPiece()
+
+flow SetZodiacStarPiece():
+    switch EventFlowSystemActor.EnvConstellation(ConstellationCheckType='cGrowUpTime'):
+        case 0:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5985, RemakePatternIndex=0)
+        case 1:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5986, RemakePatternIndex=0)
+        case 2:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5987, RemakePatternIndex=0)
+        case 3:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5988, RemakePatternIndex=0)
+        case 4:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5989, RemakePatternIndex=0)
+        case 5:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5990, RemakePatternIndex=0)
+        case 6:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5991, RemakePatternIndex=0)
+        case 7:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5992, RemakePatternIndex=0)
+        case 8:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5993, RemakePatternIndex=0)
+        case 9:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5994, RemakePatternIndex=0)
+        case 10:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5995, RemakePatternIndex=0)
+        case 11:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5996, RemakePatternIndex=0)
+
+flow ShowZodiacChk():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5985, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5957, MultiItem=true) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5986, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5956, MultiItem=true) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5987, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5963, MultiItem=true) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+    elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5988, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5954, MultiItem=true) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+    elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5989, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5961, MultiItem=true) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=0)
+    elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5990, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5960, MultiItem=true) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=0)
+    elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5991, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5959, MultiItem=true) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=0)
+    elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5992, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5964, MultiItem=true) == 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=8, SetIndex=0)
+    elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5993, MultiItem=true) != 0) and (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5955, MultiItem=true) != 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        if (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5994, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=3774, MultiItem=true) == 0):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5995, MultiItem=true) == 0) or (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5962, MultiItem=true) == 0):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        elif (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5996, MultiItem=true) != 0) and (EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=5958, MultiItem=true) != 0):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=9, SetIndex=0)
+
+flow TalkAboutZodiac():
+    run ShowZodiacChk()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=0):
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:051')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:052')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:053')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:054')
+            case 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:055')
+            case 6:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:056')
+            case 7:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:057')
+            case 8:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:058')
+            case 9:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:059')
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice10(SetIndex=0):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:060')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:061')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ows/SP_ows:062')
+            default:
+                return
+

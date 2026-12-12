@@ -1,0 +1,52 @@
+flow FinishLoan_Force():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+entrypoint Event21:
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingAfterLoanFinish') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1001')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerMovingAfterLoanFinish')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:001')
+    switch EventFlowSystemActor.PlayerHouseLevel():
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:003')
+            run Sub_Event13()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:004')
+            run Sub_Event13()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:005')
+            run Sub_Event13()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:006')
+            run Sub_Event13()
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:007')
+            run Sub_Event13()
+        case 7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:008')
+            run Sub_Event13()
+        case 8:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1201')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1201_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1201_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1201_03')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_02_Loan:1201_04')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoStandbyNoticeStorageExpansion')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PcHousingLoanFinish')
+            run Sub_Event13()
+        default:
+            return
+
+flow FinishLoan_Force_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerLoanFinish1st') == 0:
+        run Event21()
+
+local flow Sub_Event13():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardRemodel1')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:PlayerLoanFinish1st')
+    EventFlowSystemActor.ExitFlowchart()
+

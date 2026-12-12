@@ -1,0 +1,240 @@
+flow CallIn():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhoneSE(ActionType=0, XLinkKey='Phone_Incoming')
+    EventFlowSystemActor.WaitFrame(WaitFrame=25)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Shocked')
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_04_DonationReward:015_01')
+    MainNpc.SmartPhone(ActionType=0)
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhoneSE(ActionType=1, XLinkKey='Phone_Incoming')
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhone(ActionType=5)
+    MainNpc.SmartPhone(ActionType=2)
+
+flow FinishCall():
+    MainNpc.SmartPhone(ActionType=3)
+    EventFlowSystemActor.WaitFrame(WaitFrame=1)
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhone(ActionType=1)
+
+flow FinishingPhoneCall():
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    DynamicCast_rco.SmartPhone(ActionType=3)
+    EventFlowSystemActor.WaitFrame(WaitFrame=1)
+    DynamicCast_rco.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    DynamicCast_rco.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+
+flow FinishingPhoneCall_General():
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.SmartPhone(ActionType=3)
+    EventFlowSystemActor.WaitFrame(WaitFrame=1)
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhone(ActionType=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+
+flow MakingPhoneCall():
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    DynamicCast_rco.SmartPhone(ActionType=0)
+    DynamicCast_rco.SmartPhone(ActionType=4)
+    DynamicCast_rco.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    DynamicCast_rco.SmartPhone(ActionType=2)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    DynamicCast_rco.SmartPhoneSE(ActionType=0, XLinkKey='Phone_Calling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=120)
+    DynamicCast_rco.SmartPhoneSE(ActionType=1, XLinkKey='Phone_Calling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=1)
+    DynamicCast_rco.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+
+flow MakingPhoneCall_General():
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.SmartPhone(ActionType=0)
+    MainNpc.SmartPhone(ActionType=4)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhone(ActionType=2)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhoneSE(ActionType=0, XLinkKey='Phone_Calling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=120)
+    MainNpc.SmartPhoneSE(ActionType=1, XLinkKey='Phone_Calling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=1)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+
+flow PuttingMobileAwayWithP():
+    fork:
+        branch:
+            MainNpc.SmartPhone(ActionType=1)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.SmartPhone(ActionType=1)
+
+flow PuttingMobileAwayWithP_DynamicJoin():
+    fork:
+        branch:
+            DynamicCast_rco.SmartPhone(ActionType=1)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.SmartPhone(ActionType=1)
+
+flow PuttingMobileAwayWithP_Npc1():
+    fork:
+        branch:
+            SubNpc.SmartPhone(ActionType=1)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.SmartPhone(ActionType=1)
+
+flow SendingDataOneWay():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhone(ActionType=0)
+entrypoint Event48:
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    MainNpc.SmartPhone(ActionType=5)
+
+flow SendingDataOneWay_DynamicJoin():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    DynamicCast_rco.SmartPhone(ActionType=0)
+    DynamicCast_rco.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    DynamicCast_rco.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    DynamicCast_rco.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    DynamicCast_rco.SmartPhone(ActionType=5)
+
+flow SendingDataOneWay_KppTradeOnlySend():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    run Event48()
+
+flow SendingDataOneWay_TapGuest():
+    run SendingDataOneWay()
+
+flow SendingDataWithP():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=0)
+    fork:
+        branch:
+            Player.SmartPhone(ActionType=4)
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    run Event23()
+
+flow SendingDataWithP_DynamicJoin():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=0)
+    fork:
+        branch:
+            Player.SmartPhone(ActionType=4)
+        branch:
+            DynamicCast_rco.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    DynamicCast_rco.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    DynamicCast_rco.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    DynamicCast_rco.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    DynamicCast_rco.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    DynamicCast_rco.SmartPhone(ActionType=5)
+    Player.SmartPhone(ActionType=5)
+
+flow SendingDataWithP_Mnc():
+    run SendingDataWithP_Owl()
+
+flow SendingDataWithP_Npc1():
+    fork:
+        branch:
+            SubNpc.SmartPhone(ActionType=0)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    SubNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    SubNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    SubNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    SubNpc.SmartPhone(ActionType=5)
+    Player.SmartPhone(ActionType=5)
+
+flow SendingDataWithP_Otg():
+    run SendingDataWithP_Owl()
+
+flow SendingDataWithP_Owl():
+    fork:
+        branch:
+            MainNpc.SmartPhone(ActionType=0)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+entrypoint Event23:
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.SmartPhone(ActionType=5)
+    Player.SmartPhone(ActionType=5)
+
+flow SendingDataWithP_TapHost():
+    run SendingDataWithP_Owl()
+
+flow SendingPhoneApp_PhoneInPHand1():
+    Player.SmartPhone(ActionType=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhone(ActionType=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Control')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Sending')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Recieving')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+
+flow SendingPhoneApp_PhoneInPHand2():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.SmartPhone(ActionType=5)
+    Player.SmartPhone(ActionType=5)
+

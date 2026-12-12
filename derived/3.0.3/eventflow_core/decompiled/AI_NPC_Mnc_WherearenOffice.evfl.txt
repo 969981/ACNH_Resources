@@ -1,0 +1,54 @@
+flow Gatekeep():
+    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_mnc_04_WherearenOffice', EntryName='Gatekeep')
+
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcRegistAIBlackBoard(Key='WaitMutter', Value=0)
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TutorialDone') != 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqUniformTutorialOngoing') == 0):
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cWherearenUniformTutorial')
+
+flow Root():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cWherearenOffice1') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncTalkDIYCatalog') == 0:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        else:
+            MainNpc.NpcDisableServiceMotion()
+            MainNpc.NpcAISetting(Flag=false, SettingType=2)
+            MainNpc.NpcAISetting(Flag=false, SettingType=3)
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cMncThinking', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_04_WherearenOffice')
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqOtgSickDone') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqOtgSickOngoing') == 0):
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_otg_24_WherearenEvent_OtgSick', EntryName='Office')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqTakeOrderTutorialOngoing') == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+        MainNpc.NpcReservrForErase()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:MncGenerateInOfficeTemp') == 0:
+        MainNpc.NpcDisableServiceMotion()
+        switch EventFlowSystemActor.WherearenOrderInfoType():
+            case 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:MncEntryOfficeReserve') == 0:
+                    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+                else:
+                    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cMncReturnOffice', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_04_WherearenOffice')
+            case 1:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_04_WherearenOffice')
+            case 4294967295:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cMncReturnOffice', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_04_WherearenOffice')
+            default:
+                return
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:MncMovetoBridge') == 1:
+        if EventFlowSystemActor.WherearenOrderStatus() not in (0, 1, 2, 4, 5, 6, 7):
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cMncReturnOffice', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_04_WherearenOffice')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:TutorialDone') != 0:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cMncReturnOffice', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_04_WherearenOffice')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqUniformTutorialOngoing') == 0:
+            MainNpc.NpcDisableServiceMotion()
+            if EventFlowSystemActor.SystemCheckPreStage(PreStage='cWherearenOffice2F') == 0:
+                MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=2, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_04_WherearenOffice')
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_04_WherearenOffice')
+        else:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_mnc_04_WherearenOffice')
+

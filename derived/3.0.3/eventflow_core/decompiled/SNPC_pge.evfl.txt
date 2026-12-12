@@ -1,0 +1,862 @@
+flow Chair_Standup():
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    EventFlowSystemActor.MessageSuspend()
+    if (EventFlowSystemActor.NetHasVisitor() == 1) and (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 1):
+        EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+        if Player.PlayerChairCanStandup(LocalDirection=1) == 0:
+            Player.PlayerChairStandup(LocalDirection=1)
+        else:
+            Player.PlayerChairStandup(LocalDirection=3)
+
+flow Multi_Auto():
+    EventFlowSystemActor.MessageAutoPass(Fix=true, Frame=0)
+
+flow Multi_Auto_Wait():
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+
+flow Multi_Auto_Wait_Close():
+    run Multi_Auto_Wait()
+    EventFlowSystemActor.MessageSuspend()
+
+flow Multi_Net():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:PgeMultiFlag')
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeBaseWait')
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=2)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=13)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:CafeTalkSitdown', SetNum=2)
+    EventFlowSystemActor.CafeSequenceWait(WaitType='cStart')
+    if EventFlowSystemActor.IsCafeMainPlayer() == 0:
+        EventFlowSystemActor.UIMoneyAppear()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:PgeVisitorTalkFlag')
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:MuseumCafePayOption', SetNum=0)
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cNetJoinedPlayerNum', Value=0)
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=1, TagType='cCafeMultiCoffeePrice', Value=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:152')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:MuseumCafePayOption', SetNum=1)
+                EventFlowSystemActor.CafeSequenceWait(WaitType='cPayOption')
+                MainNpc.SetPlayerName(PlayerNameType=6)
+                run Multi_Auto()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:157')
+                run Multi_Auto_Wait()
+                EventFlowSystemActor.DecrementCoffeePrice()
+                if EventFlowSystemActor.HaveCoffeePrice() == 0:
+                    run Sub_Event511()
+                else:
+                    run Multi_Auto()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:154')
+                    run Multi_Auto_Wait()
+                    run Sub_Event511()
+            case 1:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:MuseumCafePayOption', SetNum=2)
+                EventFlowSystemActor.CafeSequenceWait(WaitType='cPayOption')
+                run Multi_Auto()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:158')
+                run Multi_Auto_Wait()
+                EventFlowSystemActor.DecrementCoffeePrice()
+                if EventFlowSystemActor.HaveCoffeePrice() == 0:
+                    run Sub_Event511()
+                else:
+                    run Multi_Auto()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:155')
+                    run Multi_Auto_Wait()
+                    run Sub_Event511()
+            case 2:
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:MuseumCafePayOption', SetNum=3)
+                EventFlowSystemActor.CafeSequenceWait(WaitType='cPayOption')
+                run Multi_Auto()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:153')
+                run Multi_Auto_Wait()
+                run TurnToCounter()
+                EventFlowSystemActor.CafeSequenceWait(WaitType='cFinish')
+                Player.PlayerForceLookAtDemoPartnerNpc(Switch=3)
+                MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cStoreBaseLayerCamera')
+                run Pge_DeleteUI()
+    else:
+        MainNpc.NpcAISetting(Flag=true, SettingType=23)
+        EventFlowSystemActor.CafeSequenceWait(WaitType='cPayOption')
+        MainNpc.NpcAISetting(Flag=false, SettingType=23)
+        EventFlowSystemActor.UIMoneyAppear()
+        run Multi_Auto()
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLandTemp:MuseumCafePayOption', Border=1, FlagCheckType=0) == 0:
+            MainNpc.SetPlayerName(PlayerNameType=6)
+            run Multi_Auto()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:157')
+            run Multi_Auto_Wait()
+            EventFlowSystemActor.DecrementCoffeePrice()
+            if EventFlowSystemActor.HaveCoffeePrice() == 0:
+                run Sub_Event517()
+            else:
+                run Multi_Auto()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:154')
+                run Multi_Auto_Wait()
+                run Sub_Event517()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLandTemp:MuseumCafePayOption', Border=2, FlagCheckType=0) == 0:
+            run Multi_Auto()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:158')
+            run Multi_Auto_Wait()
+            EventFlowSystemActor.DecrementCoffeePrice()
+            if EventFlowSystemActor.HaveCoffeePrice() == 0:
+                run Sub_Event517()
+            else:
+                run Multi_Auto()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:155')
+                run Multi_Auto_Wait()
+                run Sub_Event517()
+        else:
+            run Multi_Auto()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:153')
+            run Multi_Auto_Wait()
+            run TurnToCounter()
+            EventFlowSystemActor.CafeSequenceWait(WaitType='cFinish')
+            Player.PlayerForceLookAtDemoPartnerNpc(Switch=3)
+            run Pge_DeleteUI()
+
+flow Multi_Net_Init():
+    run SetupSharePlayCamera()
+
+flow Multi_Party():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:PgeMultiFlag')
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeBaseWait')
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=2)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:CafeTalkSitdown', SetNum=2)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cNetJoinedPlayerNum', Value=0)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=1, TagType='cCafeMultiCoffeePrice', Value=0)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:MuseumCafePayOption', SetNum=0)
+    EventFlowSystemActor.UIMoneyAppear()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:152')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            MainNpc.SetPlayerName(PlayerNameType=6)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:MuseumCafePayOption', SetNum=1)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:157')
+            if EventFlowSystemActor.HaveCoffeePrice() == 0:
+                run Sub_Event194()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:154')
+                run Sub_Event194()
+        case 1:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:MuseumCafePayOption', SetNum=2)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:158')
+            if EventFlowSystemActor.HaveCoffeePrice() == 0:
+                run Sub_Event194()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:155')
+                run Sub_Event194()
+        case 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:MuseumCafePayOption', SetNum=3)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:153')
+            Player.PlayerForceLookAtDemoPartnerNpc(Switch=3)
+            run Pge_DeleteUI()
+
+flow Multi_Party_Init():
+    run SetupSharePlayCamera()
+
+flow Not_Counter():
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeBaseWait')
+    run PgeRegularCount()
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge:200')
+        case 2, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge:201')
+        case 4, 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge:202')
+    run Chair_Standup()
+
+flow Not_Counter_Init():
+    run SetupSharePlayCamera()
+
+flow PgeRegularCount():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=1, FlagCheckType=3) != 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=4, FlagCheckType=3) != 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=8, FlagCheckType=3) != 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=12, FlagCheckType=3) != 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=16, FlagCheckType=3) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow Pge_Anime_Drink(IsSharePlay: bool):
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=158)
+    EventFlowSystemActor.SoundDuckingOn(Id=61)
+    Player.PlayerMuseumCafe(ActionType=1, IsSharePlay=IsSharePlay)
+    EventFlowSystemActor.WaitFrame(WaitFrame=165)
+
+flow Pge_Anime_Finish(IsSharePlay: bool):
+    EventFlowSystemActor.MessageSuspend()
+    run Pge_Anime_FinishCamera()
+    Player.PlayerMuseumCafe(ActionType=3, IsSharePlay=IsSharePlay)
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeBaseWait')
+    MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cPutaway')
+
+flow Pge_Anime_FinishCamera():
+    if (MainNpc.NpcNetStatus(NpcNetQueryType=0) == 0) and (EventFlowSystemActor.CafePlayerSeatPos() == 0):
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcAISetting(Flag=true, SettingType=21)
+    else:
+        EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+        MainNpc.TalkCamera(CameraInterpolateKey='PutAwayCup', IsInterpolate=true, Option=0)
+
+flow Pge_Anime_Make():
+    MainNpc.TurnBody(TurnAngle=270.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cTakeOut')
+    MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cPourCoffee')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:PgeAddMilkFlag') == 0:
+        MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cPourMilk')
+    MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cPutOnTable')
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeWait')
+
+flow Pge_Anime_Make_TakeoutNpc():
+    MainNpc.TurnBody(TurnAngle=270.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    MainNpc.PgeCafeReaction(IsTakeOut=true, PgeReactionType='cTakeOut')
+    MainNpc.PgeCafeReaction(IsTakeOut=true, PgeReactionType='cPourCoffee')
+    MainNpc.PgeCafeReaction(IsTakeOut=true, PgeReactionType='cPutOnLid')
+
+flow Pge_Arrange():
+    if (EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=false) == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=10, FlagCheckType=3) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeCoffeeTodayFlag') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:017')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif (EventFlowSystemActor.EnvCheckBetweenDate(Day0=14, Day1=14, Month0=2, Month1=2, TimeType='cLastGrowUpTime') == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=4, FlagCheckType=3) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeCoffeeTodayFlag') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:017')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=5, FlagCheckType=3) == 0:
+        switch EventFlowSystemActor.FlagSystemIntValue4(AccessKey='cPlayer:PgeTepidCount', ChoiceNumber=4):
+            case 0:
+                run Pge_Arrange_AddMilk()
+            case 1:
+                if EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+                    run Pge_Arrange_Cool()
+                else:
+                    run Pge_Arrange_AddMilk()
+            case 2:
+                if EventFlowSystemActor.PercentChoice(Percent=70) == 0:
+                    run Pge_Arrange_Cool()
+                else:
+                    run Pge_Arrange_AddMilk()
+            case 3:
+                run Pge_Arrange_Cool()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:017')
+
+flow Pge_Arrange_AddMilk():
+    if EventFlowSystemActor.PercentChoice(Percent=30) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:015')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge:016')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:PgeAddMilkFlag')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:017')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:017')
+
+flow Pge_Arrange_Cool():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:PgeTepidCount', SetNum=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:019')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:020')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:PgeCoolFlag')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:017')
+
+flow Pge_DeleteUI():
+    fork:
+        branch:
+            MainNpc.MessageSuspend()
+        branch:
+            EventFlowSystemActor@UI.UIMoneyDisappear()
+
+flow Pge_Dream():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:080')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Pge_First():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeTalkFirstFlag') == 1:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeTalkFirstFlag')
+
+flow Pge_FirstCafe():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumCafeEv_2_TalkedWithMasterAtIsland') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeTalkCafeFlag') == 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:065')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeTalkCafeFlag')
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 1:
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Pge_FirstReset():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:PgeAddMilkFlag')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:PgeCoolFlag')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:PgeMultiFlag')
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=200)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+
+flow Pge_ImmpressCamera():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 1:
+        if EventFlowSystemActor.NetIsSwitch2EditionSession() == 0:
+            if EventFlowSystemActor.CafePlayerSeatPos() == 0:
+                run Sub_grp_Event576()
+            else:
+                EventFlowSystemActor.SetMuseumCafeOver8CameraDemoParam(CameraInterpolateKey='cDefault')
+        else:
+            switch EventFlowSystemActor.CafePlayerSeatPos():
+                case 0:
+                    run Sub_grp_Event576()
+                case 1:
+                    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='CafeImpressTable0', CameraTargetKey='Player', UseNearCulling=false)
+                case 2:
+                    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='CafeImpressTable1', CameraTargetKey='Player', UseNearCulling=false)
+                case 3:
+                    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='CafeImpressTable2', CameraTargetKey='Player', UseNearCulling=false)
+                case 4:
+                    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='CafeImpressTable3', CameraTargetKey='Player', UseNearCulling=false)
+                default:
+                    return
+
+flow Pge_Impressions(IsSharePlay: bool):
+    run Pge_ImmpressCamera()
+    Player.PlayerMuseumCafe(ActionType=2, IsSharePlay=IsSharePlay)
+    EventFlowSystemActor.NpcPlayerActivity(ActivityType='cActivityType_OrderCoffeeCount')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:PgeMultiFlag') == 0:
+        run Pge_Impressions_Multi()
+    else:
+        run Pge_Impressions_Solo()
+    EventFlowSystemActor.SoundDuckingOff(Id=61)
+
+flow Pge_Impressions_Multi():
+    if EventFlowSystemActor.IsCafePlayerDrinkWater() == 0:
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='AfterDrink_Water', FadeHandleId=-1)
+        Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:608')
+    else:
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='AfterDrink_Coffee', FadeHandleId=-1)
+        if EventFlowSystemActor.IsMyVillage() != 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_01')
+                    run Multi_Auto_Wait()
+                    run Multi_Auto()
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_06')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                case 1:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_02')
+                    run Multi_Auto_Wait()
+                    run Multi_Auto()
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_07')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                case 2:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_03')
+                    run Multi_Auto_Wait()
+                    run Multi_Auto()
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_08')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                case 3:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_04')
+                    run Multi_Auto_Wait()
+                    run Multi_Auto()
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_09')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                case 4:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_05')
+                    run Multi_Auto_Wait()
+                    run Multi_Auto()
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_10')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+        elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_01')
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_06')
+                case 1:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_03')
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_08')
+                case 2:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_05')
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_10')
+            EventFlowSystemActor.MessageSuspend()
+        else:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_01')
+                    run Multi_Auto_Wait()
+                    run Multi_Auto()
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_06')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                case 1:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_02')
+                    run Multi_Auto_Wait()
+                    run Multi_Auto()
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_07')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                case 2:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_03')
+                    run Multi_Auto_Wait()
+                    run Multi_Auto()
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_08')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                case 3:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_04')
+                    run Multi_Auto_Wait()
+                    run Multi_Auto()
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_09')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                case 4:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_05')
+                    run Multi_Auto_Wait()
+                    run Multi_Auto()
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:609_10')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+
+flow Pge_Impressions_Solo():
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='AfterDrink_Coffee', FadeHandleId=-1)
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_01')
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_06')
+            case 1:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_02')
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_07')
+            case 2:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_03')
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_08')
+            case 3:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_04')
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_09')
+            case 4:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_05')
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:605_10')
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeCoffeeTodayFlag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeTalkBirthdayFlag') == 0):
+        run Sub_grp_Event161()
+    else:
+        if (EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=false) == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=10, FlagCheckType=3) == 0):
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:607')
+        elif (EventFlowSystemActor.EnvCheckBetweenDate(Day0=14, Day1=14, Month0=2, Month1=2, TimeType='cLastGrowUpTime') == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=4, FlagCheckType=3) == 0):
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:606')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:PgeCoolFlag') == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:604')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:PgeAddMilkFlag') == 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:601')
+            else:
+                run Sub_grp_Event161()
+
+flow Pge_Msg_Cool():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:043')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:044')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 1:
+            switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+                case 0, 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:045')
+                    run Sub_Event274()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:046')
+                    run Sub_Event274()
+                case 3:
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=3) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:047')
+                        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                            run Sub_Event265()
+                        else:
+                            run Sub_Event266()
+                    else:
+                        run Sub_Event370()
+                case 4, 5:
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=3) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:048')
+                        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                            run Sub_Event265()
+                        else:
+                            run Sub_Event266()
+                    else:
+                        run Sub_Event370()
+
+flow Pge_Msg_Cool_4Times():
+    run Event171()
+
+flow Pge_Msg_Last():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=157)
+    if EventFlowSystemActor.IsCafePlayerDrinkWater() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:032')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeTalkBirthdayFlag') == 0:
+        if not ((EventFlowSystemActor.EnvCheckBetweenDate(Day0=14, Day1=14, Month0=2, Month1=2, TimeType='cLastGrowUpTime') == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=4, FlagCheckType=3) == 0)):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:073')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeTalkValentineFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:073')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:032')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeTalkValentineFlag')
+    elif (EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=false) == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=10, FlagCheckType=3) == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:033')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeTalkBirthdayFlag')
+    elif (EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=1, Month0=1, Month1=1, TimeType='cNowTime') == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=3, FlagCheckType=3) == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:034')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeTalkBirthdayFlag')
+    elif (EventFlowSystemActor.EnvCheckBetweenDate(Day0=24, Day1=24, Month0=12, Month1=12, TimeType='cLastGrowUpTime') == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=4, FlagCheckType=3) == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:035')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeTalkBirthdayFlag')
+    elif (EventFlowSystemActor.EnvCheckBetweenDate(Day0=14, Day1=14, Month0=2, Month1=2, TimeType='cLastGrowUpTime') == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=4, FlagCheckType=3) == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:036')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeTalkBirthdayFlag')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeCoffeeTodayFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:073')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:032')
+
+flow Pge_Msg_Offer():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeCoffeeTodayFlag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeTalkBirthdayFlag') == 0):
+        run Sub_grp_Event283()
+    else:
+        if (EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=false) == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=10, FlagCheckType=3) == 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:029')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+        else:
+            if EventFlowSystemActor.EnvCheckBetweenDate(Day0=14, Day1=14, Month0=2, Month1=2, TimeType='cLastGrowUpTime') == 0:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=4, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:028')
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+            else:
+                run Sub_grp_Event283()
+
+flow Pge_Msg_Order():
+    if EventFlowSystemActor.EnvCheckBetweenDate(Day0=14, Day1=14, Month0=2, Month1=2, TimeType='cNowTime') == 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=4, FlagCheckType=3) == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeCoffeeTodayFlag') == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeTalkValentineFlag') == 0:
+                    run Sub_Event61()
+                else:
+                    run Sub_grp_Event88()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:007')
+        else:
+            run Sub_grp_Event88()
+    else:
+        run Sub_Event61()
+
+flow Root():
+    run Pge_FirstReset()
+    run Pge_Dream()
+    run PgeRegularCount()
+    if EventFlowSystemActor.IsCafeWaitSitAll() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:300')
+        Player.CafeMainPlayerLookAtTable()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        run Pge_First()
+        run Pge_FirstCafe()
+        EventFlowSystemActor.UIMoneyAppear()
+        run Pge_Msg_Order()
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:011')
+                case 1, 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:012')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:013')
+                case 4, 5:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:014')
+            run Pge_DeleteUI()
+            run Chair_Standup()
+        elif EventFlowSystemActor.HasBellCount(Money=200) != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:018')
+            run Pge_DeleteUI()
+            run Chair_Standup()
+        elif (EventFlowSystemActor.NetHasVisitor() != 0) and (EventFlowSystemActor.IsSharePlay(TargetMode=0) != 0):
+            run Sub_Event108()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:150')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:151')
+                EventFlowSystemActor.SetCafeMainPlayer()
+                Player.CafeMainPlayerLookAtTable()
+                run Pge_DeleteUI()
+            else:
+                run Sub_Event108()
+    else:
+        EventFlowSystemActor.UIMoneyAppear()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:PgeVisitorTalkFlag')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:PgeVisitorCoffeeFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:070')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:057')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:058')
+            run Pge_DeleteUI()
+        elif EventFlowSystemActor.HasBellCount(Money=200) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:150')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:151')
+                EventFlowSystemActor.SetCafeMainPlayer()
+                Player.CafeMainPlayerLookAtTable()
+                run Pge_DeleteUI()
+            else:
+                EventFlowSystemActor.BellCountDown(Money=200, Reverse=true)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:059')
+                run Pge_DeleteUI()
+                run Pge_Anime_Make()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:060')
+                while EventFlowSystemActor.GeneralTalkChoice2() == 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:061')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:PgeCoolFlag')
+                    MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cCold')
+                run Pge_Anime_Drink(IsSharePlay=false)
+                EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:MuseumCafePgeCoffeeStatus', SetNum=0)
+                run Pge_Impressions(IsSharePlay=false)
+                run Pge_Anime_Finish(IsSharePlay=false)
+                EventFlowSystemActor.BGMPropertyControl(BGMProperty=157)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge:032')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:PgeVisitorCoffeeFlag')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:018')
+            run Pge_DeleteUI()
+
+flow Root_Init():
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeBaseWait')
+    run SetupSharePlayCamera()
+
+flow SetupSharePlayCamera():
+    if (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0) and (EventFlowSystemActor.CafePlayerSeatPos() in (0, 1, 2, 3, 4)):
+        MainNpc.NpcAISetting(Flag=true, SettingType=22)
+    else:
+        MainNpc.NpcAISetting(Flag=false, SettingType=22)
+
+local flow Sub_Event108():
+    EventFlowSystemActor.BellCountDown(Money=200, Reverse=true)
+    run Pge_Arrange()
+    run Pge_DeleteUI()
+    run Pge_Anime_Make()
+    run Pge_Msg_Offer()
+    if (EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0) and (EventFlowSystemActor.GeneralTalkChoice2() != 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:PgeCoolFlag')
+        MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cCold')
+        run Pge_Msg_Cool()
+    run Pge_Anime_Drink(IsSharePlay=false)
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLandTemp:MuseumCafePgeCoffeeStatus', SetNum=0)
+    run Pge_Impressions(IsSharePlay=false)
+    run Pge_Anime_Finish(IsSharePlay=false)
+    run Pge_Msg_Last()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeCoffeeTodayFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeCoffeeEatInTodayFlag')
+    if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:PgeRegularCount', Border=2, FlagCheckType=0) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeTalkTakeOutFlag') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge:037')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeTalkTakeOutFlag')
+    EventFlowSystemActor.MessageSuspend()
+    if (EventFlowSystemActor.NetHasVisitor() == 1) and (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 1):
+        EventFlowSystemActor.MuseumCafeCreateTakeoutNpc()
+        if EventFlowSystemActor.MuseumCafeTakeoutNpcVisit() == 0:
+            run SNPC_common_CafeTakeout::Root()
+        run Chair_Standup()
+
+local flow Sub_Event194():
+    EventFlowSystemActor.DecrementCoffeePrice()
+    EventFlowSystemActor.DecideCafeDrinkType()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:159')
+    run Pge_DeleteUI()
+    fork:
+        branch:
+            run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+        branch:
+            MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cPutCloth')
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=3)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.CafeCreateDrink()
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge:156')
+    run Pge_Anime_Drink(IsSharePlay=true)
+    run Pge_Impressions(IsSharePlay=true)
+    Player.PlayerMuseumCafe(ActionType=3, IsSharePlay=true)
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=2)
+    if EventFlowSystemActor.IsExistCafeCounterPlayer() == 0:
+        MainNpc.TurnBody(TurnAngle=270.0, TurnTarget=12)
+        MainNpc.NpcWaitTurn(IsWaitSkip=false)
+        MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cPutawayNet')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=157)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:032')
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=3)
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event265():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:049')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PgeLikeTepidLasttimeFlag')
+    run Pge_Msg_Cool_4Times()
+
+local flow Sub_Event266():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:050')
+    run Pge_Msg_Cool_4Times()
+
+local flow Sub_Event274():
+    while EventFlowSystemActor.GeneralTalkChoice2() == 1:
+entrypoint Event171:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:051')
+
+local flow Sub_Event370():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:052')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:053')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:053')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:054')
+            run Pge_Msg_Cool_4Times()
+
+local flow Sub_Event511():
+    run Multi_Auto()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:159')
+    run Multi_Auto_Wait()
+    run Pge_DeleteUI()
+    fork:
+        branch:
+            run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+        branch:
+            MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cPutCloth')
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=3)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.CafeSequenceWait(WaitType='cCoffeeType')
+    EventFlowSystemActor.CafeCreateDrink()
+    EventFlowSystemActor.CafeSequenceWait(WaitType='cCoffeeSet')
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='CafeParty', CameraTargetKey='CameraTag:CafeCenter', UseNearCulling=false)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    run Multi_Auto()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:156')
+    run Multi_Auto_Wait_Close()
+    run Pge_Anime_Drink(IsSharePlay=false)
+    run Multi_Auto()
+    run Pge_Impressions(IsSharePlay=false)
+    run Multi_Auto_Wait_Close()
+    Player.PlayerMuseumCafe(ActionType=3, IsSharePlay=false)
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=2)
+    if EventFlowSystemActor.IsExistCafeCounterPlayer() == 0:
+        MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cPutawayNet')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=157)
+    run Multi_Auto()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:032')
+    run Multi_Auto_Wait_Close()
+    run TurnToCounter()
+    EventFlowSystemActor.CafeSequenceWait(WaitType='cFinish')
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=3)
+
+local flow Sub_Event517():
+    run Multi_Auto()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:159')
+    run Multi_Auto_Wait()
+    run Pge_DeleteUI()
+    fork:
+        branch:
+            run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+        branch:
+            MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cPutCloth')
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=3)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.CafeSequenceWait(WaitType='cCoffeeType')
+    EventFlowSystemActor.CafeCreateDrink()
+    EventFlowSystemActor.CafeSequenceWait(WaitType='cCoffeeSet')
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    run Multi_Auto()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:156')
+    run Multi_Auto_Wait_Close()
+    run Pge_Anime_Drink(IsSharePlay=false)
+    run Multi_Auto()
+    run Pge_Impressions(IsSharePlay=false)
+    run Multi_Auto_Wait_Close()
+    Player.PlayerMuseumCafe(ActionType=3, IsSharePlay=false)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cTalk', CameraParamKey='CafeParty', CameraTargetKey='CameraTag:CafeCenter', UseNearCulling=false)
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=2)
+    if EventFlowSystemActor.IsExistCafeCounterPlayer() == 0:
+        MainNpc.PgeCafeReaction(IsTakeOut=false, PgeReactionType='cPutawayNet')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=157)
+    run Multi_Auto()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:032')
+    run Multi_Auto_Wait()
+    run TurnToCounter()
+    EventFlowSystemActor.CafeSequenceWait(WaitType='cFinish')
+    Player.PlayerForceLookAtDemoPartnerNpc(Switch=3)
+
+local flow Sub_Event61():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PgeCoffeeEatInTodayFlag') == 0:
+        switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:070')
+            case 2, 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:071')
+            case 4, 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:072')
+    else:
+        run Sub_grp_Event88()
+
+local flow Sub_grp_Event161():
+    switch EventFlowSystemActor.PercentChoice3(PercentA=30, PercentB=30, PercentC=40):
+        case 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:602')
+        case 1:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:603')
+        case 2:
+            Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:600')
+
+local flow Sub_grp_Event283():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:PgeCoolFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:031')
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:022')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:023')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:024')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:025')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:026')
+            case 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:027')
+
+local flow Sub_grp_Event576():
+    if MainNpc.NpcNetStatus(NpcNetQueryType=0) == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        MainNpc.NpcAISetting(Flag=true, SettingType=21)
+    else:
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='CafeImpressCounter', CameraTargetKey='Player', UseNearCulling=false)
+
+local flow Sub_grp_Event88():
+    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:003')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:004')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:005')
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge:006')
+
+flow TurnToCounter():
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.TurnBody(TurnAngle=270.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+

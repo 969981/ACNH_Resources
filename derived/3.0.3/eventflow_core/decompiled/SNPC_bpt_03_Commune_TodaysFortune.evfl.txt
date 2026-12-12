@@ -1,0 +1,75 @@
+flow Bpt_FortuneResult():
+    switch MainNpc.FortuneBranchPre():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:111')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:112')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:121')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:122')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:131')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:132')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:141')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:142')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:151')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:152')
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:161')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:162')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:171')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:172')
+        case 7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:181')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:182')
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+
+flow Root():
+    run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_PayFortuneFee()
+    EventFlowSystemActor.PrepareCommuneDecoFortuneDisplayContent(DisplayType='cPassportPhoto')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Bpt_FinishFortune_Today')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Bpt_1stTalk')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:101')
+    MainNpc.FortuneSelect()
+    run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_Start_FortuneTelling()
+    run Bpt_FortuneResult()
+    run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_Finish_FortuneTelling()
+    EventFlowSystemActor.SetMemoryValuePlayer(AccessKey='cBlancoValuePlayer:PV_BptFortune', AddValue=1)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:102_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:102_02')
+        MainNpc.FortuneSet()
+        EventFlowSystemActor.SetPlayReporterBptTelling(Exorcise=false, FortuneTelling='cFortune', Magic=false)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:103')
+        EventFlowSystemActor.WaitFrame(WaitFrame=10)
+        if EventFlowSystemActor.HasBellCount(Money=10000) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:104_02')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            EventFlowSystemActor.UIMoneyAppear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:105')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_PayExtraFee()
+                EventFlowSystemActor.PrepareCommuneDecoFortuneDisplayContent(DisplayType='cPassportPhoto')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:107')
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=3)
+                run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_Start_FortuneTelling()
+                run SNPC_bpt_02_Commune_2_CmnProcess::Bpt_Finish_FortuneTelling()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:108')
+                MainNpc.BptDecideReward(RewardType=0)
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_bpt', FromType='cBpt', LabelIndex=1, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+                EventFlowSystemActor.SetPlayReporterBptTelling(Exorcise=true, FortuneTelling='cFortune', Magic=false)
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:106')
+                MainNpc.FortuneSet()
+                EventFlowSystemActor.SetPlayReporterBptTelling(Exorcise=false, FortuneTelling='cFortune', Magic=false)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bpt/SP_bpt_02_Commune:104_01')
+            MainNpc.FortuneSet()
+            EventFlowSystemActor.SetPlayReporterBptTelling(Exorcise=false, FortuneTelling='cFortune', Magic=false)
+

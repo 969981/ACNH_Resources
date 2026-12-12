@@ -1,0 +1,138 @@
+flow Cmn_AnnounceEnd():
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.800000011920929, FadeOutKindString='cCircle', FadeOutSpeed=0.800000011920929, IsUseDucking=true)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    EventFlowSystemActor.RequestRecreateFtr()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Halloween') == 0:
+        EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='AfterAnnouncement', NpcLabel='pkn', Option=0, Value=1)
+        EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='ForceVisible', NpcLabel='pkn', Option=1, Value=1)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Fireworks') == 0:
+        EventFlowSystemActor.RequestStartPeriodicalFireworks()
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=106)
+
+flow Countdown_JustBefore():
+    if (EventFlowSystemActor.EnvSameDate(CheckDateType='cEndOfTheYear', TimeType='cNowTime') == 0) and (EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=57) == 2):
+        EventFlowSystemActor.ExitFlowchart()
+
+flow NewYear():
+    EventFlowSystemActor.SoundDuckingOn(Id=38)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=61)
+    Player.PlayerStickLightNewYear()
+    EventFlowSystemActor.SetCountDownCamera(CameraActionKindString='cLookUp')
+    EventFlowSystemActor.WaitFrame(WaitFrame=270)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:CountdownDemo')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=60)
+    EventFlowSystemActor.SoundDuckingOff(Id=38)
+    EventFlowSystemActor.SetCountDownCamera(CameraActionKindString='cUndo')
+
+flow PrepareDemo():
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cSza')
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.800000011920929, FadeOutKindString='cCircle', FadeOutSpeed=0.800000011920929, IsUseDucking=true)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='EventNoticeStart', CameraTargetKey='Place:EventPlaza', UseNearCulling=true)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='EventNotice', CameraParamKey='EventNotice', CameraTargetKey='Place:EventPlaza', UseNearCulling=true)
+    EventFlowSystemActor.UIDemoClock(DisplayFrame=60)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=107)
+    EventFlowSystemActor.WaitFrame(WaitFrame=45)
+
+flow PrepareDemoRco():
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cRco')
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=0.800000011920929, FadeOutKindString='cCircle', FadeOutSpeed=0.800000011920929, IsUseDucking=true)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='EventNoticeStart', CameraTargetKey='Place:EventPlaza', UseNearCulling=true)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='EventNotice', CameraParamKey='EventNotice', CameraTargetKey='Place:EventPlaza', UseNearCulling=true)
+    EventFlowSystemActor.UIDemoClock(DisplayFrame=60)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=107)
+    EventFlowSystemActor.WaitFrame(WaitFrame=45)
+
+flow Root():
+    run Countdown_JustBefore()
+    switch EventFlowSystemActor.EventBranch(AddDay=0, CheckNowTime=false):
+        case 0:
+            run PrepareDemo()
+            run Cmn_AnnounceEnd()
+        case 1:
+            run PrepareDemo()
+            if EventFlowSystemActor.EnvHourCompare(Hour=10, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                switch EventFlowSystemActor.EnvSeason():
+                    case 0:
+                        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FishingStart')
+                        run Cmn_AnnounceEnd()
+                    case 1:
+                        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FishingStart_01')
+                        run Cmn_AnnounceEnd()
+                    case 2:
+                        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FishingStart_03')
+                        run Cmn_AnnounceEnd()
+                    case 3:
+                        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FishingStart_05')
+                        run Cmn_AnnounceEnd()
+            else:
+                switch EventFlowSystemActor.EnvSeason():
+                    case 0:
+                        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FishingStart_00')
+                        run Cmn_AnnounceEnd()
+                    case 1:
+                        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FishingStart_02')
+                        run Cmn_AnnounceEnd()
+                    case 2:
+                        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FishingStart_04')
+                        run Cmn_AnnounceEnd()
+                    case 3:
+                        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FishingStart_06')
+                        run Cmn_AnnounceEnd()
+        case 2:
+            run PrepareDemo()
+            if EventFlowSystemActor.EnvHourCompare(Hour=10, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:InsectStart')
+                run Cmn_AnnounceEnd()
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:InsectStart_00')
+                run Cmn_AnnounceEnd()
+        case 3:
+            run PrepareDemo()
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:CountdownStart')
+            run Cmn_AnnounceEnd()
+        case 4:
+            run PrepareDemo()
+            run Cmn_AnnounceEnd()
+        case 5:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:BuiltTownOffice') == 0:
+                run PrepareDemo()
+                if EventFlowSystemActor.EnvHourCompare(Hour=19, IsMidNight=true, IsOverGrowUpTime=true, Minute=1) == 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FireworksStart_01')
+                    run Cmn_AnnounceEnd()
+                else:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FireworksStart_02')
+                    run Cmn_AnnounceEnd()
+            else:
+                run PrepareDemoRco()
+                if EventFlowSystemActor.EnvHourCompare(Hour=19, IsMidNight=true, IsOverGrowUpTime=true, Minute=1) == 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FireworksStart')
+                    run Cmn_AnnounceEnd()
+                else:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:FireworksStart_00')
+                    run Cmn_AnnounceEnd()
+        case 6:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:BuiltTownOffice') == 0:
+                run PrepareDemo()
+                if EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:HalloweenStart_01')
+                else:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:HalloweenStart_02')
+            else:
+                run PrepareDemoRco()
+                if EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:HalloweenStart')
+                else:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:HalloweenStart_00')
+            run Cmn_AnnounceEnd()
+        case 7:
+            run PrepareDemo()
+            if EventFlowSystemActor.EnvHourCompare(Hour=10, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:HarvestStart')
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_EventStart:HarvestStart_00')
+            run Cmn_AnnounceEnd()
+

@@ -1,0 +1,165 @@
+flow CheckTool():
+    switch MainNpc.CheckCamperNpcHandheldItem():
+        case 0:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:CampSetTool', SetNum=1)
+        case 1:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:CampSetTool', SetNum=2)
+        case 2:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:CampSetTool', SetNum=3)
+        case 3:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:CampSetTool', SetNum=4)
+        case 4:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:CampSetTool', SetNum=5)
+        case 5:
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:CampSetTool', SetNum=6)
+
+flow Game01_Begin():
+    EventFlowSystemActor.SystemDecideFaceCard(GameType='cSelectType')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='NpcHoldout')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cFaceCardStart')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:101')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0, 1, 2, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:005')
+            EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cFaceCardOpen')
+            if EventFlowSystemActor.SystemIsCorrectFaceCard() == 0:
+                EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Success_Level3', FadeHandleId=-1)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:102_01')
+                run Game_SucessEnd()
+            else:
+                EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Fail', FadeHandleId=-1)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:102_02')
+                run Game_FailEnd()
+
+flow Game02_Begin():
+    EventFlowSystemActor.SystemDecideFaceCard(GameType='cSelectColor')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='NpcHoldout')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cFaceCardStart')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:201')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:005')
+        EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cFaceCardOpen')
+        if EventFlowSystemActor.SystemIsCorrectFaceCard() == 0:
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Success_Level3', FadeHandleId=-1)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:202_01')
+            run Game_SucessEnd()
+        else:
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Fail', FadeHandleId=-1)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:202_02')
+            run Game_FailEnd()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:005')
+        EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cFaceCardOpen')
+        if EventFlowSystemActor.SystemIsCorrectFaceCard() == 0:
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Success_Level3', FadeHandleId=-1)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:202_03')
+            run Game_SucessEnd()
+        else:
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Fail', FadeHandleId=-1)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:202_04')
+            run Game_FailEnd()
+
+flow Game_FailEnd():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:CampInviteInProgress') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Invite:204')
+        EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cGameEnd')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Invite:205')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:CampInviteInProgress')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:CampInviteRejected')
+        run SetTool()
+    else:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:CampGameClear', AddNum=1)
+        EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cGameEnd')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:006_03')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:007_03')
+        run SetTool()
+
+flow Game_SucessEnd():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:CampInviteInProgress') == 0:
+        EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cGameEnd')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Invite:206')
+        EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+        EventFlowSystemActor.WaitFrame(WaitFrame=60)
+        EventFlowSystemActor.FadeIn(IsWait=true)
+        if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cSold', Num=10) == 0:
+            if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cAbandonedHouse', Num=1) == 0:
+                run NNPC_Spot_Camp_Invite::CheckOffice_EmptyHouse()
+            else:
+                run NNPC_Spot_Camp_Invite::CheckOffice_Move()
+        else:
+            run NNPC_Spot_Camp_Invite::CheckOffice()
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:CampInviteInProgress')
+        run SetTool()
+    else:
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:CampGameClear', AddNum=1)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:CampGameHitRare') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CampGameGetRare')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:006_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:006_01')
+        EventFlowSystemActor.UIMiniGameHighAndLowHandling(Command='cGameEnd')
+        MainNpc.NpcDelivery(Command=1, Option='Default')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:007_01')
+        run SetTool()
+
+flow Root():
+    run CheckTool()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:CampInviteInProgress') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Invite:203_01')
+        MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+        MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='NpcShuffle')
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+            run Game01_Begin()
+        else:
+            run Game02_Begin()
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:CampGameHitRare')
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CampGameGetRare') != 0) and (EventFlowSystemActor.PercentChoice(Percent=50) == 0):
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:CampGameHitRare')
+            EventFlowSystemActor.SelectRewardItemCampGame(CamperRewardType='cVeryGood')
+        else:
+            EventFlowSystemActor.SelectRewardItemCampGame(CamperRewardType='cNormal')
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:003')
+        elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:002')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:CampGameStartFailed')
+            MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:100')
+                    run Game01_Begin()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:200')
+                    run Game02_Begin()
+            elif EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:004')
+                run Game01_Begin()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:004')
+                run Game02_Begin()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Camp_Game:008')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:CampGameStartFailed')
+
+flow SetTool():
+    MainNpc.MessageSuspend()
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CampSetTool', Border=1, FlagCheckType=0) == 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=7756, IsImmediately=false, SpecificToolKindString='cNone')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CampSetTool', Border=2, FlagCheckType=0) == 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=7397, IsImmediately=false, SpecificToolKindString='cNone')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CampSetTool', Border=3, FlagCheckType=0) == 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=7398, IsImmediately=false, SpecificToolKindString='cNone')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CampSetTool', Border=4, FlagCheckType=0) == 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=7399, IsImmediately=false, SpecificToolKindString='cNone')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CampSetTool', Border=5, FlagCheckType=0) == 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=7669, IsImmediately=false, SpecificToolKindString='cNone')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CampSetTool', Border=6, FlagCheckType=0) == 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=4388, IsImmediately=false, SpecificToolKindString='cNone')
+

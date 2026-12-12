@@ -1,0 +1,17 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') != 0:
+        MainNpc.NpcAISetStandupBeforeTalk()
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cCmlWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_cml_02_Commune')
+    elif MainNpc.NpcCommuneShopOpen() != 0:
+        MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=true, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_cml_02_Commune')
+    elif EventFlowSystemActor.CommuneShopEvent(ShopEvent='cCmlShop') == 0:
+        run Demo_Common_Commune::CmlOpen_CmlPos()
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+        MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='spn', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Cml_Shop_cml', TalkEventFlowName='SNPC_spn_12_Commune_ShopOpen')
+    else:
+        MainNpc.NpcAISetStandupBeforeTalk()
+        MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cSitOnGround', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_cml_02_Commune')
+

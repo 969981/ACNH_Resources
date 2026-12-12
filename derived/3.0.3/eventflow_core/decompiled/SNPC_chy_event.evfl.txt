@@ -1,0 +1,899 @@
+flow AfterEv():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkFirst_AfterEv') == 0:
+            run AfterEv_2nd()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChmTalkFirst_AfterEv')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv') == 0:
+                run AfterEv_First()
+            else:
+                run AfterEv_SNPC_First()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChmTalkFirst_AfterEv') == 0:
+        run AfterEv_2nd()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChmTalkFirst_AfterEv')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyEvent_TalkFirst') == 0:
+            if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+entrypoint Event432:
+                if EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention') in (0, 1, 2):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:080')
+                    switch EventFlowSystemActor.GeneralTalkChoice3():
+                        case 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:081')
+                        case 1:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:082')
+                        case 2:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:083')
+                    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=2) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:085')
+                        run Sub_grp_Event407()
+                    else:
+                        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=0) == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:084')
+                            run Sub_grp_Event407()
+                        else:
+                            run Sub_grp_Event430()
+                else:
+                    run Sub_Event400()
+            else:
+                run Sub_Event400()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyEvent_TalkFirst')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_TalkFirst') == 0:
+                run Sub_Event400()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_TalkFirst')
+entrypoint Event287:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:090')
+                run Sub_grp_Event398()
+
+flow AfterEv_2nd():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=3) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:100')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run PointCheck()
+        else:
+            run AfterEv_Always()
+    else:
+        run AfterEv_Always()
+
+flow AfterEv_Always():
+    if EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention') not in (0, 1, 2):
+        run Talk_AfterEv()
+    elif EventFlowSystemActor.EnvWeatherArea() == 0:
+        if EventFlowSystemActor.EnvMonth() in (0, 1, 2, 3, 4, 5, 6, 7):
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    run AfterEv_TalkNextMonth()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:102')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:103')
+        else:
+            switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:103')
+                case 1:
+                    run AfterEv_TalkNextYear()
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:105')
+    else:
+        switch EventFlowSystemActor.EnvMonth():
+            case 0, 1, 2, 3, 4, 5, 6, 7, 8, 10:
+                switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                    case 0:
+                        run AfterEv_TalkNextMonth()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:102')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:103')
+            case 11:
+                switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:103')
+                    case 1:
+                        run AfterEv_TalkNextYear()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:105')
+            default:
+                return
+
+flow AfterEv_First():
+    run Event432()
+
+flow AfterEv_SNPC_First():
+    run Event287()
+
+flow AfterEv_TalkNextMonth():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:101')
+
+flow AfterEv_TalkNextYear():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:104')
+
+flow BeforeEV_SNPC_First():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:000')
+
+flow BeforeEv():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv')
+            run BeforeEV_SNPC_First()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=3) != 0:
+            run BeforeEv_Always()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkPoint_BeforeEv') == 0:
+            run BeforeEv_2nd()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChmTalkPoint_BeforeEv')
+            run BeforeEv_PointCheck()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyEvent_TalkFirst') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyEvent_TalkFirst')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_TalkFirst') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:169')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_TalkFirst')
+            if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:169')
+            else:
+                run BeforeEV_SNPC_First()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=3) != 0:
+        run BeforeEv_Always()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChmTalkPoint_BeforeEv') == 0:
+        run BeforeEv_2nd()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChmTalkPoint_BeforeEv')
+        run BeforeEv_PointCheck()
+
+flow BeforeEv_2nd():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:006')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run PointExchange()
+    else:
+        run BeforeEv_Always()
+
+flow BeforeEv_Always():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:003')
+
+flow BeforeEv_PointCheck():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:005')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:004')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run PointExchange()
+    else:
+        run PointExCancel()
+
+flow Check_EvQ_Entry():
+    if EventFlowSystemActor.NetHasVisitor() != 0:
+        run Check_Item()
+    elif EventFlowSystemActor.UIMiniGameCanStart() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:068')
+    elif MainNpc.ChmFreeQuery2(ChmQueryType='cChmQueryType_FesBoxNotEmpty') != 0:
+        run Check_Item()
+    elif MainNpc.ChmFreeQuery2(ChmQueryType='cChmQueryType_BoxNotEmptyNum') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:067')
+    else:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cInsectBoxPlayer', Value=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:066')
+
+flow Check_Item():
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Net') == 0:
+        run EvQ_Entry()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:060')
+
+flow Check_TotaiPoint():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:ChyEvent_TotalPoint', Border=300, FlagCheckType=3) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyEvent_TalkTrophyGold') == 0:
+            run GetPoint_next()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:200')
+            run TotalPoint_To_oedinaryP()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyEvent_TalkTrophyGold')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyEvent_TalkTrophySilver') == 0:
+                run GetPoint_next()
+            else:
+                run Sub_Event379()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:ChyEvent_TotalPoint', Border=200, FlagCheckType=3) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyEvent_TalkTrophySilver') == 0:
+            run GetPoint_next()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:201')
+            run TotalPoint_To_oedinaryP()
+            run Sub_Event379()
+    else:
+        if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:ChyEvent_TotalPoint', Border=100, FlagCheckType=3) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyEvent_TalkTrophyCopper') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:202')
+            run TotalPoint_To_oedinaryP()
+            run Sub_Event376()
+        else:
+            run GetPoint_next()
+
+flow Check_pay500():
+    EventFlowSystemActor.UIMoneyAppear()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:062_01')
+    EventFlowSystemActor.BellCountDown(Money=500, Reverse=true)
+    EventFlowSystemActor.UIMoneyDisappear()
+
+flow EvQ_Entry():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChmTalkFirst_EvQuestFinish') == 0:
+            if EventFlowSystemActor.NetHasVisitor() == 0:
+entrypoint Event92:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:064')
+                run Sub_Event95()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:062')
+                if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                    run EvQ_Entry_Cancel()
+                elif EventFlowSystemActor.HasBellCount(Money=500) == 0:
+                    run Check_pay500()
+                    run Sub_Event356()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:061')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:065')
+            if EventFlowSystemActor.NetHasVisitor() == 0:
+                run EvQ_Start()
+            else:
+                run Sub_Event356()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkFirst_EvQuestFinish') == 0:
+            run EvQ_Start()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:065')
+            if EventFlowSystemActor.NetHasVisitor() == 0:
+                run EvQ_Start()
+            else:
+                run Sub_Event356()
+
+flow EvQ_Entry_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:024')
+
+flow EvQ_Start():
+    run Event92()
+
+flow GetPoint_next():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:208')
+    if EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:209')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:210')
+
+flow OpenEv():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkFirst_EvQuestFinish') == 0:
+            run OpenEv_AfterQ()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkRuleFirst') == 0:
+            run OpenEv_BeforeQ()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChmTalkRuleFirst')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv') == 0:
+                run OpenEv_BeforeQ_First()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv')
+                run OpenEv_SNPC_First()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChmTalkFirst_EvQuestFinish') == 0:
+        run OpenEv_AfterQ()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChmTalkRuleFirst') == 0:
+        if EventFlowSystemActor.NetHasVisitor() == 0:
+entrypoint Event239:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:034')
+            run Sub_grp_Event241()
+        elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:171')
+            run Sub_grp_Event241()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:026')
+            run Sub_grp_Event241()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChmTalkRuleFirst')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyEvent_TalkFirst') == 0:
+            run Sub_grp_Event337()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyEvent_TalkFirst')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_TalkFirst') == 0:
+                run Sub_grp_Event337()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyDaily_TalkFirst')
+                if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+entrypoint Event336:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:168')
+                else:
+entrypoint Event249:
+                    if EventFlowSystemActor.EnvHourCompare(Hour=10, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) in (0, 1):
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:037')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:036')
+                run Sub_Event252()
+
+flow OpenEv_AfterQ():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:035')
+    run Select_OpenEv_AfterQ()
+
+flow OpenEv_BeforeQ():
+    run Event239()
+
+flow OpenEv_BeforeQ_First():
+    run Event255()
+
+flow OpenEv_SNPC_First():
+    run Event249()
+
+flow PointCheck():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:025')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=3) == 0:
+        run PointExchange()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:025_01')
+
+flow PointExCancel():
+    switch EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention'):
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:017')
+        case 2:
+            if EventFlowSystemActor.EnvHourCompare(Hour=20, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) in (0, 1):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:018')
+            else:
+                run AfterEv_Always()
+        case 3:
+            run AfterEv_Always()
+
+flow PointExchange():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:011')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:CatchInsectFesCount', AddNum=-10)
+        MainNpc.DecideEventReward(RewardType='cTournamentInsect')
+        EventFlowSystemActor.SetMemoryEventPlayerReward(AccessKey='cBlancoEventPlayer:PE_CatchInsectFes_Exchange')
+        EventFlowSystemActor.PlayReport(Num0=0, PlayReportKind='cChyPointExchange')
+        MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=1)
+        MainNpc.NpcDelivery(Command=1, Option='"Default"')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:012')
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=3) == 0:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayer:CatchInsectFesCount', SetTagType='cDegit', TagID=1, TagType='cEventFlag', Value=0)
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:016')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run PointExchange()
+                else:
+                    run PointExCancel()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:015')
+        else:
+            switch EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention'):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:013')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:014')
+                case 2:
+                    run TalkNextSchedule()
+                case 3:
+                    run Talk_AfterEv()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:010')
+
+flow Quest_Result():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:ChmQuestFinish')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChmTalkFirst_EvQuestFinish')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyEvent_TalkFirst') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:141')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyEvent_TalkFirst')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyDaily_TalkFirst') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:144')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:140')
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerVisit:DC_ChmQuestFinish')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChmTalkFirst_EvQuestFinish')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:141')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:140')
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:ChyEvent_ResultGetInsect', Border=1, FlagCheckType=3) == 0:
+            run Sub_grp_Event353()
+        else:
+            run Sub_grp_Event325()
+    else:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CatchInsectFesGetNum', Border=1, FlagCheckType=3) == 0:
+            run Sub_grp_Event353()
+        else:
+            run Sub_grp_Event325()
+
+flow Result_Bonus_DC():
+    run Event158()
+
+flow Result_CatchP():
+    run Event156()
+
+flow Result_CatchP-Bonus_C():
+    run Event181()
+
+flow Result_CatchP-Bonus_DC():
+    run Event182()
+
+flow Result_CatchP-Bonus_DC-C():
+    run Event183()
+
+flow Result_CatchPOver_Bornus_C():
+    run Event441()
+
+flow Result_CatchPOver_Bornus_DC_C():
+    run Event440()
+
+flow Result_NoPoint():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:142')
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:143')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=3) == 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:045')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:046')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run PointExchange()
+        else:
+            run PointExCancel()
+    else:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=0, FlagCheckType=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:041')
+            run TalkNextSchedule()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:040')
+            run TalkNextSchedule()
+
+flow Root():
+    run Tag_Num()
+    run Tag_SET_HOUR()
+    run Tag_SET_MONTH()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:CatchInsectFesQuestStart') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:FesEnterBalloon')
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyEvent_TalkFirst') == 0:
+                run Sub_grp_Event5()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyEvent_TalkFirst')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:073')
+        elif MainNpc.ChmFreeQuery2(ChmQueryType='cChmQueryType_IsEntryQuest') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv') == 0:
+                run Sub_grp_Event5()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:073')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv') == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:112')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:113')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:114')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_ChmTalkFirst_BeforeEv')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:110')
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChmQuestFinish') == 0:
+            run Quest_Result()
+        else:
+            run Sub_grp_Event282()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_ChmQuestFinish') == 0:
+            run Quest_Result()
+        else:
+            run Sub_grp_Event282()
+
+flow Select_OpenEv_AfterQ():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:047')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Check_EvQ_Entry()
+        case 1:
+            run TalkRule()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:049')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run SellInsect()
+                case 1:
+                    run PointCheck()
+                case 2:
+                    run Select_OpenEv_AfterQ()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:048')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:048')
+
+flow SellBOX(SellTotal: int = 0):
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:120')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            MainNpc.InsectFishBoxSellCalc(EntryVariableKeyInt_SellTotal='SellTotal', Rate=1.5)
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=5, TagType='cFlow', Value=SellTotal)
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=6, TagType='cInsectFishBoxNum', Value=SellTotal)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:123')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.UIMoneyAppear()
+                switch EventFlowSystemActor.MoneyCapacity(AddMoney=SellTotal, SellType='cFishInsectFes'):
+                    case 0:
+                        MainNpc.InsectFishBoxSellDone(Rate=1.5)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:125')
+                    case 1:
+                        MainNpc.InsectFishBoxSellDone(Rate=1.5)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:126')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:124')
+                        MainNpc.InsectFishBoxSellDone(Rate=1.5)
+                switch EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention'):
+                    case 0, 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:127')
+                    case 2:
+                        if EventFlowSystemActor.EnvWeatherArea() == 0:
+                            if EventFlowSystemActor.EnvMonth() in (0, 1, 2, 3, 4, 5, 6, 7):
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:128')
+                            else:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:129')
+                        else:
+                            if EventFlowSystemActor.EnvMonth() in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:128')
+                            else:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:129')
+                    case 3:
+                        run Talk_AfterEv()
+            else:
+                run SellBoxCancel()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:130')
+        case 2:
+entrypoint Event114:
+            switch EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention'):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:130')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:131')
+                case 2:
+                    if EventFlowSystemActor.EnvHourCompare(Hour=20, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:132')
+                    else:
+                        if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:133')
+                        else:
+                            run AfterEv_Always()
+                case 3:
+                    run AfterEv_Always()
+
+flow SellBoxCancel():
+    run Event114()
+
+flow SellInsect(SellTotal: int = 0):
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Insect') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:050')
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cInsectSell', IsSingleSelect=false, ItemFilterType='', ItemKindType='Insect', ItemUniqueID=65534, Mode='cItemSelect')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+            MainNpc.NpcDelivery(Command=0, Option='Keep')
+            MainNpc.ShopSellCalc(EntryVariableKeyInt_SellTotal='SellTotal', ExpensivePurchase=true, IsBox=false, Rate=1.5)
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='""', SetTagType='cMoney', TagID=3, TagType='cFlow', Value=SellTotal)
+            if EventFlowSystemActor.UIResultItemWindowNumCheck(JudgeTarget='cItemSelect', Num=2) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:051')
+            else:
+                EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cItemName')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:052')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:054')
+                EventFlowSystemActor.UIMoneyAppear()
+                EventFlowSystemActor.MessageSuspend()
+                MainNpc.NpcDelivery(Command=7, Option='Default')
+                MainNpc.ShopSellDone(IsBox=false, Rate=1.5)
+                EventFlowSystemActor.UIMoneyDisappear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:053')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:058')
+                MainNpc.NpcDelivery(Command=10, Option='Default')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:059')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:057')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:056')
+
+flow Share_OpenEv_BeforeQFirst():
+    run Event336()
+
+local flow Sub_Event252():
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:022')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:032')
+        run Sub_grp_Event241()
+    elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:161')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:162')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:167')
+        run Sub_grp_Event241()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:021')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:023')
+        run Sub_grp_Event241()
+
+local flow Sub_Event356():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:163')
+        run Sub_Event95()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:063')
+        run Sub_Event95()
+
+local flow Sub_Event376():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyEvent_TalkTrophyCopper')
+    run GetPoint_next()
+
+local flow Sub_Event379():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ChyEvent_TalkTrophySilver')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChyEvent_TalkTrophyCopper') == 0:
+        run GetPoint_next()
+    else:
+        run Sub_Event376()
+
+local flow Sub_Event400():
+    run Talk_AfterEv()
+    run Sub_grp_Event398()
+
+local flow Sub_Event95():
+    MainNpc.MessageSuspend()
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:CatchInsectFesGetTotalNum', SetNum=0)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:CatchInsectFesQuestStart')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:FesEnterBalloon')
+    MainNpc.ChmFreeAction(ChmActionType='cChmActionType_InsectFesyEntry')
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        EventFlowSystemActor.SetSharePlayChangeCondition(Lock=true)
+    MainNpc.ChmFreeAction(ChmActionType='cChmActionType_InsectFesStart')
+    EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_CatchInsectFes_Join')
+
+local flow Sub_grp_Event241():
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Check_EvQ_Entry()
+        case 1:
+            run TalkRule()
+        case 2:
+            run PointCheck()
+        case 3:
+            run EvQ_Entry_Cancel()
+
+local flow Sub_grp_Event282():
+    if EventFlowSystemActor.InsectFishBoxIsEmpty() == 0:
+        run SellBOX()
+    else:
+        switch EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention'):
+            case 0:
+                run BeforeEv()
+            case 1:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NNPC_CatchInsectFesAction_Continue')
+                run OpenEv()
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NNPC_CatchInsectFesAction_Continue')
+            case 2, 3:
+                run AfterEv()
+
+local flow Sub_grp_Event325():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_CatchInsectFes_CooperativeBonus') == 0:
+            run Result_Bonus_DC()
+        else:
+            run Result_NoPoint()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CatchInsectFes_CooperativeBonus') == 0:
+entrypoint Event158:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:145')
+        run Check_TotaiPoint()
+    else:
+        run Result_NoPoint()
+
+local flow Sub_grp_Event337():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        run Share_OpenEv_BeforeQFirst()
+    else:
+entrypoint Event255:
+        if EventFlowSystemActor.EnvHourCompare(Hour=17, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) in (0, 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:020')
+            run Sub_Event252()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:031')
+            run Sub_Event252()
+
+local flow Sub_grp_Event353():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:160')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:146')
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CatchInsectFes_CooperativeBonus') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CatchInsectFes_Bonus') != 0:
+entrypoint Event182:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:149')
+                run Check_TotaiPoint()
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:ChyEvent_ResultGetInsect', Border=21, FlagCheckType=3) == 0:
+entrypoint Event440:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:152')
+                run Check_TotaiPoint()
+            else:
+entrypoint Event183:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:150')
+                run Check_TotaiPoint()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CatchInsectFes_Bonus') != 0:
+entrypoint Event156:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:147')
+            run Check_TotaiPoint()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:ChyEvent_ResultGetInsect', Border=21, FlagCheckType=3) == 0:
+entrypoint Event441:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:151')
+            run Check_TotaiPoint()
+        else:
+entrypoint Event181:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:148')
+            run Check_TotaiPoint()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_CatchInsectFes_CooperativeBonus') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_CatchInsectFes_Bonus') != 0:
+                run Result_CatchP-Bonus_DC()
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CatchInsectFesGetNum', Border=21, FlagCheckType=3) == 0:
+                run Result_CatchPOver_Bornus_DC_C()
+            else:
+                run Result_CatchP-Bonus_DC-C()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_CatchInsectFes_Bonus') != 0:
+            run Result_CatchP()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CatchInsectFesGetNum', Border=21, FlagCheckType=3) == 0:
+            run Result_CatchPOver_Bornus_C()
+        else:
+            run Result_CatchP-Bonus_C()
+
+local flow Sub_grp_Event398():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchInsectFesCount', Border=10, FlagCheckType=3) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:094')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run PointCheck()
+        else:
+            if EventFlowSystemActor.EnvHourCompare(Hour=20, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:092')
+            else:
+                run Sub_grp_Event433()
+    else:
+        run Sub_grp_Event433()
+
+local flow Sub_grp_Event407():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run PointExchange()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:088')
+        run Sub_grp_Event430()
+
+local flow Sub_grp_Event430():
+    if EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention') not in (0, 1, 2):
+        run AfterEv_Always()
+    elif EventFlowSystemActor.EnvWeatherArea() == 0:
+        switch EventFlowSystemActor.EnvMonth():
+            case 5, 6, 7:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:086')
+            case 8:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:087')
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.EnvMonth():
+            case 0, 1, 10:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:086')
+            case 11:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:087')
+            default:
+                return
+
+local flow Sub_grp_Event433():
+    if EventFlowSystemActor.EventCheck(EventLabelString='InsectConvention') not in (0, 1, 2):
+        EventFlowSystemActor.MessageSuspend()
+    elif EventFlowSystemActor.EnvWeatherArea() == 0:
+        switch EventFlowSystemActor.EnvMonth():
+            case 5, 6, 7:
+                run AfterEv_TalkNextMonth()
+            case 8:
+                run AfterEv_TalkNextYear()
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.EnvMonth():
+            case 0, 1, 10:
+                run AfterEv_TalkNextMonth()
+            case 11:
+                run AfterEv_TalkNextYear()
+            default:
+                return
+
+local flow Sub_grp_Event5():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:070')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:071')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:072')
+
+flow Tag_Num():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayerTemp:CatchInsectFesGetNum', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=10)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayer:CatchInsectFesCount', SetTagType='cDegit', TagID=1, TagType='cEventFlag', Value=0)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=2, TagType='cFlow', Value=500)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=4, TagType='cFlow', Value=3)
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayer:ChyEvent_ResultGetPoint', SetTagType='cDegit', TagID=7, TagType='cEventFlag', Value=0)
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayer:ChyEvent_ResultGetInsect', SetTagType='cDegit', TagID=8, TagType='cEventFlag', Value=0)
+    else:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayerTemp:CatchFesGetPoint', SetTagType='cDegit', TagID=7, TagType='cEventFlag', Value=0)
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayerTemp:CatchInsectFesGetNum', SetTagType='cDegit', TagID=8, TagType='cEventFlag', Value=0)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='cLand:CatchInsectFesGetTotalNum', SetTagType='cDegit', TagID=9, TagType='cEventFlag', Value=0)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=10, TagType='cFlow', Value=5)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=11, TagType='cFlow', Value=300)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=12, TagType='cFlow', Value=200)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=13, TagType='cFlow', Value=100)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=14, TagType='cFlow', Value=3)
+
+flow Tag_SET_HOUR():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=0, TagType='cFlow', Value=9)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=1, TagType='cFlow', Value=18)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=2, TagType='cFlow', Value=20)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=3, TagType='cFlow', Value=5)
+
+flow Tag_SET_MONTH():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cNextInsectEvent', Value=0)
+
+flow TalkNextSchedule():
+    if EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:042')
+    elif EventFlowSystemActor.EnvWeatherArea() == 0:
+        if EventFlowSystemActor.EnvMonth() in (0, 1, 2, 3, 4, 5, 6, 7):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:044')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:043')
+    else:
+        if EventFlowSystemActor.EnvMonth() in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:044')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/chy/SP_chy_event:043')
+
+flow TalkRule():
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:038')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:028')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:027')
+        if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:164')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:028')
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:033')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ChmTalkFirst_EvQuestFinish') == 0:
+            if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:165')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:029')
+        elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:166')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:030')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Check_EvQ_Entry()
+    else:
+        run EvQ_Entry_Cancel()
+
+flow Talk_AfterEv():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:170')
+
+flow TotalPoint_To_oedinaryP():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/chy/SP_chy_event:207')
+

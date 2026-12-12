@@ -1,0 +1,166 @@
+flow ConstructionPortfolioApp():
+    EventFlowSystemActor.UIConstructionPortfolioAppear()
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.UIConstructionPortfolioWaitManipulate()
+    switch EventFlowSystemActor.UIClientListResult():
+        case 0, 3:
+            run SequenceEndApp()
+        case 1:
+            run VisitNpcSequence()
+        case 2:
+            run VisitFacilitySequence()
+        case 4:
+            run System_WherearenResortPlannerInspect::Root()
+
+flow ConstructionPortfolioMnc():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_ResortPlannerAppRevisit') == 0:
+        EventFlowSystemActor.UIConstructionPortfolioAppear()
+        EventFlowSystemActor.SystemFaderRelease()
+        EventFlowSystemActor.UIConstructionPortfolioWaitManipulate()
+        switch EventFlowSystemActor.UIClientListResult():
+            case 0:
+                run SequenceEndMnc()
+            case 1:
+                run VisitNpcGarden()
+            case 2:
+                run VisitFacility()
+            case 3, 4:
+                run SequenceEndMnc()
+    else:
+        run ReVisitTutorial()
+
+flow ReSelectConstructionPortfolio():
+    EventFlowSystemActor.UIConstructionPortfolioReSelection()
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=false, SwapSpeaker='cNone')
+    run Event133()
+
+flow ReVisitTutorial():
+    EventFlowSystemActor.UIConstructionPortfolioAppear()
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.UIConstructionPortfolioWaitManipulate()
+entrypoint Event133:
+    if EventFlowSystemActor.UIIsShowConvDialogOnConstructionPortfolio() == 0:
+        EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cMnc')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_04_WherearenEvent:059')
+        run ReSelectConstructionPortfolio()
+    elif EventFlowSystemActor.UIClientListResult() in (0, 2, 3, 4):
+        run SequenceEndMnc()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_Garden')
+        EventFlowSystemActor.WherearenSetNpcGardenVisitBy(VisitBy='cTalkMnc')
+        EventFlowSystemActor.PlayReport(Num0=0, PlayReportKind='cWherearenVisit')
+        run Demo_Common_Wherearen::SetCamera_GardenVisit()
+        EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat', FadeHandleId=-1)
+        EventFlowSystemActor.ReserveEnterGardenPattern(Pattern=1)
+        EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenNpcGarden')
+
+flow ReturnSave():
+    EventFlowSystemActor.UISaveIconAppear()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_NeedsInspectReply') == 0:
+        EventFlowSystemActor.NetWherearenReply(Kind='cVisit')
+        switch EventFlowSystemActor.CheckErrorType(ErrorType=2):
+            default:
+                return
+    EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+    EventFlowSystemActor.UISaveIconDisappear()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ResortPlannerFromInspect') == 0:
+        run ReturnSave()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHREAREN_ResrotPlanner_IsSignIn')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromMyPage') == 0:
+            run System_WherearenResortPlannerMyPage::FromMyPage()
+        elif EventFlowSystemActor.UIWherearenInspectBeforeList() in (0, 1, 2, 3, 5):
+            run System_WherearenResortPlannerInspect::WherearenInspectList()
+        else:
+            run System_WherearenResortPlannerInspect::WherearenInspectUserPage()
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHREAREN_ResrotPlanner_IsSignIn')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_ResortPlanner_IsFollowUpdated')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromMyPage')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHREAREN_ResrotPlanner_GetPickUp')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromSmartphone') == 0:
+            run ConstructionPortfolioApp()
+        else:
+            run ConstructionPortfolioMnc()
+
+flow SequenceEndApp():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearenPlannerBack', FadeInSpeed=1.0, FadeOutKindString='cWherearenPlannerBack', FadeOutSpeed=1.0, TargetStage='cWherearenPlannerAppReturn')
+
+flow SequenceEndMnc():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_Bridge')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:ResortPlannerCancel')
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearenPlannerBackFromMnc', FadeInSpeed=1.0, FadeOutKindString='cWherearenPlannerBackFromMnc', FadeOutSpeed=1.0, TargetStage='cWherearenPlannerAppReturn')
+
+flow Setting_OpenNpc():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromSmartphone')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:ResortPlannerFromInspect')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromNPC')
+
+flow Setting_PlannerApp():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromSmartphone')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:ResortPlannerFromInspect')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromNPC')
+
+flow Setting_ReturnInspect():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromSmartphone')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:ResortPlannerFromInspect')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_ResortPlanner_InspectHouse')
+
+local flow Sub_Event50():
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat_NoDelay_Switch', FadeHandleId=-1)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenPlannerAppGoFacility')
+
+flow VisitFacility():
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    EventFlowSystemActor.MiniGameSilentCancel()
+    EventFlowSystemActor.PlayReport(Num0=0, PlayReportKind='cWherearenVisit')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:OtgWithoutMakeup')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromSmartphone')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    if EventFlowSystemActor.WherearenVisitFacilityType() in (0, 1, 2, 3, 4):
+        run Sub_Event50()
+    else:
+        EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cReturnToMainIsland')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:VisitHouseReturn')
+        run Demo_Common_Wherearen::CheckReturnWithTakumi()
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            run Sub_Event50()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:ReturnWithOtg')
+            EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat_NoDelay_Switch', FadeHandleId=-1)
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenOfficeReturn')
+
+flow VisitFacilitySequence():
+    if EventFlowSystemActor.WherearenOrderStatus() == 0:
+        run VisitFacility()
+    else:
+        run ConstructionPortfolioApp()
+
+flow VisitNpcGarden():
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_MncTalkReserve_Garden')
+    EventFlowSystemActor.MiniGameSilentCancel()
+    EventFlowSystemActor.WherearenSetNpcGardenVisitBy(VisitBy='cClientList')
+    EventFlowSystemActor.PlayReport(Num0=0, PlayReportKind='cWherearenVisit')
+    run Demo_Common_Wherearen::SetCamera_GardenVisit()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_ResortPlannerFromSmartphone')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat_NoDelay', FadeHandleId=-1)
+    if EventFlowSystemActor.WherearenNpcFreeQuery2(FindLabel='mnc', Type='cCustomer') == 0:
+        EventFlowSystemActor.ReserveEnterGardenPattern(Pattern=2)
+    else:
+        EventFlowSystemActor.ReserveEnterGardenPattern(Pattern=1)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenNpcGarden')
+
+flow VisitNpcSequence():
+    if EventFlowSystemActor.WherearenOrderStatus() != 0:
+        run ConstructionPortfolioApp()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Prohibit_NewOrder') == 0:
+        run ConstructionPortfolioApp()
+    else:
+        run VisitNpcGarden()
+

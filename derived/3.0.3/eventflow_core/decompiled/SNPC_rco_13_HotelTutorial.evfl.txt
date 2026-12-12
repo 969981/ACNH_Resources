@@ -1,0 +1,91 @@
+flow Conv_Prepare():
+    Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='', TargetX=135.0, TargetZ=185.0, UseStateAfterWait=false)
+    Player.TurnBody(TurnAngle=160.0, TurnTarget=12)
+    EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='DemoSpeak', NpcLabel='rco', Option=1, Value=1)
+
+flow Entry():
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Shocked')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='TutorialDemo', CameraTargetKey='CameraTag:StairEntrance', UseNearCulling=false)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+
+flow Root():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelSpeakTokpm')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NpcKpmFirstTalk')
+    run Entry()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelIsCompletedEditTutorialAnyone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:001_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:001')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KppFirstTalk') == 0:
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:002')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KppFirstTalk')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KppFirstTalkHotel')
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:002_01')
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:002_02')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003_01')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelIsCompletedEditTutorialAnyone') == 0:
+        if EventFlowSystemActor.CheckHotelRoomCreated(HotelRoomTypeString='cRoom8') == 0:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003_07')
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003_08')
+        else:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003_03')
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003_03_01')
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003_01_03')
+    else:
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003_01_01')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003_01_02')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003_01_03')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:003_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HotelNotOpenIntroductionDone')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='IdeaBulb')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:004')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:004_01')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Is1stKKFesDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:004_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:004_03')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:005')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:005_01')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:006')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:006_01')
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:007')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:008')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_15_HotelTutorial:009')
+    fork:
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SeqHotelIntroductionDone')
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.NpcRequestAction(ActionIdx=3)
+    Npc_2.NpcRequestAction(ActionIdx=3)
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    Player.PlayerChangeStateDemoTalk()
+    SubNpc.NpcWarpCreatePos()
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=11)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=true)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:HotelKpmTalkTodayGreeting')
+
+flow Root_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='kpm')
+    MainNpc.NpcAITalkSubCastEntry(CastID=2, FindLabel='kpp')
+

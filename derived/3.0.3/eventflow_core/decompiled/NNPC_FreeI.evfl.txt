@@ -1,0 +1,26 @@
+flow Present_Chk():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:FreeISelectCount', SetNum=0)
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkFreeIPresentTodayAnyone') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:TalkClothesPNow') == 1) and (Player.PlayerOutfitMarinesuit() == 1) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeIPresent') == 0):
+        run ReSelect()
+
+flow ReSelect():
+    MainNpc.DecideFreeIType()
+    MainNpc.DecideFreeIReward()
+    if MainNpc.NpcIsRewardDecided() == 0:
+        MainNpc.SetItemName(ID=0, ItemTarget=27, TagType=6)
+        MainNpc.SetItemName(ID=0, ItemTarget=27, TagType=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeI_Present:001')
+        MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeIPresent')
+        EventFlowSystemActor.MessageSuspend()
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=27)
+        MainNpc.NpcDelivery(Command=1, Option='"Default"')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeI_Present:002')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkFreeIPresentTodayAnyone')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:TalkPresentNow')
+        MainNpc.RegistToReleaseItemList(Route=2)
+        MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:FreeISelectCount', Border=5, FlagCheckType=3) == 1:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:FreeISelectCount', AddNum=1)
+        run ReSelect()
+

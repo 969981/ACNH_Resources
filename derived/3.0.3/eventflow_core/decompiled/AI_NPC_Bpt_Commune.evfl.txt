@@ -1,0 +1,22 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=false, SettingType=17)
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        if MainNpc.NpcCommuneShopOpen() == 0:
+            if EventFlowSystemActor.CommuneShopEvent(ShopEvent='cBptShop') == 0:
+                run Demo_Common_Commune::BptOpen_BptPos()
+                MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+                MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='spn', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Bpt_Shop_bpt', TalkEventFlowName='SNPC_spn_12_Commune_ShopOpen')
+            else:
+                run Sub_Event12()
+        else:
+            MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=true, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_bpt_02_Commune')
+    else:
+        run Sub_Event12()
+
+local flow Sub_Event12():
+    MainNpc.NpcSetTalkDistance(Distance=23.0)
+    MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_bpt_02_Commune')
+

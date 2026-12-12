@@ -1,0 +1,182 @@
+flow Free_Moveout():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:106')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:107')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:108')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow HaveAcquaintance():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:HasAcquaintanceship')
+    MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+
+flow MoveIn():
+    if MainNpc.NpcIsMovingRoom() == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveIn:001')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveIn:002')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveIn:003')
+            case 1:
+                switch EventFlowSystemActor.EnvTimeZone():
+                    case 0, 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveIn:004')
+                    case 2, 3:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveIn:005')
+                    case 4, 5:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveIn:006')
+            case 2:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveIn:007')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveIn:008')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveIn:009')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveIn:010')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow MoveOut():
+    if MainNpc.NpcIsMovingRoom() == 1:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkMoveOut') == 0:
+            if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) != 0:
+                run Free_Moveout()
+            elif EventFlowSystemActor.IsMyVillage() == 0:
+                if MainNpc.NpcMoveOutState() in (0, 1, 2, 3):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:102')
+                else:
+                    MainNpc.NpcSetMoveLandWord()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:101')
+                EventFlowSystemActor.ExitFlowchart()
+            elif MainNpc.NpcMoveOutState() not in (0, 1, 2, 3):
+                run MoveOut_Acquaintance()
+            elif MainNpc.IsCollaboNpc(CollaboType='cAny') == 0:
+                run Free_Moveout()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableInviteMoveoutNPC') != 0:
+                run Free_Moveout()
+            elif MainNpc.NpcInviteCheck(Type=0) == 0:
+                run Free_Moveout()
+            elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:InduceFailFlag') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:200')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Scout()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:203')
+                EventFlowSystemActor.ExitFlowchart()
+            elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:InduceFailVillagerMax') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:213')
+                run Sub_grp_Event79()
+            elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:InduceFailSellPlaceNothing') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:214')
+                run Sub_grp_Event79()
+        elif EventFlowSystemActor.IsMyVillage() == 0:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:005')
+                run HaveAcquaintance()
+                run Sub_Event29()
+            elif (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:NextMoveOutTalk') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:ChokeOffMoveOut') != 0):
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:001')
+                        run Sub_Event29()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:002')
+                        run Sub_Event29()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:003')
+                        run Sub_Event29()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:004')
+                run Sub_Event29()
+        elif MainNpc.NpcMoveOutState() in (0, 1, 2, 3):
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') != 0:
+                if MainNpc.IsCollaboNpc(CollaboType='cAny') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:007_02')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:007')
+                run HaveAcquaintance()
+                run Sub_Event29()
+            elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableInviteMoveoutNPC') == 0) and (MainNpc.NpcInviteCheck(Type=0) != 0) and (MainNpc.IsCollaboNpc(CollaboType='cAny') != 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:006')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Scout()
+                    run Sub_Event29()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:008')
+                    run Sub_Event29()
+            else:
+entrypoint Event63:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:006_01')
+                run Sub_Event29()
+        else:
+            if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:HasAcquaintanceship') == 0:
+                run MoveOut_Acquaintance()
+            else:
+                MainNpc.NpcSetMoveLandWord()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:007_01')
+                run HaveAcquaintance()
+                run Sub_Event29()
+
+flow MoveOut_Acquaintance():
+    if MainNpc.NpcIsInducementPlayer() == 0:
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:SameLand') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:103')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:104')
+    else:
+        MainNpc.NpcSetMoveLandWord()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:105')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Moveout_First():
+    run Event63()
+
+flow Scout():
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:SameLand') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:201')
+        run Scout2()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:202')
+        run Scout2()
+
+flow Scout2():
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    if MainNpc.NpcInviteCheck(Type=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:209')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:InduceFailVillagerMax')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:InduceFailFlag')
+    elif MainNpc.NpcInviteCheck(Type=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:208')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:InduceFailSellPlaceNothing')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:InduceFailFlag')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:204')
+        MainNpc.NpcFixedInducement()
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:InducementAtMovingDay')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:InducedNpcNum', AddNum=1)
+
+local flow Sub_Event29():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkMoveOut')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event79():
+    if MainNpc.IsInduceFailedReasonFixUp() == 0:
+        MainNpc.ClearInduceFailRelationFlag()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:300')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.MessageSuspend()
+            run Scout2()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_MoveOut:301')
+        EventFlowSystemActor.ExitFlowchart()
+    else:
+        EventFlowSystemActor.ExitFlowchart()
+

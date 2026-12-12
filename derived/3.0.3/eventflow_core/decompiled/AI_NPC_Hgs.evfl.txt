@@ -1,0 +1,20 @@
+flow AI_hgs_status_update():
+    if (EventFlowSystemActor.NetIsConnected() != 0) and (not ((EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=11, FlagCheckType=4) == 0) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HgsTalkTodayFlag') == 0) or (EventFlowSystemActor.IsUnlockedAllItemRemakeCommonPattern() == 0)))) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HgsCloseness', Border=5, FlagCheckType=4) != 0):
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+        MainNpc.NpcAISetting(Flag=true, SettingType=3)
+    else:
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cHgsSew')
+
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=true, SettingType=14)
+
+flow Root():
+    run AI_hgs_status_update()
+    MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=1, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_hgs')
+

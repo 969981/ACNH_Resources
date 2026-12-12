@@ -1,0 +1,328 @@
+flow ChkApologyMileWithPlayerMoving():
+    if EventFlowSystemActor.OfficeLevel() in (0, 1):
+        run LoginNormal()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:BuiltTownOfficeToday') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:102_01')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:103_01')
+        run Cmn_WabiMilage()
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:106_01')
+    elif EventFlowSystemActor.EnvSameDate(CheckDateType='cNewYear', TimeType='cGrowUpTime') != 0:
+        run LoginNormal()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:CountOfficeAfterBuild', Border=2, FlagCheckType=0) == 0:
+        run LoginNormal()
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:102_02')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:103_02')
+        run Cmn_WabiMilage()
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:106_02')
+
+flow ChkMydesignPro2():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuUnlockMydesingPro') == 0) and (EventFlowSystemActor.OfficeLevel() == 2):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AddHowtoBookMydesignPro2')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMachineExplainMydesignPro2')
+
+flow ChkPastDayFromPlayerMoving():
+    if not ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0) and (EventFlowSystemActor.SystemCheckPastDaysFromPlayerMade(CheckDays=1) == 0)):
+        run LoginNormal()
+    elif EventFlowSystemActor.SystemCheckPastDaysFromPlayerMade(CheckDays=2) == 0:
+        run LoginNormal()
+    else:
+        run ChkApologyMileWithPlayerMoving()
+
+flow ChkRcoMachineSel():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoPaid1stCharge') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMachineAmiiboCamperUnlock') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMachineAmiiboCamperUnlock') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+
+flow ChkRcoNoticeFence():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestComplete') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ObjRcoMachineHeardFenceRecipe') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ObjRcoMachineHeardFenceRecipe')
+
+flow Cmn_WabiMilage():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:RcoMachineDailyLoginDays', SetNum=6)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMachineDailyLoginCheck')
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:104')
+    EventFlowSystemActor.LifeSupportPointCountDown(Point=500, Reverse=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:105')
+
+flow DeliverFriend():
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=true)
+    if EventFlowSystemActor.IsApprovedFreeCommunication() == 0:
+        EventFlowSystemActor.NetUpdateFriendList(Type='cFriendOnly')
+        run ReSelectDestinationFriend()
+    else:
+        run DeliveryCancel()
+
+flow DeliverVillager():
+    EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cPlayerResident')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.UIMsgCardSelectHandling()
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.UIMsgCardEditTextHandling(TempFormType='cMessageCard')
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                EventFlowSystemActor.SaveSetFromUIResult(SaveType='cMsgCard')
+                EventFlowSystemActor.CatalogMailSend()
+                EventFlowSystemActor.ClearCatalogShoppingMsgCardSetting()
+                EventFlowSystemActor.UICatalogRestartHandling(IsSent=true)
+                run Restart()
+            else:
+                run Sub_Event226()
+        else:
+            run ReSelectDestination()
+    else:
+        run Sub_Event226()
+
+flow DeliveryCancel():
+    EventFlowSystemActor.ClearCatalogShoppingMsgCardSetting()
+    EventFlowSystemActor.UICatalogRestartHandling(IsSent=false)
+    run Restart()
+
+flow DeliveryError():
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:1116')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.UIMoneyAppear()
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cCatalogItemPrice')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:1119')
+        EventFlowSystemActor.CountDownCatalogItemPrice(Reverse=true)
+        run DeliveryCancel()
+    else:
+        run RetryDeliverFriend()
+
+flow ExplainMydesignPro2AndRcoSelSeq():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMachineExplainMydesignPro2') == 0:
+        run RcoSelSeq()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AddHowtoBookMydesignPro2') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:582')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMachineExplainMydesignPro2')
+        run RcoSelSeq()
+    else:
+        run RcoSelSeq()
+
+flow LoginNormal():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMachineDailyLoginCheck')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoMachineDailyLoginDays', Border=0, FlagCheckType=0) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:101_01')
+        EventFlowSystemActor.LifeSupportPointCountDown(Point=50, Reverse=false)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoMachineDailyLoginDays', Border=1, FlagCheckType=0) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:101_02')
+        EventFlowSystemActor.LifeSupportPointCountDown(Point=80, Reverse=false)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoMachineDailyLoginDays', Border=2, FlagCheckType=0) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:101_03')
+        EventFlowSystemActor.LifeSupportPointCountDown(Point=100, Reverse=false)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoMachineDailyLoginDays', Border=3, FlagCheckType=0) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:101_04')
+        EventFlowSystemActor.LifeSupportPointCountDown(Point=150, Reverse=false)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoMachineDailyLoginDays', Border=4, FlagCheckType=0) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:101_05')
+        EventFlowSystemActor.LifeSupportPointCountDown(Point=200, Reverse=false)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RcoMachineDailyLoginDays', Border=5, FlagCheckType=0) == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:101_06')
+        EventFlowSystemActor.LifeSupportPointCountDown(Point=250, Reverse=false)
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:101_07')
+        EventFlowSystemActor.LifeSupportPointCountDown(Point=300, Reverse=false)
+
+flow RcoMachineATM():
+    EventFlowSystemActor.UIAtmHandling(BootMode=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerLoanRepaying') != 0:
+        run RcoSelSeq()
+    elif EventFlowSystemActor.PlayerHasLoan() == 0:
+        run RcoSelSeq()
+    else:
+        EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_FinishLoan', EventFileName='Player_GetDemo_Once', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+
+flow RcoMachineDailyLogin():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoGotLoginBonusToday')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ObjRcoMachineCheck1st') == 0:
+        run ChkApologyMileWithPlayerMoving()
+    else:
+        run ChkPastDayFromPlayerMoving()
+
+flow RcoMachineOnlineShopping():
+    EventFlowSystemActor.UICatalogHandling()
+    run Restart()
+
+flow RcoSelSeq():
+    run ChkRcoMachineSel()
+    switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+        case 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:002_01')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    run RcoMachineOnlineShopping()
+                case 1:
+                    run RcoMachineATM()
+                case 2:
+                    run SelExit()
+        case 1:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:002')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run Obj_RcoMachine_MileExchange::Root()
+                case 1:
+                    run RcoMachineOnlineShopping()
+                case 2:
+                    run RcoMachineATM()
+                case 3:
+                    run SelExit()
+        case 2:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:008')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run RcoMachineOnlineShopping()
+                case 1:
+                    run RcoMachineATM()
+                case 2:
+                    run Obj_RcoMachine_Amiibo::Root()
+                case 3:
+                    run SelExit()
+        case 3:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:007')
+            switch EventFlowSystemActor.GeneralTalkChoice5():
+                case 0:
+                    run Obj_RcoMachine_MileExchange::Root()
+                case 1:
+                    run RcoMachineOnlineShopping()
+                case 2:
+                    run RcoMachineATM()
+                case 3:
+                    run Obj_RcoMachine_Amiibo::Root()
+                case 4:
+                    run SelExit()
+
+flow ReSelectDestination():
+    run DeliverVillager()
+
+flow ReSelectDestinationFriend():
+    EventFlowSystemActor.UIAddresseeFriendHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.UIMsgCardSelectHandling()
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.UIMsgCardEditTextHandling(TempFormType='cMessageCard')
+            if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                EventFlowSystemActor.SaveSetFromUIResult(SaveType='cMsgCard')
+                run RetryDeliverFriend()
+            else:
+                run DeliveryCancel()
+        else:
+            run ReSelectDestinationFriend()
+    else:
+        run DeliveryCancel()
+
+flow Restart():
+    switch EventFlowSystemActor.IsDeliveryToOthers(CatalogType='cCatalog'):
+        case 0:
+            run DeliverVillager()
+        case 1:
+            if EventFlowSystemActor.UIIsCatalogBootSmartPhone() == 1:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLifeSupportAchievement:BuyItemCatalog', Border=100, FlagCheckType=3) != 0:
+                    run RcoSelSeq()
+                elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuOnlineShopping') == 0:
+                    run RcoSelSeq()
+                else:
+                    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkObj/OBJ_RcoMachine:071')
+                    run Obj_RcoMachine_MileExchange::RecipeReceiveing1_Receive()
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuOnlineShopping')
+                    EventFlowSystemActor.UIMenuDeviceAppear(Application='cCatalog', EventType='cInstall')
+                    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:072')
+                    run Obj_RcoMachine_MileExchange::RecipeReceiveing2_End()
+                    EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Get_ShoppingAppli', EventFileName='Player_GetDemo_Once', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+                    EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            run DeliverFriend()
+
+flow RetryDeliverFriend():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1117')
+    fork:
+        branch:
+            EventFlowSystemActor.NetConnectInit(Command='cConnectInet', IsErrorHandling=true)
+        branch:
+            EventFlowSystemActor@Sub.WaitFrame(WaitFrame=30)
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        run DeliveryError()
+    else:
+        EventFlowSystemActor.NetCheckNSA(Command='cCheckNSA', IsErrorHandling=true)
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run DeliveryError()
+        else:
+            EventFlowSystemActor.MessageSuspend()
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:1118')
+            EventFlowSystemActor.SuspendSharePlayCtrlCheck()
+            EventFlowSystemActor.NetSendMailPreProc(FlowType='cCatalogGift')
+            EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+            fork:
+                branch:
+                    EventFlowSystemActor.NetSendMail()
+                branch:
+                    EventFlowSystemActor@Sub.WaitFrame(WaitFrame=30)
+            if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                EventFlowSystemActor.NetSendMailAfterFailProc()
+                EventFlowSystemActor.ResumeSharePlayCtrlCheck()
+                run DeliveryError()
+            else:
+                EventFlowSystemActor.MessageSuspend()
+                EventFlowSystemActor.ClearCatalogShoppingMsgCardSetting()
+                EventFlowSystemActor.UICatalogRestartHandling(IsSent=true)
+                EventFlowSystemActor.ResumeSharePlayCtrlCheck()
+                run Restart()
+
+flow Root():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:001')
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:001_03')
+    elif EventFlowSystemActor.PlayerHouseLevel() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:001_02')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGotLoginBonusToday') != 0:
+            EventFlowSystemActor.UISonkatsuPointAppear()
+            run RcoMachineDailyLogin()
+            EventFlowSystemActor.UISonkatsuPointDisappear()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ObjRcoMachineCheck1st')
+        run Obj_RcoMachine_MileExchange_v2_0_0_UnlockDisplay::UnlockDisplayChk()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoPaid1stCharge') != 0:
+            run RcoSelSeq()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoMachineEnableExchange') != 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:016')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OBJRcoMachineChkPlusEnable')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMachineEnableExchange')
+            run ChkRcoNoticeFence()
+            run RcoSelSeq()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') != 0:
+            run ExplainMydesignPro2AndRcoSelSeq()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OBJRcoMachineChkPlusEnable') != 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:016_01')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OBJRcoMachineChkPlusEnable')
+            run RcoSelSeq()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TanuportAmiiboBromideUnlock') != 0:
+            run ExplainMydesignPro2AndRcoSelSeq()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PrintServiceExplain') == 0:
+            run ExplainMydesignPro2AndRcoSelSeq()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:581')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PrintServiceExplain')
+            run RcoSelSeq()
+
+flow SelExit():
+    EventFlowSystemActor.UISonkatsuPointDisappear()
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_RcoMachine:003')
+
+flow SelExitFromMileExchange():
+    run SelExit()
+
+flow SmaphoCatalogOpenErrorOutsideArea():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_PhoneApp:311')
+
+local flow Sub_Event226():
+    EventFlowSystemActor.ClearCatalogShoppingMsgCardSetting()
+    EventFlowSystemActor.UICatalogRestartHandling(IsSent=false)
+    run Restart()
+

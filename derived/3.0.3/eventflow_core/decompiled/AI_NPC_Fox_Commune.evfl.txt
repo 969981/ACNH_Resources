@@ -1,0 +1,39 @@
+flow Check_CommuneFox():
+    if MainNpc.NpcBlackBoard(Border=0, Key='CheckItemIndex') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=9)
+        MainNpc.NpcAISetting(Flag=false, SettingType=5)
+        MainNpc.SetNpcSpeakFlow(EntryName='Root', FlowName='SNPC_fox_11_Commune_Art')
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FoxCommuneTalkExplainFlag') != 0) or (MainNpc.NpcCommuneShopOpen() in (1, 2)):
+            MainNpc.NpcSetAIBlackBoard(Key='CancelShopCamera', Value=1)
+
+flow Check_Stall():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    MainNpc.NpcAISetting(Flag=false, SettingType=5)
+    MainNpc.NpcAISetting(Flag=true, SettingType=18)
+    MainNpc.SetNpcSpeakFlow(EntryName='Root', FlowName='SNPC_fox_11_Commune_Lorrery')
+
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.SetSightRange(Angle=0, Distance=64)
+    MainNpc.NpcRegistAIBlackBoard(Key='CheckItemIndex', Value=-1)
+    MainNpc.NpcRegistAIBlackBoard(Key='ItemPrice', Value=0)
+    MainNpc.NpcRegistAIBlackBoard(Key='CancelShopCamera', Value=0)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cItemCheck')
+    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=false)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cFireWorksStall')
+
+flow Root():
+    MainNpc.NpcSetAIBlackBoard(Key='CancelShopCamera', Value=0)
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        if MainNpc.NpcCommuneShopOpen() == 0:
+            if EventFlowSystemActor.CommuneShopEvent(ShopEvent='cFoxShop') == 0:
+                run Demo_Common_Commune::FoxOpen_FoxPos()
+                MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=false)
+                MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='spn', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Fox_Shop_fox', TalkEventFlowName='SNPC_spn_12_Commune_ShopOpen')
+            else:
+                MainNpc.NpcChangeSpVisitorTurnState(ArgFlag0=true, ArgFlag1=true, ArgInt0=30, ArgInt1=1, ArgInt2=15, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpVisitorTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_fox_11_Commune')
+        else:
+            MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=true, StateName='cInvisible', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_fox_02_Commune')
+    else:
+        MainNpc.NpcChangeSpVisitorTurnState(ArgFlag0=true, ArgFlag1=true, ArgInt0=30, ArgInt1=1, ArgInt2=15, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpVisitorTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_fox_11_Commune')
+

@@ -1,0 +1,142 @@
+flow BackToAuthorOpus():
+    EventFlowSystemActor.UIMyDesignExchangeInfoHandling(Type='cSaveFromNet')
+    if EventFlowSystemActor.MyDesignExchangeNetworkError() == 0:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+    else:
+        switch EventFlowSystemActor.UIMyDesignDownloadWindowChoiceResult():
+            case 0:
+                run BackToList()
+            case 1:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:2439')
+                if EventFlowSystemActor.IsMyDesignProInMyDesignExchange() == 0:
+                    EventFlowSystemActor.UIMyDesignSelectHandling(Author=0, Category=2, Holder=0, Mode=1, UsageType=0)
+                    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                        run BackToList()
+                    else:
+                        run BackToAuthorOpus()
+                else:
+                    EventFlowSystemActor.UIMyDesignSelectHandling(Author=0, Category=1, Holder=0, Mode=1, UsageType=0)
+                    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                        run BackToList()
+                    else:
+                        run BackToAuthorOpus()
+            case 2:
+                EventFlowSystemActor.UINetConnectWaitAppear()
+                EventFlowSystemActor.NetDeleteMyDesign()
+                EventFlowSystemActor.UINetConnectWaitDisappear()
+                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:MyDesignExchangeCallMyIdList')
+                    run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+                else:
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:MyDesignExchangeCallMyIdList')
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:2435')
+                    run SearchByFavoriteAuthor()
+
+flow BackToConditionOpus():
+    EventFlowSystemActor.UIMyDesignExchangeInfoHandling(Type='cSaveFromNet')
+    if EventFlowSystemActor.MyDesignExchangeNetworkError() == 0:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+    else:
+        switch EventFlowSystemActor.UIMyDesignDownloadWindowChoiceResult():
+            case 0:
+                run BackToListForCondition()
+            case 1:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:2439')
+                if EventFlowSystemActor.IsMyDesignProInMyDesignExchange() == 0:
+                    EventFlowSystemActor.UIMyDesignSelectHandling(Author=0, Category=2, Holder=0, Mode=1, UsageType=0)
+                    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                        run BackToListForCondition()
+                    else:
+                        run BackToConditionOpus()
+                else:
+                    EventFlowSystemActor.UIMyDesignSelectHandling(Author=0, Category=1, Holder=0, Mode=1, UsageType=0)
+                    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                        run BackToListForCondition()
+                    else:
+                        run BackToConditionOpus()
+            case 2:
+                EventFlowSystemActor.UINetConnectWaitAppear()
+                EventFlowSystemActor.NetDeleteMyDesign()
+                EventFlowSystemActor.UINetConnectWaitDisappear()
+                if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:MyDesignExchangeCallMyIdList')
+                    run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+                else:
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:MyDesignExchangeCallMyIdList')
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:2435')
+                    run ReSearchForCondition()
+
+flow BackToList():
+    EventFlowSystemActor.UIMyDesignExchangeListHandling()
+    if EventFlowSystemActor.MyDesignExchangeNetworkError() == 0:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+    elif EventFlowSystemActor.UIResultMenuDecide() == 0:
+        run Obj_WorldMyDesignGallery_02_SubFlow::WaitForPreview()
+        run BackToAuthorOpus()
+    else:
+        run SearchByFavoriteAuthor()
+
+flow BackToListForCondition():
+    EventFlowSystemActor.UIMyDesignExchangeListHandling()
+    if EventFlowSystemActor.MyDesignExchangeNetworkError() == 0:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+    elif EventFlowSystemActor.UIResultMenuDecide() == 0:
+        run Obj_WorldMyDesignGallery_02_SubFlow::WaitForPreview()
+        run BackToConditionOpus()
+    else:
+        run SearchByCondition()
+
+flow ReSearchForCondition():
+    EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:2431')
+    EventFlowSystemActor.NetSearchMyDesign(Type='cFilter')
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+    elif EventFlowSystemActor.NetIsFoundMyDesign(Type='cFilter') == 0:
+        run BackToListForCondition()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:2446')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+        else:
+            run SearchByCondition()
+
+flow SearchByCondition():
+    run Obj_WorldMyDesignGallery_02_SubFlow::PreCheckConnection()
+    if EventFlowSystemActor.NetHasDesignerID() == 0:
+        run Obj_WorldMyDesignGallery_02_SubFlow::GetMyIdList()
+    EventFlowSystemActor.UIMyDesignExchangeSearchHandling()
+    if EventFlowSystemActor.MyDesignExchangeNetworkError() == 0:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+    elif EventFlowSystemActor.UIResultMenuDecide() == 0:
+        run ReSearchForCondition()
+    else:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+
+flow SearchByFavoriteAuthor():
+    run Obj_WorldMyDesignGallery_02_SubFlow::PreCheckConnection()
+    EventFlowSystemActor.UIMyDesignExchangeFavoriteHandling()
+    if EventFlowSystemActor.MyDesignExchangeNetworkError() == 0:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+    elif EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:2431')
+        EventFlowSystemActor.NetSearchMyDesign(Type='cUserID')
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.MessageUnlockNext()
+        if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+            run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+        elif EventFlowSystemActor.NetIsFoundMyDesign(Type='cUserID') == 0:
+            run BackToList()
+        else:
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cDesignerIDFromSwkbd')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:2450')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+            else:
+                run SearchByFavoriteAuthor()
+    else:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+

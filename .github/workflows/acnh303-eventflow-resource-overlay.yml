@@ -1,0 +1,37 @@
+name: ACNH EventFlow V3.6 resource overlay
+on:
+  pull_request:
+    paths:
+      - 'Scripts/acnh303_eventflow_resource_overlay.py'
+      - 'Scripts/test_acnh303_eventflow_resource_overlay.py'
+      - 'docs/ACNH303_EVENTFLOW_RESOURCE_OVERLAY.md'
+      - '.github/workflows/acnh303-eventflow-resource-overlay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  overlay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/1/EventFlow/
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install evfl==1.2.0 bitstring==3.1.7
+      - run: python -m unittest discover -s Scripts -p test_acnh303_eventflow_resource_overlay.py
+      - run: python Scripts/acnh303_eventflow_resource_overlay.py audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-eventflow-resource-overlay
+          path: artifacts/eventflow-resource-overlay/
+          if-no-files-found: error
+          retention-days: 90

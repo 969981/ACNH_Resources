@@ -1,0 +1,52 @@
+name: ACNH EventFlow compiler compatibility retry
+on:
+  pull_request:
+    paths:
+      - 'Scripts/acnh303_eventflow_compiler_patch.py'
+      - 'Scripts/acnh303_eventflow_compiler_retry.py'
+      - 'docs/ACNH303_EVENTFLOW_COMPILER_RETRY.md'
+      - '.github/workflows/acnh303-eventflow-compiler-retry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/1/EventFlow/
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: acnh303-eventflow-roundtrip
+          run-id: 46439864625
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: baseline
+      - run: |
+          python -m pip install evfl==1.2.0 bitstring==3.1.7 funcparserlib==1.0.0a0 more-itertools==8.9.0
+          git clone https://github.com/asteriation/acnh-eventflow-decompiler .eventflow-decompiler
+          git -C .eventflow-decompiler checkout 95f33afe29572649d94b820128d54b5026e1b191
+          git clone https://github.com/asteriation/acnh-eventflow-compiler .eventflow-compiler
+          git -C .eventflow-compiler checkout 821b2b5f4e7c31ccdf46a7743ccfcd0e3219a4f8
+      - run: |
+          python Scripts/acnh303_eventflow_compiler_patch.py .eventflow-compiler
+          git -C .eventflow-compiler diff --check
+          git -C .eventflow-compiler diff
+      - run: python Scripts/acnh303_eventflow_compiler_retry.py --baseline baseline/summary.json --decompiler .eventflow-decompiler --compiler .eventflow-compiler
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-eventflow-compiler-retry
+          path: artifacts/eventflow-compiler-retry/
+          if-no-files-found: error
+          retention-days: 90

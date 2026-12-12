@@ -1,0 +1,86 @@
+flow CafeTakeoutGreeting():
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeBaseWait')
+    MainNpc.TurnNeck(IsFast=true, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=270.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    fork:
+        branch:
+            DynamicCast_CafeTakeout.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Greeting')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+            MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+
+flow CafeTakeoutGreeting2():
+    DynamicCast_CafeTakeout.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    DynamicCast_CafeTakeout.NpcWaitTurn(IsWaitSkip=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    DynamicCast_CafeTakeout.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Greeting')
+    EventFlowSystemActor.WaitFrame(WaitFrame=45)
+
+flow Root():
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    DynamicCast_CafeTakeout.NpcSetVisibleAction(Visible=true)
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeWaitDishcloth')
+    MainNpc.TurnBody(TurnAngle=270.0, TurnTarget=12)
+    DynamicCast_CafeTakeout.TurnNeck(IsFast=false, TurnTarget=11)
+    EventFlowSystemActor.SoundEmitMuseumCafeDoorBell()
+    fork:
+        branch:
+            DynamicCast_CafeTakeout.NpcRailMove(IsReverse=false, IsWarp=false, MoveType=0, PointA=0, PointB=2, RailID=1)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=45)
+            EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cTalk', CameraParamKey='CafeNpcTakeoutFar', CameraTargetKey='CameraTag:CafeCenter', UseNearCulling=false)
+    DynamicCast_CafeTakeout.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    DynamicCast_CafeTakeout.NpcWaitTurn(IsWaitSkip=false)
+    run CafeTakeoutGreeting()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cTalk', CameraParamKey='CafeNpcTakeout', CameraTargetKey='CameraTag:CafeCenter', UseNearCulling=false)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:CafeNpcTakeoutPrepare')
+    fork:
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+            run SNPC_pge::Pge_Anime_Make_TakeoutNpc()
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=14541, RemakePatternIndex=0)
+        branch:
+            DynamicCast_CafeTakeout.TurnNeck(IsFast=false, TurnTarget=10)
+            switch EventFlowSystemActor.EnvTimeZone():
+                case 0:
+                    DynamicCast_CafeTakeout.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Normal_Takeout/SP_CafeTakeout_sza:001')
+                case 1:
+                    DynamicCast_CafeTakeout.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Normal_Takeout/SP_CafeTakeout_sza:002')
+                case 2:
+                    DynamicCast_CafeTakeout.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Normal_Takeout/SP_CafeTakeout_sza:003')
+                case 3:
+                    DynamicCast_CafeTakeout.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Normal_Takeout/SP_CafeTakeout_sza:004')
+                case 4:
+                    DynamicCast_CafeTakeout.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Normal_Takeout/SP_CafeTakeout_sza:005')
+                case 5:
+                    DynamicCast_CafeTakeout.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/ForCafe/Normal_Takeout/SP_CafeTakeout_sza:006')
+            DynamicCast_CafeTakeout.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/ForCafe/Normal_Takeout/SP_CafeTakeout_sza:101')
+            DynamicCast_CafeTakeout.TurnNeck(IsFast=false, TurnTarget=0)
+            Player.TurnNeck(IsFast=false, TurnTarget=0)
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:CafeNpcTakeoutPrepare')
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    MainNpc.PgeCafeReaction(IsTakeOut=true, PgeReactionType='cPutOnTable')
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+    DynamicCast_CafeTakeout.PgeCafeReaction(IsTakeOut=true, PgeReactionType='cReceiveTakeout')
+    DynamicCast_CafeTakeout.TurnNeck(IsFast=false, TurnTarget=10)
+    Player.TurnNeck(IsFast=false, TurnTarget=1)
+    DynamicCast_CafeTakeout.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/ForCafe/Normal_Takeout/SP_CafeTakeout_sza:201')
+    run CafeTakeoutGreeting2()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cTalk', CameraParamKey='CafeNpcTakeoutFar', CameraTargetKey='CameraTag:CafeCenter', UseNearCulling=false)
+    DynamicCast_CafeTakeout.TurnNeck(IsFast=false, TurnTarget=11)
+    DynamicCast_CafeTakeout.NpcRailMove(IsReverse=true, IsWarp=false, MoveType=0, PointA=2, PointB=0, RailID=1)
+    EventFlowSystemActor.SoundEmitMuseumCafeDoorBell()
+    DynamicCast_CafeTakeout.PgeCafeReaction(IsTakeOut=true, PgeReactionType='cDisappear')
+    DynamicCast_CafeTakeout.NpcSetVisibleAction(Visible=false)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    MainNpc.NpcAISetting(Flag=true, SettingType=4)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SawMuseumCafeTakeoutNpc')
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cTalk', CameraParamKey='cTalkRoom', CameraTargetKey='Player', UseNearCulling=false)
+

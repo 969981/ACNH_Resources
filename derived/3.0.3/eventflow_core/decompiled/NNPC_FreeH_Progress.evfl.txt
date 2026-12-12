@@ -1,0 +1,133 @@
+flow Conceal_MuseumBuilt():
+    switch EventFlowSystemActor.MuseumLevel():
+        case 1:
+            run Sub_Event83()
+        case 2:
+            run Sub_Event95()
+        case 4:
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMuseumBuiltCafe')
+            run Sub_Event95()
+        default:
+            return
+
+flow Conceal_MyHouseBuilt():
+    switch EventFlowSystemActor.PlayerHouseLevel():
+        case 2, 3, 4, 5, 6, 7:
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMyHouseBuilt')
+        case 8:
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMyHouseBuilt2')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMyHouseBuilt')
+        default:
+            return
+
+flow Conceal_NpcHouseBuilt():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressNpcHouseBuilt')
+
+flow Conceal_ShopBuilt2():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressShopBuilt2')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressShopBuilt')
+
+flow Conceal_TailorBuilt():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressTailorBuilt')
+
+flow Progress_BridgeBuilt():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressBridgeBuilt') == 1) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:CountFirstBridgeAfterBuild', Border=1, FlagCheckType=3) == 0) and (EventFlowSystemActor.BridgeNum(BridgeJudgeType='cNoReserve', Num=1) == 0) and (MainNpc.NpcBirthType(BirthType='cFirst') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:012')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressBridgeBuilt')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_MigrantsQuest():
+    if (MainNpc.CheckNpcLook() in (0, 1, 2, 4, 5, 6, 7)) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressMigrantsQuest') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestRunning') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQRunningForPlayer') == 0) and (MainNpc.NpcBirthType(BirthType='cFirst') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:004')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMigrantsQuest')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_MuseumBuilt():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressMuseumBuilt') == 1) and (EventFlowSystemActor.MuseumLevel() == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FirstPlayAfterMuseumBuiltFlag') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:010')
+        run Event39()
+
+flow Progress_MuseumBuilt2():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressMuseumBuilt2') == 1) and (EventFlowSystemActor.MuseumLevel() == 2) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FirstPlayAfterMuseumBuilt2Flag') == 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltSkippedMuseum1') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:010')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:015')
+entrypoint Event16:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMuseumBuilt2')
+entrypoint Event39:
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMuseumBuilt')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMuseumTent')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_MuseumBuiltCafe():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressMuseumBuiltCafe') == 1) and (EventFlowSystemActor.MuseumLevel() == 4) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FirstPlayAfterMuseumBuilt3Flag') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:016')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMuseumBuiltCafe')
+        run Event16()
+
+flow Progress_MuseumTent():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressMuseumTent') == 1) and (EventFlowSystemActor.MuseumLevel() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FirstPlayAfterMuseumTentFlag') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:009')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMuseumTent')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_MyHouseBuilt():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressMyHouseBuilt') == 1) and (EventFlowSystemActor.PlayerHouseLevel() in (2, 3, 4, 5, 6, 7)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 1) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cPlayerHouse', Days=7) == 0) and ((MainNpc.NpcBirthType(BirthType='cFirst') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 1)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:002')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMyHouseBuilt')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_MyHouseBuilt2():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressMyHouseBuilt2') == 1) and (EventFlowSystemActor.PlayerHouseLevel() == 8) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerMovingDefaultHouseHasBasement') == 1) and (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cUnderGround', Days=7) == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:003')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMyHouseBuilt2')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMyHouseBuilt')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_OfficeBuilt():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressOfficeBuilt') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FirstPlayAfterOfficeBuiltFlag') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:006')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressOfficeBuilt')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_OtherPlayerMoveIn():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressOtherPlayerMoveIn') == 1) and (EventFlowSystemActor.PlayerVillagerCount(Count=2) == 0) and (EventFlowSystemActor.IsSharePlay(TargetMode=1) == 1) and (EventFlowSystemActor.ComparePlayerCreateTime(Border=7) == 0):
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cNewVillagerPlayer', Value=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:014')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressOtherPlayerMoveIn')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_ShopBuilt():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressShopBuilt') == 1) and (EventFlowSystemActor.ShopLevel() == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FirstPlayAfterShopBuiltFlag') == 0) and (MainNpc.NpcBirthType(BirthType='cFirst') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:007')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressShopBuilt')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_ShopBuilt2():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressShopBuilt2') == 1) and (EventFlowSystemActor.ShopLevel() == 2) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FirstPlayAfterShopBuilt2Flag') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:008')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressShopBuilt2')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressShopBuilt')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_SlopeBuilt():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressSlopeBuilt') == 1) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:CountFirstSlopeAfterBuild', Border=1, FlagCheckType=3) == 0) and (EventFlowSystemActor.SlopeNum(Num=1, SlopeJudgeType='cNoReserve') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:013')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressSlopeBuilt')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_TailorBuilt():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressTailorBuilt') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FirstPlayAfterTailorBuiltFlag') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:011')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressTailorBuilt')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event83():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMuseumBuilt')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMuseumTent')
+
+local flow Sub_Event95():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressMuseumBuilt2')
+    run Sub_Event83()
+

@@ -1,0 +1,41 @@
+flow Root():
+    run v200_AddChangeHouseFormNotice()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PcHousingLoanFinish') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:004_02')
+    else:
+        EventFlowSystemActor.UIMoneyAppear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:004_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:004_03')
+    if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:007')
+        EventFlowSystemActor.UIMoneyDisappear()
+        if EventFlowSystemActor.OfficeLevel() == 2:
+            run SNPC_rco_00_Common::Rco_Office_CmnSelAgain()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PcHousingLoanFinish') != 0) and (EventFlowSystemActor.HasBellCount(Money=5000) != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:005')
+        EventFlowSystemActor.UIMoneyDisappear()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:006')
+        EventFlowSystemActor.UIMoneyDisappear()
+        EventFlowSystemActor.UICustomHomeHandling(SelectType='cParts')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:008_01')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PcHousingLoanFinish') != 0:
+                EventFlowSystemActor.UIMoneyAppear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:008_02')
+                EventFlowSystemActor.BellCountDown(Money=-5000, Reverse=false)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:009_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:009_02')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoChangeHouseDesignReserved')
+            EventFlowSystemActor.UIMoneyDisappear()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:007')
+            EventFlowSystemActor.UIMoneyDisappear()
+            if EventFlowSystemActor.OfficeLevel() == 2:
+                run SNPC_rco_00_Common::Rco_Office_CmnSelAgain()
+
+flow v200_AddChangeHouseFormNotice():
+    if (EventFlowSystemActor.PlayerHouseLevel() in (7, 8)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CompleteNoticeChangeHouseForm') == 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:1401')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CompleteNoticeChangeHouseForm')
+

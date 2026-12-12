@@ -1,0 +1,78 @@
+flow Hgc_Chat1():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:KotonoQuestCount', Border=9, FlagCheckType=3) == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+            case 0:
+                if MainNpc.NpcIsEquipedHandTool(ToolType=0) == 0:
+                    run Hgc_Chat1()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:106')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:105')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:100')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:101')
+    else:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:100')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:101')
+
+flow Hgc_Chat2():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:KotonoQuestCount', Border=35, FlagCheckType=3) == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:115')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:116')
+            case 2, 3, 4:
+                run Sub_grp_Event21()
+    else:
+        run Sub_grp_Event21()
+
+flow Hgc_Chat3():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:KotonoQuestCount', Border=70, FlagCheckType=3) == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious7(ChoiceNumber=7, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:125')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:126')
+            case 2:
+                if MainNpc.NpcIsEquipedHandTool(ToolType=0) == 0:
+                    run Hgc_Chat3()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:127')
+            case 3, 4, 5, 6:
+                run Sub_grp_Event5()
+    else:
+        run Sub_grp_Event5()
+
+flow Root():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 0:
+            run Hgc_Chat1()
+        case 1:
+            run Hgc_Chat2()
+        case 2:
+            run Hgc_Chat3()
+
+local flow Sub_grp_Event21():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:110')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:111')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:130')
+
+local flow Sub_grp_Event5():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:120')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:121')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:122')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:131')
+

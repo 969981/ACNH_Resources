@@ -1,0 +1,57 @@
+flow Fireworks_19_20():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:003')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Fireworks_20_23():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:004')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:005')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:006')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:007')
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:008')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Fireworks_23_24():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:009')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:010')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_Fireworks:011')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0) and (EventFlowSystemActor.EventCheck(EventLabelString='Fireworks') == 1):
+        switch EventFlowSystemActor.EnvHourCompare(Hour=19, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1):
+            case 1:
+                run Fireworks_19_20()
+            case 2:
+                switch EventFlowSystemActor.EnvHourCompare(Hour=20, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1):
+                    case 0:
+                        run Fireworks_19_20()
+                    case 1:
+                        run Fireworks_20_23()
+                    case 2:
+                        switch EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1):
+                            case 0:
+                                run Fireworks_20_23()
+                            case 1:
+                                run Fireworks_23_24()
+                            case 2:
+                                if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) in (0, 1):
+                                    run Fireworks_23_24()
+            default:
+                return
+

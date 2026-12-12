@@ -1,0 +1,102 @@
+flow Action_CurrentPlayer_Chk():
+    if MainNpc.CanSelectRumorMessage(RumorType=2) == 0:
+        run NNPC_FreeD_RumorAction::RumorP_Action_CurrentPlayer()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkRumorPActionTodayAnyone')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Action_Villager_Chk():
+    if (EventFlowSystemActor.PlayerVillagerCount(Count=2) == 0) and (EventFlowSystemActor.IsSharePlay(TargetMode=1) == 1) and (MainNpc.HasPlayerActivitySinceMoveIn(CheckPlayerType=0) == 0):
+        run NNPC_FreeD_RumorAction::RumorOP_Action_Villager()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkRumorOActionTodayAnyone')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Action_Visitor_Chk():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.NetHasVisitor() == 1) and (MainNpc.HasPlayerActivitySinceMoveIn(CheckPlayerType=1) == 0):
+        run NNPC_FreeD_RumorAction::RumorOP_Action_Visitor()
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkRumorVActionToday')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow KeywordA():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HeardAboutFreeDKeywordA', Border=0, FlagCheckType=0) == 0:
+        MainNpc.DecideHandleNameMemory(SearchTarget=0)
+        if (MainNpc.HasHandleNameMemory() == 0) and (MainNpc.HandleNameTalkDayInterval(CheckTarget=1, Days=3) == 0):
+            MainNpc.SetHandleNameTag(ID=0)
+            MainNpc.SetPlayerName(PlayerNameType=5)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_Keyword:001')
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HeardAboutFreeDKeywordA', SetNum=3)
+            EventFlowSystemActor.ExitFlowchart()
+
+flow KeywordB():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HeardAboutFreeDKeywordB', Border=0, FlagCheckType=0) == 0:
+        MainNpc.DecideHandleNameMemory(SearchTarget=1)
+        if (MainNpc.HasHandleNameMemory() == 0) and (MainNpc.HandleNameTalkDayInterval(CheckTarget=1, Days=3) == 0):
+            MainNpc.SetHandleNameTag(ID=0)
+            MainNpc.SetPlayerName(PlayerNameType=5)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_Keyword:002')
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HeardAboutFreeDKeywordB', SetNum=3)
+            EventFlowSystemActor.ExitFlowchart()
+
+flow KeywordC():
+    if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:HeardAboutFreeDKeywordC', Border=0, FlagCheckType=0) == 0) and (EventFlowSystemActor.IsMyVillage() == 1):
+        MainNpc.DecideHandleNameMemory(SearchTarget=2)
+        if MainNpc.HasHandleNameMemory() == 0:
+            MainNpc.SetHandleNameTag(ID=0)
+            MainNpc.SetPlayerName(PlayerNameType=5)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeD_Keyword:003')
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:HeardAboutFreeDKeywordC', SetNum=3)
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Moving_Chk():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkFreeMovingNow') == 1) and (MainNpc.NpcMoveOutState() == 3) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:NextMoveOutTalk') == 0):
+        MainNpc.NpcSelectFreeTalk(IsCheckAttr=true, MessageID0='TalkNNpc/B1_Bo/Free/BO_FreeD_Moving', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkFreeMovingNow')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow RumorN1_Chk():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkRumorNToday') == 1) and ((MainNpc.NpcBirthType(BirthType='cFirst') != 0) or ((MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:AppWelcomeMigrantsTalk') == 1) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:AppE_WelcomeMigrantsToday') == 1))) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeDRumorN1') == 0):
+        MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeDRumorN1')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkRumorNToday')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow RumorN2_Chk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkRumorN2TodayAnyone') == 1) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeDRumorN2') == 0):
+        MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeDRumorN2')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkRumorN2TodayAnyone')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow RumorN_Chk():
+    if MainNpc.NpcMoveOutState() in (0, 1, 2, 4):
+        if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) != 0:
+            run RumorN2_Chk()
+        run RumorN1_Chk()
+
+flow RumorO_Favorite_Chk():
+    if (MainNpc.NpcMoveOutState() in (0, 1, 2, 4)) and (EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=5) == 0):
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkRumorOVlgFavoriteToday') == 1) and (EventFlowSystemActor.PlayerVillagerCount(Count=2) == 0) and (EventFlowSystemActor.IsSharePlay(TargetMode=1) == 1):
+                run NNPC_FreeD_RumorFavorite::RumorOP_Favorite_Villager()
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkRumorOVlgFavoriteToday')
+                EventFlowSystemActor.ExitFlowchart()
+        elif MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkRumorOFavoriteToday') == 1:
+            run NNPC_FreeD_RumorFavorite::RumorOP_Favorite_Host()
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkRumorOFavoriteToday')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow RumorP_Favorite_Chk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkRumorPFavoriteTodayAnyone') == 1) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RumorPFavoriteProgressDays', Border=5, FlagCheckType=3) == 0) and (MainNpc.NpcMoveOutState() in (0, 1, 2, 4)) and (EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=5) == 0):
+        run NNPC_FreeD_RumorFavorite::RumorP_Favorite_CurrentPlayer()
+
+flow RumorP_Favorite_End():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkRumorPFavoriteTodayAnyone')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayer:RumorPFavoriteProgressDays', SetNum=0)
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Rumor_Action_Chk():
+    if (EventFlowSystemActor.NpcHouseNum(NpcHouseType='cConstructed', Num=5) == 0) and (MainNpc.NpcLivingDays(CheckDays=3) == 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkRumorOActionTodayAnyone') != 0:
+            run Action_Villager_Chk()
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkRumorVActionToday') != 0:
+            run Action_Visitor_Chk()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkRumorPActionTodayAnyone') == 1:
+            run Action_CurrentPlayer_Chk()
+

@@ -1,0 +1,86 @@
+flow Chk_HowManyType(BelongingCount: int = 0):
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2768, NeedNum=30) == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='BelongingCount')
+        run SetWood()
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2769, NeedNum=30) == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='BelongingCount')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=11)
+        run SetHardWood()
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2767, NeedNum=30) == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='BelongingCount')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=11)
+        run SetSoftWood()
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2511, NeedNum=30) == 0:
+        EventFlowSystemActor.EntryVariableAdd(AddValue=1, Key='BelongingCount')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=11)
+        run SetIron()
+    if EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=4, Value=BelongingCount) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=10)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=3, Value=BelongingCount) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=10)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=2, Value=BelongingCount) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=10)
+    elif EventFlowSystemActor.CheckEntryVariableInt(CheckType=0, CheckValue=1, Value=BelongingCount) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=10)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=10)
+
+flow Chk_Materials2():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2768, NeedNum=30) == 0:
+        if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2769, NeedNum=30) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=12)
+        elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=2767, NeedNum=30) == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=12)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=12)
+    elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=2769, NeedNum=30) != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=12)
+    elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=2767, NeedNum=30) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=12)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=12)
+
+flow Chk_Materials3():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=2768, NeedNum=30) != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=13)
+    elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=2769, NeedNum=30) != 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=13)
+    elif EventFlowSystemActor.HasTargetItem(ItemUniqueId=2767, NeedNum=30) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=13)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=13)
+
+flow Root():
+    run Chk_HowManyType()
+    switch EventFlowSystemActor.SubflowResultChoice5(SetIndex=10):
+        case 2:
+            run Chk_Materials2()
+        case 3:
+            run Chk_Materials3()
+        default:
+            return
+
+flow SetHardWood():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_HardWood') != 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2769, RemakePatternIndex=0)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=7)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=11)
+
+flow SetIron():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_Iron') != 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2511, RemakePatternIndex=0)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=7)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=11)
+
+flow SetSoftWood():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_SoftWood') != 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2767, RemakePatternIndex=0)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=7)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=11)
+
+flow SetWood():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterial_Wood') != 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2768, RemakePatternIndex=0)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=7)
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=11)
+

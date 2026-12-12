@@ -1,0 +1,7 @@
+# EventFlowCore V3.0 — independent Fork/Join and V2.9 regression repair
+
+V2.9 CI 46550104982 failed: 85 files passed (106 nodes), 789 failed, 1 skipped. The failure was KeyError 'querys' caused by pluralizing query as querys, not a binary format failure. Fixed explicit mapping actions/queries and added unit regression.
+
+Extend the independent node writer to all five observed v3 kinds. Fork layout: type=2, u16 branch count at +10, u16 JoinEvent index +12, reserved +14, branch-index array pointer +16. Join layout: type=3, u16 optional next index +10; unused fields zero. The new writer directly serializes these records, validates nonempty branches, valid indices, JoinEvent target type, and rejects direct self-forks. Detached new nodes retain existing root graphs and entry metadata. No fork scheduling, branch termination or join reachability runtime proof. CI samples existing Fork and Join semantic inputs, and creates an additional detached pair with a forward reference to a newly created Join and observed original branch targets. These are structural test fixtures, not executable parallel plans. No original files modified. Existing CI reruns both repaired Action/Query/SubFlow and new Fork/Join paths; full corpus status pending until verified.
+
+Next: classify original fork branch termination and nested parallel structures, independent complete-file serializer from JSON, Product BYML integration, and native execution-scope checks.

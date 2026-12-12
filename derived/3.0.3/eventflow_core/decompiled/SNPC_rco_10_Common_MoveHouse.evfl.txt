@@ -1,0 +1,57 @@
+flow MoveMyHouseOngoing(ItemPrice: int = 0):
+    EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=5358, TagID=0)
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:RcoMoveReservedAnyone', Border=2, FlagCheckType=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:023')
+    else:
+        EventFlowSystemActor.UIMoneyAppear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:020')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:021')
+            EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=5358)
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoBuildMovingPurchase_v200') == 0:
+                EventFlowSystemActor.BellCountDown(Money=8000, Reverse=false)
+            else:
+                EventFlowSystemActor.BellCountDown(Money=30000, Reverse=false)
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoMoveHouseReserved')
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=0)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedKind', SetNum=0)
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoMoveSomeBuiding')
+            EventFlowSystemActor.StructureMoveSaveIndex(IndexType=2)
+            EventFlowSystemActor.UIMoneyDisappear()
+        else:
+            EventFlowSystemActor.UIMoneyDisappear()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:022')
+
+flow Root(ItemPrice: int = 0):
+    run SNPC_rco_10_Common_Move::MoveBuildStateChk()
+    run SNPC_rco_10_Common_Move::MoveBuildKindChk()
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+        EventFlowSystemActor.UIMoneyAppear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:013')
+        if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:014')
+            EventFlowSystemActor.UIMoneyDisappear()
+            if EventFlowSystemActor.OfficeLevel() == 2:
+                run SNPC_rco_00_Common::Rco_Office_CmnSelAgain()
+        elif EventFlowSystemActor.HasBellCount(Money=8000) != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:015')
+            EventFlowSystemActor.UIMoneyDisappear()
+        elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=5358) == 0:
+            EventFlowSystemActor.BellCountDown(Money=-8000, Reverse=false)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoBuildMovingPurchase_v200')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:017')
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5358, SetNum=1)
+            EventFlowSystemActor.StructureMoveSaveIndex(IndexType=0)
+            EventFlowSystemActor.NpcEventItemSet(EntryVariableKeyInt_ItemPrice='ItemPrice', InsertTarget='cTalk', ItemUniqueId=5358, TagID=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:018')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveHouseReserved')
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=1)
+            EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedKind', SetNum=1)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveSomeBuiding')
+            EventFlowSystemActor.UIMoneyDisappear()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:016')
+            EventFlowSystemActor.UIMoneyDisappear()
+    else:
+        run SNPC_rco_10_Common_Move::MoveBuildError()
+

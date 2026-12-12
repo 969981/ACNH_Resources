@@ -1,0 +1,129 @@
+flow CheckInfoMoveMyhome():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutMoveMyHome') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 1) and (EventFlowSystemActor.PlayerHouseLevel() in (2, 3, 4, 5, 6, 7, 8)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:031')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutMoveMyHome')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000_03')
+        run SNPC_rco_00_Common::Root()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkFirstCamperRequest():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:CampSiteBuilt') == 0) and (EventFlowSystemActor.NpcHouseNum(NpcHouseType='cExist', Num=6) == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoMeetFirstVisitorComplete') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoBuildFirstVisitorsHousingKitOngoing') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:IslandDevQuestOrderFirstCamperMyself') == 0):
+        run SNPC_rco_54_IslandDevelopment::SetFirstCamperHouseRequest()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000_03')
+        run SNPC_rco_00_Common::Root()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow RcoEntrieChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalked1stAfterPrologue') == 0:
+        run SNPC_rco_05_ChkCeremony::Root()
+        if (EventFlowSystemActor.OfficeLevel() not in (0, 1)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoFirstTalkNewOffice') != 0):
+            run SNPC_rco_01_Office_1_Entries::OfficeOpening_NormalTalk()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CanGetMileTicketTrialForMoving') == 0:
+            run SNPC_rco_03_ChkAfterRemodel::GiveMileTicketForMovingPlayer_Normal()
+        else:
+            run SNPC_rco_03_ChkAfterRemodel::Root()
+            run SNPC_rco_04_ChkFinishLoan::Root()
+            if EventFlowSystemActor.NetHasVisitor() == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoTalkSceneFlag') != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:801')
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:802_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:802_02')
+            else:
+                run ChkFirstCamperRequest()
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoDIYtrialOngoing') == 0:
+                    run SNPC_rco_01_Tent_1_Entries::RcoDIYongoing()
+                elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAfterMuseumTent') == 0:
+                    run SNPC_rco_01_Tent_1_Entries::RcoTentAboutBuildMuseumTent()
+                else:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+                        run SNPC_rco_53_MigrantsQuest::Rco_ImmQ_ReactTalkEntry()
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStandbyNoticeStorageExpansion') == 0:
+                        run SNPC_rco_10_Common_ExpandHouseStorage::NoticeExpandStorage_Normal()
+                    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStandbyNotice_v200_AddStorage') == 0:
+                        run SNPC_rco_10_Common_ExpandHouseStorage::v200_AddNoticeExpandStorage_Normal()
+                    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStandbyNotice_v300_AddStorage') == 0:
+                        run SNPC_rco_10_Common_ExpandHouseStorage::v200_AddNoticeExpandStorage_Normal()
+                    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoStandbyNotice_v200_AfterStorageExpansion') == 0:
+                        run SNPC_rco_10_Common_ExpandHouseStorage::v200_AfterExpandStorage_Normal()
+                    elif EventFlowSystemActor.OfficeLevel() in (0, 1):
+                        run Sub_grp_Event13()
+                    else:
+                        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutOfficeWork') == 0:
+                            run CheckInfoMoveMyhome()
+                            run Sub_grp_Event13()
+                        else:
+                            run SNPC_rco_01_Office_1_Entries::IslandDevelopmentIntro()
+    else:
+        run RcoFirstVisit()
+
+flow RcoFirstVisit():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalked1stAfterPrologue')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTentEnableDIYtrial')
+    if EventFlowSystemActor.OfficeLevel() in (0, 1):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:011')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:001')
+            if EventFlowSystemActor.ShopLevel() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:001_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:002')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoFirstTalkNewOffice')
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:012')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:FlightBalloonEnable')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:MessageBottleAvailable')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:013_01')
+        elif EventFlowSystemActor.OfficeLevel() in (0, 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:013_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:013_03')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_03_PcHouseTent:001_02')
+
+flow RcoFirstVisit_Force():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_PlayerPos()
+    run RcoFirstVisit()
+
+flow RcoFirstVisit_Force_Init():
+    run SNPC_rco_01_Tent_1_Entries::RcoTent_Force_DisableTalkCamera()
+
+flow Root():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_10_ForVisitor:001')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:FinishiPC1Prologue') == 0:
+        run RcoEntrieChk()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcoTalkSceneFlag')
+    else:
+        run SNPC_rco_00_StartMainGame::Root()
+
+flow Root_Init():
+    if (EventFlowSystemActor.NetHasVisitor() == 1) and (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 1) and (EventFlowSystemActor.OfficeLevel() in (0, 1)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalked1stAfterPrologue') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoDIYtrialOngoing') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAfterMuseumTent') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoPaid1stCharge') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestOpen') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestRunning') == 1) and (MainNpc.NpcBlackBoard(Border=1, Key='ForceImmQIntro') == 0):
+        MainNpc.SmartPhone(ActionType=0)
+        MainNpc.SmartPhone(ActionType=2)
+
+flow Skip_ChkNpcCoordeUnlockEv():
+    run SNPC_rco_60_Event::Root()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcoTalkSceneFlag') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:000')
+    run SNPC_rco_00_Common::Root()
+
+local flow Sub_grp_Event13():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutRemakeTrial') == 0:
+        run SNPC_rco_01_Tent_1_Entries::RcoRemakeTrialIntro()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelOpenDay') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EditTutorialFirstCustomer') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoNoticeHotelCeremony') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeldCeremonyHotel') != 0):
+        run SNPC_rco_01_Office_1_Entries::NoticeHotelCeremony()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutNpcHouseEditOfficeBuild') == 0) and (EventFlowSystemActor.OfficeLevel() not in (0, 1)):
+        run SNPC_rco_01_Office_1_Entries::NpcHouseCoordeRestartPMoving()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_CoordinateNpcHouse') != 0:
+        run Skip_ChkNpcCoordeUnlockEv()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoCordinateNpcHouseSelEnable') != 0) and (EventFlowSystemActor.OfficeLevel() not in (0, 1)):
+        run SNPC_rco_01_Office_1_Entries::NpcHouseCoordeOpen()
+    else:
+        run Skip_ChkNpcCoordeUnlockEv()
+

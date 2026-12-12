@@ -1,0 +1,114 @@
+flow MncBoxChk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_MncBox') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncBoxEventReady') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ManGenerateInFieldTemp') == 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:331')
+        Player.TurnNeck(IsFast=false, TurnTarget=1)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:332')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:333')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:334')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:335')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:336')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:337')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:ManTalkToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_MncBox')
+        EventFlowSystemActor.SetMncBoxMateriel()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow RestaurantCafeChk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:OtgTalkEntranceRestaurant') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Faclility_Restaurant') == 0):
+        run Demo_Common_Wherearen::StoryEventChk_StartingWork()
+        switch EventFlowSystemActor.SubflowResultChoice9(SetIndex=16):
+            case 0, 1, 2, 3, 4:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:OtgTalkEntranceRestaurant')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ChoiceRestaurant') == 0:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:CompleteAppearanceCafe') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_01_WherearenOffice:112_02')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_01_WherearenOffice:112')
+                else:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:CompleteAppearanceRestaurant') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_01_WherearenOffice:112_02')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_01_WherearenOffice:112_01')
+                EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    run MncBoxChk()
+    run StoryEventChk()
+    run RestaurantCafeChk()
+    switch EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false):
+        case 0, 3:
+            run Sub_grp_Event43()
+        case 1:
+            if EventFlowSystemActor.IsDayBeforeKKFes() == 0:
+                run Sub_grp_Event43()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_01_WherearenOffice:111_01')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_01_WherearenOffice:111')
+
+flow Root_Init():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncBoxEventReady') == 0:
+        MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='man')
+
+flow Root_OfficeMachine():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqExchangeMachineEventReady')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqEventReserveInOffice')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OtgTipsUnlockATM')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_09_WherearenEvent_Sub:041_01')
+    EventFlowSystemActor.SetLookAtTargetObject(LookAtTargetObject='cWherearenATM')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=13)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_09_WherearenEvent_Sub:041_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_09_WherearenEvent_Sub:041_03')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_09_WherearenEvent_Sub:041_04')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_09_WherearenEvent_Sub:041_05')
+    if EventFlowSystemActor.SavingPokiCount(Money=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_09_WherearenEvent_Sub:041_06')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_09_WherearenEvent_Sub:042')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_09_WherearenEvent_Sub:041_06')
+
+flow Root_ResortStudy():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqResortStudyEventReady')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqEventReserveInOffice')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:Prohibit_NewOrder')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_09_WherearenEvent_Sub:030')
+    run Demo_Common_PhoneCall::SendingDataWithP_Otg()
+    EventFlowSystemActor.UIMenuDeviceAppear(Application='cWherearenStudy', EventType='cInstall')
+    run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_09_WherearenEvent_Sub:031')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_Unlock_ResortStudyApp')
+    EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='ResortStudy', EventFileName='Player_GetDemo_Wherearen', IsResistNpcCast=false, MutterStartTiming='cNowDemoEnd')
+
+flow StoryEventChk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Prohibit_NewOrder') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:ManGenerateInFieldTemp') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:238')
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncTalkDIYCatalog') == 1:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqMncDIYRecipeOngoing') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:106')
+                EventFlowSystemActor.ExitFlowchart()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqDIYCatalogOngoing') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_04_WherearenEvent:147')
+                EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event43():
+    switch EventFlowSystemActor.EnvTimeZone():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_01_WherearenOffice:101')
+        case 2, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_01_WherearenOffice:102')
+        case 4, 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_01_WherearenOffice:103')
+

@@ -1,0 +1,159 @@
+flow AN_Got_Shovel():
+    run Event45()
+
+flow ForMarketBuilding():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:MarketBuildingSupport')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:MarketBuildingSupportToday')
+    switch MainNpc.CheckNpcLook():
+        case 3:
+            run ForMarketBuilding_AN()
+        case 5:
+            run ForMarketBuilding_HA()
+        default:
+            return
+
+flow ForMarketBuilding_AN():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterialComplete') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:011')
+        run FromFreeH_AN2()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:001')
+        run FromFreeH_AN1()
+
+flow ForMarketBuilding_HA():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterialComplete') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:001')
+        run FromFreeH_HA1()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DecideShopArea') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:012')
+        run FromFreeH_HA2()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:011')
+        run FromFreeH_HA1()
+
+flow ForMileTourTicketSupport():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:MileTourTicketSupport')
+    switch MainNpc.CheckNpcLook():
+        case 3:
+            run MileTourTicketSupport_AN()
+        case 5:
+            run MileTourTicketSupport_HA()
+        default:
+            return
+
+flow FromFreeH_AN1():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:002_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:002_02')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:004_01')
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='DIYbookNormalTools') == 0:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cRemakePattern0', ItemUniqueID=5856, RemakePatternIndex=0)
+            MainNpc.NpcDelivery(Command=1, Option='Keep')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:004_03')
+        else:
+entrypoint Event45:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cRemakePattern0', ItemUniqueID=2099, RemakePatternIndex=0)
+            MainNpc.NpcDelivery(Command=1, Option='Keep')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:004_02')
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+    elif EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='DIYbookNormalTools') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:003_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:003_02')
+
+flow FromFreeH_AN2():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:002_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:002_02')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:012_01')
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='DIYbookNormalTools') == 0:
+            MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cRemakePattern0', ItemUniqueID=5856, RemakePatternIndex=0)
+            MainNpc.NpcDelivery(Command=1, Option='Keep')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:012_02')
+            MainNpc.NpcDelivery(Command=2, Option='Default')
+        else:
+            run AN_Got_Shovel()
+
+flow FromFreeH_AN_MileTicket():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:052')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HeardMileTourHintFromHAAN') == 0:
+        if (EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0):
+            run Sub_Event106()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:053')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:054')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeardMileTourHintFromHAAN')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') == 0:
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                run Sub_Event106()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:055')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:058')
+
+flow FromFreeH_HA1():
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=2511) == 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2511, RemakePatternIndex=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:002_02')
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:003_01')
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2511, SetNum=8)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:003_02')
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2511, SetNum=1)
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:002_01')
+
+flow FromFreeH_HA2():
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=2511) == 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2511, RemakePatternIndex=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:013_02')
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:014_01')
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2511, SetNum=8)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:014_02')
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=2511, SetNum=1)
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:013_01')
+
+flow FromFreeH_HA_MileTicket():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:052')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:053')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:HeardMileTourHintFromHAAN')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DodUseFirstFreeTour') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:056')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:055')
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5851, RemakePatternIndex=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:054')
+        MainNpc.NpcDelivery(Command=1, Option='Keep')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:055')
+        EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5851, SetNum=1)
+        MainNpc.NpcDelivery(Command=2, Option='Default')
+
+flow MileTourTicketSupport_AN():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:051')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            run FromFreeH_AN_MileTicket()
+
+flow MileTourTicketSupport_HA():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Approach/HA_ApproachE_MainSeq:051')
+    run FromFreeH_HA_MileTicket()
+
+local flow Sub_Event106():
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5851, RemakePatternIndex=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:056')
+    MainNpc.NpcDelivery(Command=1, Option='Keep')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/G4_An/Approach/AN_ApproachE_MainSeq:057')
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=5851, SetNum=1)
+    MainNpc.NpcDelivery(Command=2, Option='Default')
+

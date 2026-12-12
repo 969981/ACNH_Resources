@@ -1,0 +1,66 @@
+flow Museum_Art():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Museum_Art:100')
+    elif EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMuseum2', Days=7) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Museum_Art:201')
+    else:
+        MainNpc.NpcOpenFacilityMessage()
+
+flow Museum_Fish():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Museum_Fish:100')
+    elif (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMuseum', Days=7) == 0) and (EventFlowSystemActor.MuseumRoomDonateRate(Rate=30) != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Museum_Fish:200')
+    else:
+        MainNpc.NpcOpenFacilityMessage()
+
+flow Museum_Fossil():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Museum_Fossil:100')
+    elif (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMuseum', Days=7) == 0) and (EventFlowSystemActor.MuseumRoomDonateRate(Rate=30) != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Museum_Fossil:200')
+    else:
+        MainNpc.NpcOpenFacilityMessage()
+
+flow Museum_Insect():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Museum_Insect:100')
+    elif (EventFlowSystemActor.FacilityOpenPastDays(CountFacilityType='cMuseum', Days=7) == 0) and (EventFlowSystemActor.MuseumRoomDonateRate(Rate=30) != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Spot/BO_Spot_Museum_Insect:200')
+    else:
+        MainNpc.NpcOpenFacilityMessage()
+
+flow Root():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:TalkEndWait')
+    run NNPC_FreeH_Progress::Conceal_MuseumBuilt()
+    run NNPC_Talk_Situation::Situation_Spot()
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday') == 0:
+        MainNpc.NpcSetTalkManualChoice()
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            run NNPC_Talk_Greet::Greet_Again1()
+        else:
+            run NNPC_Talk_GreetV::GreetV_Again1()
+    else:
+        run NNPC_Talk_Greet_Spot::Root()
+    switch EventFlowSystemActor.NpcGeneralTalkChoice():
+        case 0:
+            run Spot_Museum()
+        case 1:
+            run NNPC_Talk_General::End_Root()
+        case 2:
+            run NNPC_Talk_General::Quest_ConfirmGive()
+        case 3:
+            run NNPC_Select_Present::Root()
+        case 4:
+            run NNPC_GEvent_BirthdayP::Give_Capcake()
+
+flow Spot_Museum():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumFish') == 0:
+        run Museum_Fish()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumInsect') == 0:
+        run Museum_Insect()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumFossil') == 0:
+        run Museum_Fossil()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMuseumArt') == 0:
+        run Museum_Art()
+

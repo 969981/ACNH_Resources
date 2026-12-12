@@ -1,0 +1,29 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=false, SettingType=17)
+    MainNpc.NpcAISetting(Flag=true, SettingType=19)
+
+flow Leave_pge():
+    run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_pge_04_Out')
+
+flow Root():
+    MainNpc.NpcAISetting(Flag=true, SettingType=2)
+    MainNpc.NpcAISetting(Flag=true, SettingType=3)
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') == 0:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=true, SpeakType='cSitdownCafe')
+        if EventFlowSystemActor.NetIsConnected() == 0:
+            MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_pge_02_Takeout')
+        else:
+            if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+                MainNpc.NpcAISetting(Flag=false, SettingType=9)
+            MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cExitCafe')
+            MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_pge_02_Takeout')
+    else:
+        MainNpc.NpcAISetting(Flag=true, SettingType=9)
+        MainNpc.NpcAISetting(Flag=true, SettingType=5)
+        if MainNpc.NpcIsEquipedHandTool(ToolType=4) == 0:
+            MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_pge_02_Takeout')
+        else:
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cPgePostTalk', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_pge_02_Takeout')
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cPgeWaitDishcloth')
+

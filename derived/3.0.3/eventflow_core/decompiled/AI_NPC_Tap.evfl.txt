@@ -1,0 +1,29 @@
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcRegistAIBlackBoard(Key='SpeakTypeBed', Value=1)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIsland') != 0:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cDreamBedInPlaza')
+        if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrDream') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:TapIndoorPos') == 0:
+                MainNpc.NpcAISetPosByRail(IsSetAngle=true, PointIdx=1, RailID=0, SetAngle=60.0)
+            else:
+                MainNpc.NpcAISetPosByRail(IsSetAngle=true, PointIdx=0, RailID=0, SetAngle=90.0)
+    elif EventFlowSystemActor.NetHasVisitor() == 1:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cDreamBedInPlaza')
+
+flow Root():
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cCloudIsland') == 0:
+        if (EventFlowSystemActor.NetHasVisitor() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:TapCloudIslandFirstTalkDone') != 0):
+            MainNpc.NpcAISetting(Flag=false, SettingType=4)
+            run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_tap_03_InCloudIsland', EntryName='Force_Entry')
+        else:
+            MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=2, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_tap_03_InCloudIsland')
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrDream') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_tap', EntryName='Root')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:TapDreamFirstTalkDone') == 0:
+        MainNpc.NpcChangeSpNpcTurnState(ArgFlag0=true, ArgFlag1=false, ArgFloat0=0.0, ArgInt0=30, ArgInt1=1, ArgInt2=0, ArgInt3=0, ArgStr0='', ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cSpNpcTurn', SubEntryName='', TalkEntryPointName='InDreamTalk', TalkEventFlowName='SNPC_tap_02_InDreaming')
+    else:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+        run AI_NPC_Common::ContinueSpeak(EntryName='Root', FlowName='SNPC_tap_02_InDreaming')
+

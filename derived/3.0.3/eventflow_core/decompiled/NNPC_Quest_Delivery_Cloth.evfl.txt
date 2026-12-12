@@ -1,0 +1,136 @@
+flow Cloth():
+    MainNpc.SetItemName(ID=0, ItemTarget=11, TagType=0)
+    MainNpc.SetNpcName(ID=1, NpcNameType=3)
+    if MainNpc.DeliveryIsSameClothAsNowWear() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:003')
+        MainNpc.SetDeliveryItemApplySave()
+        MainNpc.NpcDelivery(Command=3, Option='Default')
+        MainNpc.NpcQuestFlagOff(QuestFlag='cDeliveryItemOpen')
+        run NotWear()
+    else:
+        MainNpc.SetItemToNpcStockList(GetRoute=2, NpcStockTarget=2)
+        if MainNpc.DeliveryItemIsFavor() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:001')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:004')
+                run Recommend()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:005')
+                run Sub_Event76()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:002')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:006')
+                run Recommend()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:007')
+                run Sub_Event76()
+
+flow NotWear():
+    switch MainNpc.DeliveryQuestType():
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:300')
+            run NNPC_Quest_Delivery_End::Thanks2()
+        case 4:
+            switch MainNpc.CheckClientNpcLook():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:301')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:302')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:303')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:304')
+                case 4:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:305')
+                case 5:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:306')
+                case 6:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:307')
+                case 7:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:308')
+            run NNPC_Quest_Delivery_End::Thanks3()
+        default:
+            return
+
+flow Recommend():
+    MainNpc.SetDeliveryClothToChange(ClothType=0)
+    MainNpc.NpcDelivery(Command=4, Option='Default')
+    MainNpc.SetDeliveryClothInfo(ClothType=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:100')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:101')
+        run Sub_grp_Event74()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:102')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:103')
+            run Sub_grp_Event74()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:104')
+            MainNpc.SetDeliveryClothToChange(ClothType=1)
+            MainNpc.NpcDelivery(Command=4, Option='Default')
+            MainNpc.SetDeliveryClothInfo(ClothType=1)
+            MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryClothChangeAtLeast')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:105')
+            run NotWear()
+
+local flow Sub_Event76():
+    MainNpc.SetDeliveryItemApplySave()
+    MainNpc.NpcDelivery(Command=3, Option='Default')
+    MainNpc.NpcQuestFlagOff(QuestFlag='cDeliveryItemOpen')
+    run NotWear()
+
+local flow Sub_grp_Event74():
+    if MainNpc.IsBeforeClothFromPlayer() == 0:
+        MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryOriginalClothFromPlayer')
+    if MainNpc.DeliveryOriginalIsReadyMade() == 0:
+        MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryClothChange')
+    MainNpc.NpcSetShowFlag()
+    MainNpc.NpcQuestFlagOn(QuestFlag='cDeliveryClothChangeKeep')
+    MainNpc.UpdateNpcUsuallyTops(Target='cTops')
+    run Wear()
+
+flow Wear():
+    switch MainNpc.DeliveryQuestType():
+        case 3:
+            switch MainNpc.CheckClientNpcLook():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:201')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:202')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:203')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:204')
+                case 4:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:205')
+                case 5:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:206')
+                case 6:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:207')
+                case 7:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:208')
+            run NNPC_Quest_Delivery_End::Thanks2()
+        case 4:
+            switch MainNpc.CheckClientNpcLook():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:209')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:210')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:211')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:212')
+                case 4:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:213')
+                case 5:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:214')
+                case 6:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:215')
+                case 7:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Quest/BO_Quest_Delivery_Cloth:216')
+            run NNPC_Quest_Delivery_End::Thanks3()
+        default:
+            return
+

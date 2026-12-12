@@ -1,0 +1,301 @@
+flow HF_ImmQ_Calling():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhoneSE(ActionType=0, XLinkKey='Phone_Incoming')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:000')
+    Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhoneSE(ActionType=1, XLinkKey='Phone_Incoming')
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    Player.SmartPhone(ActionType=2)
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cRco')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoReciveMigrantEvPhone1st') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:003_01')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:003_02')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:001')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:002_01')
+                if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) != 0:
+                    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:002_02')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoHeardLadderExplain')
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:002_02_01')
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:002_03')
+    Player.SmartPhone(ActionType=3)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhone(ActionType=1)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoReciveMigrantEvPhone1st')
+
+flow HF_ImmQ_Calling_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='Prologue_Rco')
+
+flow HF_ImmQ_Check():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoReciveMigrantEvPhone1st') != 0) or (EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 1):
+        run HF_ImmQ_Calling()
+        EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+
+flow HousingFinish_ANTent_Built():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cTentNpcName')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:954')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:Prologue4BuiltNpcAN')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Prologue4BuiltNpcHA') == 0:
+        run Event11()
+
+flow HousingFinish_Bridge():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:958')
+    if EventFlowSystemActor.UIPocketMenuItemSelected(ItemNum=1, ItemUniqueID=7211, MultiItem=true) == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQ_SetBridge')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQSetBridgeKitMySelf')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQTalkRcoBridgeKitSet')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoImmQClear1QuestToday')
+    else:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoBuildBridgeSlopeStatusCounter', SetNum=2)
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutHaniwa') == 1:
+            if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutHaniwa')
+            else:
+                run PhoneCallAboutGyroid()
+
+flow HousingFinish_CampSiteMove():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:960_05')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=2)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveHousingSetSomeBuild')
+
+flow HousingFinish_CampSite_Built():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:957')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoBuildCampsiteComplete')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:IslandDevQuestCampSetMySelf')
+
+flow HousingFinish_Cloud_Bridge():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:963')
+
+flow HousingFinish_Cloud_PcHouseMove():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:962')
+
+flow HousingFinish_Cloud_Slope():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:964')
+
+flow HousingFinish_HATent_Built():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cTentNpcName')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:954')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:Prologue4BuiltNpcHA')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Prologue4BuiltNpcAN') == 0:
+entrypoint Event11:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:954_01')
+        EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='isSpeak', NpcLabel='rco', Option=1, Value=1)
+
+flow HousingFinish_MovingOtherP_PcHouse_Built():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:961')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:NotBuilt2PMyHomeAfterMoving')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BuiltMyHome')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingEnable')
+    if EventFlowSystemActor.PlayerHouseLevel() == 8:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerMovingDefaultHouseHasBasement')
+
+flow HousingFinish_MuseumMove():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:960_02')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=2)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveHousingSetSomeBuild')
+
+flow HousingFinish_NPCHouseMove():
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cTentNpcName')
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:960_01')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=2)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveHousingSetSomeBuild')
+
+flow HousingFinish_NnpcImmigrateQuestA():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:956')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQ_A_SetHousing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQSetHousingAbyMySelf')
+    run Event124()
+
+flow HousingFinish_NnpcImmigrateQuestB():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:956_01')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQ_B_SetHousing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQSetHousingBbyMySelf')
+entrypoint Event124:
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:CountNnpcHouseSpaceSet', AddNum=1)
+    run HF_ImmQ_Check()
+
+flow HousingFinish_NnpcImmigrateQuestC():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:956_02')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:ImmQ_C_SetHousing')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ImmQSetHousingCbyMySelf')
+    run Event124()
+
+flow HousingFinish_NnpcNewProperty():
+    if EventFlowSystemActor.NpcHouseNum(NpcHouseType='cExist', Num=7) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:955')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:CountNnpcHouseSpaceSet', AddNum=1)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:HaveHousingKitCount', AddNum=-1)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:955_01')
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:CountNnpcHouseSpaceSet', AddNum=1)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcoBuildFirstVisitorsHousingKitComplete')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SetHousingKitForFirstCamper')
+        EventFlowSystemActor.Set6thVillager(Step=1)
+
+flow HousingFinish_OwlTent_Built():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:952')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:Plorogue4BuiltMuseum')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DecidedMuseumTentPlace')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAfterMuseumTent')
+
+flow HousingFinish_PcHouseMove():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:960')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=2)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveHousingSetSomeBuild')
+
+flow HousingFinish_PcTent_Built():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:Prologue4BuiltPlayer')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:951')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:951_01')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:OpeningSeqBGMChangeCounter', Border=2, FlagCheckType=5) == 0:
+        EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:OpeningSeqBGMChangeCounter', SetNum=3)
+
+flow HousingFinish_ShopMove():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:960_03')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=2)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveHousingSetSomeBuild')
+
+flow HousingFinish_Shop_Built():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:953')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:Prologue4BuiltShop')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:HghStayMarket')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DecideShopArea')
+
+flow HousingFinish_Slope():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:959')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoBuildBridgeSlopeStatusCounter', SetNum=2)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalkAboutHaniwa') == 1:
+        if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutHaniwa')
+        else:
+            run PhoneCallAboutGyroid()
+
+flow HousingFinish_TailorMove():
+    Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:960_04')
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:RcoMoveReservedAnyone', SetNum=2)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoMoveHousingSetSomeBuild')
+
+flow HousingFinish_Tailor_Built():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Player:953_01')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:TailorReserved')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTailorBuildFlag')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:EnableHghStayField')
+
+flow PhoneCallAboutGyroid():
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhoneSE(ActionType=0, XLinkKey='Phone_Incoming')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:201')
+    Player.SmartPhone(ActionType=0)
+    Player.SmartPhone(ActionType=4)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.SmartPhoneSE(ActionType=1, XLinkKey='Phone_Incoming')
+    Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    Player.SmartPhone(ActionType=2)
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cRco')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:202')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cBridgeSlopeKitName')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:203')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:204')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:205')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:206')
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_20_PhoneCall:207')
+            Player.SmartPhone(ActionType=3)
+            Player.SmartPhone(ActionType=4)
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+            EventFlowSystemActor.WaitFrame(WaitFrame=15)
+            Player.SmartPhone(ActionType=1)
+            EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cNone')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTalkAboutHaniwa')
+
+flow RecipeGetA():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_OutdoorPattern') == 0:
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3675, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=1170, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=1266, UnlockType='')
+    else:
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3398, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3397, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3229, UnlockType='')
+    run RecipeGet_Fruit()
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=2559, UnlockType='')
+
+flow RecipeGetB():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_OutdoorPattern') == 0:
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=2586, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3396, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=331, UnlockType='')
+    else:
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=1626, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=1627, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=333, UnlockType='')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3205, UnlockType='')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=1565, UnlockType='')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3206, UnlockType='')
+    run RecipeGet_Flower()
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=2615, UnlockType='')
+
+flow RecipeGetC():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_OutdoorPattern') == 0:
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4035, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4038, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=2326, UnlockType='')
+    else:
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4040, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4042, UnlockType='')
+        EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=880, UnlockType='')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=2605, UnlockType='')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=1913, UnlockType='')
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4073, UnlockType='')
+
+flow RecipeGet_Flower():
+    switch EventFlowSystemActor.VillageFlower(VillageFlowerType='cBirthday'):
+        case 0:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5467, UnlockType='None')
+        case 1:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5641, UnlockType='None')
+        case 2:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4293, UnlockType='None')
+        case 3:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5468, UnlockType='None')
+        case 4:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5437, UnlockType='None')
+        case 5:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5436, UnlockType='None')
+        case 6:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5670, UnlockType='None')
+        case 7:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=5466, UnlockType='None')
+
+flow RecipeGet_Fruit():
+    switch EventFlowSystemActor.LandFruit():
+        case 0:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4011, UnlockType='SeqRcoAlbeit')
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4012, UnlockType='SeqRcoAlbeit')
+        case 1:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3976, UnlockType='SeqRcoAlbeit')
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=3975, UnlockType='SeqRcoAlbeit')
+        case 2:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=1263, UnlockType='SeqRcoAlbeit')
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4546, UnlockType='SeqRcoAlbeit')
+        case 3:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4128, UnlockType='SeqRcoAlbeit')
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4127, UnlockType='SeqRcoAlbeit')
+        case 4:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=4134, UnlockType='SeqRcoAlbeit')
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=2596, UnlockType='SeqRcoAlbeit')
+

@@ -1,0 +1,58 @@
+flow Root():
+    MainNpc.SetApproachTalkItem(SetType=2)
+    MainNpc.SetItemName(ID=0, ItemTarget=5, TagType=0)
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=5)
+    if MainNpc.CheckNpcApproachType() == 0:
+        if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:001')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:100')
+                MainNpc.NpcDelivery(Command=11, Option='"Default"')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:102')
+                run Sub_Event17()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:101')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:002')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:200')
+                MainNpc.NpcDelivery(Command=11, Option='"Default"')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:202')
+                run Sub_Event17()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:201')
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:003')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_grp_Event31()
+        else:
+            run Sub_grp_Event25()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:004')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run Sub_grp_Event31()
+        else:
+            run Sub_grp_Event25()
+
+local flow Sub_Event17():
+    MainNpc.SetItemToNpcStockList(GetRoute=3, NpcStockTarget=1)
+    MainNpc.RegistToReleaseItemList(Route=0)
+
+local flow Sub_grp_Event25():
+    if MainNpc.CheckNpcFavorLevel() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:400')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:401')
+
+local flow Sub_grp_Event31():
+    if MainNpc.CheckNpcFavorLevel() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:300')
+        MainNpc.NpcDelivery(Command=11, Option='"Default"')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:302')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:301')
+        MainNpc.NpcDelivery(Command=11, Option='"Default"')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Approach/BO_ApproachC_Trade:303')
+    MainNpc.SetItemToNpcStockList(GetRoute=3, NpcStockTarget=1)
+    MainNpc.RegistToReleaseItemList(Route=0)
+

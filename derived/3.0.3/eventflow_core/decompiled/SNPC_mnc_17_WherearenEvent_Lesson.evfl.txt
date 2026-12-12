@@ -1,0 +1,84 @@
+flow Root_Lesson01():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqMncEventLesson01')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:BridgeFromGrowUp') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:100_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:100_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:001')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_LessonEventStart')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:ReserveFaderKeep')
+    run SNPC_mnc_01_Wherearen::bridgeTalkClose()
+    EventFlowSystemActor.ReserveSystemFlowDemo(EntryName='LessonStart', FlowFile='Demo_SchoolEvent', IsDemoRun=false, IsImmediate=false, IsPlayerTurnAccept=false)
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Demo:EventLessonStart', DemoTarget='Place:EditArea', UseNearCulling=false)
+    EventFlowSystemActor.RequestLessonDemoForSound()
+    run `00_System_StageChange`::ChangeStage(FadeColorString='cBlack', TargetStage='cWherearenSchool', FadeOutKindString='cCircle', FadeInKindString='cCircle', FadeOutSpeed=0.0, FadeInSpeed='cNormal')
+
+flow Root_Lesson02():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:SeqMncEventLesson02')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:BridgeFromGrowUp') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:100_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:100_01')
+    switch EventFlowSystemActor.FlagSystemIntValue7(AccessKey='cWherearenPlayer:MncBoxProgress', ChoiceNumber=7):
+        case 0:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='WherearenMncBoxPlain')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_PillarCatalog_Plain')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:101')
+            run Demo_Common_PhoneCall::SendingDataWithP_Mnc()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:102')
+            run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:103')
+            run Sub_Event15()
+        case 1:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='WherearenMncBoxConcrete')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_PillarCatalog_Concrete')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:111_01')
+            run Demo_Common_PhoneCall::SendingDataWithP_Mnc()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:112_01')
+            run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:113_01')
+            run Sub_Event15()
+        case 2:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='WherearenMncBoxBrick')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_PillarCatalog_Brick')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:111_02')
+            run Demo_Common_PhoneCall::SendingDataWithP_Mnc()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:112_02')
+            run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:113_02')
+            run Sub_Event15()
+        case 3:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='WherearenMncBoxSteel')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_PillarCatalog_Steel')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:111_03')
+            run Demo_Common_PhoneCall::SendingDataWithP_Mnc()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:112_03')
+            run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:113_03')
+            run Sub_Event15()
+        case 4:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='WherearenMncBoxMarble')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_PillarCatalog_Marble')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:111_04')
+            run Demo_Common_PhoneCall::SendingDataWithP_Mnc()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:112_04')
+            run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:113_04')
+            run Sub_Event15()
+        case 5:
+            EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='WherearenMncBoxComplete')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:Unlock_PillarCatalog_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:121')
+            run Demo_Common_PhoneCall::SendingDataWithP_Mnc()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:122')
+            run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_08_WherearenEvent_Lesson:123')
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cWherearenPlayer:MncBoxProgress', AddNum=1)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:MncBoxRemovePresent')
+
+local flow Sub_Event15():
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cWherearenPlayer:MncBoxProgress', AddNum=1)
+    EventFlowSystemActor.SetMncBoxMateriel()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:MncBoxReadMemo')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:MncBoxRemovePresent')
+

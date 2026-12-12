@@ -1,0 +1,674 @@
+flow BuiltMuseumSkipMuseum1():
+    run Event14()
+
+flow Ceremony_Bridge():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:261')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ContributedTodaysCeremonyBridgeorSlope') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:262')
+        run Event265()
+    else:
+        run Ceremony_Ending()
+
+flow Ceremony_Campsite():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:251')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:252')
+entrypoint Event265:
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cMainPlayer')
+        Npc_1.TurnNeck(IsFast=false, TurnTarget=11)
+        Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:005')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='BigSmile')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            case 1:
+                Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Laughing')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            case 2:
+                Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='SmugFace')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        fork:
+            branch:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            branch:
+                EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=true, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+        EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:006')
+        run Ceremony_Ending()
+    else:
+        run Ceremony_Ending()
+
+flow Ceremony_Ending():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:003_01')
+    EventFlowSystemActor.CeremonyEquipCracker(DelayMaxFrame=6, DelayMinFrame=0)
+    EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, Target='cCamera')
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, OffsetX=0.0, OffsetY=-32.0, OffsetZ=0.0, Target='cCamera')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:003_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/Event/SP_Ceremony:003_03')
+    EventFlowSystemActor.CameraSetDemoExtraParam(ExtraParamKey='cCeremonyTakePhoto', InterpolateKey='cDefault')
+    EventFlowSystemActor.CeremonyUseCracker()
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=-1, PrioritizeGuestSetting=false, Reaction='Smiling', ReactionAN='HappyFlower', ReactionBO='HappyDance', ReactionFU='HappyDance', ReactionGE='HappyFlower', ReactionGuest2='EmotEnd', ReactionGuest='Smiling', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Smiling', ReactionZK='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=105)
+    EventFlowSystemActor.CameraSetDemoExtraParam(ExtraParamKey='', InterpolateKey='cDefault')
+    EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=-1, PrioritizeGuestSetting=false, Reaction='Smiling', ReactionAN='Smiling', ReactionBO='Smiling', ReactionFU='Smiling', ReactionGE='Smiling', ReactionGuest2='EmotEnd', ReactionGuest='Smiling', ReactionHA='Smiling', ReactionKO='EmotEnd', ReactionOT='EmotEnd', ReactionZK='EmotEnd')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:004_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/Event/SP_Ceremony:004_02')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.NextLPFadeOff()
+    EventFlowSystemActor.SystemBGMVolumeFadeOut(DelaySec=0.0, FadeCurveType=2, FadeSec=5.0)
+    EventFlowSystemActor.ReturnStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, NextInfoKey='')
+    EventFlowSystemActor.SoundDuckingOff(Id=38)
+    EventFlowSystemActor.SleepInsect(SleepInsectType='cAwake')
+
+flow Ceremony_Hotel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:301')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+    MainNpc.TurnBody(TurnAngle=-10.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest2')
+    fork:
+        branch:
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        branch:
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=2)
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:302')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='Blushing', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:303')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:HotelOpenDay') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:304')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:305')
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest1')
+    fork:
+        branch:
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        branch:
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/HotelGuest/BO_HotelGuest:10000')
+    Npc_1.EventFlagNpcOn(AccessKey='cHotelNpcMemory:SkipNamedTraveler')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=true, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='Clapping', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+    EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:306')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HotelMakingRoom1') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:307')
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cMainPlayer')
+        Npc_3.TurnNeck(IsFast=false, TurnTarget=11)
+        Npc_3.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:005')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='BigSmile')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            case 1:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Laughing')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            case 2:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='SmugFace')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        fork:
+            branch:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            branch:
+                EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=true, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+        EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:006')
+        run Ceremony_Ending()
+    else:
+        run Ceremony_Ending()
+
+flow Ceremony_Market_Large():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:211')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.TurnBody(TurnAngle=-10.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest1')
+    fork:
+        branch:
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        branch:
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:212')
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest2')
+    fork:
+        branch:
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+            MainNpc.TurnBody(TurnAngle=10.0, TurnTarget=12)
+        branch:
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=2)
+        branch:
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:213')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Blushing', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+    EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:214')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:215')
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cMainPlayer')
+        Npc_3.TurnNeck(IsFast=false, TurnTarget=11)
+        Npc_3.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:005')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='BigSmile')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            case 1:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Laughing')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            case 2:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='SmugFace')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        fork:
+            branch:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            branch:
+                EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=true, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+        EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:006')
+        run Ceremony_Ending()
+    else:
+        run Ceremony_Ending()
+
+flow Ceremony_Market_Small():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:201_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:201_02')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.TurnBody(TurnAngle=-10.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest1')
+    fork:
+        branch:
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        branch:
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:202')
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest2')
+    fork:
+        branch:
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+            MainNpc.TurnBody(TurnAngle=10.0, TurnTarget=12)
+        branch:
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=2)
+        branch:
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:203')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Blushing', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+    EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:204')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:205')
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cMainPlayer')
+        Npc_3.TurnNeck(IsFast=false, TurnTarget=11)
+        Npc_3.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:005')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='BigSmile')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            case 1:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Laughing')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            case 2:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='SmugFace')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        fork:
+            branch:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            branch:
+                EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=true, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+        EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:006')
+        run Ceremony_Ending()
+    else:
+        run Ceremony_Ending()
+
+flow Ceremony_Museum():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:221')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.TurnBody(TurnAngle=10.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest1')
+    Npc_1.TurnNeck(IsFast=false, TurnTarget=11)
+    Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:222')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Blushing', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+    EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:223')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlDonationDone') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:224')
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cMainPlayer')
+        Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+        Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:005')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='BigSmile')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            case 1:
+                Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Laughing')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            case 2:
+                Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='SmugFace')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        fork:
+            branch:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            branch:
+                EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=true, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+        EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:006')
+        run Ceremony_Ending()
+    else:
+        run Ceremony_Ending()
+
+flow Ceremony_Museum_Cafe():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:291')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.TurnBody(TurnAngle=-10.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest1')
+    fork:
+        branch:
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        branch:
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:292')
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest2')
+    fork:
+        branch:
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+            MainNpc.TurnBody(TurnAngle=10.0, TurnTarget=12)
+        branch:
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=2)
+        branch:
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:293')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='Smiling', ReactionGuest='Blushing', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+    EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:294')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:295')
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cMainPlayer')
+        Npc_3.TurnNeck(IsFast=false, TurnTarget=11)
+        Npc_3.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:005')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='BigSmile')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            case 1:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Laughing')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            case 2:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='SmugFace')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        fork:
+            branch:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            branch:
+                EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=true, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+        EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:006')
+        run Ceremony_Ending()
+    else:
+        run Ceremony_Ending()
+
+flow Ceremony_Museum_Large():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltSkippedMuseum1') == 0:
+        run Ceremony_Museum_Large_SkippedSmall()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:281')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+        MainNpc.TurnBody(TurnAngle=10.0, TurnTarget=12)
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest1')
+        Npc_1.TurnNeck(IsFast=false, TurnTarget=11)
+        Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:282')
+        if EventFlowSystemActor.MuseumDonationNumCheck(Border=80) == 0:
+            if EventFlowSystemActor.MuseumDonationNumCheck(Border=140) == 0:
+                Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:285')
+            else:
+                Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:284')
+        else:
+            Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:283')
+        Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:286')
+        fork:
+            branch:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            branch:
+                EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Blushing', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+        EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:287')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlShowPaintingMyself') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:288')
+            EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cMainPlayer')
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=12)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:005')
+            switch EventFlowSystemActor.GeneralTalkChoice3():
+                case 0:
+                    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='BigSmile')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                case 1:
+                    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Laughing')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+                case 2:
+                    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='SmugFace')
+                    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            fork:
+                branch:
+                    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+                branch:
+                    EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=true, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+            EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+            EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:006')
+            run Ceremony_Ending()
+        else:
+            run Ceremony_Ending()
+
+flow Ceremony_Museum_Large_SkippedSmall():
+    run Ceremony_Museum()
+
+flow Ceremony_Office():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:231')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+    MainNpc.TurnBody(TurnAngle=10.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest1')
+    Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+    Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:232')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Blushing', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+    EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:233')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:234')
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cMainPlayer')
+        Npc_1.TurnNeck(IsFast=false, TurnTarget=11)
+        Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:005')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='BigSmile')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            case 1:
+                Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Laughing')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            case 2:
+                Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='SmugFace')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        fork:
+            branch:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            branch:
+                EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=true, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+        EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:006')
+        run Ceremony_Ending()
+    else:
+        run Ceremony_Ending()
+
+flow Ceremony_Slope():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:271')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ContributedTodaysCeremonyBridgeorSlope') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:272')
+        run Event265()
+    else:
+        run Ceremony_Ending()
+
+flow Ceremony_Tailor():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:241')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.TurnBody(TurnAngle=-10.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest1')
+    fork:
+        branch:
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        branch:
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:242')
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=true, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cGuest2')
+    fork:
+        branch:
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+            MainNpc.TurnBody(TurnAngle=10.0, TurnTarget=12)
+        branch:
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=2)
+        branch:
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=11)
+            Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:243')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Blushing', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+    EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:244')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:245')
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=false, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cMainPlayer')
+        Npc_3.TurnNeck(IsFast=false, TurnTarget=11)
+        Npc_3.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:005')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='BigSmile')
+                EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            case 1:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Laughing')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+            case 2:
+                Npc_3.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='SmugFace')
+                EventFlowSystemActor.WaitFrame(WaitFrame=40)
+        fork:
+            branch:
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+            branch:
+                EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=true, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+        EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNPC/Event/SP_Ceremony:006')
+        run Ceremony_Ending()
+    else:
+        run Ceremony_Ending()
+
+flow Root():
+    EventFlowSystemActor.SleepInsect(SleepInsectType='cSleep')
+    EventFlowSystemActor.CeremonyTurn(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, Target='cDefault')
+    EventFlowSystemActor.SoundDuckingOn(Id=38)
+    EventFlowSystemActor.WaitFaderSleep()
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.SetTagStructureName(TagID=0, TagType='cCeremony')
+    EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=-1, PrioritizeGuestSetting=false, Reaction='EmotEnd', ReactionAN='EmotEnd', ReactionBO='EmotEnd', ReactionFU='EmotEnd', ReactionGE='Smiling', ReactionGuest2='EmotEnd', ReactionGuest='EmotEnd', ReactionHA='Smiling', ReactionKO='EmotEnd', ReactionOT='EmotEnd', ReactionZK='EmotEnd')
+    if EventFlowSystemActor.IsBadSightCeremony() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:007')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:001')
+    switch EventFlowSystemActor.CeremonyType():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/Event/SP_Ceremony:001_01')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/Event/SP_Ceremony:001_02')
+        case 2:
+            if EventFlowSystemActor.IsCafeCeremony() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/Event/SP_Ceremony:001_02')
+            elif EventFlowSystemActor.MuseumCeremonyType() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/Event/SP_Ceremony:001_01')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltSkippedMuseum1') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/Event/SP_Ceremony:001_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/Event/SP_Ceremony:001_02')
+        case 3, 4, 5, 6, 7, 8:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/Event/SP_Ceremony:001_01')
+    MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+        branch:
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=75, PrioritizeGuestSetting=false, Reaction='Clapping', ReactionAN='Clapping', ReactionBO='Clapping', ReactionFU='Clapping', ReactionGE='Clapping', ReactionGuest2='EmotEnd', ReactionGuest='Clapping', ReactionHA='Clapping', ReactionKO='Clapping', ReactionOT='Clapping', ReactionZK='Clapping')
+            EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=-1, PrioritizeGuestSetting=false, Reaction='FaintSmile', ReactionAN='EmotEnd', ReactionBO='FaintSmile', ReactionFU='FaintSmile', ReactionGE='Smiling', ReactionGuest2='EmotEnd', ReactionGuest='FaintSmile', ReactionHA='Smiling', ReactionKO='EmotEnd', ReactionOT='EmotEnd', ReactionZK='EmotEnd')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:002')
+    EventFlowSystemActor.CeremonyEmoticon(ExcludeMainPlayer=false, Frame=-1, PrioritizeGuestSetting=false, Reaction='EmotEnd', ReactionAN='EmotEnd', ReactionBO='EmotEnd', ReactionFU='EmotEnd', ReactionGE='EmotEnd', ReactionGuest2='EmotEnd', ReactionGuest='EmotEnd', ReactionHA='EmotEnd', ReactionKO='EmotEnd', ReactionOT='EmotEnd', ReactionZK='EmotEnd')
+    EventFlowSystemActor.CeremonyLookAt(IsExcludeFacilitator=false, IsExcludeGuest=false, IsExcludeRco=true, OffsetX=0.0, OffsetY=0.0, OffsetZ=0.0, Target='cRco')
+    switch EventFlowSystemActor.CeremonyType():
+        case 0:
+entrypoint Event14:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:002_01')
+            run Sub_grp_Event1()
+        case 1, 3, 4, 5:
+            run Sub_Event105()
+        case 2:
+            if EventFlowSystemActor.IsCafeCeremony() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:009')
+                run Sub_grp_Event1()
+            else:
+                if EventFlowSystemActor.MuseumCeremonyType() == 0:
+                    run Event14()
+                else:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltSkippedMuseum1') == 0:
+                        run BuiltMuseumSkipMuseum1()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:008')
+                        run Sub_grp_Event1()
+        case 6:
+            if EventFlowSystemActor.BridgeNum(BridgeJudgeType='cNoReserve', Num=2) == 0:
+                run Sub_Event105()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:002_03')
+                run Sub_grp_Event1()
+        case 7, 8:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:002_02')
+            run Sub_grp_Event1()
+
+local flow Sub_Event105():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/Event/SP_Ceremony:002_02')
+    run Sub_grp_Event1()
+
+local flow Sub_grp_Event1():
+    switch EventFlowSystemActor.CeremonyType():
+        case 0:
+            run Ceremony_Market_Small()
+        case 1:
+            run Ceremony_Market_Large()
+        case 2:
+            if EventFlowSystemActor.IsCafeCeremony() == 0:
+                run Ceremony_Museum_Cafe()
+            elif EventFlowSystemActor.MuseumCeremonyType() == 0:
+                run Ceremony_Museum()
+            else:
+                run Ceremony_Museum_Large()
+        case 3:
+            run Ceremony_Office()
+        case 4:
+            run Ceremony_Tailor()
+        case 5:
+            run Ceremony_Campsite()
+        case 6:
+            run Ceremony_Bridge()
+        case 7:
+            run Ceremony_Slope()
+        case 8:
+            run Ceremony_Hotel()
+

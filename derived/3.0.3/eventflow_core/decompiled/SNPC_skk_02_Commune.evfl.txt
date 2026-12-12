@@ -1,0 +1,86 @@
+flow Root():
+    if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SkkCommuneTalkBefore') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SkkTalkTodayFlag') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:005')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SkkTalkTodayFlag')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SkkPurchaseToday') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:008')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:007')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkSkkCommuneOpenEvent') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:002')
+                run Sub_Event45()
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SkkTalkBeforeFlag') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:041')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:042')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:001')
+                    run Sub_Event45()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SkkCommuneTalkBefore')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:004')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SkkTalkTodayFlag')
+        fork:
+            branch:
+                EventFlowSystemActor.UIMoneyAppear()
+            branch:
+                EventFlowSystemActor@UI.UIShopBuyAppear(ItemBitType='cCommuneIslandShoes')
+entrypoint Event14:
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+            EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cItemPrice')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:020')
+            if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                run skk_commune_Again_Look()
+            elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cShopping', ItemUniqueId=65534) != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:011')
+                fork:
+                    branch:
+                        EventFlowSystemActor.UIMoneyDisappear()
+                    branch:
+                        EventFlowSystemActor@msg.MessageSuspend()
+                    branch:
+                        EventFlowSystemActor@UI.UIShopBuyDisappear()
+            elif MainNpc.ShopHasBellCount(Rate=1.0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/skk/SP_skk_02_Commune:013')
+                run Demo_Common::Demo_Cmn_Shopping()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:014')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SkkPurchaseToday')
+                run skk_commune_Again_Buy()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:012')
+                run skk_commune_Again_NoMoney()
+        else:
+            fork:
+                branch:
+                    EventFlowSystemActor.UIMoneyDisappear()
+                branch:
+                    EventFlowSystemActor@UI.UIShopBuyDisappear()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SkkPurchaseToday') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:010')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:009')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:040')
+
+local flow Sub_Event45():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk_02_Commune:003')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SkkTalkBeforeFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SkkTalkFirstTimeCommune')
+
+flow skk_commune_Again_Buy():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk:030')
+    run Event20()
+
+flow skk_commune_Again_Look():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk:031')
+entrypoint Event20:
+    EventFlowSystemActor.UIShopBuyReselectionAppear()
+    run Event14()
+
+flow skk_commune_Again_NoMoney():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/skk/SP_skk:032')
+    run Event20()
+

@@ -1,0 +1,688 @@
+flow Alw_Advice_Set_Theme():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:037_01')
+            return
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:037_02')
+            return
+        case 2:
+            if EventFlowSystemActor.SubflowResultChoice8(SetIndex=0) in (0, 1, 2, 3, 4, 5):
+                run Alw_Advice_Set_Theme()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:037_03')
+                return
+            else:
+                run Alw_Advice_Set_Theme()
+        case 3:
+            run Alw_Advice_Theme()
+            return
+
+flow Alw_Advice_Shoot_Theme():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:036_01')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:036_02')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:036_03')
+        case 3:
+            run Alw_Advice_Theme()
+
+flow Alw_Advice_Theme():
+    switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+        case 0, 2, 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:038_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:038_04')
+        case 1, 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:038_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:038_04')
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:038_03')
+        case 6, 7:
+            switch EventFlowSystemActor.CurrentJuneBrideTheme():
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:038_04')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:038_05')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:038_06')
+
+flow Alw_AfterClear_Flag():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:AlwJuneBrideDayCount', AddNum=1)
+        EventFlowSystemActor.UpdateJuneBrideDayAlreadyCount()
+    EventFlowSystemActor.ReflectFinishedJuneBrideTheme()
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:AlwJuneBrideTotalClearCount', AddNum=1)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AlwJuneBrideQuestStartFlag')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AlwJuneBridePleaseShootFlag')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AlwJuneBridePartyTalkFlag')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AlwJuneBrideBalloonFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PooTalkAfterJuneBride')
+
+flow Alw_Camera():
+    switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+        case 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBridePleaseShootFlag') == 0:
+                switch EventFlowSystemActor.CheckJuneBrideStudioTakePicture():
+                    case 0:
+                        run Alw_Advice_Shoot_Theme()
+                        EventFlowSystemActor.ExitFlowchart()
+                    case 1:
+                        if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                            run Alw_Advice_Shoot_Theme()
+                            EventFlowSystemActor.ExitFlowchart()
+                        else:
+                            run Alw_Advice_Set_Theme()
+                            EventFlowSystemActor.ExitFlowchart()
+                    case 2:
+                        run Alw_Shoot()
+            else:
+                EventFlowSystemActor.CalcJuneBrideScore()
+                if EventFlowSystemActor.JuneBrideScoreCheck(Num=1, ScoreTypeString='cFurnitureNum') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:030')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:031_01')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBridePleaseShootFlag')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideBalloonFlag')
+                        EventFlowSystemActor.UIGuideBalloonWeddingParty(GuideType=2)
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:032')
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    run Alw_Advice_Set_Theme()
+                    EventFlowSystemActor.ExitFlowchart()
+        case 1, 2, 3, 4, 6, 7:
+            if EventFlowSystemActor.CheckJuneBrideStudioTakePicture() in (0, 1):
+                EventFlowSystemActor.CalcJuneBrideScore()
+                if EventFlowSystemActor.JuneBrideScoreCheck(Num=1, ScoreTypeString='cFurnitureNum') != 0:
+                    run Alw_Advice_Set_Theme()
+                    EventFlowSystemActor.ExitFlowchart()
+                elif (EventFlowSystemActor.CheckCalledNpcNumNormal(NpcNum=1) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBridePartyTalkFlag') != 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:073')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBridePartyTalkFlag')
+                    if Player.PlayerIsEquipToolTowel() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:120')
+                    EventFlowSystemActor.ExitFlowchart()
+                elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBridePleaseShootFlag') == 0:
+                    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+                        run Alw_Advice_Shoot_Theme()
+                        EventFlowSystemActor.ExitFlowchart()
+                    else:
+                        run Alw_Advice_Set_Theme()
+                        EventFlowSystemActor.ExitFlowchart()
+                elif EventFlowSystemActor.JuneBrideScoreCheck(Num=1, ScoreTypeString='cFurnitureNum') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:031_02')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBridePleaseShootFlag')
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    run Alw_Advice_Set_Theme()
+                    EventFlowSystemActor.ExitFlowchart()
+            elif (EventFlowSystemActor.CheckCalledNpcNumNormal(NpcNum=1) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBridePartyTalkFlag') != 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:073')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBridePartyTalkFlag')
+                if Player.PlayerIsEquipToolTowel() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:120')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                run Alw_Shoot()
+        case 5:
+            EventFlowSystemActor.CalcJuneBrideScore()
+            if EventFlowSystemActor.JuneBrideScoreCheck(Num=1, ScoreTypeString='cFurnitureNum') != 0:
+                run Alw_Advice_Set_Theme()
+                EventFlowSystemActor.ExitFlowchart()
+            elif EventFlowSystemActor.CheckCalledNpcNumNormal(NpcNum=1) != 0:
+                if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBridePleaseShootFlag') == 0) and (EventFlowSystemActor.PercentChoice(Percent=70) == 0):
+                    run Alw_Advice_Set_Theme()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:072')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBridePleaseShootFlag')
+                EventFlowSystemActor.ExitFlowchart()
+            elif EventFlowSystemActor.AlwAlpIsOnBedJuneBride() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:074')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:070')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:071')
+                    run System_JuneBrideParty::PartyStart_Wipe()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:032')
+                EventFlowSystemActor.ExitFlowchart()
+
+flow Alw_DayChk():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=0, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=1, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=2, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=3, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=4, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=5, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=0)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayCount', Border=6, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=0)
+
+flow Alw_End_day2_5():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:013')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideBalloonFlag')
+    EventFlowSystemActor.UIGuideBalloonWeddingParty(GuideType=2)
+
+flow Alw_GetItem():
+    if EventFlowSystemActor.SubflowResultChoice8(SetIndex=0) in (0, 1, 2, 3, 4, 5):
+        MainNpc.DecideEventReward(RewardType='cEventRewardSymbol00')
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:050')
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+            if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:059')
+                MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:AlwJuneBrideSitDownFlag')
+            else:
+                MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+                EventFlowSystemActor.WaitFrame(WaitFrame=5)
+                EventFlowSystemActor.MessageSuspend()
+                MainNpc.NpcDelivery(Command=1, Option='Default')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:JuneBrideCeremonyDemoAfterNow') != 0:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:AlwJuneBrideBouquetFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:052')
+            if EventFlowSystemActor.SubflowResultChoice8(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:053')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideExchangeTalkFlag') != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:053_01')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideExchangeTalkFlag')
+            run Alw_LoveCrystalNum()
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                run Sub_Event70()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:051')
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_alw_JuneBride', FromType='cAlw_Alp', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:051')
+            EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_alw_JuneBride', FromType='cAlw_Alp', LabelIndex=1, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:052')
+            if EventFlowSystemActor.SubflowResultChoice8(SetIndex=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:053')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideExchangeTalkFlag') != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:053_01')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideExchangeTalkFlag')
+            run Alw_LoveCrystalNum()
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                run Sub_Event70()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:054')
+                EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_alw_JuneBride', FromType='cAlw_Alp', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:055')
+        run Alw_LoveCrystalNum()
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+            if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:059')
+                MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:AlwJuneBrideSitDownFlag')
+            else:
+                MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+                EventFlowSystemActor.WaitFrame(WaitFrame=5)
+                EventFlowSystemActor.MessageSuspend()
+                MainNpc.NpcDelivery(Command=1, Option='Default')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:JuneBrideCeremonyDemoAfterNow') == 1:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:AlwJuneBrideBouquetFlag')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:051')
+            EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_alw_JuneBride', FromType='cAlw_Alp', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+
+flow Alw_LoveCrystalNum():
+    EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_JuneBride_GetHeartPiece')
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=1, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=1)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=2, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=2)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=3, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=3)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=4, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=4)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=5, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=5)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=6, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=6)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=7, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=7)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=8, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=8)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=9, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=9)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=10, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=10)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=11, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=11)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=12, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=12)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=13, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=13)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=14, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=14)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=15, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=15)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=16, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=16)
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=17, FlagCheckType=0) == 0:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=17)
+    else:
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=12546, RemakePatternIndex=0, SetNum=18)
+
+flow Alw_NewFtr():
+    if EventFlowSystemActor.SubflowResultChoice8(SetIndex=0) in (0, 1, 2, 3, 5, 6, 7):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:016_pl')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:016')
+
+flow Alw_NotThemeStart():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:022')
+    run Event411()
+
+flow Alw_ScoreCount():
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', SetNum=0)
+    if EventFlowSystemActor.SubflowResultChoice8(SetIndex=0) in (0, 1, 2, 3, 4, 5):
+        if EventFlowSystemActor.JuneBrideScoreCheck(Num=17000, ScoreTypeString='cHHAScore') == 0:
+            if EventFlowSystemActor.JuneBrideScoreCheck(Num=23000, ScoreTypeString='cHHAScore') == 0:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=4)
+            else:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=3)
+        else:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=1)
+        if EventFlowSystemActor.JuneBrideScoreCheck(Num=8, ScoreTypeString='cFurnitureNum') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+            if EventFlowSystemActor.JuneBrideScoreCheck(Num=70, ScoreTypeString='cThemeColorRatio') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+                if EventFlowSystemActor.JuneBrideScoreCheck(Num=90, ScoreTypeString='cThemeColorRatio') == 0:
+                    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=4)
+                else:
+                    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=3)
+            else:
+                run Sub_Event372()
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+            run Sub_Event372()
+        if EventFlowSystemActor.JuneBrideScoreCheck(Num=8, ScoreTypeString='cThemeSituationRatio') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+            if EventFlowSystemActor.JuneBrideScoreCheck(Num=12, ScoreTypeString='cThemeSituationRatio') == 0:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=4)
+            else:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=3)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=1)
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=4, FlagCheckType=3) == 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=10, FlagCheckType=3) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        else:
+            if EventFlowSystemActor.SubflowResultChoice8(SetIndex=0) in (0, 1, 2):
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=2)
+    else:
+        if EventFlowSystemActor.JuneBrideScoreCheck(Num=17000, ScoreTypeString='cHHAScore') == 0:
+            if EventFlowSystemActor.JuneBrideScoreCheck(Num=23000, ScoreTypeString='cHHAScore') == 0:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=5)
+            else:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=3)
+        else:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=1)
+        if EventFlowSystemActor.JuneBrideScoreCheck(Num=8, ScoreTypeString='cFurnitureNum') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+            if EventFlowSystemActor.JuneBrideScoreCheck(Num=70, ScoreTypeString='cThemeColorRatio') == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=3)
+                if EventFlowSystemActor.JuneBrideScoreCheck(Num=90, ScoreTypeString='cThemeColorRatio') == 0:
+                    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=5)
+                else:
+                    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=3)
+            else:
+                run Sub_Event234()
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+            run Sub_Event234()
+        if EventFlowSystemActor.JuneBrideScoreCheck(Num=8, ScoreTypeString='cThemeSituationRatio') == 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+            if EventFlowSystemActor.JuneBrideScoreCheck(Num=12, ScoreTypeString='cThemeSituationRatio') == 0:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=5)
+            else:
+                EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=3)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=0)
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=5, FlagCheckType=3) == 0:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', Border=11, FlagCheckType=3) == 0:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            else:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        else:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=3)
+
+flow Alw_Shoot():
+    SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:033')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:034')
+        run Alw_ScoreCount()
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=1):
+            case 0:
+                SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:043')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:042')
+                run Sub_grp_Event237()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:041')
+                run Sub_grp_Event237()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:032')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Alw_Start():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideQuestStartFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideBalloonFlag')
+    switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+        case 0:
+            SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            run Alw_Start_day1()
+            run Alw_day135_Ceremony()
+            run Alw_day1_6_Cute()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:012')
+        case 1:
+            SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            run Alw_Start_day2_5()
+            run Alw_day24_Reception()
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayAlreadyCount', Border=1, FlagCheckType=0) == 0:
+                run Alw_NewFtr()
+            run Alw_day1_6_Cute()
+            run Alw_End_day2_5()
+        case 2:
+            SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            run Alw_Start_day2_5()
+            run Alw_day135_Ceremony()
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayAlreadyCount', Border=2, FlagCheckType=0) == 0:
+                run Alw_NewFtr()
+            run Alw_day1_6_Cute()
+            run Alw_End_day2_5()
+        case 3:
+            SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            run Alw_Start_day2_5()
+            run Alw_day24_Reception()
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayAlreadyCount', Border=3, FlagCheckType=0) == 0:
+                run Alw_NewFtr()
+            run Alw_day1_6_Cute()
+            run Alw_End_day2_5()
+        case 4:
+            SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            run Alw_Start_day2_5()
+            run Alw_day135_Ceremony()
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayAlreadyCount', Border=4, FlagCheckType=0) == 0:
+                run Alw_NewFtr()
+            run Alw_day1_6_Cute()
+            run Alw_End_day2_5()
+        case 5:
+            SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:017')
+            switch EventFlowSystemActor.GeneralTalkChoice2():
+                case 0, 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:018')
+                    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayAlreadyCount', Border=5, FlagCheckType=0) == 0:
+                        run Alw_NewFtr()
+                    run Alw_day1_6_Cute()
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:019')
+                    if Player.PlayerIsEquipToolTowel() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:120')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBridePartyTalkFlag')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideBalloonFlag')
+                    EventFlowSystemActor.UIGuideBalloonWeddingParty(GuideType=1)
+        case 6:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:100')
+                if EventFlowSystemActor.EnvCheckBetweenDate(Day0=30, Day1=30, Month0=6, Month1=6, TimeType='cLastGrowUpTime') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:109_01')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:108')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AlwJuneBrideQuestStartFlag')
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AlwJuneBrideBalloonFlag')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:020')
+                if (EventFlowSystemActor.CurrentJuneBrideTheme() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0):
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideRemakeOpenFlag') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:020_01')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:022_02')
+                    else:
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideRemakeOpenFlag')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:020_01')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:021')
+                    run Alw_ThemeStart()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:020_02')
+entrypoint Event411:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:011')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideNoRemake1stFlag')
+                    run Alw_End_day2_5()
+        case 7:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:023')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideNoRemake1stFlag') != 0):
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:025')
+                        EventFlowSystemActor.DecideNextJuneBrideTheme()
+                        switch EventFlowSystemActor.CurrentJuneBrideTheme():
+                            case 0:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:cute')
+                            case 1:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:chic')
+                            case 2:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:garden')
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:026')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:025_01')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:027')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:JuneBridePlacementDataClearFlag')
+                    EventFlowSystemActor.MessageSuspend()
+                    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cHeartWipe', FadeInSpeed=1.0, FadeOutKindString='cHeartWipe', FadeOutSpeed=1.0, TargetStage='cJuneBrideStudio')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideBalloonFlag')
+                    EventFlowSystemActor.UIGuideBalloonWeddingParty(GuideType=2)
+                else:
+                    if EventFlowSystemActor.EnvCheckBetweenDate(Day0=30, Day1=30, Month0=6, Month1=6, TimeType='cLastGrowUpTime') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:024_01')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:024')
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AlwJuneBrideQuestStartFlag')
+                    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:AlwJuneBrideBalloonFlag')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EnableDiyRemake') != 0:
+                run Alw_NotThemeStart()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideRemakeOpenFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:022')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:022_02')
+                run Alw_ThemeStart()
+            elif EventFlowSystemActor.CurrentJuneBrideTheme() == 0:
+                run Alw_NotThemeStart()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideRemakeOpenFlag')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:020_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:021')
+                run Alw_ThemeStart()
+
+flow Alw_Start_day1():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideTalkBeforeFlag') == 0:
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=95)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:JuneBrideBGMHasUnlocked')
+        fork:
+            branch:
+                SubNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:005')
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:AlwJuneBrideDayAlreadyCount', Border=1, FlagCheckType=3) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:005_01')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:005_02')
+                run Sub_Event408()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:005_02')
+                run Alw_day135_Ceremony()
+                run Alw_day1_6_Cute()
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBridePleaseShootFlag')
+                run Alw_End_day2_5()
+                EventFlowSystemActor.ExitFlowchart()
+        else:
+            run Sub_Event408()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideTalkBeforeFlag')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlpJuneBrideTalkBeforeFlag')
+        EventFlowSystemActor.BGMPropertyControl(BGMProperty=95)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:JuneBrideBGMHasUnlocked')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:001')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:002')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:003')
+        fork:
+            branch:
+                SubNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:004')
+        run Sub_Event408()
+
+flow Alw_Start_day2_5():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:014')
+
+flow Alw_ThanksMsg():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:RemakeJuneBrideTalkTimeAfterNow') != 0):
+        if EventFlowSystemActor.EnvCheckBetweenDate(Day0=30, Day1=30, Month0=6, Month1=6, TimeType='cLastGrowUpTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:056')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideLastDayTalkFlag') != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:109_01')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideLastDayTalkFlag')
+        else:
+            switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=0):
+                case 0:
+                    run Sub_Event83()
+                case 1:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') == 0:
+                        run Sub_Event83()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:058')
+                case 2, 3, 4, 5, 6, 7:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:058')
+    else:
+        if EventFlowSystemActor.EnvCheckBetweenDate(Day0=30, Day1=30, Month0=6, Month1=6, TimeType='cLastGrowUpTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:109_01')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideLastDayTalkFlag')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:108')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:AlwJuneBrideBouquetFlag') == 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=12732, IsImmediately=false, SpecificToolKindString='cNone')
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:AlwJuneBrideBouquetFlag')
+
+flow Alw_ThemeStart():
+    switch EventFlowSystemActor.CurrentJuneBrideTheme():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:cute')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:chic')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:garden')
+    run Alw_End_day2_5()
+
+flow Alw_day135_Ceremony():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:015_01')
+
+flow Alw_day1_6_Cute():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:011')
+
+flow Alw_day24_Reception():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:015_02')
+
+flow Root():
+    run Alw_DayChk()
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestClearFlag') == 0) and (EventFlowSystemActor.SubflowResultChoice8(SetIndex=0) in (0, 1, 2, 3, 4, 5)):
+        run Alw_ThanksMsg()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AlwJuneBrideQuestStartFlag') == 0:
+        run Alw_Camera()
+        run Alw_AfterClear_Flag()
+        run Alw_GetItem()
+        run Alw_ThanksMsg()
+        EventFlowSystemActor.UIGuideBalloonWeddingParty(GuideType=0)
+    else:
+        run Alw_Start()
+
+flow Root_Init():
+    if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='JuneBride') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CommuneIslandAvailable') == 0):
+        MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='alp')
+
+local flow Sub_Event234():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=0)
+
+local flow Sub_Event372():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=3)
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerTemp:AlwJuneBrideDayScoreCount', AddNum=1)
+
+local flow Sub_Event408():
+    SubNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:006')
+    fork:
+        branch:
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:007')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+    fork:
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=true, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:008')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:010_01')
+    fork:
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='SmugFace')
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:010_02')
+    fork:
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:010_03')
+
+local flow Sub_Event70():
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    if MainNpc.NpcIsSitting() in (0, 1, 2, 3, 5):
+        MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:AlwJuneBrideSitDownFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:060')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:AlwJuneBrideSitDownFlag')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:059')
+    else:
+        EventFlowSystemActor.MessageSuspend()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:AlwJuneBrideSitDownFlag') == 0:
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+        else:
+            MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cPutAway')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            MainNpc.NpcDelivery(Command=1, Option='Default')
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+
+local flow Sub_Event83():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:056')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:057')
+
+local flow Sub_grp_Event237():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:044')
+    elif (EventFlowSystemActor.SubflowResultChoice2(SetIndex=3) != 0) and ((EventFlowSystemActor.SubflowResultChoice2(SetIndex=4) == 0) or (EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) != 0)):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:045')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/alw/GEvent/SP_alw_GEvent_JuneBride:046')
+

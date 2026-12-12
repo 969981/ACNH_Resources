@@ -1,0 +1,94 @@
+flow HHA_1st_BuildCelebration():
+    switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=7134)
+        case 1:
+            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=7133)
+        case 2:
+            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=3438)
+    EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SP_HHA_BuildCelebration', FromType='cHHA', LabelIndex=1, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+
+flow RcoCmnProcessUpgradeMyhome():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoOrderedHouseBuilt')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:RcoHeardRemodel1')
+    switch EventFlowSystemActor.PlayerHouseLevel():
+        case 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cHouse:HouseOrder1')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NnpcFinishHintTalk')
+            run HHA_1st_BuildCelebration()
+        case 2:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cHouse:HouseOrder2')
+        case 3:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cHouse:HouseOrder3')
+        case 4:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cHouse:HouseOrder4')
+        case 5:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cHouse:HouseOrder5')
+        case 6:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cHouse:HouseOrder6')
+        case 7:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cHouse:HouseOrder7')
+        default:
+            return
+
+flow Rco_Cmn_UpgradeHouseSel():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        switch EventFlowSystemActor.PlayerHouseLevel():
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:202')
+                run SNPC_rco_02_SelRoofColor::Root()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:209')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:209_01')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_00_Common:209_02')
+                run Demo_Common_PhoneCall::SendingDataOneWay()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:209_03')
+                MainNpc.SmartPhone(ActionType=1)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:209_04')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MainmenuRndDailyQuest')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PlayerSonkatsuQuestEnable')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Mobile1stBoot_MilageProgram')
+                if (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='EarthDay') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MailSendFlag_EarthDayNotice') != 0):
+                    EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_rco', FromType='cRco', LabelIndex=6, Present='cReward', PrimaryItem=false, Route='cFastToday', TagType='cNone', ToSharePlayer=false)
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MailSendFlag_EarthDayNotice')
+                run RcoCmnProcessUpgradeMyhome()
+            case 2, 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:251')
+                run SNPC_rco_02_SelRoofColor::Root()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:252')
+                run RcoCmnProcessUpgradeMyhome()
+            case 3, 5, 6, 7:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:103')
+                run RcoCmnProcessUpgradeMyhome()
+            default:
+                return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:102')
+        if EventFlowSystemActor.OfficeLevel() == 2:
+            run SNPC_rco_00_Common::Rco_Office_CmnSelAgain()
+
+flow Root():
+    switch EventFlowSystemActor.PlayerHouseLevel():
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:201')
+            run Rco_Cmn_UpgradeHouseSel()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:211')
+            run Rco_Cmn_UpgradeHouseSel()
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:212')
+            run Rco_Cmn_UpgradeHouseSel()
+        case 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:213')
+            run Rco_Cmn_UpgradeHouseSel()
+        case 5:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:214')
+            run Rco_Cmn_UpgradeHouseSel()
+        case 6:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:215')
+            run Rco_Cmn_UpgradeHouseSel()
+        case 7:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_00_Common:216')
+            run Rco_Cmn_UpgradeHouseSel()
+        default:
+            return
+

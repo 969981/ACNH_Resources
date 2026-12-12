@@ -1,0 +1,22 @@
+flow Root():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        if EventFlowSystemActor.MainPlayerIsBirthday(BirthdayCheckTimeType='cGrowUpTime', IsCheckNpcReservePlayerBirthday=false) == 0:
+            if EventFlowSystemActor.CanScheduleNowPlayerBirthdayParty() == 0:
+                if (EventFlowSystemActor.IsHoldPlayerBirthdayThisYear() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BirthdayPToldlPartySharePlay') != 0):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_GEvent_BirthdayP:001')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BirthdayPToldlPartySharePlay')
+                    run NNPC_Talk_Situation::Facility_Chk()
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    run Sub_grp_Event12()
+        else:
+            run Sub_grp_Event12()
+
+local flow Sub_grp_Event12():
+    if EventFlowSystemActor.IsExistBirthdayPlayerInSub() == 0:
+        MainNpc.SetPlayerName(PlayerNameType=4)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/React/BO_React_GEvent_BirthdayP:002')
+        EventFlowSystemActor.SetBirthdayPToldlPartySharePlayFlag()
+        run NNPC_Talk_Situation::Facility_Chk()
+        EventFlowSystemActor.ExitFlowchart()
+

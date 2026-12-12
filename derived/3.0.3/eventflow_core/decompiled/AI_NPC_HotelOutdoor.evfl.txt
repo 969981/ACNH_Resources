@@ -1,0 +1,97 @@
+flow CheckCountdown():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Countdown') == 0) and (MainNpc.DevideCountDownState() in (3, 4, 5, 6, 7, 8)):
+        if MainNpc.NpcNowPosture() == 0:
+            switch MainNpc.DevideCountDownState():
+                case 3:
+                    run Sub_grp_Event27()
+                case 4:
+                    if MainNpc.NpcIsEquipedHandTool(ToolType=1) == 0:
+                        run Sub_grp_Event27()
+                    else:
+                        MainNpc.NpcChangeChangeHandToolState(HandToolItem=5741, IsChangePreState=false, IsChangeSameState=false, StateName='cChangeHandToolSimple', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                        EventFlowSystemActor.ExitFlowchart()
+                case 5, 6:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cHotelCountdownWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 7:
+                    MainNpc.SetNpcFeel(Feel='cHappy', Force=true, Second=-1)
+                    if MainNpc.NpcIsEquipedHandTool(ToolType=1) == 0:
+                        if MainNpc.IsAroundEventPlazaArea(AroundUnit=2) != 0:
+                            MainNpc.NpcChangeGoToDestinationState(ArgInt0=5, ArgInt1=-1, ArgInt2=-1, IsChangePreState=false, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                        elif MainNpc.CheckCurrentNpcAIState(StateName='cCountdownWander') != 0:
+                            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cCountdownWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                    else:
+                        MainNpc.NpcChangeChangeHandToolState(HandToolItem=5741, IsChangePreState=false, IsChangeSameState=false, StateName='cChangeHandToolSimple', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                    EventFlowSystemActor.ExitFlowchart()
+                case 8:
+                    MainNpc.SetNpcFeel(Feel='cNormal', Force=true, Second=-1)
+                    MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=1, ArgInt2=0, ArgInt3=0, IsChangePreState=true, IsChangeSameState=false, StateName='cBlockWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                    EventFlowSystemActor.ExitFlowchart()
+                default:
+                    return
+        else:
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cCountdownReady', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow CheckFireworks():
+    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cMainOnly', EventLabelString='Fireworks') == 0:
+        switch MainNpc.DevideFireWorksEventState():
+            case 3:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cFireworksStartWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                EventFlowSystemActor.ExitFlowchart()
+            case 4:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cFireworksStartReaction', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                EventFlowSystemActor.ExitFlowchart()
+            case 5:
+                if MainNpc.NpcBlackBoard(Border=1, Key='LookFireworks') == 0:
+                    MainNpc.NpcSetAIBlackBoard(Key='LookFireworks', Value=0)
+                    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cLookFireworks', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=false, StateName='cFireworksWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                    EventFlowSystemActor.ExitFlowchart()
+            default:
+                return
+
+flow FallPit():
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cFallPitHotel', SubEntryName='', TalkEntryPointName='FallPit', TalkEventFlowName='NNPC_HotelGuest_Reaction')
+
+flow Hit():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHit', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='LookFireworks', Value=0)
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    MainNpc.SetIsStartHoteActivity(UpdateRequest='cOff')
+    if MainNpc.EventFlagNpcBool(AccessKey='cHotelNpcTemp:FallPit') == 0:
+        run FallPit()
+    else:
+        switch MainNpc.IsWarningInsect():
+            case 0:
+                MainNpc.NpcAISetting(Flag=false, SettingType=2)
+                MainNpc.NpcAISetting(Flag=false, SettingType=3)
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWarningInsect', SubEntryName='', TalkEntryPointName='Poison', TalkEventFlowName='NNPC_HotelGuest_Reaction')
+            case 1:
+                MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cWarningInsect', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+            case 2:
+                run CheckFireworks()
+                run CheckCountdown()
+                if MainNpc.LookToSky() == 0:
+                    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cLookToSky', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                else:
+                    MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNormal', IsUseTiredLookAt=true)
+                    MainNpc.SetIsStartHoteActivity(UpdateRequest='cOn')
+
+local flow Sub_grp_Event27():
+    if MainNpc.IsAroundEventPlazaArea(AroundUnit=2) == 0:
+        if MainNpc.CheckCurrentNpcAIState(StateName='cCountdownWander') != 0:
+            MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cCountdownWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+    else:
+        MainNpc.NpcChangeGoToDestinationState(ArgInt0=5, ArgInt1=-1, ArgInt2=-1, IsChangePreState=false, IsChangeSameState=false, StateName='cGoToDestination', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+    EventFlowSystemActor.ExitFlowchart()
+

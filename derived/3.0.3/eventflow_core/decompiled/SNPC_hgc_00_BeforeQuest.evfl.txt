@@ -1,0 +1,75 @@
+flow Hgc_Get_Sample():
+    MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+    if MainNpc.NpcIsEquipedHandTool(ToolType=0) != 0:
+        MainNpc.NpcChangeHandTool(HandToolItemID=65534, IsImmediately=false, SpecificToolKindString='cNone')
+    MainNpc.NpcDelivery(Command=1, Option='"Default"')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KotonoGotSampleFlag')
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:010')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:012')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:013')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:015')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:016')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:018')
+    if MainNpc.NpcIsEquipedHandTool(ToolType=0) == 1:
+        MainNpc.NpcChangeHandTool(HandToolItemID=7285, IsImmediately=false, SpecificToolKindString='cNone')
+
+flow Hgc_Quest_Accept():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:005')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:007')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:008')
+    MainNpc.HgcThemeMessage()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:009')
+    MainNpc.DecideEventReward(RewardType='cKotonoHint')
+    MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=0)
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+        run Hgc_Get_Sample()
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:011')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:012')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:014')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:015')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:017')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/hgc/SP_hgc:018')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KotonoQuestStartFlag')
+    EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_Hgc_CheckStart')
+    MainNpc.HgcSetOutfit()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KotonoTalkBeforeFlag') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KotonoTalkBeforeFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:001')
+        run Sub_Event16()
+    elif EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KotonoQuestRefuseFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:004')
+            run Sub_grp_Event6()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:002')
+            run Sub_Event16()
+    else:
+        run Hgc_Quest_Accept()
+
+local flow Sub_Event16():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:003')
+    run Sub_grp_Event6()
+
+local flow Sub_grp_Event6():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Hgc_Quest_Accept()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgc/SP_hgc:006')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KotonoQuestRefuseFlag')
+

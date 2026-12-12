@@ -1,0 +1,27 @@
+flow EnterBalloon():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cEnterBalloon', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_CafeWaiter')
+
+flow EnterFacility():
+    MainNpc.NpcSetAIBlackBoard(Key='EnterTalked', Value=1)
+    run AI_NPC_Common::ContinueSpeak(EntryName='EnterFacility', FlowName='NNPC_CafeWaiter')
+
+flow ExitBalloon():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cExitBalloon', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_CafeWaiter')
+
+flow ExitFacility():
+    run AI_NPC_Common::ContinueSpeak(FlowName='NNPC_CafeWaiter', EntryName='ExitFacility')
+
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='EnterBalloonFacility', Value=0)
+    MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cEnterBaloonWherearenFacility')
+    MainNpc.NpcRegistAIBlackBoard(Key='EnterTalked', Value=0)
+    if EventFlowSystemActor.IsInspectingWherearen() == 1:
+        MainNpc.NpcAISetRequestSpeakFunc(IsPlayingWithOther=false, SpeakType='cLeaveBaloonWherearenFacility')
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.SetNpcTalkFlowName(EntryPointName='Root', EventFlowName='NNPC_CafeWaiter')
+    MainNpc.ChangeHouseMode()
+

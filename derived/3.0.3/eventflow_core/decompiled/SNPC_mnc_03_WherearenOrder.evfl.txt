@@ -1,0 +1,386 @@
+flow HowToLookfor():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:CompleteAppearanceCafe') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:CompleteAppearanceRestaurant') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:007')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:006')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:005')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:007_01')
+
+flow LookforHouseMate():
+    EventFlowSystemActor.SoundDuckingOn(Id=68)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='OrderCut0', CameraTargetKey='', UseNearCulling=true)
+    EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=false)
+    if Player.PlayerCheckWaitType(PlayerWaitType='cSit') == 0:
+        run PlayerTurn()
+        Player.TurnNeck(IsFast=false, TurnTarget=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqShareHouseOngoing') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:003_01')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run Sub_Event68()
+            case 1:
+                run Sub_Event9()
+            case 2:
+                run Sub_Event8()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:003')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run Sub_Event68()
+            case 1:
+                run Sub_Event9()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:016')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:017')
+                    EventFlowSystemActor.SettingCustomerAIForCancelOrder()
+                    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cCancel')
+                    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cReturnToMainIsland')
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+                    EventFlowSystemActor.BGMPropertyControl(BGMProperty=127)
+                    EventFlowSystemActor.SoundFadeOutDuckingOn(Id=10)
+                    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cWherearenOfficeReturnEntrance')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:018')
+                    run PlayerStandUp()
+                    EventFlowSystemActor.ExitFlowchart()
+            case 3:
+                run Sub_Event8()
+
+flow LookforHouseMate_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenOrder')
+    if Player.PlayerCheckWaitType(PlayerWaitType='cSit') == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+
+flow MatchingTalk():
+    run SetupPlayerNeck()
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Explain')
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    fork:
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+        branch:
+            switch Npc_2.CheckNpcLook():
+                case 0, 3, 4, 7:
+                    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+                case 1, 5:
+                    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+                case 2, 6:
+                    Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Npc_1.SetNpcName(ID=1, NpcNameType=0)
+    Npc_2.SetNpcName(ID=2, NpcNameType=0)
+    fork:
+        branch:
+            MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+    if (Npc_1.IsVillagerNpc() == 0) and (Npc_2.IsVillagerNpc() == 0):
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:101_01')
+    else:
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:101')
+    Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:101')
+    if (Npc_1.IsVillagerNpc() == 0) and (Npc_2.IsVillagerNpc() == 0):
+        Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:102_01')
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:103_01')
+    else:
+        Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:102')
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:103')
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=139)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:102')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cConfirm')
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:Unlock_Extension') == 0) and (Npc_1.WherearenIsNpcHouseExtended() != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:104')
+        Npc_1.TurnNeck(IsFast=false, TurnTarget=10)
+        Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:104')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:106')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:106')
+        else:
+            Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:105')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:105')
+            Npc_1.WherearenExpandNpcHouse()
+    MainNpc.TurnNeck(IsFast=true, TurnTarget=10)
+    fork:
+        branch:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqShareHouseOngoing') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:611')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:103')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=4)
+            Npc_1.TurnNeck(IsFast=false, TurnTarget=10)
+            EventFlowSystemActor.WaitFrame(WaitFrame=2)
+            Npc_2.TurnNeck(IsFast=false, TurnTarget=10)
+    run SNPC_otg_02_WherearenOrder::NPC_CloseEmotion()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_CustomerTalkReserve_Garden')
+    EventFlowSystemActor.WherearenSetNpcOrderStartStage(NpcOrderStartStage='cNpcGarden')
+    run Demo_Common_Wherearen::SetCamera_GardenVisit()
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=140)
+    EventFlowSystemActor.SetWherearenPlayerRemoveBinderSeq(IsRemove=false, IsRequest=true)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenFade_Boat', FadeHandleId=-1)
+    EventFlowSystemActor.ReserveEnterGardenPattern(Pattern=3)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cWherearen', FadeInSpeed=1.0, FadeOutKindString='cWherearen', FadeOutSpeed=1.0, TargetStage='cWherearenNpcStageSelected')
+
+flow MatchingTalk_Init():
+    run OrderTalk_Init()
+
+flow NFC_CheckResidentNNPC():
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    if EventFlowSystemActor.IsUISelectNpcLiving() == 0:
+        if EventFlowSystemActor.IsUISelectNpcAcquaintance() != 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        elif (EventFlowSystemActor.IsUISelectNpcSick() == 0) or (EventFlowSystemActor.IsUISelectNpcMoveInToday() == 0):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        elif EventFlowSystemActor.IsUISelectNpcMoveOut() != 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+        elif (EventFlowSystemActor.IsUISelectNpcBirthday() == 0) and (EventFlowSystemActor.IsHoldNpcBirthday() == 0):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow NewHouse_OtgSick():
+    run Test_NewHouse_OtgSick()
+
+flow OpenFadeMatchingTalk():
+    run SetupPlayerNeck()
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='OrderCut0', CameraTargetKey='', UseNearCulling=true)
+    EventFlowSystemActor.SoundDuckingOn(Id=51)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    Npc_1.TurnNeck(IsFast=false, TurnTarget=2)
+    Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    EventFlowSystemActor.SoundDuckingOff(Id=54)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=182)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    run MatchingTalk()
+
+flow OpenFadeMatchingTalk_Init():
+    run OrderTalk_Init()
+
+flow OpenFadeOrder():
+    EventFlowSystemActor.SoundDuckingOn(Id=51)
+    run SetupPlayerNeck()
+    MainNpc.NpcAISetting(Flag=false, SettingType=4)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='', CameraParamKey='OrderCut0', CameraTargetKey='', UseNearCulling=true)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.SoundDuckingOff(Id=54)
+    EventFlowSystemActor.SystemBGMVolumeFadeIn(DelaySec=0.0, FadeCurveType=0, FadeSec=0.0)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=182)
+    EventFlowSystemActor.SoundFadeOutDuckingOff()
+    EventFlowSystemActor.FadeIn(IsWait=true)
+entrypoint Event207:
+    EventFlowSystemActor.WherearenSetTagCustomerNpcName(ID=0, IsHousemate=false)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqShareHouseOngoing') == 0:
+        run ShareHouseTutorial()
+    else:
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:001')
+        MainNpc.TurnNeck(IsFast=true, TurnTarget=10)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:002')
+    EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cStartLookForHousemate')
+    EventFlowSystemActor.SoundDuckingOff(Id=51)
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=138)
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    Player.PlayerChairStandup(LocalDirection=3)
+    EventFlowSystemActor.SetWherearenPlayerRemoveBinderSeq(IsRemove=false, IsRequest=false)
+    EventFlowSystemActor.SystemBGMVolumeFadeIn(DelaySec=0.0, FadeCurveType=0, FadeSec=0.0)
+    EventFlowSystemActor.UIMainMenuSetInvalidFrame(SetFrame=80)
+    EventFlowSystemActor.UIThemeAppear(ThemeType='cSharehouse')
+
+flow OpenFadeOrder_Init():
+    run OrderTalk_Init()
+
+flow OpenSceneMatchingTalk():
+    run SetupPlayerNeck()
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    Npc_1.TurnNeck(IsFast=false, TurnTarget=2)
+    Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    run MatchingTalk()
+
+flow OpenSceneMatchingTalk_Init():
+    run OrderTalk_Init()
+
+flow OrderTalk():
+    run SetupPlayerNeck()
+    run Event207()
+
+flow OrderTalk_Init():
+    MainNpc.NpcAISetting(Flag=false, SettingType=9)
+    if EventFlowSystemActor.WherearenLookForHousemateState() in (0, 2):
+        MainNpc.NpcAITalkCastSetting(SetupKey='WherearenOrder')
+    else:
+        MainNpc.NpcAITalkCastSetting(SetupKey='WherearenShareHouse')
+    if MainNpc.IsOtgOpenFade() == 0:
+        MainNpc.NpcAISetting(Flag=false, SettingType=4)
+
+flow PlayerStandUp():
+    if Player.PlayerCheckWaitType(PlayerWaitType='cSit') == 0:
+        Player.TurnNeck(IsFast=false, TurnTarget=11)
+        Player.PlayerChairStandup(LocalDirection=3)
+
+flow PlayerTurn():
+    switch Player.PlayerCardinalDirection():
+        case 1:
+            Player.PlayerChairSitdownTurn(TurnDirection='cLeft')
+            Player.PlayerChairSitdownTurn(TurnDirection='cLeft')
+        case 2:
+            Player.PlayerChairSitdownTurn(TurnDirection='cLeft')
+        case 3:
+            Player.PlayerChairSitdownTurn(TurnDirection='cRight')
+        default:
+            return
+
+flow ReSelectCustomer():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:013')
+        run SelectCustomer()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:014')
+        run PlayerStandUp()
+        EventFlowSystemActor.SoundDuckingOff(Id=68)
+        EventFlowSystemActor.ExitFlowchart()
+
+flow SelectCustomer():
+    EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cWherearenIslandResident')
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cWherearenIslandsNpc')
+        if EventFlowSystemActor.WherearenCheckAdrUISelectNpc(CheckNpcType='cIsShareHouse') == 0:
+            fork:
+                branch:
+                    EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegFromUISelect')
+                branch:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:009_04')
+            EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+            run ReSelectCustomer()
+        else:
+            fork:
+                branch:
+                    EventFlowSystemActor.UIWherearenIslandsMsgPhotoAppear(DrawHighlight=false, HighlightX=0.0, HighlightY=0.0, Id=0, TexName='', TexType='cJpegFromUISelect')
+                branch:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:009_01')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:009_02')
+                EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='OrderCameraRP', CameraParamKey='OrderCut1', CameraTargetKey='', UseNearCulling=false)
+                run Demo_Common_PhoneCall::MakingPhoneCall_General()
+                if EventFlowSystemActor.WherearenCheckAdrUISelectNpc(CheckNpcType='cIsSpecial') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:010_01')
+                    run Demo_Common_PhoneCall::FinishingPhoneCall_General()
+                    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='OrderCut0', CameraTargetKey='', UseNearCulling=true)
+                    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:011_01')
+                    run ReSelectCustomer()
+                else:
+                    run NFC_CheckResidentNNPC()
+                    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:010')
+                        run Demo_Common_PhoneCall::FinishingPhoneCall_General()
+                        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='OrderCut0', CameraTargetKey='', UseNearCulling=true)
+                        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:011')
+                        EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+                        EventFlowSystemActor.SoundDuckingOff(Id=68)
+                        EventFlowSystemActor.SummonUISelectNpc()
+                        EventFlowSystemActor.SetWherearenPlayerRemoveBinderSeq(IsRemove=true, IsRequest=false)
+                        EventFlowSystemActor.WaitFrame(WaitFrame=60)
+                        EventFlowSystemActor.WherearenOrderCallback(CallBackTiming='cFinishLookForHousemate')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:010_02')
+                        run Demo_Common_PhoneCall::FinishingPhoneCall_General()
+                        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='OrderCut0', CameraTargetKey='', UseNearCulling=true)
+                        EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:011_02')
+                        run ReSelectCustomer()
+            else:
+                EventFlowSystemActor.UIWherearenIslandsMsgPhotoDisappear()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:009_03')
+                run ReSelectCustomer()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:012')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:014')
+            run PlayerStandUp()
+            EventFlowSystemActor.SoundDuckingOff(Id=68)
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:013')
+            run SelectCustomer()
+
+flow SetupPlayerNeck():
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.NpcAISetting(Flag=true, SettingType=5)
+
+flow ShareHouseTutorial():
+    SubNpc.SetNpcName(ID=0, NpcNameType=0)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:601')
+    SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    MainNpc.TurnNeck(IsFast=true, TurnTarget=10)
+    SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:602')
+    run HowToLookfor()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:603')
+
+local flow Sub_Event68():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:004')
+    run HowToLookfor()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:008')
+    run PlayerStandUp()
+    EventFlowSystemActor.SoundDuckingOff(Id=68)
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event8():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:015')
+    run PlayerStandUp()
+    EventFlowSystemActor.SoundDuckingOff(Id=68)
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event9():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_03_WherearenOrder:009')
+    run SelectCustomer()
+
+flow Test_NewHouse_OtgSick():
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:003_01')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:003_02')
+    run SNPC_otg_02_WherearenOrder::ShowOrder()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenOrder:310')
+    MainNpc.TurnNeck(IsFast=true, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=12)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenOrder:311')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenOrder:312')
+            Player.TurnNeck(IsFast=true, TurnTarget=11)
+            EventFlowSystemActor.WaitFrame(WaitFrame=10)
+            run SNPC_otg_02_WherearenOrder::SelectField()
+            fork:
+                branch:
+                    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:003_03')
+                branch:
+                    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                    MainNpc.TurnNeck(IsFast=true, TurnTarget=1)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenOrder:314')
+            SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:003')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:004')
+            else:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Spot_WherearenOrder:005')
+                Npc_1.WherearenExpandNpcHouse()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_02_WherearenOrder:313')
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_CustomerTalkReserve_Garden')
+            run SNPC_otg_02_WherearenOrder::NewHouseOrderEnd()
+

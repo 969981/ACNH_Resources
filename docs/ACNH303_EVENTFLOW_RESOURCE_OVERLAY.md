@@ -1,0 +1,12 @@
+# EventFlowCore V3.6 — resource overlay and dependency-preserving transaction
+
+V3.5 CI 46554678138 artifact 15441644963: all 5827 dependency sets exactly reconstructed by DFS/BFS/direct-first/ascending closure; 8000 records, zero missing/extra. Native order exact DFS 5637, BFS 5204, direct-first 5225, ascending 4993, direct 4693. 190 DFS order differences remain. BindInfo re-encode byte-identical SHA256 307e23a9dbffc8484d1283d20714153d82a3efe11bef8f24eb088246617dd249, 9460 bytes. Product preserved semantic re-encode 274504 bytes but SHA differs. V3.4 fixed CI 46554678309 success. Local pinned V3.1 IR + V3.5 preserved product test: index-sorted call DFS 5140, target-sorted 5116, reversed 5045, local-last 5408, local-first 5305, native 5637. These are candidate diagnostics, not runtime proof.
+
+V3.6 overlay accepts new or changed flat BFEVFL files as native-order semantic IR; exact expected SHA256 for originals (null for new) and both index files. Recomputes ordered internal SubFlow indices, independently compiles and reparses each edited file, validates pointer coverage, resolves all entries globally and recomputes transitive dependencies. Existing entry ordering: retain relative order of all surviving original dependencies; append newly required files in DFS order. Remove obsolete dependencies. New entry uses DFS order, explicitly not verified as Nintendo order. Unchanged entry lists remain exact even among 190 existing ordering differences. BindInfo copied byte-identically, no alias edits. No whole-file deletion, no inferred native function signatures, no runtime proof. Overlay only contains edited files plus Product/BindInfo and receipt. Original corpus never modified. Stage directory before rename into new destination; not crash-durable or a concurrency-safe lock. CI creates a new flow and entry in an existing file, checks 5827 existing lists unchanged, then creates a cyclic fixture and verifies finite dependency closure; tests stale hash rejection. Fixtures are structural, not validated executable game scripts.
+
+CLI:
+```
+python Scripts/acnh303_eventflow_resource_overlay.py audit
+python Scripts/acnh303_eventflow_resource_overlay.py apply --root . --plan plan.json --out overlay
+```
+Plan schema acnh-eventflow-resource-overlay-v1, product_sha256, bind_sha256, files [{file,expected_sha256,ir}]. No original path overwritten. Next: identify remaining native Product ordering differences and validate actual runtime semantics.

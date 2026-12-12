@@ -1,0 +1,86 @@
+flow AddFreeParam():
+    if (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerHouse') == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cOtherPlayerHouse') == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0):
+        Ftr.AddMoneyBoxCount()
+
+flow ChkMyMoneyBox():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and ((EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTalkingPlayerHouse') == 0) or (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0)):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow EndProcess():
+    EventFlowSystemActor.UIMoneyDisappear()
+
+flow PutMoneyDemo():
+    EventFlowSystemActor.MessageSuspend()
+    Ftr.FtrMoneyBoxRingSE(SeType=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.BellCountDown(Money=1000, Reverse=true)
+
+flow Root(AmountMoney: int = 0):
+    Player.PlayerWorkbenchThinking()
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_MoneyBox:013')
+    else:
+        Ftr.SetMoneyBoxAmount(EntryVariableKeyInt_AmountMoney='AmountMoney')
+        run ChkMyMoneyBox()
+        if Ftr.CheckMoneyBoxAmount(Border=99000) != 0:
+            EventFlowSystemActor.UIMoneyAppear()
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=0, TagType='cFlow', Value=AmountMoney)
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=1, TagType='cFlow', Value=1000)
+            if (Ftr.CheckMoneyBoxAmount(Border=1) == 0) and (EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0):
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_MoneyBox:001')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+entrypoint Event6:
+                        if EventFlowSystemActor.HasBellCount(Money=1000) == 0:
+                            run PutMoneyDemo()
+                            run AddFreeParam()
+                            run SendChat()
+                            run EndProcess()
+                        else:
+                            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_MoneyBox:011')
+                            run EndProcess()
+                    case 1:
+entrypoint Event20:
+                        if EventFlowSystemActor.MoneyCapacity(AddMoney=AmountMoney, SellType='cMoneyBox') in (0, 1):
+                            run TakeMoneyDemo(AmountMoney=AmountMoney)
+                            Ftr.ResetMoneyBoxCount()
+                            run EndProcess()
+                        else:
+                            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_MoneyBox:012')
+                            run EndProcess()
+                    case 2:
+                        run EndProcess()
+            else:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_MoneyBox:002')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run SeqPutMoney()
+                else:
+                    run EndProcess()
+        elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            EventFlowSystemActor.UIMoneyAppear()
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_MoneyBox:015')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run SeqTakeMoney(AmountMoney=AmountMoney)
+            else:
+                run EndProcess()
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_MoneyBox:014')
+
+flow SendChat():
+    if (EventFlowSystemActor.NetHasVisitor() == 0) and (EventFlowSystemActor.IsMyVillage() == 1):
+        EventFlowSystemActor.UISpeakMoneyBox()
+
+flow SeqPutMoney():
+    run Event6()
+
+flow SeqTakeMoney(AmountMoney: int):
+    run Event20()
+
+flow TakeMoneyDemo(AmountMoney: int):
+    EventFlowSystemActor.MessageSuspend()
+    Ftr.FtrMoneyBoxRingSE(SeType=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.BellCountDown(Money=AmountMoney, Reverse=false)
+

@@ -1,0 +1,190 @@
+flow BackToEdit():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2063')
+
+flow ChangeHouseDesign():
+    if (EventFlowSystemActor.IsOnNpcExteriorReserveFlag() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2031')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2032')
+    EventFlowSystemActor.UICustomNpcHomeHandling()
+    if EventFlowSystemActor.UIResultMenuDecide() != 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2036')
+        else:
+            if EventFlowSystemActor.IsOnNpcExteriorReserveFlag() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2025')
+                run Sub_grp_Event50()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2024')
+                run Sub_grp_Event50()
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        if EventFlowSystemActor.IsOnNpcInteriorReserveFlag() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2034')
+        else:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged') != 0) and (EventFlowSystemActor.IsOnNpcExteriorReserveFlag() != 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2033')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2035')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2023')
+        run Sub_grp_Event50()
+
+flow ChkAct():
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    if MainNpc.NpcIsSitting() in (0, 4, 5):
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=17)
+        EventFlowSystemActor.WaitFrame(WaitFrame=45)
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+
+flow End_NpcHouseEdit():
+    if EventFlowSystemActor.IsOnNpcExteriorReserveFlag() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2027')
+        run Sub_Event109()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2026')
+        run Sub_Event109()
+
+flow ForceTalk():
+    MainNpc.NpcHouseEditItemMerge()
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cUISelectedNpcName', Value=0)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    EventFlowSystemActor.WaitFrame(WaitFrame=15)
+    Player.TurnNeck(IsFast=false, TurnTarget=0)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    if EventFlowSystemActor.IsOnNpcInteriorReserveFlag() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2002')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2001')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkAboutNpcHouseCoordeHint') != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2001_01')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2001_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2001_03')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkAboutNpcHouseCoordeHint')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2003_02')
+    elif EventFlowSystemActor.IsOnNpcExteriorReserveFlag() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2003_03')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2003_01')
+
+flow Gate():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2101')
+    run Sub_Event6()
+
+flow Gate_monolog():
+    Player.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSys/SYS_Player:1601')
+    run Sub_Event6()
+
+flow NoChangeExterior():
+    if EventFlowSystemActor.IsOnNpcExteriorReserveFlag() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2022')
+        run Event46()
+    else:
+        run Event26()
+
+flow Root():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cUISelectedNpcName', Value=0)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake') == 0:
+        if (EventFlowSystemActor.IsOnNpcExteriorReserveFlag() != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2013')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2014')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2012')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2011')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            EventFlowSystemActor.MessageSuspend()
+            run ChkAct()
+            if EventFlowSystemActor.HasNpcHouseCoordinateEndSpace() != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2102')
+            elif EventFlowSystemActor.HasNpcHouseCoordinateEntranceSpace() != 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2103')
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake') == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged') == 0:
+                    if EventFlowSystemActor.IsOnNpcInteriorReserveFlag() == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2027_01')
+                        run Sub_Event109()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2026_01')
+                        run Sub_Event109()
+                else:
+                    run NoChangeExterior()
+            elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2026_01')
+                run Sub_Event109()
+            else:
+entrypoint Event26:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2021')
+entrypoint Event46:
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+                    run ChangeHouseDesign()
+                else:
+                    run End_NpcHouseEdit()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            run ChangeHouseDesign()
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake') == 0:
+                if EventFlowSystemActor.IsOnNpcExteriorReserveFlag() != 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2055')
+                elif EventFlowSystemActor.IsOnNpcInteriorReserveFlag() == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2053')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2054')
+            else:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2052')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2051')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateIsRetake') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2062')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/rco/SP_rco_14_CoordinateNpcHouse:2061')
+                    EventFlowSystemActor.SetNpcExteriorReserveFlag(ToOn=false)
+                EventFlowSystemActor.StructureTranscriptNpcHouseCustom(ManupilateType=1)
+                EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:rco', DemoTarget='', UseNearCulling=false)
+                EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cIdrOffice01')
+            else:
+                run BackToEdit()
+        case 3:
+            run BackToEdit()
+
+local flow Sub_Event109():
+    EventFlowSystemActor.SoundDuckingOn(Id=62)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Demo_RequestOkay', FadeHandleId=-1)
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='RequestOkay')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+    EventFlowSystemActor.SoundDuckingOff(Id=62)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:NpcHouseCoordinateHouseDesignChanged') == 0:
+        EventFlowSystemActor.StructureTranscriptNpcHouseCustom(ManupilateType=0)
+        EventFlowSystemActor.SetNpcExteriorReserveFlag(ToOn=true)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NpcInteriorCoordinateDone')
+    EventFlowSystemActor.SetNpcInteriorReserveFlag(ToOn=true)
+    EventFlowSystemActor.CameraReserveFirstStateCommand(Command='Talk:rco', DemoTarget='', UseNearCulling=false)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cIdrOffice01')
+
+local flow Sub_Event6():
+    Player.PlayerDemoMove(Direction='cNextInfoAngle', Distance=1)
+
+local flow Sub_grp_Event50():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run End_NpcHouseEdit()
+    else:
+        run BackToEdit()
+

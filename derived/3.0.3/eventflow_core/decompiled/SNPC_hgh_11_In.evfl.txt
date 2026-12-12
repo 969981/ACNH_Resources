@@ -1,0 +1,33 @@
+flow Hgh_1stExplain():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTalkInTailorFlag') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoMydesginMachineFlag') == 0:
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:TailorChkObject')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:006_01_03')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoMydesginMachineFlag')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:TailorChkObject')
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTalkInTailorFlag')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTalkBoforeFlag') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:KinuyoTailorBuildFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:002')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:003')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:004')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoTalkBoforeFlag')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:005')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:006')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:006_01_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoMydesginMachineFlag')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:006_02')
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:TailorChkObject')
+
+flow Root():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:KinuyoForcesTalkTodayFlag')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:KinuyoTalkSceneFlag')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/hgh/SP_hgh:001')
+    run Hgh_1stExplain()
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:TailorChkObject')
+

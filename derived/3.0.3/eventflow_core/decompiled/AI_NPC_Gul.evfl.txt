@@ -1,0 +1,75 @@
+flow CallWithMegaphone():
+    run AI_NPC_Common::ContinueSpeak(FlowName='SNPC_gul', EntryName='MegaphoneWakeUp')
+
+flow Hit():
+    MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=false, StateName='cHit', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_gul')
+
+flow Init():
+    run InitCommon()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') == 0:
+        run InitWakeup()
+    else:
+        run InitSleep()
+
+flow InitCommon():
+    MainNpc.NpcAISetting(Flag=true, SettingType=0)
+    MainNpc.NpcAISetting(Flag=true, SettingType=1)
+    MainNpc.SetSpecialPos(SetPosType='cSetPosType_SavePos')
+
+flow InitSleep():
+    MainNpc.GulFreeAction(GulActionType='cGulActionType_SetAngle')
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cGulSleeping')
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=true, SettingType=14)
+
+flow InitWakeup():
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+    MainNpc.NpcAISetting(Flag=true, SettingType=2)
+    MainNpc.NpcAISetting(Flag=true, SettingType=3)
+    MainNpc.NpcAISetting(Flag=false, SettingType=8)
+
+flow Root():
+    if MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cInit') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnyInvisible') == 0:
+            run Sub_Event29()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') == 0:
+                run SetStateWakeup(FlowName='SNPC_gul', EntryName='Root')
+            else:
+                run SetStateSleep(FlowName='SNPC_gul', EntryName='Root')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:JohnnySitUpFlag') == 0:
+        if MainNpc.CanMoveUnit(IsCheckCliffLevel=false, IsExpandArea=true) == 0:
+            run SetStateWakeup(FlowName='SNPC_gul', EntryName='Root')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:JohnnyInvisible')
+        else:
+            run Sub_Event29()
+    else:
+        if MainNpc.CanMoveUnit(IsCheckCliffLevel=false, IsExpandArea=false) == 0:
+            run SetStateSleep(FlowName='SNPC_gul', EntryName='Root')
+            EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLand:JohnnyInvisible')
+        else:
+            run Sub_Event29()
+
+flow SetStateSleep(FlowName: str, EntryName: str):
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cGulSleeping')
+    MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=0, ArgStr0='', IsChangePreState=true, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName=EntryName, TalkEventFlowName=FlowName)
+    MainNpc.NpcAISetting(Flag=false, SettingType=2)
+    MainNpc.NpcAISetting(Flag=false, SettingType=3)
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    MainNpc.NpcAISetting(Flag=true, SettingType=14)
+    MainNpc.GulFreeAction(GulActionType='cGulSetCallWithMegaphoneReaction')
+
+flow SetStateWakeup(FlowName: str, EntryName: str):
+    MainNpc.SetDefaultWaitAs(NpcWaitAsType='cDefault')
+    MainNpc.NpcChangeBlockWanderState(ArgFlag0=false, ArgInt0=0, ArgInt1=4, ArgInt2=9, ArgInt3=9, IsChangePreState=true, IsChangeSameState=true, StateName='cBlockWander', SubEntryName='', TalkEntryPointName=EntryName, TalkEventFlowName=FlowName)
+    MainNpc.NpcAISetting(Flag=true, SettingType=2)
+    MainNpc.NpcAISetting(Flag=true, SettingType=3)
+    MainNpc.NpcAISetting(Flag=false, SettingType=8)
+    MainNpc.NpcAISetting(Flag=false, SettingType=14)
+
+local flow Sub_Event29():
+    MainNpc.NpcChangeInvisibleState(ArgInt0=0, IsChangePreState=true, IsChangeSameState=false, StateName='cInvisible', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:JohnnyInvisible')
+

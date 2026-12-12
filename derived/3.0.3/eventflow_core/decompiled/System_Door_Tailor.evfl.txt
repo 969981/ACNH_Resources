@@ -1,0 +1,20 @@
+flow Root():
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:112_02')
+        EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+    elif EventFlowSystemActor.IsDuringBusinessHours(Type='Tailor') == 0:
+        if EventFlowSystemActor.EnvHourOverGrowUp() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:112_01')
+            EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+        else:
+            EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=0)
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RegulationType2') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:112_00_01')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RegulationType3') == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:112_00_02')
+            else:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Door:112')
+        EventFlowSystemActor.SetCheckResultStructureDoor(CheckResult=1)
+

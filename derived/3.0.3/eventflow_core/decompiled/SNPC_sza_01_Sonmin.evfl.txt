@@ -1,0 +1,24 @@
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ShizueCmnExplanationComplaint') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:014')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:ShizueCmnExplanationComplaint')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:013')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:016')
+        EventFlowSystemActor.UIMsgCardAdrHandling(MsgCardAdrType='cTroubleList')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cSelectNpcName')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/v2_0_0/SP_sza_0_common_v2:021')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                default:
+                    return
+        else:
+            run Sub_Event2()
+    else:
+        run Sub_Event2()
+
+local flow Sub_Event2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/SP_sza_0_common:015')
+    run SNPC_sza_00_Common::Sza_CmnSel_Again()
+

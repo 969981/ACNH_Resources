@@ -1,0 +1,301 @@
+flow Again():
+    if EventFlowSystemActor.MuseumComplete() != 0:
+        switch EventFlowSystemActor.MuseumLevel():
+            case 0:
+                if EventFlowSystemActor.MuseumDonationNumCheck(Border=20) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:093')
+                    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                        run SNPC_owl_02_Museum_Judgment::Root()
+                    else:
+                        run End()
+                else:
+                    run Select3_Again()
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+                    run Select45_Again()
+                else:
+                    run v200_NonDonateFossil()
+            case 2:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') != 0:
+                    run v200_NonDonateFossil()
+                elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockBuySel') == 0:
+                    run Select4_Again_2()
+                else:
+                    run Select4_Again()
+            case 4:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockBuySel') == 0:
+                    run Select4_Again_2()
+                else:
+                    run Select4_Again()
+            default:
+                return
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockBuySel') == 0:
+        run Comp_Again_2()
+    else:
+        run Comp_Again()
+
+flow CafeConstructionAnnouncement():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumCafeConstruction_4_Opened') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumCafeConstruction_1_Confirm') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:Owl_HeardAboutCafeConstruction') == 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_30_CafeEvent:021')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Owl_HeardAboutCafeConstruction')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow CmnTodayTalk1st():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaTalkedInMuseumToday')
+    run Greet()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:008')
+    run SNPC_owl_23_Museum_DiveFish::ChkCompReport()
+    run SNPC_owl_24_Museum_StampRally::Root()
+    run SkipMultiDonateNoticeAtComp()
+    run Talk()
+
+flow Comp_Again():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:091')
+    run Comp_Direct()
+
+flow Comp_Again_2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:1006')
+    run Comp_Direct_2()
+
+flow Comp_Direct():
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run SNPC_owl_02_Museum_Judgment::Root()
+        case 1:
+            run SNPC_owl_03_Museum_Commentary::Root()
+        case 2:
+            run End()
+
+flow Comp_Direct_2():
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run SNPC_owl_02_Museum_Judgment::Root()
+        case 1:
+            run SNPC_owl_03_Museum_Commentary::Root()
+        case 2:
+            run SNPC_owl_25_Museum_Poster::Root()
+        case 3:
+            run End()
+
+flow DiveFish():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundDiveFish') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlShowDiveFishReport') == 0:
+            run Painting()
+        else:
+            run SNPC_owl_23_Museum_DiveFish::TodayTalk1st()
+    elif (EventFlowSystemActor.HasKindItem(CheckItemKindType='cFilter', ItemFilterType='OwlDonation1_5', ItemKindType='Picture') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlWantsPainting') != 0):
+        run SNPC_owl_22_Museum_RenualQuest::QuestCheck()
+    else:
+        run SNPC_owl_23_Museum_DiveFish::Select4_DiveFish()
+
+flow DiveFish_Again():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundDiveFish') == 0:
+        run Painting_Again()
+    else:
+        run SNPC_owl_23_Museum_DiveFish::Select5_DiveFish_Again()
+
+flow End():
+    switch EventFlowSystemActor.MuseumLevel():
+        case 0:
+            if EventFlowSystemActor.MuseumDonationNumCheck(Border=20) != 0:
+                EventFlowSystemActor.SetTagFromSystem(AccessKey='cLand:DonationAmountForMuseum', SetTagType='cDegit', TagID=0, TagType='cEventFlag', Value=0)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:112_01')
+                EventFlowSystemActor.ExitFlowchart()
+            elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:112_02')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:112_03')
+                EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            run PaintingReminder()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:015')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                EventFlowSystemActor.MessageSuspend()
+                EventFlowSystemActor.WaitFrame(WaitFrame=5)
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Greeting')
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            run CafeConstructionAnnouncement()
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:015')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                EventFlowSystemActor.MessageSuspend()
+                EventFlowSystemActor.WaitFrame(WaitFrame=5)
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Greeting')
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                EventFlowSystemActor.ExitFlowchart()
+        case 4:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:015')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                EventFlowSystemActor.MessageSuspend()
+                EventFlowSystemActor.WaitFrame(WaitFrame=5)
+                MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Greeting')
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                EventFlowSystemActor.ExitFlowchart()
+        default:
+            return
+
+flow FossilNoticeAtToday1stTalk():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlShowFossilMyself') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowFossilMyself')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlMultiDonateExplain')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:052')
+            EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlMultiDonateExplain') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlMultiDonateExplain')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:051')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Greet():
+    if EventFlowSystemActor.EnvSameDate(CheckDateType='cNewYear', TimeType='cNowTime') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:007')
+    else:
+        switch EventFlowSystemActor.EnvTimeZone():
+            case 0, 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:004')
+            case 2, 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:005')
+            case 4, 5:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:006')
+
+flow Painting():
+    run SNPC_owl_22_Museum_RenualQuest::TodayTalk1st()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockBuySel') == 0:
+        run Select4_2()
+    else:
+        run Select4()
+
+flow PaintingReminder():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlWantsPainting') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumGrowupEnable2') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlPaintingQuestExplain') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlPaintingQuestReminder') == 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlPaintingQuestReminder')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_22_Museum_RenualQuest:003')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Painting_Again():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlWantsPainting') != 0:
+        run Select4_Again()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumGrowupEnable2') == 0:
+        run Select4_Again()
+    else:
+        run SNPC_owl_22_Museum_RenualQuest::Select5_Painting_Again()
+
+flow Select3_Again():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:094')
+    run Select3_Direct()
+
+flow Select3_Comp():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:010')
+    run Comp_Direct()
+
+flow Select3_Comp_2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:1004')
+    run Comp_Direct_2()
+
+flow Select3_Direct():
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run SNPC_owl_01_Museum_Donation::Root()
+        case 1:
+            run SNPC_owl_02_Museum_Judgment::Root()
+        case 2:
+            run End()
+
+flow Select4():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:011')
+    run Select4_Direct()
+
+flow Select45():
+    run DiveFish()
+
+flow Select45_Again():
+    run DiveFish_Again()
+
+flow Select4_2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:1003')
+    run Select4_Direct_2()
+
+flow Select4_Again():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:092')
+    run Select4_Direct()
+
+flow Select4_Again_2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:1005')
+    run Select4_Direct_2()
+
+flow Select4_Direct():
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run SNPC_owl_01_Museum_Donation::Root()
+        case 1:
+            run SNPC_owl_02_Museum_Judgment::Root()
+        case 2:
+            run SNPC_owl_03_Museum_Commentary::Root()
+        case 3:
+            run End()
+
+flow Select4_Direct_2():
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            run SNPC_owl_01_Museum_Donation::Root()
+        case 1:
+            run SNPC_owl_02_Museum_Judgment::Root()
+        case 2:
+            run SNPC_owl_03_Museum_Commentary::Root()
+        case 3:
+            run SNPC_owl_25_Museum_Poster::Root()
+        case 4:
+            run End()
+
+flow SkipMultiDonateNoticeAtComp():
+    if EventFlowSystemActor.MuseumComplete() == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowFossilMyself')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlMultiDonateExplain')
+
+flow Talk():
+    if EventFlowSystemActor.MuseumComplete() != 0:
+        run FossilNoticeAtToday1stTalk()
+        run SNPC_owl_23_Museum_DiveFish::ChkDiveFishNoticeAtToday1stTalk()
+        run SNPC_owl_25_Museum_Poster::Owl_GetPoster()
+        run SNPC_owl_25_Museum_Poster::Chk_PosterSelUnlock()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+            run Select45()
+        else:
+            run SNPC_owl_10_Tent::Sel_NoFoundFossil()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FutaExplanationDonationComp') == 0:
+        run SNPC_owl_25_Museum_Poster::Owl_GetPoster()
+        run SNPC_owl_25_Museum_Poster::Chk_PosterSelUnlock()
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlWantsPainting') != 0:
+            run Select3_Comp()
+        elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumGrowupEnable2') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum3Built') != 0):
+            run SNPC_owl_22_Museum_RenualQuest::Select4_Painting()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockBuySel') == 0:
+            run Select3_Comp_2()
+        else:
+            run Select3_Comp()
+    else:
+        run SNPC_owl_25_Museum_Poster::Owl_GetPoster()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:014')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaExplanationDonationComp')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumPosterUnlockBuySel') == 0:
+            run Comp_Direct_2()
+        else:
+            run Comp_Direct()
+
+flow owlNoFishArt():
+    run Select4()
+
+flow v200_NonDonateFossil():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:095')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run SNPC_owl_01_Museum_Donation::Root()
+    else:
+        run End()
+

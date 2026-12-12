@@ -1,0 +1,546 @@
+flow Cml_Attention_Rug():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 0:
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuySmallCount', Border=2, FlagCheckType=3) == 0:
+                    run Sub_Event247()
+                elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuySmallCount', Border=1, FlagCheckType=3) == 0:
+                    run Sub_Event252()
+            else:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuySmallCount', Border=1, FlagCheckType=3) == 0:
+                    run Sub_Event247()
+                elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuySmallCount', Border=1, FlagCheckType=3) == 0:
+                    run Sub_Event252()
+        case 1:
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuyMediumCount', Border=2, FlagCheckType=3) == 0:
+                    run Sub_Event254()
+                elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuyMediumCount', Border=1, FlagCheckType=3) == 0:
+                    run Sub_Event270()
+            else:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuyMediumCount', Border=1, FlagCheckType=3) == 0:
+                    run Sub_Event254()
+                elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuyMediumCount', Border=1, FlagCheckType=3) == 0:
+                    run Sub_Event270()
+        case 2:
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuyLargeCount', Border=2, FlagCheckType=3) == 0:
+                    run Sub_Event274()
+                elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuyLargeCount', Border=1, FlagCheckType=3) == 0:
+                    run Sub_Event276()
+            else:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuyLargeCount', Border=1, FlagCheckType=3) == 0:
+                    run Sub_Event274()
+                elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuyLargeCount', Border=1, FlagCheckType=3) == 0:
+                    run Sub_Event276()
+
+flow Cml_Attention_Wonderful():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanBuyWallpaperCount') == 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanGotWallpaperFlag') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:032')
+                    EventFlowSystemActor.ExitFlowchart()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:031')
+                    EventFlowSystemActor.ExitFlowchart()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_RollanBuyWallpaperCount') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_RollanGotWallpaperFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:032')
+                EventFlowSystemActor.ExitFlowchart()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:031')
+                EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanBuyCarpetCount') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanGotCarpetFlag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:042')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:041')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_RollanBuyCarpetCount') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_RollanGotCarpetFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:042')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:041')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Cml_BuyAfter():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=9261, NeedNum=5) == 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanGotWallpaperFlag') != 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanGotCarpetFlag') == 1):
+                run Sub_Event158()
+        else:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_RollanGotWallpaperFlag') != 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_RollanGotCarpetFlag') == 1):
+                run Sub_Event158()
+
+flow Cml_BuyRug():
+    run Cml_Chk_Rug()
+    run Cml_Attention_Rug()
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+            case 0:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuySmallCount', Border=1, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:007')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:006')
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuyMediumCount', Border=1, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:007')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:006')
+            case 2:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuyLargeCount', Border=1, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:007')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:006')
+    else:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+            case 0:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuySmallCount', Border=1, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:007')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:006')
+            case 1:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuyMediumCount', Border=1, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:007')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:006')
+            case 2:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuyLargeCount', Border=1, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:007')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:006')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=15)
+    run Demo_Common::Demo_Cml_Shopping()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:008')
+    run Cml_GetTicket()
+    run Cml_BuyAfter()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:009')
+    run Cml_Buy_Continue()
+
+flow Cml_BuyWonderful():
+    run Cml_Attention_Wonderful()
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:030')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:040')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Cml_Chk_Wonderful()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:035')
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=15)
+        run Demo_Common::Demo_Cml_Shopping()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:068')
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RollanBuyWallpaperCount')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_RollanBuyWallpaperCount')
+        else:
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RollanBuyCarpetCount')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_RollanBuyCarpetCount')
+        run Cml_Buy_Continue()
+    else:
+        run Cml_Select_Cancel()
+
+flow Cml_Buy_Continue():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=9261, NeedNum=5) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:071')
+        switch EventFlowSystemActor.GeneralTalkChoice5():
+            case 0:
+                run Cml_Select_Rug()
+            case 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+                run Cml_BuyWonderful()
+            case 2:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+                run Cml_BuyWonderful()
+            case 3:
+                run Cml_Select_Change()
+            case 4:
+                run Sub_Event256()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:070')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run Cml_Select_Rug()
+            case 1:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+                run Cml_BuyWonderful()
+            case 2:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+                run Cml_BuyWonderful()
+            case 3:
+                run Sub_Event256()
+
+flow Cml_Chk_Rug():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 0:
+            if EventFlowSystemActor.HasBellCount(Money=1000) == 0:
+                run Sub_grp_Event234()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/cml/SP_cml:027')
+                EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            if EventFlowSystemActor.HasBellCount(Money=1500) == 0:
+                run Sub_grp_Event234()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:022')
+                EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            if EventFlowSystemActor.HasBellCount(Money=2000) == 0:
+                run Sub_grp_Event234()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:017')
+                EventFlowSystemActor.ExitFlowchart()
+
+flow Cml_Chk_Wonderful():
+    if EventFlowSystemActor.HasBellCount(Money=3000) != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:034')
+        EventFlowSystemActor.ExitFlowchart()
+    elif EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 1:
+        run Cml_Common_ItemFull1()
+
+flow Cml_Common_DemoBuy():
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=15) == 0:
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+            case 0:
+                MainNpc.CmlBuyDone(Size=2)
+            case 1:
+                MainNpc.CmlBuyDone(Size=1)
+            case 2:
+                MainNpc.CmlBuyDone(Size=0)
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=7357, RemakePatternIndex=0)
+    elif EventFlowSystemActor.SubflowResultChoice2(SetIndex=1) == 0:
+        MainNpc.CmlBuyDone(Size=3)
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5500, RemakePatternIndex=0)
+    else:
+        MainNpc.CmlBuyDone(Size=4)
+        MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5268, RemakePatternIndex=0)
+
+flow Cml_Common_ItemFull1():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/cml/SP_cml:010')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Cml_Common_ItemFull2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:057')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Cml_GetTicket():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuyLargeCount', Border=1, FlagCheckType=3) != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuyMediumCount', Border=1, FlagCheckType=3) != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:RollanBuySmallCount', Border=1, FlagCheckType=3) != 0):
+            run Sub_Event112()
+        else:
+            run Sub_Event105()
+    else:
+        if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuyLargeCount', Border=1, FlagCheckType=3) != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuyMediumCount', Border=1, FlagCheckType=3) != 0) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerVisit:DC_RollanBuySmallCount', Border=1, FlagCheckType=3) != 0):
+            run Sub_Event112()
+        else:
+            run Sub_Event105()
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=9261, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+
+flow Cml_Init():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanTalkBeforeFlag') != 0):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RollanTalkBeforeFlag')
+    MainNpc.CmlTagSet(Param0=0, Param1=0, Param2=0)
+    MainNpc.CmlTagSet(Param0=1, Param1=1, Param2=1)
+    MainNpc.CmlTagSet(Param0=2, Param1=2, Param2=2)
+    MainNpc.CmlTagSet(Param0=3, Param1=3, Param2=3)
+    MainNpc.CmlTagSet(Param0=4, Param1=4, Param2=4)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=5)
+    EventFlowSystemActor.UIMoneyAppear()
+
+flow Cml_Select_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/cml/SP_cml:005')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Cml_Select_Change():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanGotWallpaperFlag') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanGotCarpetFlag') == 0:
+                run Sub_Event23()
+            else:
+                run Sub_Event19()
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanGotCarpetFlag') == 0:
+                run Sub_Event21()
+            else:
+                run Sub_Event160()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_RollanGotWallpaperFlag') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_RollanGotCarpetFlag') == 0:
+            run Sub_Event23()
+        else:
+            run Sub_Event19()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_RollanGotCarpetFlag') == 0:
+            run Sub_Event21()
+        else:
+            run Sub_Event160()
+
+flow Cml_Select_Rug():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:004_0')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:004')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+            run Cml_BuyRug()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+            run Cml_BuyRug()
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+            run Cml_BuyRug()
+        case 3:
+            run Cml_Select_Cancel()
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Cml__Change():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:067')
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=9261, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=0, Option='Default')
+    EventFlowSystemActor.DeleteTargetItem(DeleteNum=5, IsPriorityFewItems=false, ItemUniqueId=9261)
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+        MainNpc.CmlSelectWallFloor(CmlItemKind='cCmlItemKind_Wall')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=30)
+    else:
+        MainNpc.CmlSelectWallFloor(CmlItemKind='cCmlItemKind_Floor')
+        MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=31)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:068')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=2) == 0:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RollanGotWallpaperFlag')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_RollanGotWallpaperFlag')
+    else:
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RollanGotCarpetFlag')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_RollanGotCarpetFlag')
+    run Cml_Buy_Continue()
+
+flow Root():
+    run Cml_Init()
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RollanTalkTodayFlag') == 0:
+            run Sub_grp_Event187()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RollanTalkTodayFlag')
+            run Sub_grp_Event50()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_RollanTalkTodayFlag') == 0:
+            run Sub_grp_Event187()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_RollanTalkTodayFlag')
+            run Sub_grp_Event50()
+
+local flow Sub_Event105():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:056')
+            run Sub_grp_Event167()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:055')
+            run Sub_grp_Event168()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:054')
+            run Sub_grp_Event169()
+
+local flow Sub_Event112():
+    switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:050')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:053')
+            run Sub_grp_Event167()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:050_pl')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:052')
+            run Sub_grp_Event168()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:050_pl')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:051')
+            run Sub_grp_Event169()
+
+local flow Sub_Event158():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:060')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Cml_Select_Change()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:065')
+        run Cml_Buy_Continue()
+
+local flow Sub_Event160():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:061')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+            run Cml__Change()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+            run Cml__Change()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:065')
+            EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event19():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:062')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=2)
+        run Cml__Change()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:066')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event21():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:063')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=2)
+        run Cml__Change()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:066')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event23():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:064')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event247():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:026')
+    run Sub_grp_Event249()
+
+local flow Sub_Event252():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:025')
+    run Sub_grp_Event253()
+
+local flow Sub_Event254():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:021')
+    run Sub_grp_Event249()
+
+local flow Sub_Event256():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:072')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event270():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:020')
+    run Sub_grp_Event253()
+
+local flow Sub_Event274():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:016')
+    run Sub_grp_Event249()
+
+local flow Sub_Event276():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:015')
+    run Sub_grp_Event253()
+
+local flow Sub_grp_Event167():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:RollanBuySmallCount', AddNum=1)
+    else:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerVisit:DC_RollanBuySmallCount', AddNum=1)
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=9261, SetNum=1)
+
+local flow Sub_grp_Event168():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:RollanBuyMediumCount', AddNum=1)
+    else:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerVisit:DC_RollanBuyMediumCount', AddNum=1)
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=9261, SetNum=2)
+
+local flow Sub_grp_Event169():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:RollanBuyLargeCount', AddNum=1)
+    else:
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayerVisit:DC_RollanBuyLargeCount', AddNum=1)
+    EventFlowSystemActor.SetItemToPocket(ItemUniqueId=9261, SetNum=3)
+
+local flow Sub_grp_Event187():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=9261, NeedNum=5) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:003')
+        run Sub_grp_Event188()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:002')
+        run Sub_grp_Event6()
+
+local flow Sub_grp_Event188():
+    switch EventFlowSystemActor.GeneralTalkChoice5():
+        case 0:
+            run Cml_Select_Rug()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            run Cml_BuyWonderful()
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            run Cml_BuyWonderful()
+        case 3:
+            run Cml_Select_Change()
+        case 4:
+            run Cml_Select_Cancel()
+
+local flow Sub_grp_Event234():
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        EventFlowSystemActor.SetItemToPocket(ItemUniqueId=7349, SetNum=1)
+        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=9261) != 0:
+            EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=7349)
+            run Cml_Common_ItemFull2()
+        elif EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) == 0:
+            EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=7349)
+        else:
+            EventFlowSystemActor.SetItemToPocket(ItemUniqueId=9261, SetNum=1)
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=9261) == 0:
+                switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+                    case 0:
+                        EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=7349)
+                    case 1:
+                        EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=7349)
+                        EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=9261)
+                    case 2:
+                        EventFlowSystemActor.SetItemToPocket(ItemUniqueId=9261, SetNum=1)
+                        if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=9261) == 0:
+                            EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=7349)
+                            EventFlowSystemActor.DeleteTargetItem(DeleteNum=2, IsPriorityFewItems=false, ItemUniqueId=9261)
+                        else:
+                            EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=7349)
+                            EventFlowSystemActor.DeleteTargetItem(DeleteNum=2, IsPriorityFewItems=false, ItemUniqueId=9261)
+                            run Cml_Common_ItemFull2()
+            else:
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=7349)
+                EventFlowSystemActor.DeleteTargetItem(DeleteNum=1, IsPriorityFewItems=false, ItemUniqueId=9261)
+                run Cml_Common_ItemFull2()
+    else:
+        run Cml_Common_ItemFull1()
+
+local flow Sub_grp_Event249():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 1:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/cml/SP_cml:012')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event253():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:011')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:012')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_grp_Event50():
+    if EventFlowSystemActor.HasTargetItem(ItemUniqueId=9261, NeedNum=5) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:100')
+        run Sub_grp_Event188()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/cml/SP_cml:001')
+        run Sub_grp_Event6()
+
+local flow Sub_grp_Event6():
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Cml_Select_Rug()
+        case 1:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+            run Cml_BuyWonderful()
+        case 2:
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+            run Cml_BuyWonderful()
+        case 3:
+            run Cml_Select_Cancel()
+

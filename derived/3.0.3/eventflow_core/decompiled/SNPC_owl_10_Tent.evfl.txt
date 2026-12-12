@@ -1,0 +1,92 @@
+flow OwlDailyGreeting():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FutaTalkedInMuseumToday') == 0:
+        run SNPC_owl_22_Museum_RenualQuest::BeforeRenualQuest()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaTalkedInMuseumToday')
+        run SNPC_owl_00_Common::Greet()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:101')
+
+flow OwlReadyForBuiltMuseum():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaReadyForMuseum')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:199_01')
+
+flow OwlTentCommon():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlGotDiyRecipe') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0):
+        run Owl_GetRecipe_AfterGreeting()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlShowFossilMyself') == 0:
+        run OwlDailyGreeting()
+        if EventFlowSystemActor.MuseumDonationNumCheck(Border=20) != 0:
+            run OwlTentDefaultChoice()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FutaReadyForMuseum') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:192')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                run SNPC_owl_02_Museum_Judgment::Root()
+            else:
+                run SNPC_owl_00_Common::End()
+        else:
+            run OwlReadyForBuiltMuseum()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowFossilMyself')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:051')
+        if EventFlowSystemActor.MuseumDonationNumCheck(Border=20) != 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:052_01')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FutaReadyForMuseum') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:052_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:052_03')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaReadyForMuseum')
+    else:
+        run OwlDailyGreeting()
+        if EventFlowSystemActor.MuseumDonationNumCheck(Border=20) != 0:
+            run Sel_NoFoundFossil()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:FutaReadyForMuseum') != 0:
+            run OwlReadyForBuiltMuseum()
+        elif EventFlowSystemActor.HasKindItem(CheckItemKindType='cFilter', ItemFilterType='Fossils', ItemKindType='') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:194')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:195')
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='Fossils', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+                if EventFlowSystemActor.UIResultMenuDecide() == 0:
+                    MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+                    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+                    MainNpc.NpcDelivery(Command=0, Option='Keep')
+                    if EventFlowSystemActor.MultiKindItemSelectInclude(ItemKindType1='FossilUnknown', ItemKindType2='', ItemKindType3='', ItemKindType4='', ItemKindType5='', ItemKindType6='', ItemKindType7='', ItemKindType8='', JudgeTarget='cItemSelect') == 0:
+                        run SNPC_owl_11_Tent_Entries::owl_DonatedFossil1st_Unknown()
+                    else:
+                        run SNPC_owl_11_Tent_Entries::owl_DonatedFossil1st_Known()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:196')
+            else:
+                run SNPC_owl_00_Common::End()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:193')
+
+flow OwlTentDefaultChoice():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:103')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run SNPC_owl_01_Museum_Donation::Root()
+        case 1:
+            run SNPC_owl_02_Museum_Judgment::Root()
+        case 2:
+            run SNPC_owl_00_Common::End()
+
+flow Owl_GetRecipe_AfterGreeting():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaTalkedInMuseumToday')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:031')
+    run SNPC_owl_12_Tent_FirstTimeTalk::ALL_Cmn_SendRecipe()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:014')
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlFinished1stTalk') == 0:
+        run OwlTentCommon()
+    else:
+        run SNPC_owl_12_Tent_FirstTimeTalk::Root()
+
+flow Sel_NoFoundFossil():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:102')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run SNPC_owl_01_Museum_Donation::Root()
+    else:
+        run SNPC_owl_00_Common::End()
+

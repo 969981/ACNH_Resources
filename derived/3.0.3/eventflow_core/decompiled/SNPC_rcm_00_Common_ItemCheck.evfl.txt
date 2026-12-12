@@ -1,0 +1,68 @@
+flow BlackFriday():
+    if (EventFlowSystemActor.ShopLevel() == 2) and (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='BlackFriday') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmTalkSceneFlag') == 1):
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NoticeBlackFridayToday') == 1:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NoticeBlackFridayToday')
+                run Sub_Event52()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:NoticeBlackFriday') == 1:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:NoticeBlackFriday')
+            run Sub_Event52()
+
+flow ChkCeilingFtr():
+    if (EventFlowSystemActor.SelectItemIsCeiling(JudgeTarget='cItemSelect') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:UnlockInterior_CeilingFurniture') == 1):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:ShopCheckCeilingFtrNonLicense') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4105')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4101')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:HasLookMyHouseExplain') == 0:
+            if EventFlowSystemActor.IsMyVillage() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4102')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4103')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:4104')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:ShopCheckCeilingFtrNonLicense')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow ChkHarvestFtrFirst():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CheckHarvestFtrInStore') == 0:
+        run Event46()
+        return
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CheckHarvestFtrInStore')
+        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=65534, UnlockType='HarvestFtr') == 0:
+            run Event46()
+            return
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:2001')
+            run BlackFriday()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:2002')
+            run SNPC_rcm_00_Common::Rcm_Common_BuyCheck()
+
+flow Root():
+    MainNpc.ShopCheckItemSet(BlackBoardKey='CheckItemIndex', ShopType='cMamekichi')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cRcShopItemPrice')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=13)
+    Player.TurnNeck(IsFast=false, TurnTarget=13)
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmExplainToy') != 0) and (EventFlowSystemActor.MultiFromItemSelectInclude(ItemFromType1='Christmas_ShopLv2', ItemFromType2='', ItemFromType3='', ItemFromType4='', ItemFromType5='', ItemFromType6='', ItemFromType7='', ItemFromType8='', JudgeTarget='cItemSelect') == 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:145')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcmExplainToy')
+    run ChkCeilingFtr()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:101')
+    if EventFlowSystemActor.MultiFromItemSelectInclude(ItemFromType1='Harvest', ItemFromType2='', ItemFromType3='', ItemFromType4='', ItemFromType5='', ItemFromType6='', ItemFromType7='', ItemFromType8='', JudgeTarget='cItemSelect') == 0:
+        run ChkHarvestFtrFirst()
+    else:
+entrypoint Event46:
+        run BlackFriday()
+        if MainNpc.RcmBuySelectType() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:103')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:102')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:103')
+        run SNPC_rcm_00_Common::Rcm_Common_BuyCheck()
+
+local flow Sub_Event52():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:3008')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmTalkSceneFlag')
+

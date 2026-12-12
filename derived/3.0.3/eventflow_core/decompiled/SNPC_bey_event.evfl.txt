@@ -1,0 +1,859 @@
+flow AfterEv():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevTalkFirst_AfterEv') == 0:
+            run AfterEv_2nd()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_BevTalkFirst_AfterEv')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv') == 0:
+                run AfterEv_First()
+            else:
+                run AfterEv_SNPC_First()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BevTalkFirst_AfterEv') == 0:
+        run AfterEv_2nd()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BevTalkFirst_AfterEv')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyEvent_TalkFirst') == 0:
+entrypoint Event343:
+            if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+                run Sub_grp_Event344()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:080')
+                switch EventFlowSystemActor.GeneralTalkChoice3():
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:081')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:082')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:083')
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=2) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:085')
+                    run Sub_grp_Event437()
+                elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=0) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:084')
+                    run Sub_grp_Event437()
+                elif EventFlowSystemActor.EventCheck(EventLabelString='FishingConvention') not in (0, 1, 2):
+                    run TalkAfterEvent()
+                elif EventFlowSystemActor.EnvMonth() in (0, 1, 2, 3, 4, 5, 6, 7, 8):
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:086')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:087')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyEvent_TalkFirst')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyDaily_TalkFirst') == 0:
+                run Sub_grp_Event344()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyDaily_TalkFirst')
+entrypoint Event25:
+                if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=3) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:090')
+                    run Sub_grp_Event264()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:090_01')
+
+flow AfterEv_2nd():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=3) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:100')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run PointCheck()
+        else:
+            run AfterEv_Always()
+    else:
+        run AfterEv_Always()
+
+flow AfterEv_Always():
+    if EventFlowSystemActor.EventCheck(EventLabelString='FishingConvention') not in (0, 1, 2):
+        run TalkAfterEvent()
+    elif EventFlowSystemActor.EnvMonth() in (0, 1, 2, 3, 4, 5, 6, 7, 8):
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:101')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:102')
+            case 2:
+                run TalkAfterEvent()
+    else:
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                run TalkAfterEvent()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:104')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:105')
+
+flow AfterEv_First():
+    run Event343()
+
+flow AfterEv_SNPC_First():
+    run Event25()
+
+flow BeforeEV_SNPC_First():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:000')
+
+flow BeforeEv():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv') != 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv')
+            run BeforeEV_SNPC_First()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=3) != 0:
+            run BeforeEv_Always()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BevTalkPoint_BeforeEv') == 0:
+            run BeforeEv_2nd()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BevTalkPoint_BeforeEv')
+            run BeforeEv_PointCheck()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyEvent_TalkFirst') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyEvent_TalkFirst')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyDaily_TalkFirst') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:007')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyDaily_TalkFirst')
+            if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:169')
+            else:
+                run BeforeEV_SNPC_First()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=3) != 0:
+        run BeforeEv_Always()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BevTalkPoint_BeforeEv') == 0:
+        run BeforeEv_2nd()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BevTalkPoint_BeforeEv')
+        run BeforeEv_PointCheck()
+
+flow BeforeEv_2nd():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:006')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run PointExchange()
+    else:
+        run BeforeEv_Always()
+
+flow BeforeEv_Always():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:003')
+
+flow BeforeEv_PointCheck():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:005')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:004')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run PointExchange()
+    else:
+        run PointExCancel()
+
+flow Bey_AfterMinigame_Talk():
+    run Event151()
+
+flow Check_EvQ_Entry():
+    if EventFlowSystemActor.NetHasVisitor() != 0:
+        run Check_Item()
+    elif EventFlowSystemActor.UIMiniGameCanStart() != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:068')
+    elif MainNpc.ChmFreeQuery2(ChmQueryType='cChmQueryType_FesBoxNotEmpty') != 0:
+        run Check_Item()
+    elif MainNpc.ChmFreeQuery2(ChmQueryType='cChmQueryType_BoxNotEmptyNum') == 0:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cInsectBoxPlayer', Value=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:066')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:067')
+
+flow Check_Item():
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='FishingRod') == 0:
+        run EvQ_Entry()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:060')
+
+flow Check_TotalPoint():
+    MainNpc.SmartPhone(ActionType=4)
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:BeyEvent_TotalPoint', Border=300, FlagCheckType=3) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyEvent_TalkTrophyGold') == 0:
+            run GetPoint_next()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:200')
+            run SmartPhone_TotalPoint()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyEvent_TalkTrophyGold')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyEvent_TalkTrophySilver') == 0:
+                run GetPoint_next()
+            else:
+                run Sub_Event364()
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:BeyEvent_TotalPoint', Border=200, FlagCheckType=3) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyEvent_TalkTrophySilver') == 0:
+            run GetPoint_next()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:201')
+            run SmartPhone_TotalPoint()
+            run Sub_Event364()
+    else:
+        if (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:BeyEvent_TotalPoint', Border=100, FlagCheckType=3) == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyEvent_TalkTrophyCopper') != 0):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:202')
+            run SmartPhone_TotalPoint()
+            run Sub_Event396()
+        else:
+            run GetPoint_next()
+
+flow Check_pay500():
+    EventFlowSystemActor.UIMoneyAppear()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:062_01')
+    EventFlowSystemActor.BellCountDown(Money=500, Reverse=true)
+    EventFlowSystemActor.UIMoneyDisappear()
+
+flow EvQ_Entry():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BevTalkFirst_EvQuestFinish') == 0:
+            if EventFlowSystemActor.NetHasVisitor() == 0:
+entrypoint Event92:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:064')
+                run Sub_Event95()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:062')
+                if EventFlowSystemActor.GeneralTalkChoice2() != 0:
+                    run EvQ_Entry_Cancel()
+                elif EventFlowSystemActor.HasBellCount(Money=500) == 0:
+                    run Check_pay500()
+                    run Sub_Event354()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:061')
+        else:
+            run Sub_Event97()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevTalkFirst_EvQuestFinish') == 0:
+            run EvQ_Start()
+        else:
+            run Sub_Event97()
+
+flow EvQ_Entry_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:024')
+
+flow EvQ_Start():
+    run Event92()
+
+flow GetPoint_next():
+    MainNpc.SmartPhone(ActionType=5)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:151')
+    if EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:203')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:209')
+    MainNpc.SmartPhone(ActionType=1)
+
+flow OpenEv():
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevTalkFirst_EvQuestFinish') == 0:
+            run OpenEv_AfterQ()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevTalkRuleFirst') == 0:
+            run OpenEv_BeforeQ()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_BevTalkRuleFirst')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv') == 0:
+                run OpenEv_BeforeQ_First()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv')
+                run OpenEv_SNPC_First()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BevTalkFirst_EvQuestFinish') == 0:
+        run OpenEv_AfterQ()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BevTalkRuleFirst') == 0:
+entrypoint Event210:
+            if EventFlowSystemActor.NetHasVisitor() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:034')
+            elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:171')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:026')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BevTalkRuleFirst')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyEvent_TalkFirst') == 0:
+entrypoint Event227:
+                if EventFlowSystemActor.EnvHourCompare(Hour=10, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:020')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:031')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyEvent_TalkFirst')
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyDaily_TalkFirst') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:037')
+                else:
+entrypoint Event219:
+                    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyDaily_TalkFirst')
+                    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:168')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:036')
+            if EventFlowSystemActor.NetHasVisitor() == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:022')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:032')
+            elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:161')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:162')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:167')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:021')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:023')
+        switch EventFlowSystemActor.GeneralTalkChoice4():
+            case 0:
+                run Check_EvQ_Entry()
+            case 1:
+                run TalkRule()
+            case 2:
+                run PointCheck()
+            case 3:
+                run EvQ_Entry_Cancel()
+
+flow OpenEv_AfterQ():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:035')
+    run Select_OpenEv_AfterQ()
+
+flow OpenEv_BeforeQ():
+    run Event210()
+
+flow OpenEv_BeforeQ_First():
+    run Event227()
+
+flow OpenEv_SNPC_First():
+    run Event219()
+
+flow PointCheck():
+    run SmartPhone_entry()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:025')
+    MainNpc.SmartPhone(ActionType=5)
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=3) == 0:
+        run PointExchange()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:039')
+        MainNpc.SmartPhone(ActionType=1)
+
+flow PointExCancel():
+    switch EventFlowSystemActor.EventCheck(EventLabelString='FishingConvention'):
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:017')
+        case 2:
+            if EventFlowSystemActor.EnvHourCompare(Hour=20, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) in (0, 1):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:018')
+            else:
+                run AfterEv_Always()
+        case 3:
+            run AfterEv_Always()
+
+flow PointExchange():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:011')
+    if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+        MainNpc.SmartPhone(ActionType=1)
+        EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cPlayer:CatchFishFesCount', AddNum=-10)
+        MainNpc.DecideEventReward(RewardType='cTournamentFishing')
+        EventFlowSystemActor.SetMemoryEventPlayerReward(AccessKey='cBlancoEventPlayer:PE_CatchFishFes_Exchange')
+        MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=1)
+        EventFlowSystemActor.PlayReport(Num0=0, PlayReportKind='cBeyPointExchange')
+        MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+        MainNpc.SetItemName(ID=0, ItemTarget=1, TagType=4)
+        MainNpc.NpcDelivery(Command=1, Option='"Default"')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:012')
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=3) == 0:
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayer:CatchFishFesCount', SetTagType='cDegit', TagID=1, TagType='cEventFlag', Value=0)
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:016')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run PointExchange()
+                else:
+                    run PointExCancel()
+                    MainNpc.SmartPhone(ActionType=1)
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:015')
+                MainNpc.SmartPhone(ActionType=1)
+        else:
+            switch EventFlowSystemActor.EventCheck(EventLabelString='FishingConvention'):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:013')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:014')
+                case 2, 3:
+                    run AfterEv_Always()
+            MainNpc.SmartPhone(ActionType=1)
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:010')
+        MainNpc.SmartPhone(ActionType=1)
+
+flow Quest_Result():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:BevQuestFinish')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BevTalkFirst_EvQuestFinish')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyEvent_TalkFirst') == 0:
+entrypoint Event151:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:141')
+            run Sub_grp_Event288()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyEvent_TalkFirst')
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyDaily_TalkFirst') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:152')
+                run Sub_grp_Event288()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyDaily_TalkFirst')
+                run Sub_Event148()
+    else:
+        EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerVisit:DC_BevQuestFinish')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_BevTalkFirst_EvQuestFinish')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv') == 0:
+            run Bey_AfterMinigame_Talk()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv')
+            run Sub_Event148()
+
+flow Result_Bonus_DC():
+    run Event294()
+
+flow Result_CatchP():
+    run Event292()
+
+flow Result_CatchP-Bonus_C():
+    run Event309()
+
+flow Result_CatchP-Bonus_DC():
+    run Event310()
+
+flow Result_CatchP-Bonus_DC-C():
+    run Event311()
+
+flow Result_CatchPOver-Bonus_C():
+    run Event467()
+
+flow Result_CatchPOver-Bonus_DC-C():
+    run Event428()
+
+flow Result_NoPoint():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:142')
+    MainNpc.SmartPhone(ActionType=5)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:155')
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:143')
+    MainNpc.SmartPhone(ActionType=4)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:144')
+    MainNpc.SmartPhone(ActionType=5)
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=3) == 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:045')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:046')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            run PointExchange()
+        else:
+            run PointExCancel()
+            MainNpc.SmartPhone(ActionType=1)
+    else:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=0, FlagCheckType=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:041')
+            run TalkNextSchedule()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:040')
+            run TalkNextSchedule()
+
+flow Root():
+    run Tag_Num()
+    run Tag_SET_HOUR()
+    run Tag_SET_MONTH()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:CatchFishFesQuestStart') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:FesEnterBalloon')
+        if EventFlowSystemActor.IsMyVillage() == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyDaily_TalkFirst') == 0:
+                run Sub_grp_Event5()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyDaily_TalkFirst')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyEvent_TalkFirst')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:073')
+        elif MainNpc.ChmFreeQuery2(ChmQueryType='cChmQueryType_IsEntryQuestBey') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv') == 0:
+                run Sub_grp_Event5()
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:073')
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv') == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:112')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:113')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:114')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:DC_BevTalkFirst_BeforeEv')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:110')
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BevQuestFinish') == 0:
+            run Quest_Result()
+        else:
+            run Sub_grp_Event254()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_BevQuestFinish') == 0:
+            run Quest_Result()
+        else:
+            run Sub_grp_Event254()
+
+flow Select_OpenEv_AfterQ():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:047')
+    switch EventFlowSystemActor.GeneralTalkChoice4():
+        case 0:
+            run Check_EvQ_Entry()
+        case 1:
+            run TalkRule()
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:049')
+            switch EventFlowSystemActor.GeneralTalkChoice4():
+                case 0:
+                    run SellFish()
+                case 1:
+                    run PointCheck()
+                case 2:
+                    run Select_OpenEv_AfterQ()
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:048')
+        case 3:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:048')
+
+flow SellBOX(SellTotal: int = 0):
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:120')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            MainNpc.InsectFishBoxSellCalc(EntryVariableKeyInt_SellTotal='SellTotal', Rate=1.5)
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=5, TagType='cFlow', Value=SellTotal)
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=6, TagType='cInsectFishBoxNum', Value=SellTotal)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:134')
+            run SmartPhone_entry()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:135')
+            MainNpc.SmartPhone(ActionType=1)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:123')
+            if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                EventFlowSystemActor.UIMoneyAppear()
+                switch EventFlowSystemActor.MoneyCapacity(AddMoney=SellTotal, SellType='cFishInsectFes'):
+                    case 0:
+                        MainNpc.InsectFishBoxSellDone(Rate=1.5)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:125')
+                    case 1:
+                        MainNpc.InsectFishBoxSellDone(Rate=1.5)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:126')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:124')
+                        MainNpc.InsectFishBoxSellDone(Rate=1.5)
+                switch EventFlowSystemActor.EventCheck(EventLabelString='FishingConvention'):
+                    case 0, 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:127')
+                    case 2:
+                        if EventFlowSystemActor.EnvMonth() in (0, 1, 2, 3, 4, 5, 6, 7, 8):
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:128')
+                        else:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:129')
+                    case 3:
+                        run TalkAfterEvent()
+            else:
+                run SellBoxCancel()
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:130')
+        case 2:
+entrypoint Event114:
+            switch EventFlowSystemActor.EventCheck(EventLabelString='FishingConvention'):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:130')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:131')
+                case 2:
+                    if EventFlowSystemActor.EnvHourCompare(Hour=20, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:132')
+                    else:
+                        if EventFlowSystemActor.EnvHourCompare(Hour=0, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:133')
+                        else:
+                            run AfterEv_Always()
+                case 3:
+                    run AfterEv_Always()
+
+flow SellBoxCancel():
+    run Event114()
+
+flow SellFish(SellTotal: int = 0):
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='Fish') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:050')
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cFishSell', IsSingleSelect=false, ItemFilterType='', ItemKindType='Fish', ItemUniqueID=65534, Mode='cItemSelect')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+            MainNpc.NpcDelivery(Command=0, Option='Keep')
+            MainNpc.ShopSellCalc(EntryVariableKeyInt_SellTotal='SellTotal', ExpensivePurchase=true, IsBox=false, Rate=1.5)
+            EventFlowSystemActor.SetTagFromSystem(AccessKey='""', SetTagType='cMoney', TagID=3, TagType='cFlow', Value=SellTotal)
+            if EventFlowSystemActor.UIResultItemWindowNumCheck(JudgeTarget='cItemSelect', Num=2) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:051')
+                run Sub_Event43(SellTotal=SellTotal)
+            else:
+                if EventFlowSystemActor.UIResultItemWindowNumCheck(JudgeTarget='cItemSelect', Num=1) == 0:
+                    EventFlowSystemActor.SetTagFromUIResult(TagID=1, TagType='cItemName')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:052')
+                    run Sub_Event43(SellTotal=SellTotal)
+                else:
+                    run Sub_Event448(SellTotal=SellTotal)
+        else:
+            run SellFish_Cancel()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:056')
+
+flow SellFish_Cancel():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:057')
+
+flow SmartPhone_ResultCatchPOver():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:156')
+    MainNpc.SmartPhone(ActionType=5)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:156_01')
+    MainNpc.SmartPhone(ActionType=4)
+
+flow SmartPhone_TotalPoint():
+    MainNpc.SmartPhone(ActionType=5)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:207')
+
+flow SmartPhone_entry():
+    MainNpc.SmartPhone(ActionType=0)
+    MainNpc.SmartPhone(ActionType=4)
+
+local flow Sub_Event148():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:140')
+    run Sub_grp_Event288()
+
+local flow Sub_Event354():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:163')
+        run Sub_Event95()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:063')
+        run Sub_Event95()
+
+local flow Sub_Event364():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyEvent_TalkTrophySilver')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BeyEvent_TalkTrophyCopper') == 0:
+        run GetPoint_next()
+    else:
+        run Sub_Event396()
+
+local flow Sub_Event396():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BeyEvent_TalkTrophyCopper')
+    run GetPoint_next()
+
+local flow Sub_Event411():
+    MainNpc.SmartPhone(ActionType=5)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:153')
+    MainNpc.NpcStartAS(ASType='BeyTakePictures', IsContinueEmot=false, IsWaitEnd=false)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:154')
+    run Check_TotalPoint()
+
+local flow Sub_Event43(SellTotal: int):
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        EventFlowSystemActor.UIMoneyAppear()
+        MainNpc.NpcDelivery(Command=7, Option='Default')
+        MainNpc.ShopSellDone(IsBox=false, Rate=1.5)
+        EventFlowSystemActor.UIMoneyDisappear()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:053')
+    else:
+        run Sub_Event448(SellTotal=SellTotal)
+
+local flow Sub_Event448(SellTotal: int):
+    run SellFish_Cancel()
+    MainNpc.NpcDelivery(Command=10, Option='Default')
+
+local flow Sub_Event74():
+    run SmartPhone_entry()
+    if EventFlowSystemActor.IsMyVillage() != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_CatchFishFes_CooperativeBonus') == 0:
+            run Result_Bonus_DC()
+        else:
+            run Result_NoPoint()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CatchFishFes_CooperativeBonus') == 0:
+entrypoint Event294:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:145')
+        run Sub_Event411()
+    else:
+        run Result_NoPoint()
+
+local flow Sub_Event95():
+    MainNpc.MessageSuspend()
+    EventFlowSystemActor.EventFlagSystemSet(AccessKey='cLand:CatchFishFesGetTotalNum', SetNum=0)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:CatchFishFesQuestStart')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:FesEnterBalloon')
+    MainNpc.ChmFreeAction(ChmActionType='cChmActionType_FishFesEntry')
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        EventFlowSystemActor.SetSharePlayChangeCondition(Lock=true)
+    MainNpc.ChmFreeAction(ChmActionType='cChmActionType_FishFesStart')
+    EventFlowSystemActor.SetMemoryEventPlayer(AccessKey='cBlancoEventPlayer:PE_CatchFishFes_Join')
+
+local flow Sub_Event97():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:065')
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        run EvQ_Start()
+    else:
+        run Sub_Event354()
+
+local flow Sub_grp_Event254():
+    if EventFlowSystemActor.InsectFishBoxIsEmpty() == 0:
+        run SellBOX()
+    else:
+        switch EventFlowSystemActor.EventCheck(EventLabelString='FishingConvention'):
+            case 0:
+                run BeforeEv()
+            case 1:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:NNPC_CatchFishFesAction_Continue')
+                run OpenEv()
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:NNPC_CatchFishFesAction_Continue')
+            case 2, 3:
+                run AfterEv()
+
+local flow Sub_grp_Event264():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run PointCheck()
+    elif EventFlowSystemActor.EnvHourCompare(Hour=20, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:092')
+    else:
+        run AfterEv_Always()
+
+local flow Sub_grp_Event288():
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:BeyEvent_ResultGetFish', Border=1, FlagCheckType=3) == 0:
+            run Sub_grp_Event356()
+        else:
+            run Sub_Event74()
+    else:
+        if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CatchFishFesGetNum', Border=1, FlagCheckType=3) == 0:
+            run Sub_grp_Event356()
+        else:
+            run Sub_Event74()
+
+local flow Sub_grp_Event344():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:CatchFishFesCount', Border=10, FlagCheckType=3) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:170')
+        run Sub_grp_Event264()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:170_01')
+
+local flow Sub_grp_Event356():
+    if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:160')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:146')
+    run SmartPhone_entry()
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CatchFishFes_CooperativeBonus') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CatchFishFes_Bonus') != 0:
+entrypoint Event310:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:149')
+                run Sub_Event411()
+            elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:BeyEvent_ResultGetFish', Border=21, FlagCheckType=3) == 0:
+entrypoint Event428:
+                run SmartPhone_ResultCatchPOver()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:157')
+                run Sub_Event411()
+            else:
+entrypoint Event311:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:150')
+                run Sub_Event411()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CatchFishFes_Bonus') != 0:
+entrypoint Event292:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:147')
+            run Sub_Event411()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:BeyEvent_ResultGetFish', Border=21, FlagCheckType=3) == 0:
+entrypoint Event467:
+            run SmartPhone_ResultCatchPOver()
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:158')
+            run Sub_Event411()
+        else:
+entrypoint Event309:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:148')
+            run Sub_Event411()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_CatchFishFes_CooperativeBonus') != 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_CatchFishFes_Bonus') == 0:
+                run Result_CatchP-Bonus_C()
+            else:
+                run Result_CatchP()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:DC_CatchFishFes_Bonus') != 0:
+            run Result_CatchP-Bonus_DC()
+        elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayerTemp:CatchFishFesGetNum', Border=21, FlagCheckType=3) == 0:
+            run Result_CatchPOver-Bonus_DC-C()
+        else:
+            run Result_CatchP-Bonus_DC-C()
+
+local flow Sub_grp_Event437():
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run PointExchange()
+    else:
+        run PointExCancel()
+
+local flow Sub_grp_Event5():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:070')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:071')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:072')
+
+flow Tag_Num():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cFlow', Value=10)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayer:CatchFishFesCount', SetTagType='cDegit', TagID=1, TagType='cEventFlag', Value=0)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cMoney', TagID=2, TagType='cFlow', Value=500)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=4, TagType='cFlow', Value=3)
+    if EventFlowSystemActor.IsMyVillage() == 0:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayer:BeyEvent_ResultGetPoint', SetTagType='cDegit', TagID=7, TagType='cEventFlag', Value=0)
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayer:BeyEvent_ResultGetFish', SetTagType='cDegit', TagID=8, TagType='cEventFlag', Value=0)
+    else:
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayerTemp:CatchFesGetPoint', SetTagType='cDegit', TagID=7, TagType='cEventFlag', Value=0)
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='cPlayerTemp:CatchFishFesGetNum', SetTagType='cDegit', TagID=8, TagType='cEventFlag', Value=0)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='cLand:CatchFishFesGetTotalNum', SetTagType='cDegit', TagID=9, TagType='cEventFlag', Value=0)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=10, TagType='cFlow', Value=5)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=11, TagType='cFlow', Value=300)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=12, TagType='cFlow', Value=200)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=13, TagType='cFlow', Value=100)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=14, TagType='cFlow', Value=3)
+
+flow Tag_SET_HOUR():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=0, TagType='cFlow', Value=9)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=1, TagType='cFlow', Value=18)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=2, TagType='cFlow', Value=20)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=3, TagType='cFlow', Value=5)
+
+flow Tag_SET_MONTH():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cNextFishingEvent', Value=0)
+
+flow TalkAfterEvent():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:103')
+
+flow TalkNextSchedule():
+    if EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:042')
+    else:
+        if EventFlowSystemActor.EnvMonth() in (0, 1, 2, 3, 4, 5, 6, 7, 8):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:044')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/bey/SP_bey_event:043')
+    MainNpc.SmartPhone(ActionType=1)
+
+flow TalkRule():
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:038')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:028')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:027')
+        if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:164')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:028')
+    if EventFlowSystemActor.NetHasVisitor() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:033')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BevTalkFirst_EvQuestFinish') == 0:
+            if EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:165')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:029')
+        elif EventFlowSystemActor.IsSharePlay(TargetMode=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:166')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/bey/SP_bey_event:030')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run Check_EvQ_Entry()
+    else:
+        run EvQ_Entry_Cancel()
+

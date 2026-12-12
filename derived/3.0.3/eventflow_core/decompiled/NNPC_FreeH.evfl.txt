@@ -1,0 +1,177 @@
+flow ChkReact1stPresent():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:TalkLifeStart1P1st') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:React1stNpcPresent') == 1):
+        switch MainNpc.CheckNpcLook():
+            case 3:
+                if EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=6840, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=false, ReferenceLook=false) == 0:
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:React1stNpcPresent')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:011')
+                    switch MainNpc.EnvWeatherNNpcTalkCustom():
+                        case 0, 6:
+                            if EventFlowSystemActor.EnvTimeZone() in (0, 1, 2):
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:012_01')
+                            else:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:012_04')
+                        case 1:
+                            pass
+                        case 2, 3:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:012_02')
+                        case 4, 5:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/React/AN_React_1P_LifeStart:012_03')
+                    EventFlowSystemActor.ExitFlowchart()
+            case 5:
+                if (Player.PlayerIsUseCoordinate() == 1) and (Player.HotelMannequinIsRentalAny() == 1):
+                    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:1stPresentHatType', Border=0, FlagCheckType=0) == 0:
+                        if EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=5136, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=true, ReferenceLook=false) == 0:
+                            run Sub_Event67()
+                    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:1stPresentHatType', Border=1, FlagCheckType=0) == 0:
+                        if EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=5128, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=true, ReferenceLook=false) == 0:
+                            run Sub_Event67()
+                    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:1stPresentHatType', Border=2, FlagCheckType=0) == 0:
+                        if EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=5148, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=true, ReferenceLook=false) == 0:
+                            run Sub_Event67()
+                    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:1stPresentHatType', Border=3, FlagCheckType=0) == 0:
+                        if EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=11521, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=true, ReferenceLook=false) == 0:
+                            run Sub_Event67()
+                    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:1stPresentHatType', Border=4, FlagCheckType=0) == 0:
+                        if EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=5258, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=true, ReferenceLook=false) == 0:
+                            run Sub_Event67()
+                    else:
+                        if EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAll', ItemUniqueID1=5293, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, PutawayType=true, ReferenceLook=false) == 0:
+                            run Sub_Event67()
+            default:
+                return
+
+flow ForMarketBuilding_Chk():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.NpcIsSitting() == 4) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:MarketBuildingTalk') == 0):
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:MarketBuildingSupport')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:MarketBuildingSupportToday')
+        switch MainNpc.CheckNpcLook():
+            case 3:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterialComplete') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Free/AN_FreeH_ForMarketBuilding:011')
+                    run NNPC_ApproachE::FromFreeH_AN2()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Free/AN_FreeH_ForMarketBuilding:001')
+                    run NNPC_ApproachE::FromFreeH_AN1()
+                EventFlowSystemActor.ExitFlowchart()
+            case 5:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmShopMaterialComplete') == 0:
+                    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:DecideShopArea') == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Free/HA_FreeH_ForMarketBuilding:012')
+                        run NNPC_ApproachE::FromFreeH_HA2()
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Free/HA_FreeH_ForMarketBuilding:011')
+                        run NNPC_ApproachE::FromFreeH_HA1()
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Free/HA_FreeH_ForMarketBuilding:001')
+                    run NNPC_ApproachE::FromFreeH_HA1()
+                EventFlowSystemActor.ExitFlowchart()
+            default:
+                return
+
+flow ForMileTicketSupport_Chk():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.NpcIsSitting() == 4) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0):
+        switch MainNpc.CheckNpcLook():
+            case 3:
+                if ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_A_SetHousing') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_B_SetHousing') == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ImmQ_C_SetHousing') == 0)) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcmImmQuestComplete') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ImmQCompleteDemo') == 1) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:MileTourTicketSupport') == 1):
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:MileTourTicketSupport')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/G4_An/Free/AN_FreeH_ForMarketBuilding:021')
+                    switch EventFlowSystemActor.GeneralTalkChoice2():
+                        case 0, 1:
+                            run NNPC_ApproachE::FromFreeH_AN_MileTicket()
+                            EventFlowSystemActor.ExitFlowchart()
+            case 5:
+                if (EventFlowSystemActor.ShopLevel() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:MarketBuildingSupport') == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:MarketBuildingSupportToday') == 1) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:MileTourTicketSupport') == 1):
+                    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:MileTourTicketSupport')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/Free/HA_FreeH_ForMarketBuilding:021')
+                    run NNPC_ApproachE::FromFreeH_HA_MileTicket()
+                    EventFlowSystemActor.ExitFlowchart()
+            default:
+                return
+
+flow HintTalkChk():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) and (MainNpc.NpcBirthType(BirthType='cFirst') == 0):
+        switch EventFlowSystemActor.PlayerHouseLevel():
+            case 0, 1:
+                run ChkReact1stPresent()
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:NnpcFinishHintTalk') != 0:
+                    run LifeStartHint()
+                    EventFlowSystemActor.ExitFlowchart()
+                elif MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:FinishTalkTransition') == 1:
+                    run Transition()
+                    EventFlowSystemActor.ExitFlowchart()
+
+flow LifeStartHint():
+    EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:SpotPrologueTimes', AddNum=1)
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:SpotPrologueTimes', Border=1, FlagCheckType=0) == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLand:SpotPrologueTimes', AddNum=1)
+            run Sub_Event2()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_LifeStart_Hint:002')
+    else:
+        run Sub_Event2()
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Progress_Chk():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday') == 1) and ((MainNpc.NpcLivingDays(CheckDays=7) == 0) or (MainNpc.NpcBirthType(BirthType='cFirst') == 0)) and (MainNpc.NpcMoveOutState() in (0, 1, 2, 4)):
+        run NNPC_FreeH_Progress::Progress_MyHouseBuilt()
+        run NNPC_FreeH_Progress::Progress_MigrantsQuest()
+        run NNPC_FreeH_Progress::Progress_OfficeBuilt()
+        run NNPC_FreeH_Progress::Progress_ShopBuilt2()
+        run NNPC_FreeH_Progress::Progress_ShopBuilt()
+        run NNPC_FreeH_Progress::Progress_MuseumBuiltCafe()
+        run NNPC_FreeH_Progress::Progress_MuseumBuilt2()
+        run NNPC_FreeH_Progress::Progress_MuseumBuilt()
+        run NNPC_FreeH_Progress::Progress_MuseumTent()
+        run NNPC_FreeH_Progress::Progress_TailorBuilt()
+        run NNPC_FreeH_Progress::Progress_BridgeBuilt()
+        run NNPC_FreeH_Progress::Progress_SlopeBuilt()
+        run NNPC_FreeH_Progress::Progress_OtherPlayerMoveIn()
+        run NNPC_FreeH_Progress::Progress_MyHouseBuilt2()
+
+flow Progress_FreeBSpot():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday') == 1) and ((MainNpc.NpcLivingDays(CheckDays=7) == 0) or (MainNpc.NpcBirthType(BirthType='cFirst') == 0)) and (MainNpc.NpcMoveOutState() in (0, 1, 2, 4)):
+        run NNPC_FreeH_Progress::Progress_MyHouseBuilt()
+        run NNPC_FreeH_Progress::Progress_MyHouseBuilt2()
+
+flow Progress_InHouse_Chk():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstMeetGreetAtThisVillageToday') == 1) and ((MainNpc.NpcLivingDays(CheckDays=7) == 0) or (MainNpc.NpcBirthType(BirthType='cFirst') == 0)) and (MainNpc.NpcMoveOutState() in (0, 1, 2, 4)):
+        run NNPC_FreeH_Progress::Progress_MyHouseBuilt()
+
+flow Progress_NpcHouseBuilt():
+    if (EventFlowSystemActor.IsMyVillage() == 0) and (MainNpc.NpcBirthType(BirthType='cFirst') == 0) and (MainNpc.NpcMoveOutState() in (0, 1, 2, 4)):
+        if MainNpc.EventFlagNpcBool(AccessKey='cNpcSave:NnpcHouseBuilt') != 0:
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:FirstNpcEarlyAcquaintanceFlag')
+        elif ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) or (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:FirstNpcEarlyAcquaintanceFlag') == 0)) and (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkProgressNpcHouseBuilt') == 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Progress:001')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkProgressNpcHouseBuilt')
+            MainNpc.EventFlagNpcOff(AccessKey='cNpcSave:NnpcHouseBuiltToday')
+            EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event2():
+    if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:SpotPrologueTimes', Border=2, FlagCheckType=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_LifeStart_Hint:003')
+    elif EventFlowSystemActor.EventFlagSystemInt(AccessKey='cLand:SpotPrologueTimes', Border=3, FlagCheckType=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_LifeStart_Hint:004')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_LifeStart_Hint:005')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:NnpcFinishHintTalk')
+
+local flow Sub_Event67():
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:React1stNpcPresent')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B2_Ha/React/HA_React_1P_LifeStart:011')
+    EventFlowSystemActor.ExitFlowchart()
+
+flow Transition():
+    MainNpc.EventFlagNpcAdd(AccessKey='cNpcSave:TalkTransitionTimes', AddNum=1)
+    if MainNpc.EventFlagNpcInt(AccessKey='cNpcSave:TalkTransitionTimes', Border=1, FlagCheckType=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Transition:001')
+    else:
+        if MainNpc.EventFlagNpcInt(AccessKey='cNpcSave:TalkTransitionTimes', Border=2, FlagCheckType=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Transition:002')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeH_Transition:003')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcSave:FinishTalkTransition')
+    EventFlowSystemActor.ExitFlowchart()
+

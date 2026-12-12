@@ -1,0 +1,201 @@
+flow Root():
+    if EventFlowSystemActor.EnvSameDate(CheckDateType='cNewYear', TimeType='cNowTime') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaTalkAfterCountdown') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaGotNewYearHat') == 0:
+                run Sza_Chat_After_Newyear()
+            elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=5741) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:043')
+                run Sza_Get_StickLight()
+            else:
+                run Sza_Chat_After_Newyear()
+        elif EventFlowSystemActor.IsMyVillage() == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaTalkAfterCountdown')
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaTaled1stTime') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OfficeSzaIntroduction') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaTalkFirstNotOffice') != 0):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaTalkFirstNotOffice')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:064')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:040')
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaGotNewYearHat') == 1) and (EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=5741) == 0):
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaTalkBeforeCountdown') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:041')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:042')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:SzaVisitorTalkAfterCountdown')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:063')
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaGotNewYearHat') == 1) and (EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=5741) == 0):
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:SzaVisitorTalkBeforeCountdown') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:041')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:042')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:044')
+                run Sza_Get_StickLight()
+    elif EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=59) != 0:
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:030')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:031')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:032')
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaTalkBeforeCountdown') == 0:
+            run Sza_Talk_Before_Newyear()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaTalkBeforeCountdown')
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaTaled1stTime') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OfficeSzaIntroduction') != 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaTalkFirstNotOffice') != 0):
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaTalkFirstNotOffice')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:064')
+                run Sub_grp_Event5()
+            elif EventFlowSystemActor.EnvHourCompare(Hour=12, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:001')
+                run Sub_Event0()
+            elif EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:002')
+                run Sub_Event0()
+            elif EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:004')
+                run Sub_grp_Event5()
+            elif EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=55) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:005')
+                run Sub_grp_Event5()
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:006')
+                run Sub_grp_Event5()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerVisit:SzaVisitorTalkBeforeCountdown') == 0:
+        run Sza_Talk_Before_Newyear()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerVisit:SzaVisitorTalkBeforeCountdown')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:034')
+        if EventFlowSystemActor.EnvHourCompare(Hour=18, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:035')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:036')
+            if EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:037')
+            elif EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=55) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:038')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:039')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaGotNewYearHat') == 1:
+            run Sub_grp_Event5()
+
+local flow Sub_Event0():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:003')
+    run Sub_grp_Event5()
+
+local flow Sub_grp_Event30():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:026')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:027')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:028')
+        case 3:
+            if (Player.PlayerIsUseCoordinate() == 0) or (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipLicenseHelmet') == 0) or (Player.HotelMannequinIsRentalAny() == 0):
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:026')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:027')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:028')
+            elif (EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAny', ItemUniqueID1=4799, ItemUniqueID2=5186, ItemUniqueID3=5187, ItemUniqueID4=5192, ItemUniqueID5=5188, ItemUniqueID6=5190, ItemUniqueID7=5189, ItemUniqueID8=5191, PutawayType=true, ReferenceLook=false) != 0) and (EventFlowSystemActor.PlayerIsEquipItem(EquipRequireType='cAny', ItemUniqueID1=5946, ItemUniqueID2=5947, ItemUniqueID3=5948, ItemUniqueID4=5953, ItemUniqueID5=5949, ItemUniqueID6=5951, ItemUniqueID7=5950, ItemUniqueID8=5952, PutawayType=true, ReferenceLook=false) != 0):
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:029_01')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:029_00')
+
+local flow Sub_grp_Event5():
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=5741) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:007')
+        run Sza_Get_StickLight()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:008')
+
+flow Sza_Chat_After_Newyear():
+    if EventFlowSystemActor.EnvHourCompare(Hour=2, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:052')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:053')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:054')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:055')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:056')
+    else:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:057')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:058')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:059')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:060')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:061')
+
+flow Sza_Chat_Before_Newyear():
+    if EventFlowSystemActor.RandomChoice2(ChoiceNumber=2) == 0:
+        run Sub_grp_Event30()
+    else:
+        switch EventFlowSystemActor.EnvTimeZone():
+            case 0, 1, 2:
+                switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:016')
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:017')
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:018')
+            case 3:
+                if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:019')
+                else:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:020')
+            case 4, 5:
+                if EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+                    run Sub_grp_Event30()
+                else:
+                    if EventFlowSystemActor.EnvHourCompare(Hour=23, IsMidNight=true, IsOverGrowUpTime=true, Minute=55) == 0:
+                        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                            case 0:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:021')
+                            case 1:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:022')
+                            case 2:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:023')
+                    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:024')
+                    else:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:025')
+
+flow Sza_Get_StickLight():
+    MainNpc.MessageSuspend()
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=5741, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=1, Option='Keep')
+    if EventFlowSystemActor.EnvSameDate(CheckDateType='cNewYear', TimeType='cNowTime') == 0:
+        if EventFlowSystemActor.EnvHourCompare(Hour=2, IsMidNight=true, IsOverGrowUpTime=true, Minute=-1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:045')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:046')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:011')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SzaGotNewYearHat')
+    MainNpc.NpcDelivery(Command=2, Option='Default')
+
+flow Sza_Talk_Before_Newyear():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SzaGotNewYearHat') == 0:
+        run Sza_Chat_Before_Newyear()
+    elif EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cItemName', ItemUniqueId=5741) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:012')
+        run Sza_Get_StickLight()
+    elif EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/sza/GEvent/SP_sza_GEvent_Countdown:013')
+    else:
+        run Sza_Chat_Before_Newyear()
+

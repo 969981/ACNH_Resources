@@ -1,0 +1,26 @@
+flow ChkGateOpen():
+    if EventFlowSystemActor.IsVillageGateOpened() != 0:
+        EventFlowSystemActor.MessageSuspend()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:EquipDustClothWithGateOpen') == 0:
+        EventFlowSystemActor.MessageSuspend()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:EquipDustClothWithGateOpen')
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:5211')
+
+local flow Sub_Event9():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_NoticeAboutDustCloth2')
+    run ChkGateOpen()
+
+flow TipsDialog():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_NoticeAboutDustCloth') != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:WHEREAREN_NoticeAboutDustCloth')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_DustCloth_02') == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:0102_01')
+            run Sub_Event9()
+        else:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:0102')
+            run ChkGateOpen()
+    elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_NoticeAboutDustCloth2') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:WHEREAREN_Unlock_DustCloth_02') == 0):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_WherearenMsg:0102_02')
+        run Sub_Event9()
+

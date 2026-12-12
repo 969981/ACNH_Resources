@@ -1,0 +1,344 @@
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BirthdayPCandleFlag') != 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:100')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:101')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:102')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:PlayerBirthdayPinataEnd') == 0:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:103')
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:104')
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:105')
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:106')
+            case 4:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:107')
+    else:
+        run Root_7_Cupcake_1()
+
+flow Root_1_Field(TargetX: float = 0.0, TargetZ: float = 0.0, MiddleTargetX: float = 0.0, MiddleTargetZ: float = 0.0):
+    switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:001')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:002')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:003')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:PlayerBirthdayCall')
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=true)
+    MainNpc.WarpPlayerBirthdayHouse(EntryVariableKeyFloat_MiddleTargetX='MiddleTargetX', EntryVariableKeyFloat_MiddleTargetZ='MiddleTargetZ', EntryVariableKeyFloat_TargetX='TargetX', EntryVariableKeyFloat_TargetZ='TargetZ')
+    EventFlowSystemActor.RequestRecreateFtr()
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    EventFlowSystemActor.PlayerBirthdayStopOriginalBGM()
+    MainNpc.CloseUmbrella()
+    fork:
+        branch:
+            MainNpc.NpcEnterDoor(HoldOpen=true)
+            MainNpc.ChangeNpcPlace(NpcPlace='cTalkNpcHouse')
+            EventFlowSystemActor.WaitFrame(WaitFrame=50)
+            EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cTalkNpcHouse')
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=50)
+            Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='cNoDoorIn', TargetX=TargetX, TargetZ=TargetZ, UseStateAfterWait=true)
+
+flow Root_2_In():
+    EventFlowSystemActor.SoundDuckingOn(Id=21)
+    EventFlowSystemActor.PlayerBirthdayStartBGM()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cTalk', CameraParamKey='cTalk', CameraTargetKey='cPlayer', UseNearCulling=false)
+    fork:
+        branch:
+            MainNpc.SetNpcFeel(Feel='cHappy', Force=false, Second=3000)
+        branch:
+            Npc_1.SetNpcFeel(Feel='cHappy', Force=false, Second=3000)
+        branch:
+            Npc_2.SetNpcFeel(Feel='cHappy', Force=false, Second=3000)
+    MainNpc.NpcChangeNameStatus(NameStatus=2)
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Cheering')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:005')
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Cheering')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Cheering')
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='FaintSmile')
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='FaintSmile')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='FaintSmile')
+    Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='cDemoTalk', TargetX=160.0, TargetZ=185.0, UseStateAfterWait=true)
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    MainNpc.NpcChangeNameStatus(NameStatus=0)
+    fork:
+        branch:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            switch EventFlowSystemActor.PlayerBirthdayIsSpecialDay():
+                case 0, 3, 4, 5, 6:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:006')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:007')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:008')
+            MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayPTalkFlag')
+        branch:
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+            Npc_1.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayPTalkFlag')
+        branch:
+            Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+            Npc_2.EventFlagNpcOn(AccessKey='cNpcMemory:BirhdayPTalkFlag')
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    fork:
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=5)
+            MainNpc.EquipCracker()
+        branch:
+            EventFlowSystemActor@sub1.WaitFrame(WaitFrame=10)
+            Npc_1.EquipCracker()
+        branch:
+            EventFlowSystemActor@sub2.WaitFrame(WaitFrame=13)
+            Npc_2.EquipCracker()
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cNormalFader', FadeInSpeed=1.0, FadeOutKindString='cNormalFader', FadeOutSpeed=0.5, IsUseDucking=false)
+    MainNpc.PlayerBirthdayWarpNpcForCandleBlow()
+    EventFlowSystemActor.BirthdaySwitchLight(Type=0)
+    EventFlowSystemActor.BirthdaySwitchCurtain(Type=0)
+    Player.PlayerBirthdayForbidStartUI(ForbidUIType=0)
+
+flow Root_3_Stop():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:009')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:010')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:011')
+    Player.PlayerDemoMove(Direction='cNextInfoAngle', Distance=3)
+
+flow Root_4_Main():
+    Player.PlayerBirthdayTurnBodyToTable()
+    Player.PlayerCandleBlow()
+    Player.TurnNeck(IsFast=false, TurnTarget=11)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    fork:
+        branch:
+            MainNpc.UseCracker()
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Clapping')
+        branch:
+            Npc_1.UseCracker()
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Clapping')
+        branch:
+            Npc_2.UseCracker()
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Clapping')
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    fork:
+        branch:
+            MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+        branch:
+            Npc_1.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+        branch:
+            Npc_2.SetNpcFeel(Feel='cNormal', Force=false, Second=120)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BirthdayPCandleFlag')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='LightOn', FadeHandleId=-1)
+    EventFlowSystemActor.BirthdaySwitchLight(Type=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=45)
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:PlayerBirthdayPresent')
+    Player.SetDemoTalkTurnRate(Rate=0.10000000149011612)
+    Player.PlayerBirthdayForbidStartUI(ForbidUIType=0)
+
+flow Root_5_Present():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:013')
+    fork:
+        branch:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:014')
+            MainNpc.DecideEventReward(RewardType='cPlayerBirthdayPresent')
+            MainNpc.SetDeliveryItem(ApplyToSave=true, SetItemTarget=1)
+            if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:017')
+                MainNpc.WrapDeliveryItem(WrappingType='cPresentBox')
+                MainNpc.NpcDelivery(Command=1, Option='Default')
+                MainNpc.AddMemoryEventPlayerForNpc(Key='Present_FromNNPC')
+                MainNpc.SetBirthdayPresentFlag()
+                Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Smiling')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:018')
+            else:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:BirthdayPNotPresentFlag')
+                MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_BirthDayP', LabelIndexBegin=1, LabelIndexEnd=3, Present='cReward', PrimaryItem=false, Route='cFastToday', TagType='cNone')
+                MainNpc.SetBirthdayPresentFlag()
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:019')
+            EventFlowSystemActor.SoundDuckingOn(Id=33)
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=false)
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Smiling')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Smiling')
+    MainNpc.EventFlagNpcSet(AccessKey='cNpcTemp:PlayerBirthdayRestoreCamera', SetNum=1)
+    MainNpc.Pinata(ActionType=0)
+    EventFlowSystemActor.BirthdaySwitchCurtain(Type=2)
+    Player.SetDemoTalkTurnRate(Rate=0.3199999928474426)
+
+flow Root_6_Pinata_1():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=true, Arg=0, CameraInterpolateKey='', CameraParamKey='cPlayerBDPinataExplain', CameraTargetKey='CameraTag:Pinata', UseNearCulling=false)
+    EventFlowSystemActor.SoundDuckingOff(Id=33)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:020')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:PlayerBirthdayPinata2')
+
+flow Root_6_Pinata_2():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:021')
+    MainNpc.SetDeliveryItemAtRandom(ApplyToSave=false, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=2829, RemakePatternIndex=0)
+    MainNpc.NpcDelivery(Command=1, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:022')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:PlayerBirthdayPinata2')
+    Player.PlayerBirthdayForbidStartUI(ForbidUIType=1)
+
+flow Root_7_Cupcake_1():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:023')
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=true, Arg=0, CameraInterpolateKey='cPinataStart', CameraParamKey='cRoomNormal', CameraTargetKey='CameraTag:Pinata', UseNearCulling=false)
+    Player.PlayerMoveToTarget(MiddleTargetX=0.0, MiddleTargetZ=0.0, PosIsOffset=false, StateAfterWait='cDemoTalk', TargetX=160.0, TargetZ=170.0, UseStateAfterWait=true)
+    fork:
+        branch:
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        branch:
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=10)
+        branch:
+            Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    Player.TurnBody(TurnAngle=180.0, TurnTarget=12)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.EquipPinataStick()
+    run Root_7_Cupcake_2()
+
+flow Root_7_Cupcake_2():
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=true, Arg=0, CameraInterpolateKey='', CameraParamKey='cRoomNormal', CameraTargetKey='CameraTag:Pinata', UseNearCulling=false)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:024')
+    MainNpc.Pinata(ActionType=1)
+    fork:
+        branch:
+            Player.PlayerPinataWait()
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLandTemp:PlayerBirthdayPinataEnd')
+        branch:
+            MainNpc.NpcPinataCheer()
+        branch:
+            Npc_1.NpcPinataCheer()
+        branch:
+            Npc_2.NpcPinataCheer()
+    switch MainNpc.PinataResult():
+        case 0:
+            MainNpc.SetNumCupCake(NumCupCake=10)
+        case 1:
+            MainNpc.SetNumCupCake(NumCupCake=8)
+        case 2:
+            MainNpc.SetNumCupCake(NumCupCake=6)
+    MainNpc.Pinata(ActionType=2)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=true, Arg=0, CameraInterpolateKey='cPinataStart', CameraParamKey='cPlayerBDPinataResult', CameraTargetKey='CameraTag:Pinata', UseNearCulling=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=25)
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=30, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+    switch MainNpc.PinataResult():
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:027')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:026')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:025')
+    EventFlowSystemActor.SoundDuckingOn(Id=33)
+    EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, IsUseDucking=false)
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=1, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=1, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=1, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+    MainNpc.Pinata(ActionType=3)
+    Player.PutawayPinataStick()
+    Player.TurnBody(TurnAngle=0.0, TurnTarget=0)
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcTemp:PlayerBirthdayCupcake3')
+
+flow Root_7_Cupcake_3():
+    MainNpc.DecideEventReward(RewardType='cCupcake')
+    MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=1)
+    MainNpc.NpcDelivery(Command=17, Option='Keep')
+    EventFlowSystemActor.SoundDuckingOff(Id=33)
+    EventFlowSystemActor.FadeIn(IsWait=true)
+    if EventFlowSystemActor.ShoppingCapacity(CapacityCheckType='cReward', ItemUniqueId=65534) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:028')
+        MainNpc.NpcDelivery(Command=10, Option='Default')
+        MainNpc.SetEventRewardToPlayerBaggage(SetType='cFree')
+        Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Smiling')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:029')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BirthdayPNotPresentFlag') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:030')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:031')
+        MainNpc.NpcMailSendRandom(FileIndex='MAIL_XX_BirthDayP', LabelIndexBegin=4, LabelIndexEnd=6, Present='cReward', PrimaryItem=true, Route='cFastToday', TagType='cNone')
+        MainNpc.NpcDelivery(Command=3, Option='Default')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:032')
+    MainNpc.EventFlagNpcOff(AccessKey='cNpcTemp:PlayerBirthdayCupcake3')
+
+flow Root_8_Out():
+    fork:
+        branch:
+            MainNpc.SetNpcFeel(Feel='cNormal', Force=false, Second=0)
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:033')
+        branch:
+            Npc_1.SetNpcFeel(Feel='cNormal', Force=false, Second=0)
+            Npc_1.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='FaintSmile')
+        branch:
+            Npc_2.SetNpcFeel(Feel='cNormal', Force=false, Second=0)
+            Npc_2.TurnBody(TurnAngle=0.0, TurnTarget=10)
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='FaintSmile')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cLandTemp:CanSetPlayerBirthdayCallNpc')
+    EventFlowSystemActor.ReservePlayerMutterDemo(EntryPointName='Root', EventFileName='Player_Demo_BirthdayP', IsResistNpcCast=false, MutterStartTiming='cNextOutDoorEnd')
+    EventFlowSystemActor.SoundDuckingOff(Id=21)
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Greeting')
+        branch:
+            Npc_1.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='FaintSmile')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='FaintSmile')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Greeting')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='EmotEnd')
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    fork:
+        branch:
+            Player.PlayerDemoMove(Direction='cNextInfoAngle', Distance=-3)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=5)
+            EventFlowSystemActor.NextGoTo(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, NextInfoKey='Entrance')
+
+flow Root_9_Stop2():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+        case 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:035')
+        case 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:036')
+        case 2:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/GEvent/BO_GEvent_BirthdayP_H:037')
+    Player.PlayerDemoMove(Direction='cNextInfoAngle', Distance=3)
+
+flow Root_Init():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:BirthdayPCandleFlag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLandTemp:PlayerBirthdayPinataEnd') == 1):
+        MainNpc.NpcAITalkCastSetting(SetupKey='PlayerBirthday')
+

@@ -1,0 +1,158 @@
+flow CheckSelFIXLadderRecipe(ItemPrice: int):
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=12327, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=5, SetIndex=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_03_05')
+        run Sub_Event64(ItemPrice=ItemPrice)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=14863, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=6, SetIndex=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_10_01')
+        run Sub_Event64(ItemPrice=ItemPrice)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=7, SetIndex=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_11_01')
+        run Sub_Event64(ItemPrice=ItemPrice)
+
+flow Rco_BuyDiyRecipeMastered():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_02')
+    if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+        run SNPC_rcm_00_Common::Rcm_Common_BuyCheckUI()
+        run Event76()
+    else:
+        run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Cancel()
+
+flow Rco_BuyDiyRecipeNoMastered():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:104')
+    switch EventFlowSystemActor.GeneralTalkChoice3():
+        case 0:
+            run SNPC_rcm_00_Common::Rcm_Common_BuyCheckUI()
+entrypoint Event76:
+            switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=1):
+                case 0, 1, 2, 3, 4, 5:
+                    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+                        case 0:
+                            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=3083)
+                        case 1:
+                            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=3082)
+                        case 2:
+                            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=4703)
+                        case 3:
+                            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=2822)
+                        case 4:
+                            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=3068)
+                        case 5:
+                            MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=2615)
+                case 6:
+                    MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=13530)
+                case 7:
+                    MainNpc.NpcSetRewardRecipe(DIYNpcItem=false, ItemUniqueId=2578)
+            MainNpc.NpcSetQuestRewardToPlayerBaggage(SetType='cFree')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmBoughtGrocery')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:092')
+            if EventFlowSystemActor.ShopLevel() != 0:
+                Player.TurnBody(TurnAngle=0.0, TurnTarget=13)
+            run SNPC_rcm_00_Common::Rcm_Common_BuyAgain()
+        case 1:
+            switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=1):
+                case 0, 1, 2, 3, 4, 5:
+                    switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+                        case 0:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_04_01')
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_04_02')
+                        case 1:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_05_01')
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_05_02')
+                        case 2:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_06_01')
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_06_02')
+                        case 3:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_07_01')
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_07_02')
+                        case 4:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_08_01')
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_08_02')
+                        case 5:
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_09_01')
+                            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_09_02')
+                case 6:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_10_01')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_10_02')
+                case 7:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_11_01')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_11_02')
+            run Rco_BuyDiyRecipeNoMastered()
+        case 2:
+            run SNPC_rcm_00_Common::Rcm_Groceries_Buy_Cancel()
+
+flow Root(ItemPrice: int = 0):
+    if EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=9048, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_03')
+        run Sub_Event64(ItemPrice=ItemPrice)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=9047, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_03_01')
+        run Sub_Event64(ItemPrice=ItemPrice)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=9046, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_03_02')
+        run Sub_Event64(ItemPrice=ItemPrice)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=10309, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=3, SetIndex=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_03_03')
+        run Sub_Event64(ItemPrice=ItemPrice)
+    elif EventFlowSystemActor.MultiItemSelectInclude(ItemUniqueID1=12294, ItemUniqueID2=65534, ItemUniqueID3=65534, ItemUniqueID4=65534, ItemUniqueID5=65534, ItemUniqueID6=65534, ItemUniqueID7=65534, ItemUniqueID8=65534, JudgeTarget='cItemSelect') == 0:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=4, SetIndex=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/rcm/SP_rcm_00_common:110_03_04')
+        run Sub_Event64(ItemPrice=ItemPrice)
+    else:
+        run CheckSelFIXLadderRecipe(ItemPrice=ItemPrice)
+
+local flow Sub_Event64(ItemPrice: int):
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+        switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=1):
+            case 0, 1, 2, 3, 4, 5:
+                switch EventFlowSystemActor.SubflowResultChoice6(SetIndex=1):
+                    case 0:
+                        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=3083, UnlockType='None') == 0:
+                            run Rco_BuyDiyRecipeMastered()
+                        else:
+                            run Rco_BuyDiyRecipeNoMastered()
+                    case 1:
+                        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=3082, UnlockType='None') == 0:
+                            run Rco_BuyDiyRecipeMastered()
+                        else:
+                            run Rco_BuyDiyRecipeNoMastered()
+                    case 2:
+                        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=4703, UnlockType='None') == 0:
+                            run Rco_BuyDiyRecipeMastered()
+                        else:
+                            run Rco_BuyDiyRecipeNoMastered()
+                    case 3:
+                        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=2822, UnlockType='None') == 0:
+                            run Rco_BuyDiyRecipeMastered()
+                        else:
+                            run Rco_BuyDiyRecipeNoMastered()
+                    case 4:
+                        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=3068, UnlockType='None') == 0:
+                            run Rco_BuyDiyRecipeMastered()
+                        else:
+                            run Rco_BuyDiyRecipeNoMastered()
+                    case 5:
+                        if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=2615, UnlockType='None') == 0:
+                            run Rco_BuyDiyRecipeMastered()
+                        else:
+                            run Rco_BuyDiyRecipeNoMastered()
+            case 6:
+                if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=13530, UnlockType='None') == 0:
+                    run Rco_BuyDiyRecipeMastered()
+                else:
+                    run Rco_BuyDiyRecipeNoMastered()
+            case 7:
+                if EventFlowSystemActor.PlayerHasCraftRecipe(ItemUniqueId=2578, UnlockType='None') == 0:
+                    run Rco_BuyDiyRecipeMastered()
+                else:
+                    run Rco_BuyDiyRecipeNoMastered()
+    else:
+        run SNPC_rcm_11_BuyDIYbook::Rcm_Cmn_DisableDIY()
+        run SNPC_rcm_00_Common::BuyCancelNoAsk()
+

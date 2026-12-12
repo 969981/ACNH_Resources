@@ -1,0 +1,49 @@
+flow BeginningChoice(SellTotal: int = 0):
+    if EventFlowSystemActor.GeneralTalkChoice3() != 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_PurchaseBox:101')
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_PurchaseBox:003')
+        run BeginningChoice()
+    elif EventFlowSystemActor.PurchaseBoxFreeQuery2(PurchaseBoxQueryType='cPurchaseBoxQueryType_SavingFull', SellTotal=SellTotal) != 0:
+        fork:
+            branch:
+                GeneralObject.StartAnimation(ActionName='BoxOpen', ActionType='アクション終了を待たない')
+                EventFlowSystemActor@Sub.WaitFrame(WaitFrame=15)
+                Player.PlayerPurchaseBoxThinking()
+            branch:
+                EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cSellBox', IsSingleSelect=false, ItemFilterType='', ItemKindType='', ItemUniqueID=65534, Mode='cPurchaseBox')
+                EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            EventFlowSystemActor.ShopSellCalc(EntryVariableKeyInt_SellTotal='SellTotal', ExpensivePurchase=false, IsBox=true, Rate=1.0)
+            EventFlowSystemActor.ShopSellDone(IsBox=true, Rate=1.0)
+            GeneralObject.StartAnimation(ActionName='BoxClose', ActionType='アクション終了を待たない')
+            EventFlowSystemActor.EventFlagSystemAdd(AccessKey='cLifeSupportAchievement:SellItemRcm', AddNum=1)
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PurchaseBoxUseTodayFlag')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:UsePurchaseBOXFalg')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoTipsPurchaseBoxUsed')
+        else:
+            GeneralObject.StartAnimation(ActionName='BoxClose', ActionType='アクション終了を待たない')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PurchaseBoxUseTodayFlag') == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_PurchaseBox:021')
+    else:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_PurchaseBox:020')
+
+flow Root():
+    EventFlowSystemActor.SetExpensiveReguretion()
+    if EventFlowSystemActor.NetIsDreaming() == 0:
+        Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_PurchaseBox:911')
+    elif EventFlowSystemActor.IsMyVillage() == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PurchaseBoxUseOnceFlag') == 0:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PurchaseBoxUseTodayFlag') == 0:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_PurchaseBox:002')
+            else:
+                Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_PurchaseBox:001')
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PurchaseBoxUseOnceFlag')
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_PurchaseBox:010')
+        run BeginningChoice()
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PurchaseBoxUseOnceFlag') == 0:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_PurchaseBox:901')
+        else:
+            Player.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkObj/OBJ_PurchaseBox:902')
+

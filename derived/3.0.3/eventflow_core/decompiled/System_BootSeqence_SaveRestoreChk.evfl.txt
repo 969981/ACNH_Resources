@@ -1,0 +1,9 @@
+flow RecoveringNotice():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9010')
+    EventFlowSystemActor.SaveOnBackupRestoringSettingNotice()
+
+flow StartCheck():
+    if (EventFlowSystemActor.SaveLastBackupElapsedDaysGreaterThan(Days=7) == 0) and (EventFlowSystemActor.SaveIsOnBackupRestoringSettingNotice() == 1):
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:9006')
+        EventFlowSystemActor.SaveOnBackupRestoringSettingNotice()
+

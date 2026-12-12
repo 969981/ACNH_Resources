@@ -1,0 +1,139 @@
+flow ChineseZodiac():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkFreeZodiacNow') == 1) and ((MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkFreeFNow') == 0) or (EventFlowSystemActor.PercentChoice(Percent=50) == 0)) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeFEto') == 0):
+        if EventFlowSystemActor.CurrentRegionLanguage(SettingType='cCurrentMachine') == 0:
+            if (EventFlowSystemActor.EnvSameDate(CheckDateType='cNewYear', TimeType='cGrowUpTime') == 0) and (EventFlowSystemActor.CurrentRegionLanguage(SettingType='cCurrentVillage') == 0):
+                run Sub_Event29()
+        else:
+            if (EventFlowSystemActor.EnvSameDate(CheckDateType='cLunarNewYear', TimeType='cGrowUpTime') == 0) and (EventFlowSystemActor.CurrentRegionLanguage(SettingType='cCurrentVillage') in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)):
+                run Sub_Event29()
+
+flow Event_Chk():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkFreeEventNow') == 1) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeEEvent') == 0):
+        if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:AnyGlobalEventFinished') != 0) and (EventFlowSystemActor.EnvCheckBetweenDate(Day0=26, Day1=30, Month0=10, Month1=10, TimeType='cLastGrowUpTime') != 0) and (EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='HarvestFestival', StartDays=5) != 0) and (EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='XmasEve', StartDays=5) != 0) and (EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='Carnival', StartDays=5) != 0):
+            MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeEEventFirst')
+        else:
+            MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeEEvent')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkFreeEventNow')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow FreeF_Chk():
+    run ChineseZodiac()
+    run FreeF_Main()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkFreeMultiDayEventTodayFlag') == 1:
+        run MultiDayEvent_Easter()
+        run MultiDayEvent_EarthDay()
+        run MultiDayEvent_Halloween()
+        run MultiDayEvent_Christmas()
+
+flow FreeF_Main():
+    if (MainNpc.EventFlagNpcBool(AccessKey='cNpcMemory:TalkFreeFNow') == 1) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeFEvent') == 0) and (EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='MayDay') == 1):
+        MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeFEvent')
+        MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkFreeFNow')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow HHA_Chk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkHHATodayAnyone') == 1) and (MainNpc.IsNnpcTent() == 1) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeEHHA') == 0):
+        MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeEHHA')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkHHATodayAnyone')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow MultiDayEvent_Christmas():
+    if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='XmasReady2') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:BuiltTownOffice') == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Christmas:001')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Christmas:002')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Christmas:003')
+        else:
+            if EventFlowSystemActor.RandomChoiceExcludePrevious2(ChoiceNumber=2, IsSetSpeakerChoiceResult=true) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Christmas:001')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Christmas:002')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkFreeMultiDayEventTodayFlag')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow MultiDayEvent_EarthDay():
+    if EventFlowSystemActor.TermEventNow(CheckNowTime=false, EventLabelString='EarthDay') == 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:ReijiTalkBeforeFlag') == 0:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious5(ChoiceNumber=5, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_EarthDay:001')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_EarthDay:002')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_EarthDay:003')
+                case 3:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_EarthDay:004')
+                case 4:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_EarthDay:005')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkFreeMultiDayEventTodayFlag')
+            EventFlowSystemActor.ExitFlowchart()
+        else:
+            switch EventFlowSystemActor.RandomChoiceExcludePrevious3(ChoiceNumber=3, IsSetSpeakerChoiceResult=true):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_EarthDay:003')
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_EarthDay:004')
+                case 2:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_EarthDay:005')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkFreeMultiDayEventTodayFlag')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow MultiDayEvent_Easter():
+    if EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cReadyOnly', EventLabelString='Easter') == 0:
+entrypoint Event42:
+        switch EventFlowSystemActor.RandomChoiceExcludePrevious4(ChoiceNumber=4, IsSetSpeakerChoiceResult=true):
+            case 0:
+                if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRndDailyQuest') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Easter:100')
+                    run Sub_Event46()
+                else:
+                    run Event42()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Easter:101')
+                run Sub_Event46()
+            case 2:
+                if EventFlowSystemActor.EnvHourOverGrowUp() == 0:
+                    run Event42()
+                else:
+                    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cHour', TagID=0, TagType='cEasterMonthDay', Value=0)
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Easter:102')
+                    run Sub_Event46()
+            case 3:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Easter:103')
+                run Sub_Event46()
+    else:
+        return
+
+flow MultiDayEvent_Halloween():
+    if (EventFlowSystemActor.GlobalEventNow(CheckNowTime=false, DayType='cReadyOnly', EventLabelString='Halloween') == 0) and (EventFlowSystemActor.HalloweenFtrNum(BorderNum=3) == 1):
+        if EventFlowSystemActor.HalloweenFtrNum(BorderNum=8) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Halloween:100')
+        else:
+            if EventFlowSystemActor.HalloweenFtrNum(BorderNum=15) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Halloween:101')
+            elif EventFlowSystemActor.HalloweenFtrNum(BorderNum=30) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Halloween:102')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/Free/BO_FreeF_Halloween:103')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkFreeMultiDayEventTodayFlag')
+        EventFlowSystemActor.ExitFlowchart()
+
+flow Snpc_Chk():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:TalkSnpcTodayAnyone') == 1) and ((EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IsNpcIncreased') != 0) or (MainNpc.NpcLivingDays(CheckDays=3) == 0)) and (MainNpc.NpcHasFreeMessage(QueryMessageType='cFreeESnpc') == 0) and (EventFlowSystemActor.SystemCheckNowStage(CheckStage='cField') == 0):
+        MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeESnpc')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkSnpcTodayAnyone')
+        EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event29():
+    MainNpc.NpcOpenFreeMessage(OpenMessageType='cFreeFEto')
+    MainNpc.EventFlagNpcOn(AccessKey='cNpcMemory:TalkFreeZodiacNow')
+    EventFlowSystemActor.ExitFlowchart()
+
+local flow Sub_Event46():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TalkFreeMultiDayEventTodayFlag')
+    EventFlowSystemActor.ExitFlowchart()
+

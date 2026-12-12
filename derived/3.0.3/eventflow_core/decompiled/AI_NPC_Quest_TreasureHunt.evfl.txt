@@ -1,0 +1,26 @@
+flow Hit():
+    run AI_NPC_Outdoor::Hit()
+
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='WeightReset', Value=0)
+
+flow Push():
+    run AI_NPC_Outdoor::Push()
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    if MainNpc.NpcBlackBoard(Border=1, Key='WeightReset') == 0:
+        MainNpc.NpcSetAIBlackBoard(Key='WeightReset', Value=0)
+        MainNpc.NpcAISetting(Flag=false, SettingType=8)
+    MainNpc.SetIsStartNeedActivity(UpdateRequest='cOff')
+    if MainNpc.EventFlagNpcBool(AccessKey='cNpcTemp:FallPit') == 0:
+        run AI_NPC_Outdoor::FallPit()
+    elif MainNpc.NpcIsTreasureFind() == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cTreasureHunt', SubEntryName='', TalkEntryPointName='End', TalkEventFlowName='NNPC_Quest_TreasureHunt_End')
+    elif MainNpc.NpcIsTreasureHuntLimitOver2() == 0:
+        MainNpc.SetIsStartNeedActivity(UpdateRequest='cOn')
+    elif MainNpc.IsQuestLimitOver() == 0:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cTreasureHunt', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='NNPC_Quest_TreasureHunt_End')
+    else:
+        MainNpc.NpcChangeAIState(IsChangePreState=false, IsChangeSameState=true, StateName='cTreasureHunt', SubEntryName='', TalkEntryPointName='Talk', TalkEventFlowName='NNPC_Quest_TreasureHunt_End')
+

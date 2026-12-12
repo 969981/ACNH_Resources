@@ -1,0 +1,153 @@
+flow `1P_Cmn1_Root_ABC`():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:001')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:002')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:003')
+
+flow `2P_Cmn2_Root_A`():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:006')
+    run About_Fossil_AcrossRiver()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SandBankDisable') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:007_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:010')
+
+flow `2P_Com1_Root_ABC`():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:2P_CreatedAfterOwlMoving') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumTentBuiltToday') != 0):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:015')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:001')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:021')
+
+flow ALL_Cmn1_Root_AB():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:004')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:022')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:005')
+
+flow ALL_Cmn2_Root_A():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:006')
+    run About_Fossil_AcrossRiver()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlGotDiyRecipe') == 0:
+        run Skip_SendRecipe()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:008')
+        run ALL_Cmn_SendRecipe()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:009')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:010')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:OwlTentExplainFor1P')
+
+flow ALL_Cmn3_RootAB():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:023')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:006')
+        run About_Fossil_AcrossRiver()
+
+flow ALL_Cmn4_RootAB():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlGotDiyRecipe') == 0:
+        run Skip_SendRecipe()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:024')
+        run ALL_Cmn_SendRecipe()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:025')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:010')
+
+flow ALL_Cmn5_RootC():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumTentBuiltToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:011_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:011_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:012')
+
+flow ALL_Cmn6_RootC():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:OwlGotDiyRecipe') == 0:
+        run Skip_SendRecipe_Msg()
+    else:
+        EventFlowSystemActor.WaitFrame(WaitFrame=10)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:013')
+        run ALL_Cmn_SendRecipe()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:014')
+
+flow ALL_Cmn_SendRecipe():
+    run Demo_Common_PhoneCall::SendingDataWithP_Owl()
+    run Demo_Common_PhoneCall::PuttingMobileAwayWithP()
+    EventFlowSystemActor.PlayerSetCraftRecipe(ItemUniqueId=65534, UnlockType='Owl001')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlGotDiyRecipe')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:VillageExtensionLevel2')
+
+flow About_Fossil_AcrossRiver():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:SandBankDisable') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:1001')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:007')
+
+flow Root():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='cLand:DonationAmountForMuseum', SetTagType='cDegit', TagID=0, TagType='cEventFlag', Value=0)
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlFinished1stTalk')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaTalkedInMuseumToday')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumGrowupEnable1') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaReadyForMuseum')
+            run Root2_2P()
+        elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlTentExplainFor1P') == 0:
+            run Root1_2P()
+        else:
+            run Root0_2P()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumGrowupEnable1') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaReadyForMuseum')
+        run Root2()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlTentExplainFor1P') == 0:
+        run Root1()
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:OwlTentExplainFor1P')
+        run Root0()
+
+flow Root0():
+    run `1P_Cmn1_Root_ABC`()
+    run ALL_Cmn1_Root_AB()
+    run ALL_Cmn2_Root_A()
+
+flow Root0_2P():
+    run `2P_Com1_Root_ABC`()
+    run ALL_Cmn1_Root_AB()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+        run ALL_Cmn2_Root_A()
+    else:
+        run `2P_Cmn2_Root_A`()
+
+flow Root1():
+    run `1P_Cmn1_Root_ABC`()
+    run ALL_Cmn1_Root_AB()
+    run ALL_Cmn3_RootAB()
+    run ALL_Cmn4_RootAB()
+
+flow Root1_2P():
+    run `2P_Com1_Root_ABC`()
+    run ALL_Cmn1_Root_AB()
+    run ALL_Cmn3_RootAB()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+        run ALL_Cmn4_RootAB()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:026')
+
+flow Root2():
+    run `1P_Cmn1_Root_ABC`()
+    run ALL_Cmn5_RootC()
+    run ALL_Cmn6_RootC()
+
+flow Root2_2P():
+    run `2P_Com1_Root_ABC`()
+    run ALL_Cmn5_RootC()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+        run ALL_Cmn6_RootC()
+
+flow Skip_SendRecipe():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_01_MuseumTent:026')
+    run Skip_SendRecipe_Msg()
+
+flow Skip_SendRecipe_Msg():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:OwlTentExplainFor1P')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:VillageExtensionLevel2')
+

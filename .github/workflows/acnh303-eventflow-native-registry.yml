@@ -1,0 +1,51 @@
+name: ACNH EventFlow V3.8 native registry join
+on:
+  pull_request:
+    paths:
+      - 'Scripts/acnh303_eventflow_native_registry.py'
+      - 'Scripts/test_acnh303_eventflow_native_registry.py'
+      - 'docs/ACNH303_EVENTFLOW_NATIVE_REGISTRY.md'
+      - '.github/workflows/acnh303-eventflow-native-registry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install evfl==1.2.0 bitstring==3.1.7 lz4==4.4.4 capstone==5.0.6
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46558079215
+          name: acnh303-eventflow-native-factory-index
+          path: artifacts/v37
+      - run: python -m unittest discover -s Scripts -p test_acnh303_eventflow_native_registry.py
+      - run: python Scripts/acnh303_r101_factory_records.py --root . --out artifacts/r101
+      - run: python Scripts/acnh303_eventflow_native_registry.py --baseline artifacts/v37 --r101 artifacts/r101
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acnh303-eventflow-native-registry
+          path: |
+            artifacts/eventflow-native-registry/
+            artifacts/r101/factory_categories.json
+            artifacts/r101/factory_registry_2214.json
+            artifacts/r101/writer_review.json
+            artifacts/r101/report.json
+          if-no-files-found: error
+          retention-days: 90

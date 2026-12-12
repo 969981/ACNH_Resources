@@ -1,0 +1,50 @@
+flow Cmn_ChoiceA():
+    run Event11()
+
+flow Cmn_ChoiceB():
+    run Event12()
+
+flow Root():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumCafeEv_3_ConfirmedVisitingTown') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:031')
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MuseumCafeEv_2_TalkedWithMasterAtIsland') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:002')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                run Cmn_ChoiceA()
+            case 1:
+                run Cmn_ChoiceB()
+            case 2:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:012')
+    else:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumCafeEv_2_TalkedWithMasterAtIsland')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:001')
+        switch EventFlowSystemActor.GeneralTalkChoice3():
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:011')
+            case 1:
+entrypoint Event11:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:021_01')
+                run Sub_Event15()
+            case 2:
+entrypoint Event12:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:021_02')
+                run Sub_Event15()
+
+local flow Sub_Event15():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:022')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:023')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:024')
+            if EventFlowSystemActor.SystemHasBaggageSpace(CheckNum=1, CheckTargrt='cPocketBag') == 0:
+                MainNpc.SetDeliveryItemAtRandom(ApplyToSave=true, ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueID=14546, RemakePatternIndex=0)
+                MainNpc.SetItemName(ID=0, ItemTarget=14, TagType=0)
+                MainNpc.NpcDelivery(Command=1, Option='Keep')
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:025_01')
+                MainNpc.NpcDelivery(Command=2, Option='Default')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:025_02')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/pge/SP_pge_03_TourIsland:026')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:MuseumCafeEv_3_ConfirmedVisitingTown')
+

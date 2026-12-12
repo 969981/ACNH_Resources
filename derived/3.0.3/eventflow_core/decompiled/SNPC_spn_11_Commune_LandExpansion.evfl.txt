@@ -1,0 +1,130 @@
+flow Chk_CommuneShopStatus():
+    if (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSloDonation', ChoiceNumber=3) != 0) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneCmlDonation', ChoiceNumber=3) != 0) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneFoxDonation', ChoiceNumber=3) != 0) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneBptDonation', ChoiceNumber=3) != 0) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSkkDonation', ChoiceNumber=3) != 0) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneAlpDonation', ChoiceNumber=3) != 0) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneTtlDonation', ChoiceNumber=3) != 0):
+        EventFlowSystemActor.SetSubflowResult(ResultValue=2, SetIndex=0)
+    else:
+        EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=0)
+        if not ((EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSloDonation', ChoiceNumber=3) in (0, 1)) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneCmlDonation', ChoiceNumber=3) in (0, 1)) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneFoxDonation', ChoiceNumber=3) in (0, 1)) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneBptDonation', ChoiceNumber=3) in (0, 1)) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSkkDonation', ChoiceNumber=3) in (0, 1)) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneAlpDonation', ChoiceNumber=3) in (0, 1)) and (EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneTtlDonation', ChoiceNumber=3) != 2)):
+            EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=0)
+
+flow FadeOut():
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    Player.PlayerDemoTurn(Direction4='cSouth')
+    Player.PlayerWaitTurn()
+    EventFlowSystemActor.NpcWarpCommune()
+    run AI_NPC_Spn_Commune::Spn_Pos()
+    EventFlowSystemActor.PooWarpCommune(IsShopOpen=false)
+    run AI_NPC_Poo_Commune::Poo_Pos()
+    MainNpc.SetupWorkMotionForSpnPoo()
+    EventFlowSystemActor.AlpSetupKeepBuckBox()
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    EventFlowSystemActor.SoundDuckingOff(Id=69)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=false)
+
+flow NormalCommuneExpansion():
+    run Event2()
+
+flow Root():
+    EventFlowSystemActor.SoundDuckingOn(Id=69)
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='CommuneExpansion', CameraTargetKey='Npc:spn', UseNearCulling=false)
+    run Chk_CommuneShopStatus()
+    run ShopOpenEventSkip()
+    SubNpc.TurnBody(TurnAngle=180.0, TurnTarget=10)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnFirstTalkedAtCommuneIsland') != 0:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnExpandEventAfterJuneBride') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:011')
+        else:
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnTalkAtHomelandToday') == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:1001')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:1002')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:1003')
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) in (0, 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:1004')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:1004_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:1005')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:003')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:004')
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) in (0, 1):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:1006')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:1006_01')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:1007')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnFirstTalkedAtCommuneIsland')
+        run Sub_Event43()
+    elif EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) in (0, 1):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:SpnExpandEventAfterJuneBride') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:011')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:001')
+        switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+            case 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:001_01')
+                run Event2()
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:021_01')
+                run Event2()
+            default:
+                return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:041')
+entrypoint Event2:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:002')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:003')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:004')
+        if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) in (0, 1):
+            switch EventFlowSystemActor.SubflowResultChoice3(SetIndex=0):
+                case 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:005')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:006')
+                    run Sub_Event7()
+                case 1:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:025')
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:026')
+                    run Sub_Event7()
+                default:
+                    return
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:044')
+            run Sub_Event43()
+
+flow Root_Init():
+    MainNpc.NpcAITalkSubCastEntry(CastID=1, FindLabel='poo')
+
+flow ShopOpenEventSkip():
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSloDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneSloOpenEvent')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneCmlDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneCmlOpenEvent')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneFoxDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneFoxOpenEvent')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneBptDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneBptOpenEvent')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneSkkDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneSkkOpenEvent')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneAlpDonation', ChoiceNumber=3) not in (0, 1):
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneAlpOpenEvent')
+    if EventFlowSystemActor.FlagSystemIntValue3(AccessKey='cLand:CommuneTtlDonation', ChoiceNumber=3) == 2:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:DoneCommuneTtlOpenEvent')
+
+local flow Sub_Event43():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:CompleteCommuneExpandEvent')
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayer:ReserveCommuneExpansion')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnTalkAtCommuneToday')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PooTalkFirst')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PooTalkToday')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PooTalkFirstToday')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:CommuneCompleteExpandEvent_Player')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnSendMailCommuneExpansion')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:UnlockCommuneExpandedBGM')
+    if EventFlowSystemActor.SubflowResultChoice3(SetIndex=0) != 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:SpnCommuneATMNoticeDone')
+    run FadeOut()
+
+local flow Sub_Event7():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:007')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/spn/SP_spn_11_Commune_LandExpansion:008')
+            run Sub_Event43()
+

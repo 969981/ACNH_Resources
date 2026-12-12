@@ -1,0 +1,25 @@
+flow NormalSeq():
+    EventFlowSystemActor.CheckFreeCommunication(isShowUI=false)
+    EventFlowSystemActor.UIWaitReceivingMailAppear()
+    EventFlowSystemActor.UIPostHandling()
+    switch EventFlowSystemActor.UIResultMenuDecide():
+        default:
+            return
+
+flow Root():
+    EventFlowSystemActor.NetFriendMailCheck()
+    EventFlowSystemActor.UIPostCreate()
+    if (Ftr.IsMyPost() == 0) and (EventFlowSystemActor.IsMyVillage() == 0):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:ValidateVillageSave') == 0:
+            run NormalSeq()
+        else:
+            run Stop_ForMovingPlayerTutorial()
+
+flow Stop_ForMovingPlayerTutorial():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') != 0:
+        run NormalSeq()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:AllowPcTentEntering') == 0:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_MailBox:002')
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_MailBox:001')
+

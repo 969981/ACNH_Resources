@@ -1,0 +1,50 @@
+flow Root():
+    if EventFlowSystemActor.MuseumComplete() == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaExplanationDonationComp')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Owl1stTalkMuseum1')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlFinished1stTalk')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:FutaTalkedInMuseumToday')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:111')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:112_01')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:2P_CreatedAfterOwlMoving') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:112_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:112_03')
+    if EventFlowSystemActor.MuseumLevel() in (3, 0, 1):
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:113')
+    else:
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:Museum2BuiltSkippedMuseum1') == 0:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:OwlFoundDiveFish')
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundDiveFish') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:1503')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlPaintingDiveFish')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowDiveFishReport')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:116')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:Owl1stTalkMuseum2')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:114')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') == 0:
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlMultiDonateExplain')
+        switch EventFlowSystemActor.MuseumLevel():
+            case 1:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:115_01')
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowFossilMyself')
+            case 2, 4:
+                EventFlowSystemActor.SetSubflowResult(ResultValue=0, SetIndex=4)
+                run SNPC_owl_25_Museum_Poster::Owl_GetPoster()
+                switch EventFlowSystemActor.MuseumLevel():
+                    case 1, 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:115_01')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowFossilMyself')
+                    case 4:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:1101')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:OwlShowFossilMyself')
+                    default:
+                        return
+            default:
+                return
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_11_Museum1stTalk:115_02')
+

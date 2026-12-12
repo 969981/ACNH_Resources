@@ -1,0 +1,356 @@
+flow Cheers_2():
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenCheers', FadeHandleId=-1)
+    fork:
+        branch:
+            Player.PlayerRequestSimple(AsCommand='NpcSpCheersDemo', WaitFinish=true)
+        branch:
+            MainNpc.RequestSimple(AsCommand='NpcSpCheersDemo', WaitFinish=true)
+        branch:
+            SubNpc.RequestSimple(AsCommand='NpcSpCheersDemo', WaitFinish=true)
+        branch:
+            Npc_2.RequestSimple(AsCommand='NpcSpCheersDemo', WaitFinish=true)
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='HappyFlower')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='HappyDance')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=150)
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+
+flow Cheers_3():
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='WherearenCheers', FadeHandleId=-1)
+    fork:
+        branch:
+            Player.PlayerRequestSimple(AsCommand='NpcSpCheersDemo', WaitFinish=true)
+        branch:
+            MainNpc.RequestSimple(AsCommand='NpcSpCheersDemo', WaitFinish=true)
+        branch:
+            SubNpc.RequestSimple(AsCommand='NpcSpCheersDemo', WaitFinish=true)
+        branch:
+            Npc_2.RequestSimple(AsCommand='NpcSpCheersDemo', WaitFinish=true)
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='HappyFlower')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='HappyDance')
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Clapping')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='BigSmile')
+    EventFlowSystemActor.WaitFrame(WaitFrame=150)
+    fork:
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+
+flow EndParty():
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cWherearenPlayer:IsParty')
+    Player.PlayerResetOutfitAndToolForAfterParty()
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cWherearenOfficeReturn')
+
+flow EndPartyTalk_2():
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='RequestWillingness')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='OtgPretty')
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='MncHappy')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='Smiling')
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    if EventFlowSystemActor.CanHearAudioMusicAtFocusPoint() == 0:
+        run `00_Demo_Fade`::FadeOut_Cmn(SoundDucking='cAllDucking', FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal')
+    else:
+        run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+    run SNPC_otg_18_WherearenEvent_Party::NotLook()
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    EventFlowSystemActor.SoundDuckingOff(Id=38)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.AfterPartyBGMStart()
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=false)
+
+flow EndPartyTalk_3():
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='RequestWillingness')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='OtgPretty')
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='MncHappy')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='ManHappy')
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    if EventFlowSystemActor.CanHearAudioMusicAtFocusPoint() == 0:
+        run `00_Demo_Fade`::FadeOut_Cmn(SoundDucking='cAllDucking', FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal')
+    else:
+        run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    fork:
+        branch:
+            Player.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            MainNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+        branch:
+            SubNpc.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+            SubNpc.NpcChangeHandTool(HandToolItemID=14654, IsImmediately=true, SpecificToolKindString='cNone')
+        branch:
+            Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=false, Reaction='EmotEnd')
+    run SNPC_otg_18_WherearenEvent_Party::NotLook()
+    EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=true)
+    EventFlowSystemActor.SoundDuckingOff(Id=38)
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.AfterPartyBGMStart()
+    run `00_Demo_Fade`::FadeIn_Cmn(IsWait=false)
+
+flow PatternedSet():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='cWherearenPlayer:NewBuildCount', SetTagType='cDegit', TagID=0, TagType='cWherearenBuildCountPlusOne', Value=0)
+
+flow Root():
+    EventFlowSystemActor.BGMPropertyControl(BGMProperty=186)
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqParty2Done') != 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:111')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:112')
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:113')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:114')
+        run SNPC_otg_18_WherearenEvent_Party::LookCenterInFacility()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:115')
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='PartyCheers', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+        EventFlowSystemActor.SystemBGMVolumeChange(DelaySec=0.0, FadeCurveType=0, FadeSec=1.0, TargetDecibel=3.0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        run Cheers_2()
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='Party', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+        EventFlowSystemActor.SystemBGMVolumeReset(DelaySec=0.0, FadeCurveType=0, FadeSec=1.0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        run SNPC_otg_18_WherearenEvent_Party::LookOtg()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:116')
+        SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:117')
+        SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        fork:
+            branch:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:118')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=1)
+        Npc_2.TurnNeck(IsFast=false, TurnTarget=10)
+        Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='FaintSmile')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:119')
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:120')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+                SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                Npc_2.TurnNeck(IsFast=false, TurnTarget=0)
+        fork:
+            branch:
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:121')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:122')
+        switch EventFlowSystemActor.GeneralTalkChoice2():
+            case 0, 1:
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:124')
+                Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Smiling')
+                SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:125')
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:126')
+                switch EventFlowSystemActor.GeneralTalkChoice2():
+                    case 0, 1:
+                        EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                        MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+                        SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:127')
+                        Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+                        EventFlowSystemActor.WaitFrame(WaitFrame=40)
+                        SubNpc.TurnNeck(IsFast=false, TurnTarget=0)
+                        fork:
+                            branch:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:128')
+                            branch:
+                                EventFlowSystemActor.WaitFrame(WaitFrame=20)
+                                Npc_2.TurnNeck(IsFast=false, TurnTarget=0)
+                        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:129')
+                        SubNpc.TurnNeck(IsFast=false, TurnTarget=10)
+                        fork:
+                            branch:
+                                SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:130')
+                            branch:
+                                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                                Player.TurnNeck(IsFast=false, TurnTarget=1)
+                        MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+                        Npc_2.TurnNeck(IsFast=false, TurnTarget=1)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:131')
+                        Player.TurnNeck(IsFast=false, TurnTarget=0)
+                        MainNpc.TurnNeck(IsFast=false, TurnTarget=2)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:132')
+                        Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+                        EventFlowSystemActor.WaitFrame(WaitFrame=40)
+                        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:133')
+                        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqParty2Done')
+                        EventFlowSystemActor.UnlockWherearenPartyItem()
+                        EventFlowSystemActor.SetMemoryEventPlayerWherearenParty(WherearenPartyType=1)
+                        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14820, RemakePatternIndex=0, SetNum=1)
+                        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_man', FromType='cMan', LabelIndex=2, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+                        run SNPC_otg_18_WherearenEvent_Party::LookCamera()
+                        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='PartyCheers', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+                        EventFlowSystemActor.SystemBGMVolumeChange(DelaySec=0.0, FadeCurveType=0, FadeSec=1.0, TargetDecibel=3.0)
+                        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+                        run EndPartyTalk_2()
+    elif EventFlowSystemActor.EventFlagSystemBool(AccessKey='cWherearenPlayer:SeqParty3Done') == 0:
+        run PatternedSet()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:311')
+        Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:312')
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:313')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:314')
+        run SNPC_otg_18_WherearenEvent_Party::LookCenterInFacility()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:315')
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='PartyCheers', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+        EventFlowSystemActor.SystemBGMVolumeChange(DelaySec=0.0, FadeCurveType=0, FadeSec=1.0, TargetDecibel=3.0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        run Cheers_3()
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='Party', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+        EventFlowSystemActor.SystemBGMVolumeReset(DelaySec=0.0, FadeCurveType=0, FadeSec=1.0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        run SNPC_otg_18_WherearenEvent_Party::LookOtg()
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:316')
+        switch EventFlowSystemActor.RandomChoice3(ChoiceNumber=3):
+            case 0:
+                run StaffReaction1()
+            case 1:
+                run StaffReaction2()
+            case 2:
+                run StaffReaction3()
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:318')
+            branch:
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqPartyPatternedDone')
+        EventFlowSystemActor.SetMemoryEventPlayerWherearenParty(WherearenPartyType=4)
+        run SNPC_otg_18_WherearenEvent_Party::LookCamera()
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='PartyCheers', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+        EventFlowSystemActor.SystemBGMVolumeChange(DelaySec=0.0, FadeCurveType=0, FadeSec=1.0, TargetDecibel=3.0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        EventFlowSystemActor.SetOneRoomPartyItem()
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_man', FromType='cMan', LabelIndex=4, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+        run EndPartyTalk_3()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:211')
+        Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:212')
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:213')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:214')
+        run SNPC_otg_18_WherearenEvent_Party::LookCenterInFacility()
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:215')
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='PartyCheers', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+        EventFlowSystemActor.SystemBGMVolumeChange(DelaySec=0.0, FadeCurveType=0, FadeSec=1.0, TargetDecibel=3.0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        run Cheers_3()
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='Party', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+        EventFlowSystemActor.SystemBGMVolumeReset(DelaySec=0.0, FadeCurveType=0, FadeSec=1.0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        run SNPC_otg_18_WherearenEvent_Party::LookOtg()
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:216')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Npc_1.TurnNeck(IsFast=false, TurnTarget=10)
+        fork:
+            branch:
+                Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:217')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=1)
+                MainNpc.TurnNeck(IsFast=false, TurnTarget=1)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:218')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+        Player.TurnNeck(IsFast=false, TurnTarget=2)
+        Npc_1.TurnNeck(IsFast=false, TurnTarget=2)
+        Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:220')
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        fork:
+            branch:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:221')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Player.TurnNeck(IsFast=false, TurnTarget=0)
+                Npc_1.TurnNeck(IsFast=false, TurnTarget=0)
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:222')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:223')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:224')
+        fork:
+            branch:
+                Npc_1.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:225')
+            branch:
+                EventFlowSystemActor.WaitFrame(WaitFrame=15)
+                Npc_2.CharacterEmoticonAction(Continue=false, Frame=0, MessageID='', PlayerAutoEnd=true, Reaction='Nodding')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqParty3Done')
+        EventFlowSystemActor.UnlockWherearenPartyItem()
+        EventFlowSystemActor.SetMemoryEventPlayerWherearenParty(WherearenPartyType=2)
+        EventFlowSystemActor.SelectRewardItemDirect(ItemRemakeDecideType='cVillageRemakePattern', ItemUniqueId=14267, RemakePatternIndex=0, SetNum=1)
+        EventFlowSystemActor.SystemMailSend(FileIndex='MAIL_SNpc_man', FromType='cMan', LabelIndex=3, Present='cReward', PrimaryItem=false, Route='cFastTomorrow', TagType='cNone', ToSharePlayer=false)
+        run SNPC_otg_18_WherearenEvent_Party::LookCamera()
+        EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='cDefault', CameraParamKey='PartyCheers', CameraTargetKey='Place:EditArea', UseNearCulling=false)
+        EventFlowSystemActor.SystemBGMVolumeChange(DelaySec=0.0, FadeCurveType=0, FadeSec=1.0, TargetDecibel=3.0)
+        EventFlowSystemActor.WaitFrame(WaitFrame=30)
+        run EndPartyTalk_3()
+
+flow Root_Init():
+    MainNpc.NpcAITalkCastSetting(SetupKey='WherearenPrologue')
+
+flow StaffReaction1():
+    fork:
+        branch:
+            Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:317_01')
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+
+flow StaffReaction2():
+    fork:
+        branch:
+            Npc_1.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:317_02')
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=1)
+
+flow StaffReaction3():
+    fork:
+        branch:
+            Npc_2.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/otg/SP_otg_10_WherearenEvent_Party:317_03')
+        branch:
+            Player.TurnNeck(IsFast=false, TurnTarget=2)
+

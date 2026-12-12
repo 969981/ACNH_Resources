@@ -1,0 +1,69 @@
+flow Init():
+    MainNpc.NpcRegistAIBlackBoard(Key='TalkEndWait', Value=0)
+
+flow Museum():
+    switch MainNpc.FacilityNpcState():
+        case 0:
+            if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0) and (MainNpc.NpcBlackBoard(Border=1, Key='TalkEndWait') == 0):
+                MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                MainNpc.NpcSetAIBlackBoard(Key='TalkEndWait', Value=0)
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cMoveToWatchPoint', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+        case 1:
+            MainNpc.NpcAISetting(Flag=false, SettingType=2)
+            MainNpc.NpcAISetting(Flag=false, SettingType=3)
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cWatch', SubEntryName='', TalkEntryPointName='React_Watcing', TalkEventFlowName='NNPC_HotelGuest')
+        case 2:
+            if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0) and (MainNpc.NpcBlackBoard(Border=1, Key='TalkEndWait') == 0):
+                MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                MainNpc.NpcSetAIBlackBoard(Key='TalkEndWait', Value=0)
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cFacilityWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+
+flow Root():
+    MainNpc.NpcAIDefaultSetting(ClearPreset=1)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cMametubu') == 0:
+        run Store()
+    elif EventFlowSystemActor.SystemCheckNowStage(CheckStage='cTailor') == 0:
+        run Tailor()
+    else:
+        run Museum()
+
+flow Store():
+    switch MainNpc.FacilityNpcState():
+        case 0:
+            if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0) and (MainNpc.NpcBlackBoard(Border=1, Key='TalkEndWait') == 0):
+                MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                MainNpc.NpcSetAIBlackBoard(Key='TalkEndWait', Value=0)
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cMoveToWatchPoint', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+        case 1:
+            MainNpc.NpcAISetting(Flag=false, SettingType=2)
+            MainNpc.NpcAISetting(Flag=false, SettingType=3)
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cWatch', SubEntryName='', TalkEntryPointName='React_Shopping', TalkEventFlowName='NNPC_HotelGuest')
+        case 2:
+            if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0) and (MainNpc.NpcBlackBoard(Border=1, Key='TalkEndWait') == 0):
+                MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                MainNpc.NpcSetAIBlackBoard(Key='TalkEndWait', Value=0)
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cFacilityWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+
+flow Tailor():
+    switch MainNpc.FacilityNpcState():
+        case 0:
+            if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0) and (MainNpc.NpcBlackBoard(Border=1, Key='TalkEndWait') == 0):
+                MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                MainNpc.NpcSetAIBlackBoard(Key='TalkEndWait', Value=0)
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cMoveToWatchPoint', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+        case 1:
+            MainNpc.NpcAISetting(Flag=false, SettingType=2)
+            MainNpc.NpcAISetting(Flag=false, SettingType=3)
+            MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cWatch', SubEntryName='', TalkEntryPointName='React_Shopping', TalkEventFlowName='NNPC_HotelGuest')
+        case 2:
+            if (MainNpc.NpcCheckStateSelectTiming(AISelectorTiming='cTalkEnd') == 0) and (MainNpc.NpcBlackBoard(Border=1, Key='TalkEndWait') == 0):
+                MainNpc.NpcChangeWaitState(ArgFlag0=true, ArgInt0=30, ArgStr0='', IsChangePreState=false, IsChangeSameState=true, StateName='cWait', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+                MainNpc.NpcSetAIBlackBoard(Key='TalkEndWait', Value=0)
+            else:
+                MainNpc.NpcChangeAIState(IsChangePreState=true, IsChangeSameState=true, StateName='cFacilityWander', SubEntryName='', TalkEntryPointName='', TalkEventFlowName='NNPC_HotelGuest')
+

@@ -1,0 +1,109 @@
+flow TownNews_Heard1stTime():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:002_00')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:002_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:002_03')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:002_04')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    run Demo_PublicAnnouncement_00_Cmn::Root()
+
+flow TownNews_OnThe2ndDay():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:001_01')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:001_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:001_03')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:001_04')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:001_05')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:001_06')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:IslandProducedByPlayerMoving') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:001_07_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:001_07')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:MuseumTentBuiltToday') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:001_08')
+        run Demo_PublicAnnouncement_33_CmnNewsFacilities::MuseumTentToday()
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AnnouncementOwlMovedIn')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:901')
+
+flow TownNews_Rco_HouseBuild():
+    EventFlowSystemActor.WaitFrame(WaitFrame=4)
+    MainNpc.SmartPhoneSE(ActionType=0, XLinkKey='Phone_Incoming')
+    EventFlowSystemActor.WaitFrame(WaitFrame=3)
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:201')
+    MainNpc.SmartPhone(ActionType=0)
+    MainNpc.SmartPhoneSE(ActionType=1, XLinkKey='Phone_Incoming')
+    MainNpc.SmartPhoneSE(ActionType=2, XLinkKey='Phone_Unlock')
+    MainNpc.TurnBody(TurnAngle=20.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.SmartPhone(ActionType=2)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:202_01')
+    MainNpc.SmartPhone(ActionType=3)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=4)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:203')
+    MainNpc.TurnBody(TurnAngle=20.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    EventFlowSystemActor.WaitFrame(WaitFrame=5)
+    MainNpc.SmartPhone(ActionType=2)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:204_01')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:RcmImmQuestOpen')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:PAnnounceRcoCalling')
+    MainNpc.MessageSuspend()
+    fork:
+        branch:
+            MainNpc.NpcMoveDirection(Angle=150.0, Distance=22.0, IsEndWaitAction=false, IsUseFollower=false, MoveType=0)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=50)
+            EventFlowSystemActor.SoundDuckingOn(Id=34)
+            EventFlowSystemActor.FadeOut(FadeColorString='cBlack', FadeInKindString='', FadeInSpeed=0.5, FadeOutKindString='cCircle', FadeOutSpeed=0.5, IsUseDucking=true)
+
+flow TownNews_Rco_OfficeOpen():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_01')
+    MainNpc.TurnBody(TurnAngle=-90.0, TurnTarget=12)
+    MainNpc.NpcWaitTurn(IsWaitSkip=false)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_01_01')
+    fork:
+        branch:
+            SubNpc.NpcMoveDirection(Angle=90.0, Distance=43.0, IsEndWaitAction=false, IsUseFollower=false, MoveType=1)
+            SubNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+        branch:
+            EventFlowSystemActor.WaitFrame(WaitFrame=30)
+            MainNpc.NpcMoveDirection(Angle=90.0, Distance=8.0, IsEndWaitAction=false, IsUseFollower=false, MoveType=0)
+            MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    EventFlowSystemActor.WaitFrame(WaitFrame=10)
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_02')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_03')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_04')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_05')
+    SubNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_06')
+    MainNpc.TurnNeck(IsFast=false, TurnTarget=11)
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=12)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_07')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PAnnounceExplainCeremony') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_08_01')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_08_02')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceExplainCeremony')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:163_09')
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:TownNewsHeardTownHallOpenFlag')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoOfficeBuiltLetter') == 1:
+        run Demo_PublicAnnouncement_Process::PostRcoLetter105()
+
+flow TownNews_Rco_OfficeRenual():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:162')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cLand:EnableBuildTownOffice')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceHeardOfficeRenual')
+
+flow TownNews_Rco_RemakeWorkshop():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:211')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MainmenuRecipe') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:212_01')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnouceHeardRemakeWsNewsToday')
+        EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:RcoEnableRemakeTrial')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_10_Rco_Once:212_02')
+

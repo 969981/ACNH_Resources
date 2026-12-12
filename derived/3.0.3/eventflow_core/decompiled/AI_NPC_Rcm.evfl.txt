@@ -1,0 +1,30 @@
+flow ChkTalkRcoAboutShopMaterial():
+    if (EventFlowSystemActor.NetIsConnected() == 1) and (EventFlowSystemActor.IsSharePlay(TargetMode=0) == 1):
+        if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerProducedByPlayerMoving') != 0:
+            if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:PlayerLoanFinish1st') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoAfterHouseRemodel') == 0):
+                run Sub_grp_Event13()
+        elif (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoTalked1stAfterPrologue') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:CanGetMileTicketTrialForMoving') == 0):
+            if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayerTemp:RcmCantPlayTalkActingThisScene') == 1:
+                run Sub_grp_Event13()
+        else:
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:RcmCantPlayTalkActingThisScene')
+
+flow Init():
+    MainNpc.NpcAISetting(Flag=true, SettingType=8)
+    if EventFlowSystemActor.SystemCheckNowStage(CheckStage='cIdrTanukichi') == 0:
+        MainNpc.NpcAISetExitStrc(Frame=30, Reaction='Smiling', TriggerType='cTriggerType_ExitStrc')
+        MainNpc.NpcAISetExitStrc(Frame=30, Reaction='Smiling', TriggerType='cTriggerType_EnterStrc')
+        MainNpc.SetSightRange(Angle=0, Distance=32)
+        MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cPlayer', IsUseTiredLookAt=true)
+
+flow Root():
+    run ChkTalkRcoAboutShopMaterial()
+    MainNpc.NpcChangeTurnDefaultState(ArgFlag0=true, ArgFloat0=0.0, ArgInt0=2, ArgStr1='', IsChangePreState=true, IsChangeSameState=false, StateName='cTurn', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rcm')
+
+local flow Sub_grp_Event13():
+    if (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcoGetTvForCongratsHouse') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:MakeVillagePlayerFlag') == 0) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:RcoRcmTalkingAboutStoreMaterial') == 1) and (EventFlowSystemActor.EventFlagSystemBool(AccessKey='cPlayer:RcmTookQuestReq') == 1):
+        MainNpc.NpcAISetting(Flag=false, SettingType=2)
+        MainNpc.NpcAISetting(Flag=false, SettingType=3)
+        MainNpc.NpcChangeConversationPretenseState(ArgInt0=0, ArgStr0='rco', IsChangePreState=true, IsChangeSameState=false, StateName='cConversationPretense', SubEntryName='', TalkEntryPointName='Root', TalkEventFlowName='SNPC_rcm')
+        EventFlowSystemActor.ExitFlowchart()
+

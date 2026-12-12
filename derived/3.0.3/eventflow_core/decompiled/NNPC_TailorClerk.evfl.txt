@@ -1,0 +1,54 @@
+flow EnterFacility():
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    if EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cTailor') == 0:
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cTailor', GetFrom='cSelectFacility', TagID=0)
+        if (EventFlowSystemActor.IsInspectingWherearen() != 0) and (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) not in (0, 1, 3)):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:094')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:091')
+    else:
+        if (EventFlowSystemActor.IsInspectingWherearen() != 0) and (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) not in (0, 1, 3)):
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:095')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:092')
+    if EventFlowSystemActor.IsInspectingWherearen() == 0:
+        EventFlowSystemActor.StartMeasurePlayTime(Type='cWherearenInspect')
+
+flow ExitFacility():
+    MainNpc.TurnBody(TurnAngle=0.0, TurnTarget=10)
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:093')
+
+flow FacilityName_Chk():
+    if (EventFlowSystemActor.WherearenExistFacilityName(FacilityType='cTailor') == 0) and (EventFlowSystemActor.PercentChoice(Percent=80) == 1):
+        EventFlowSystemActor.WherearenSetTagRunningOrderTheme(FacilityType='cTailor', GetFrom='cSelectFacility', TagID=0)
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:002')
+        run KKFes_Chk()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow KKFes_Chk():
+    if (EventFlowSystemActor.IsInspectingWherearen() == 1) and (EventFlowSystemActor.WherearenKKFesStatus(IsPreStatus=false) == 2):
+        MainNpc.TurnNeck(IsFast=true, TurnTarget=10)
+        MainNpc.NpcKKFesJoinOpenMessage(MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:001')
+        if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:108')
+            run Demo_Common_Wherearen::ToKKFesDemoLive()
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_KKFes:200')
+            EventFlowSystemActor.ExitFlowchart()
+
+flow Root():
+    if EventFlowSystemActor.IsInspectingWherearen() != 0:
+        run ShareHouseMate_Chk()
+    run FacilityName_Chk()
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkNNpc/B1_Bo/OneRoom/BO_Facility_Tailor:001')
+    run KKFes_Chk()
+
+flow ShareHouseMate_Chk():
+    if EventFlowSystemActor.WherearenOrderStatus() == 1:
+        MainNpc.TurnNeck(IsFast=false, TurnTarget=10)
+        run NNPC_Spot_WherearenMainFieldVisitor::LookforHouseMate()
+        EventFlowSystemActor.ExitFlowchart()
+
+flow StandSleep():
+    run NNPC_RestaurantCustomer::`StandSleep_2.1`()
+

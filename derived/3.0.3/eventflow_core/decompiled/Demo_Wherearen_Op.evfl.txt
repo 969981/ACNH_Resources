@@ -1,0 +1,58 @@
+flow FirstLanding():
+    EventFlowSystemActor.SoundDuckingOn(Id=70)
+    EventFlowSystemActor.SystemFaderRelease()
+    EventFlowSystemActor.CameraSetDemoParam(AdjustAngleYOnEnter=false, AdjustAngleYOnLeave=false, Arg=0, CameraInterpolateKey='Landing0', CameraParamKey='Landing0End', CameraTargetKey='Keep', UseNearCulling=false)
+    EventFlowSystemActor.WaitFaderSleep()
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cDoc')
+    EventFlowSystemActor.MessageLockNext(WaitIconType=3)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_31_Flight_WherearenAnnounce:001')
+    EventFlowSystemActor.WaitFrame(WaitFrame=20)
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.WaitFrame(WaitFrame=2)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_31_Flight_WherearenAnnounce:002')
+    EventFlowSystemActor.WaitFrame(WaitFrame=40)
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_31_Flight_WherearenAnnounce:003')
+    EventFlowSystemActor.WaitFrame(WaitFrame=30)
+    EventFlowSystemActor.MessageSuspend()
+    EventFlowSystemActor.MessageUnlockNext()
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Flight_Landing', FadeHandleId=-1)
+    EventFlowSystemActor@BgmActor.WaitFrame(WaitFrame=100)
+    EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:WHEREAREN_MainIslandLandingDemo')
+    run `00_Demo_Fade`::FadeOut_Cmn(FadeType='cCircle', FadeColor='cBlack', FadeSpeed='cNormal', SoundDucking='cWorldDucking')
+    EventFlowSystemActor@BgmActor.WaitFrame(WaitFrame=105)
+    EventFlowSystemActor.SoundDuckingOff(Id=70)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cWherearenMainIsland')
+
+flow OpDemo_Introduction():
+    EventFlowSystemActor.SwapSpeaker(DispNameTag=true, SwapSpeaker='cDoc')
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.SoundTriggerEmit(AssetKeyName='Env_PlaneInside', FadeHandleId=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=120)
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_31_Flight_WherearenAnnounce:010')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/doc/SP_doc_31_Flight_WherearenAnnounce:011')
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/doc/SP_doc_31_Flight_WherearenAnnounce:012')
+    EventFlowSystemActor.SoundFade(FadeHandleId=1)
+    EventFlowSystemActor.WaitFrame(WaitFrame=60)
+    EventFlowSystemActor.SystemRequestChangeStage(FadeColorString='cBlack', FadeInKindString='cCircle', FadeInSpeed=1.0, FadeOutKindString='cCircle', FadeOutSpeed=1.0, TargetStage='cWherearenOpeningMovie')
+
+flow OpDemo_MncForceTalk():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:001')
+    switch EventFlowSystemActor.GeneralTalkChoice2():
+        case 0, 1:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:002')
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:003')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayerTemp:WHEREAREN_OtgTalkReserve_Office')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:SeqEventReserveInOffice')
+            EventFlowSystemActor.EventFlagSystemOn(AccessKey='cWherearenPlayer:MncBridgeTalkToday')
+            EventFlowSystemActor.StoreNormalCamera(CameraInterpolateKey='', IsImmediately=false)
+            MainNpc.NpcChangeHeadCtrlMode(HeadCtrlMode='cNoLook', IsUseTiredLookAt=true)
+            EventFlowSystemActor.SetNpcAIBlackBoardByLabel(Key='OpDemoState', NpcLabel='mnc', Option=0, Value=2)
+
+flow OpDemo_MncTalkMove():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:011')
+
+flow OpDemo_MncTalkWait():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/mnc/SP_mnc_06_WherearenTutorials:012')
+

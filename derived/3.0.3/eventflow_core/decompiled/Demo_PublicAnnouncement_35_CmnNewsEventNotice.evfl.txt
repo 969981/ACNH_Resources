@@ -1,0 +1,263 @@
+flow EvNotice_Carnival():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PublicAnnoucement_EvNotice_Carnival')
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cCarnivalMonth', Value=0)
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=1, TagType='cCarnivalDay', Value=0)
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='Carnival', StartDays=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_11_04')
+    elif EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=2, EventLabelString='Carnival', StartDays=2) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_11_03')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_11_02')
+
+flow EvNotice_Fireworks():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceFireWorksEvNotice')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:047')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_06_13')
+
+flow EvNotice_Fishing():
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:FishFesFinished') == 0:
+        switch EventFlowSystemActor.EnvMonth():
+            case 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceFishingEvNotice_Jan')
+                if EventFlowSystemActor.EnvWeatherArea() == 0:
+                    run EvNotice_Fishing_Winter()
+                else:
+                    run EvNotice_Fishing_Summer()
+            case 3:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceFishingEvNotice_Apr')
+                if EventFlowSystemActor.EnvWeatherArea() == 0:
+                    run EvNotice_Fishing_Spring()
+                else:
+                    run EvNotice_Fishing_Autumn()
+            case 6:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceFishingEvNotice_Jul')
+                if EventFlowSystemActor.EnvWeatherArea() == 0:
+                    run EvNotice_Fishing_Summer()
+                else:
+                    run EvNotice_Fishing_Winter()
+            case 9:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceFishingEvNotice_Oct')
+                if EventFlowSystemActor.EnvWeatherArea() == 0:
+                    run EvNotice_Fishing_Autumn()
+                else:
+                    run EvNotice_Fishing_Spring()
+            default:
+                return
+    else:
+        if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='FishingConvention', StartDays=1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13_10')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13_09')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13')
+        switch EventFlowSystemActor.EnvMonth():
+            case 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceFishingEvNotice_Jan')
+            case 3:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceFishingEvNotice_Apr')
+            case 6:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceFishingEvNotice_Jul')
+            case 9:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceFishingEvNotice_Oct')
+            default:
+                return
+
+flow EvNotice_Fishing_Autumn():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='FishingConvention', StartDays=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13_06')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13_05')
+    run Sub_Event98()
+
+flow EvNotice_Fishing_Spring():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='FishingConvention', StartDays=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13_01')
+    run Sub_Event98()
+
+flow EvNotice_Fishing_Summer():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='FishingConvention', StartDays=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13_04')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13_03')
+    run Sub_Event98()
+
+flow EvNotice_Fishing_Winter():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='FishingConvention', StartDays=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13_08')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13_07')
+    run Sub_Event98()
+
+flow EvNotice_Insect():
+    run EvNotice_Insect_FlagSet()
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:InsectFesFinished') != 0:
+        if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='FishingConvention', StartDays=1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_14_08')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_14_07')
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_14')
+    elif EventFlowSystemActor.EnvWeatherArea() == 0:
+        switch EventFlowSystemActor.EnvMonth():
+            case 5:
+                run EvNotice_Insect_1st()
+            case 6, 7:
+                run EvNotice_Insect_2nd3rd()
+            case 8:
+                run EvNotice_Insect_Last()
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.EnvMonth():
+            case 0:
+                run EvNotice_Insect_2nd3rd()
+            case 1:
+                run EvNotice_Insect_Last()
+            case 10:
+                run EvNotice_Insect_1st()
+            case 11:
+                run EvNotice_Insect_2nd3rd()
+            default:
+                return
+
+flow EvNotice_Insect_1st():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='FishingConvention', StartDays=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_14_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_14_01')
+    run Sub_Event137()
+
+flow EvNotice_Insect_2nd3rd():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='FishingConvention', StartDays=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_14_04')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_14_03')
+    run Sub_Event137()
+
+flow EvNotice_Insect_FlagSet():
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        switch EventFlowSystemActor.EnvMonth():
+            case 5:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceInsectEvNotice_1')
+            case 6:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceInsectEvNotice_2')
+            case 7:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceInsectEvNotice_3')
+            case 8:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceInsectEvNotice_4')
+            default:
+                return
+    else:
+        switch EventFlowSystemActor.EnvMonth():
+            case 0:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceInsectEvNotice_3')
+            case 1:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceInsectEvNotice_4')
+            case 10:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceInsectEvNotice_1')
+            case 11:
+                EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceInsectEvNotice_2')
+            default:
+                return
+
+flow EvNotice_Insect_Last():
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='FishingConvention', StartDays=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_14_06')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_14_05')
+    run Sub_Event137()
+
+flow EvNotice_Mayday():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceMayDayTour')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if EventFlowSystemActor.EnvCheckBetweenDate(Day0=29, Day1=29, Month0=4, Month1=4, TimeType='cGrowUpTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:042_01')
+        elif EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=1, Month0=5, Month1=5, TimeType='cNowTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:042_02')
+    elif EventFlowSystemActor.EnvCheckBetweenDate(Day0=29, Day1=29, Month0=4, Month1=4, TimeType='cGrowUpTime') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_02_01')
+    elif EventFlowSystemActor.EnvCheckBetweenDate(Day0=1, Day1=1, Month0=5, Month1=5, TimeType='cNowTime') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_02_02')
+    elif EventFlowSystemActor.EnvCheckBetweenDate(Day0=7, Day1=7, Month0=5, Month1=5, TimeType='cNowTime') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_02_04')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_02_03')
+
+flow EvNotice_Museum():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceStampRally')
+    if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+        if EventFlowSystemActor.EnvSameDate(CheckDateType='cInternationalMuseum', TimeType='cGrowUpTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:045_01')
+        elif EventFlowSystemActor.EnvSameDate(CheckDateType='cEndOfTheMonth', TimeType='cGrowUpTime') == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:045_03')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:045_02')
+    elif EventFlowSystemActor.EnvSameDate(CheckDateType='cInternationalMuseum', TimeType='cGrowUpTime') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_05_01')
+    elif EventFlowSystemActor.EnvSameDate(CheckDateType='cEndOfTheMonth', TimeType='cGrowUpTime') == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_05_03')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_05_02')
+
+flow EvNotice_NewyearEve():
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:PAnnounceCountdownEvNotice')
+    if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='Countdown', StartDays=1) == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_12_02')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_12_01')
+
+flow EvNotice_ThanksGiving():
+    EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cHarvestFestivalDay', Value=0)
+    if EventFlowSystemActor.EnvWeatherArea() == 0:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_09_11')
+        if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='HarvestFestival', StartDays=1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_09_15')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_09_13')
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_09_12')
+        if EventFlowSystemActor.CheckNearEvent(BcatCheck=false, EndDays=1, EventLabelString='HarvestFestival', StartDays=1) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_09_16')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_09_14')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_09_17')
+    EventFlowSystemActor.EventFlagSystemOn(AccessKey='cPlayer:AnnounceBeforeHarvest')
+
+flow Root():
+    if EventFlowSystemActor.SubflowResultChoice4(SetIndex=4) == 0:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:500_02')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:009_02')
+    else:
+        if EventFlowSystemActor.SubflowResultChoice2(SetIndex=0) == 0:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_00_Rco:500_01')
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:009_01')
+    EventFlowSystemActor.SetSubflowResult(ResultValue=1, SetIndex=4)
+    switch EventFlowSystemActor.SubflowResultChoice8(SetIndex=16):
+        case 1:
+            run EvNotice_Museum()
+        case 2:
+            run EvNotice_Fireworks()
+        case 3:
+            run EvNotice_Fishing()
+        case 4:
+            run EvNotice_Insect()
+        case 5:
+            run EvNotice_NewyearEve()
+        case 6:
+            run EvNotice_Carnival()
+        case 7:
+            run EvNotice_ThanksGiving()
+        default:
+            return
+
+local flow Sub_Event137():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_14')
+
+local flow Sub_Event98():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/PublicAnnouncement/SP_PublicAnnouncement_01_Sza:008_13')
+

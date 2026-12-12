@@ -1,0 +1,58 @@
+flow BackToSelect():
+    EventFlowSystemActor.UIMyDesignSelectHandling(Author=1, Category=0, Holder=1, Mode=0, UsageType=0)
+    if EventFlowSystemActor.UIResultMenuDecide() == 0:
+        EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cMyDesignTitle')
+        EventFlowSystemActor.UIMyDesignExchangeInfoHandling(Type='cUpload')
+        switch EventFlowSystemActor.UIMyDesignExchangeUploadResult():
+            case 0:
+                run BackToSelect()
+            case 1:
+                EventFlowSystemActor.EventFlagSystemOff(AccessKey='cPlayerTemp:MyDesignExchangeCallMyIdList')
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:2427')
+                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                    run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+                else:
+                    run NextSelect()
+            case 2:
+                run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+    else:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+
+flow NextSelect():
+    run Event8()
+
+flow RegistAuthor():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:2421')
+    EventFlowSystemActor.UINetConnectWaitAppear()
+    EventFlowSystemActor.NetGetDesignerID(IsErrorHandling=true)
+    EventFlowSystemActor.UINetConnectWaitDisappear()
+    if EventFlowSystemActor.CheckErrorType(ErrorType=2) == 0:
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+    else:
+        EventFlowSystemActor.MessageLockNext(WaitIconType=1)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSys/SYS_Save:001')
+        EventFlowSystemActor.SaveSimpleSave(Process='cAll')
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.MessageUnlockNext()
+        EventFlowSystemActor.SetTagFromSystem(AccessKey='', SetTagType='cDegit', TagID=0, TagType='cOwnDesignerIDD', Value=0)
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:2425')
+
+flow Root():
+    if EventFlowSystemActor.HasAbleDisplayMyDesign() == 0:
+        run Obj_WorldMyDesignGallery_02_SubFlow::PreCheckConnection()
+        if EventFlowSystemActor.NetHasDesignerID() == 0:
+entrypoint Event8:
+            run Obj_WorldMyDesignGallery_02_SubFlow::GetMyIdList()
+        else:
+            run RegistAuthor()
+            run Obj_WorldMyDesignGallery_02_SubFlow::GetMyIdList()
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:2436')
+        if EventFlowSystemActor.IsReachedUploadCountMax() == 0:
+            EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='Dialog/DIALOG_Msg:2428')
+            run Obj_WorldMyDesignGallery_05_MyOpus::FullMode()
+        else:
+            run BackToSelect()
+    else:
+        EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='Dialog/DIALOG_Msg:2429')
+        run Obj_WorldMyDesignGallery_01_MainScene::MainUI()
+

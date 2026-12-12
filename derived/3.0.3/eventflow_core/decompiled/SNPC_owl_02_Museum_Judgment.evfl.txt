@@ -1,0 +1,101 @@
+flow Donation_Accept():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:221')
+    run SNPC_owl_01_Museum_Donation::Fossil_DonationTypeChk()
+
+flow Donation_Decline():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:220')
+    MainNpc.NpcDelivery(Command=10, Option='"Default"')
+    if EventFlowSystemActor.EventFlagSystemBool(AccessKey='cLand:OwlFoundFossil') != 0:
+        run SNPC_owl_01_Museum_Donation::Eplanation_ExpertOpinion()
+    run SNPC_owl_00_Common::Again()
+
+flow Fossil_Check():
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:204')
+    MainNpc.OwlFossilAppraise()
+    EventFlowSystemActor.SetTagFromUIResult(TagID=0, TagType='cItemName')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:205')
+    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:206')
+
+flow From_NoDonationItem():
+    run Event19()
+
+flow Root():
+    if EventFlowSystemActor.HasKindItem(CheckItemKindType='cKind', ItemFilterType='', ItemKindType='FossilUnknown') == 0:
+entrypoint Event19:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:202')
+        EventFlowSystemActor.UIItemSelectWindowHandling(FilterType='cItemFilter', IsSingleSelect=false, ItemFilterType='OwlFossilJudgement', ItemKindType='', ItemUniqueID=65534, Mode='cItemSelect')
+        if EventFlowSystemActor.UIResultMenuDecide() == 0:
+            MainNpc.SetDeliveryItem(ApplyToSave=false, SetItemTarget=4)
+            MainNpc.NpcDelivery(Command=0, Option='Keep')
+            if EventFlowSystemActor.UIResultItemWindowNumCheck(JudgeTarget='cItemSelect', Num=2) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:214')
+                MainNpc.OwlFossilAppraise()
+                switch MainNpc.AppraiseFossilDonationRate():
+                    case 0:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:215')
+                        run Sub_grp_Event20()
+                    case 1:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:216')
+                        run Sub_grp_Event20()
+                    case 2:
+                        MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:219')
+                        run Sub_Event185()
+            else:
+                run Fossil_Check()
+                if MainNpc.OwlIsDonation(DonationCheckItemType='cUISelect') == 0:
+                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:209')
+                    run Sub_Event185()
+                else:
+                    switch EventFlowSystemActor.MuseumLevel():
+                        case 0:
+                            if EventFlowSystemActor.MuseumDonationNumCheck(Border=20) == 0:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:227')
+                                MainNpc.NpcDelivery(Command=10, Option='"Default"')
+                            else:
+                                if EventFlowSystemActor.MuseumDonationNumCheck(Border=19) == 0:
+                                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:212')
+                                else:
+                                    MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:211')
+                                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                                    run Donation_Accept()
+                                else:
+                                    run Donation_Decline()
+                        case 1, 2, 4:
+                            if EventFlowSystemActor.NetHasVisitor() == 0:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:210')
+                                MainNpc.NpcDelivery(Command=10, Option='"Default"')
+                                run SNPC_owl_00_Common::Again()
+                            else:
+                                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:213')
+                                if EventFlowSystemActor.GeneralTalkChoice2() == 0:
+                                    run Donation_Accept()
+                                else:
+                                    run Donation_Decline()
+                        default:
+                            return
+        else:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:203')
+            run SNPC_owl_00_Common::Again()
+    else:
+        MainNpc.OpenMessageWindow(IsCloseMessageWindow=true, MessageID='TalkSNpc/owl/SP_owl_00_Common:201')
+        run SNPC_owl_00_Common::Again()
+
+local flow Sub_Event185():
+    MainNpc.NpcDelivery(Command=10, Option='"Default"')
+    run SNPC_owl_00_Common::Again()
+
+local flow Sub_grp_Event20():
+    switch EventFlowSystemActor.MuseumLevel():
+        case 0:
+            if EventFlowSystemActor.MuseumDonationNumCheck(Border=20) == 0:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:228')
+            else:
+                MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:229')
+            MainNpc.NpcDelivery(Command=10, Option='"Default"')
+            run SNPC_owl_00_Common::Again()
+        case 1, 2, 4:
+            MainNpc.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkSNpc/owl/SP_owl_00_Common:217')
+            run Sub_Event185()
+        default:
+            return
+

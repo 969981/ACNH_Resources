@@ -1,0 +1,57 @@
+flow Conditional():
+    switch EventFlowSystemActor.RandomChoiceExcludePrevious9(ChoiceNumber=9, IsSetSpeakerChoiceResult=false):
+        case 0:
+            if EventFlowSystemActor.OfficeLevel() == 2:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_BambooGrass:002')
+                EventFlowSystemActor.ExitFlowchart()
+        case 1:
+            if EventFlowSystemActor.MuseumLevel() in (0, 1, 2, 4):
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_BambooGrass:012')
+                EventFlowSystemActor.ExitFlowchart()
+        case 2:
+            if EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:JohnnyHelpCount', Border=1, FlagCheckType=3) == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_BambooGrass:013')
+                EventFlowSystemActor.ExitFlowchart()
+        case 3:
+            if EventFlowSystemActor.VillagerNpcNum(IncludeNotLiving=false, Num=5) == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_BambooGrass:004')
+                EventFlowSystemActor.ExitFlowchart()
+        case 4:
+            if EventFlowSystemActor.VillagerNpcNum(IncludeNotLiving=false, Num=5) == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_BambooGrass:006')
+                EventFlowSystemActor.ExitFlowchart()
+        case 5:
+            if EventFlowSystemActor.VillagerNpcNum(IncludeNotLiving=false, Num=5) == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_BambooGrass:007')
+                EventFlowSystemActor.ExitFlowchart()
+        case 6:
+            if EventFlowSystemActor.VillagerNpcNum(IncludeNotLiving=false, Num=6) == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_BambooGrass:011')
+                EventFlowSystemActor.ExitFlowchart()
+        case 7:
+            if EventFlowSystemActor.VillagerNpcNum(IncludeNotLiving=false, Num=8) == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_BambooGrass:017')
+                EventFlowSystemActor.ExitFlowchart()
+        case 8:
+            if EventFlowSystemActor.VillagerNpcNum(IncludeNotLiving=false, Num=8) == 0:
+                EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_BambooGrass:018')
+                EventFlowSystemActor.ExitFlowchart()
+
+flow Conditional_Chk():
+    if (EventFlowSystemActor.MuseumLevel() == 3) and (EventFlowSystemActor.EventFlagSystemInt(AccessKey='cPlayer:JohnnyHelpCount', Border=1, FlagCheckType=3) == 1) and (EventFlowSystemActor.VillagerNpcNum(IncludeNotLiving=false, Num=5) == 1) and (EventFlowSystemActor.OfficeLevel() in (0, 1)):
+        run Event0()
+
+flow Root():
+    EventFlowSystemActor.OpenMessageWindow(IsCloseMessageWindow=false, MessageID='TalkFtr/FTR_BambooGrass:001')
+    run Conditional_Chk()
+    if EventFlowSystemActor.PercentChoice(Percent=70) == 0:
+entrypoint Event11:
+        run Conditional()
+        run Event11()
+    else:
+entrypoint Event0:
+        EventFlowSystemActor.NpcSelectMessage(MessageID0='TalkFtr/FTR_BambooGrass', MessageID1='', MessageID2='', MessageID3='', StartType0='cWildCard', StartType1='', StartType2='', StartType3='')
+        EventFlowSystemActor.MessageSuspend()
+        EventFlowSystemActor.ExitFlowchart()
+        return
+
