@@ -1,0 +1,56 @@
+name: R16S five residual special sources
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16s_final_special.py'
+      - '.github/workflows/room-r16s-final-special.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==12.3.0 zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16p-native-model-remake
+          run-id: 46585380723
+          github-token: ${{ github.token }}
+          path: artifacts/meta
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16q-alias-converted-and-readiness
+          run-id: 46585758485
+          github-token: ${{ github.token }}
+          path: artifacts/current
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16m-residual-resources
+          run-id: 46583849825
+          github-token: ${{ github.token }}
+          path: artifacts/residual
+      - run: python Scripts/room_r16s_final_special.py --meta artifacts/meta --ready artifacts/current/readiness --residual artifacts/residual --out artifacts/plan
+      - run: git sparse-checkout add --stdin < artifacts/plan/selected_paths.txt
+      - run: python Scripts/room_r15z_typed_extract.py --batch artifacts/plan/special_plan.json --out artifacts/raw
+      - run: python Scripts/room_r16p_alias_material.py --plan artifacts/plan/special_plan.json --raw artifacts/raw --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16s-final-special-source-evidence
+          path: |
+            artifacts/plan/
+            artifacts/result/
+          if-no-files-found: error

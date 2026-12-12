@@ -1,0 +1,55 @@
+name: R16L wall display transform gap audit
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16l_wall_display_gap.py'
+      - '.github/workflows/room-r16l-wall-display-gap.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14u-native-layout
+          run-id: 46348569146
+          github-token: ${{ github.token }}
+          path: artifacts/rooms
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16g-display-binding-evidence
+          run-id: 46558542892
+          github-token: ${{ github.token }}
+          path: artifacts/binding
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15d-transform-core
+          run-id: 46358958437
+          github-token: ${{ github.token }}
+          path: artifacts/trans
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14t-placement-core
+          run-id: 46346846007
+          github-token: ${{ github.token }}
+          path: artifacts/trans
+      - run: python Scripts/room_r16l_wall_display_gap.py --rooms artifacts/rooms --trans artifacts/trans --binding artifacts/binding --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16l-wall-display-transform-gaps
+          path: artifacts/result/
+          if-no-files-found: error

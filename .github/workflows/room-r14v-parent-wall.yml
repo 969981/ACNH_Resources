@@ -1,0 +1,51 @@
+name: R14V parent and wall audit
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r14v_parent_wall.py'
+      - '.github/workflows/room-r14v-parent-wall.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Scripts/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lz4==4.4.4 capstone==5.0.6
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14u-native-layout
+          run-id: 46348569146
+          github-token: ${{ github.token }}
+          path: artifacts/r14u
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14t-placement-core
+          run-id: 46346846007
+          github-token: ${{ github.token }}
+          path: artifacts/r14t
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14s-native-enum
+          run-id: 46345746873
+          github-token: ${{ github.token }}
+          path: artifacts/r14s
+      - run: python Scripts/room_r14v_parent_wall.py --rooms artifacts/r14u/VillagerRoomCore.v1.json --catalog artifacts/r14t/FurniturePlacementCore.v1.json --windows artifacts/r14s/windows.json --out artifacts/r14v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r14v-parent-wall
+          path: artifacts/r14v/
+          if-no-files-found: error

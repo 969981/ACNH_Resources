@@ -1,0 +1,93 @@
+name: Room R14G2 native variant texture inputs
+on:
+  pull_request:
+    branches: [3.0.3_Unpack]
+    paths:
+      - '.github/workflows/room-r14g2-variant-textures.yml'
+permissions:
+  contents: read
+jobs:
+  variant-texture-sources:
+    if: github.head_ref == 'room-r14d-native-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install zstandard
+      - name: Inventory exact model families, including ReFabric and shared fabric candidates
+        run: |
+          python - <<'PY'
+          import json,re,subprocess
+          from pathlib import Path
+          names='FtrBambooBasket FtrBambooCandle FtrBambooCarstop FtrCushionJapan FtrCushionJapanPile FtrFuton FtrIrori FtrScreenByoubu'.split()
+          rows=[]
+          for line in subprocess.check_output(['git','ls-tree','-r','HEAD'],text=True).splitlines():
+              h,p=line.split('\t',1)
+              if '/1/Model/' not in p or not p.endswith('.zs'):continue
+              stem=Path(p).name.split('.')[0]
+              for n in sorted(names,key=len,reverse=True):
+                  if stem.startswith(n) and stem!=n:
+                      rows.append({'family':n,'name':stem,'path':p,'git_blob':h.split()[2]})
+                      break
+              else:
+                  if re.search('(?:Remake|CommonPattern|ReFabric|FabricPattern)',stem,re.I):
+                      rows.append({'family':'shared_candidate','name':stem,'path':p,'git_blob':h.split()[2]})
+          out=Path('room-r14g2-output');out.mkdir()
+          (out/'texture_source_inventory.json').write_text(json.dumps(rows,indent=2))
+          paths=[r['path'] for r in rows if r['family']!='shared_candidate']
+          assert paths
+          Path('/tmp/room-variants.txt').write_text('\n'.join('/'+x for x in paths)+'\n')
+          print('R14G2_PATHS',len(paths),'shared lexical candidates',len(rows)-len(paths))
+          PY
+          git sparse-checkout add --stdin < /tmp/room-variants.txt
+      - name: Extract actual candidate textures and verify original Git blobs
+        run: |
+          PYTHONPATH=Scripts python - <<'PY'
+          import json,struct,hashlib,collections
+          from pathlib import Path
+          from acnh303_media_l3 import find_leaf
+          out=Path('room-r14g2-output');dest=out/'bntx';dest.mkdir();rows=[]
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          for r in json.loads((out/'texture_source_inventory.json').read_text()):
+              if r['family']=='shared_candidate':continue
+              raw=Path(r['path']).read_bytes()
+              assert hashlib.sha1(('blob %d\0'%len(raw)).encode()+raw).hexdigest()==r['git_blob']
+              row={**r,'source_sha256':sha(raw),'members':[],'runtime_selected':False}
+              for leaf in find_leaf(raw,r['path']):
+                  b=leaf['data']
+                  if b[:4]==b'FRES' and len(b)>=0xc8:
+                      p=struct.unpack_from('<Q',b,0xb8)[0]
+                      if not p or p+16>len(b):continue
+                      o,n=struct.unpack_from('<QQ',b,p)
+                      if o+n>len(b) or b[o:o+4]!=b'BNTX':continue
+                      t=b[o:o+n]
+                  elif b[:4]==b'BNTX':t=b
+                  else:continue
+                  assert struct.unpack_from('<I',t,0x1c)[0]==len(t)
+                  path=dest/(r['name']+'-'+str(len(row['members']))+'.bntx')
+                  path.write_bytes(t)
+                  row['members'].append({'path':path.name,'sha256':sha(t),'size':len(t)})
+              rows.append(row)
+          (out/'texture_sources.json').write_text(json.dumps(rows,indent=2))
+          print('R14G2_RESULT',json.dumps({'sources':len(rows),'with_bntx':sum(bool(r['members']) for r in rows),'containers':sum(len(r['members']) for r in rows),'runtime_selected':False}))
+          assert any(r['members'] for r in rows)
+          PY
+      - name: Hash results
+        if: always()
+        run: |
+          cd room-r14g2-output
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-r14g2-variant-texture-inputs
+          path: room-r14g2-output/
+          if-no-files-found: error

@@ -1,0 +1,48 @@
+name: R15E three-room original asset inventory
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r15e_pilot_assets.py'
+      - '.github/workflows/room-r15e-pilot-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install zstandard numpy
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14v-parent-wall
+          run-id: 46349679589
+          github-token: ${{ github.token }}
+          path: artifacts/inputs
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14t-placement-core
+          run-id: 46346846007
+          github-token: ${{ github.token }}
+          path: artifacts/inputs
+      - name: Select actual asset paths
+        run: |
+          python Scripts/room_r15e_pilot_assets.py prepare --inputs artifacts/inputs --out artifacts/r15e > /tmp/r15e-paths
+          git sparse-checkout add --stdin < /tmp/r15e-paths
+      - run: python Scripts/room_r15e_pilot_assets.py audit --inputs artifacts/inputs --out artifacts/r15e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r15e-pilot-assets
+          path: artifacts/r15e/
+          if-no-files-found: error

@@ -1,0 +1,47 @@
+name: R15I native UV and albedo furniture GLB
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r15i_color_glb.py'
+      - '.github/workflows/room-r15i-color-glb.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  color:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==12.3.0 trimesh scipy
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15e-pilot-assets
+          run-id: 46359881455
+          github-token: ${{ github.token }}
+          path: artifacts/assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15g-rest-geometry
+          run-id: 46360910375
+          github-token: ${{ github.token }}
+          path: artifacts/geometry
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15h-texture-core
+          run-id: 46361546766
+          github-token: ${{ github.token }}
+          path: artifacts/textures
+      - run: python Scripts/room_r15i_color_glb.py --assets artifacts/assets --geometry artifacts/geometry --textures artifacts/textures --out artifacts/r15i
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r15i-color-furniture
+          path: artifacts/r15i/
+          if-no-files-found: error

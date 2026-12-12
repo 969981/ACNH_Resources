@@ -1,0 +1,399 @@
+name: R16L twenty-fifth batch and transform-aware rooms
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16l_*.py'
+      - '.github/workflows/room-r16l-batch25.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==12.3.0 scipy trimesh zstandard numba
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16i-converted-and-readiness
+          run-id: 46567778319
+          github-token: ${{ github.token }}
+          path: artifacts/prior
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16i-batch23-original
+          run-id: 46567778319
+          github-token: ${{ github.token }}
+          path: artifacts/raw23
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15l-asset-paths
+          run-id: 46371009779
+          github-token: ${{ github.token }}
+          path: artifacts/paths
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15k-candidates-and-renders
+          run-id: 46365736631
+          github-token: ${{ github.token }}
+          path: artifacts/requirements
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15h-texture-core
+          run-id: 46361546766
+          github-token: ${{ github.token }}
+          path: artifacts/pilot
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15m-batch01-converted
+          run-id: 46372564689
+          github-token: ${{ github.token }}
+          path: artifacts/converted01
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15o-converted-and-readiness
+          run-id: 46402826334
+          github-token: ${{ github.token }}
+          path: artifacts/second
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15p-converted-and-readiness
+          run-id: 46405644510
+          github-token: ${{ github.token }}
+          path: artifacts/third
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15q-converted-and-readiness
+          run-id: 46409709172
+          github-token: ${{ github.token }}
+          path: artifacts/fourth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15r-converted-and-readiness
+          run-id: 46411489265
+          github-token: ${{ github.token }}
+          path: artifacts/fifth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15s-converted-and-readiness
+          run-id: 46414298075
+          github-token: ${{ github.token }}
+          path: artifacts/sixth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15s-batch07-original
+          run-id: 46414298075
+          github-token: ${{ github.token }}
+          path: artifacts/raw07
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15t-converted-and-readiness
+          run-id: 46425948210
+          github-token: ${{ github.token }}
+          path: artifacts/seventh
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15t-batch08-original
+          run-id: 46425948210
+          github-token: ${{ github.token }}
+          path: artifacts/raw08
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15u-converted-and-readiness
+          run-id: 46430652060
+          github-token: ${{ github.token }}
+          path: artifacts/eighth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15u-batch09-original
+          run-id: 46430652060
+          github-token: ${{ github.token }}
+          path: artifacts/raw09
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15v-converted-and-readiness
+          run-id: 46432415517
+          github-token: ${{ github.token }}
+          path: artifacts/ninth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15v-batch10-original
+          run-id: 46432415517
+          github-token: ${{ github.token }}
+          path: artifacts/raw10
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15w-converted-and-readiness
+          run-id: 46434266698
+          github-token: ${{ github.token }}
+          path: artifacts/tenth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15w-batch11-original
+          run-id: 46434266698
+          github-token: ${{ github.token }}
+          path: artifacts/raw11
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15x-final-wall-original
+          run-id: 46438106560
+          github-token: ${{ github.token }}
+          path: artifacts/supplement
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15x-converted-and-readiness
+          run-id: 46437918680
+          github-token: ${{ github.token }}
+          path: artifacts/eleventh
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15x-batch12-original
+          run-id: 46437918680
+          github-token: ${{ github.token }}
+          path: artifacts/raw12
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15y-converted-and-readiness
+          run-id: 46442079800
+          github-token: ${{ github.token }}
+          path: artifacts/twelfth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15y-batch13-original
+          run-id: 46442079800
+          github-token: ${{ github.token }}
+          path: artifacts/raw13
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15z-rug-and-case-original
+          run-id: 46457171447
+          github-token: ${{ github.token }}
+          path: artifacts/rug-original
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15z-converted-and-readiness
+          run-id: 46457171447
+          github-token: ${{ github.token }}
+          path: artifacts/thirteenth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15z-batch14-original
+          run-id: 46457171447
+          github-token: ${{ github.token }}
+          path: artifacts/raw14
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16a-converted-and-readiness
+          run-id: 46460748251
+          github-token: ${{ github.token }}
+          path: artifacts/fourteenth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16a-batch15-original
+          run-id: 46460748251
+          github-token: ${{ github.token }}
+          path: artifacts/raw15
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16b-converted-and-readiness
+          run-id: 46543998564
+          github-token: ${{ github.token }}
+          path: artifacts/fifteenth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16b-batch16-original
+          run-id: 46543998564
+          github-token: ${{ github.token }}
+          path: artifacts/raw16
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16c-converted-and-readiness
+          run-id: 46547965630
+          github-token: ${{ github.token }}
+          path: artifacts/sixteenth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16c-batch17-original
+          run-id: 46547965630
+          github-token: ${{ github.token }}
+          path: artifacts/raw17
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16d-converted-and-readiness
+          run-id: 46549702260
+          github-token: ${{ github.token }}
+          path: artifacts/seventeenth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16d-batch18-original
+          run-id: 46549702260
+          github-token: ${{ github.token }}
+          path: artifacts/raw18
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16e-converted-and-readiness
+          run-id: 46550734704
+          github-token: ${{ github.token }}
+          path: artifacts/eighteenth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16e-batch19-original
+          run-id: 46550734704
+          github-token: ${{ github.token }}
+          path: artifacts/raw19
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16f-converted-and-readiness
+          run-id: 46552574022
+          github-token: ${{ github.token }}
+          path: artifacts/nineteenth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16f-batch20-original
+          run-id: 46552574022
+          github-token: ${{ github.token }}
+          path: artifacts/raw20
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16g-converted-and-readiness
+          run-id: 46557965192
+          github-token: ${{ github.token }}
+          path: artifacts/twentieth
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16g-batch21-original
+          run-id: 46557965192
+          github-token: ${{ github.token }}
+          path: artifacts/raw21
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16h-converted-and-readiness
+          run-id: 46565548640
+          github-token: ${{ github.token }}
+          path: artifacts/twentyfirst
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16h-batch22-original
+          run-id: 46565548640
+          github-token: ${{ github.token }}
+          path: artifacts/raw22
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15e-pilot-assets
+          run-id: 46359881455
+          github-token: ${{ github.token }}
+          path: artifacts/assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15l-batch01
+          run-id: 46371009779
+          github-token: ${{ github.token }}
+          path: artifacts/raw01
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15n-batch02-original
+          run-id: 46375560771
+          github-token: ${{ github.token }}
+          path: artifacts/raw02
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15o-batch03-original
+          run-id: 46402826334
+          github-token: ${{ github.token }}
+          path: artifacts/raw03
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15p-batch04-original
+          run-id: 46405644510
+          github-token: ${{ github.token }}
+          path: artifacts/raw04
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15q-batch05-original
+          run-id: 46409709172
+          github-token: ${{ github.token }}
+          path: artifacts/raw05
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15r-batch06-original
+          run-id: 46411489265
+          github-token: ${{ github.token }}
+          path: artifacts/raw06
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15n-readiness-expansion
+          run-id: 46375560771
+          github-token: ${{ github.token }}
+          path: artifacts/expanded
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r15d-transform-core
+          run-id: 46358958437
+          github-token: ${{ github.token }}
+          path: artifacts/transforms
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14t-placement-core
+          run-id: 46346846007
+          github-token: ${{ github.token }}
+          path: artifacts/transforms
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16j-converted-and-readiness
+          run-id: 46570660754
+          github-token: ${{ github.token }}
+          path: artifacts/current
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16j-batch24-original
+          run-id: 46570660754
+          github-token: ${{ github.token }}
+          path: artifacts/raw24
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16k-converted-and-readiness
+          run-id: 46580816424
+          github-token: ${{ github.token }}
+          path: artifacts/batch24
+      - run: git sparse-checkout add --stdin < artifacts/batch24/readiness/selected_paths.txt
+      - run: python Scripts/room_r15z_typed_extract.py --batch artifacts/batch24/readiness/batch25.json --out artifacts/raw25
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16l-batch25-original
+          path: artifacts/raw25/
+          if-no-files-found: error
+      - run: python Scripts/room_r16l_batch25_convert.py --paths artifacts/batch24/readiness --raw artifacts/raw25 --req artifacts/requirements/inventory/model_requirements.json --out artifacts/converted25
+      - run: python Scripts/room_r16l_readiness.py --req artifacts/requirements/inventory --paths artifacts/paths --prior artifacts/batch24/readiness --converted artifacts/converted25 --surface-core artifacts/twelfth/surface-core --out artifacts/readiness
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16l-converted-and-readiness
+          path: |
+            artifacts/converted25/
+            artifacts/readiness/
+          if-no-files-found: error
+      - run: >-
+          python Scripts/room_r16l_delta_builder.py
+          --req artifacts/requirements/inventory --trans artifacts/transforms --ready artifacts/readiness
+          --raws artifacts/assets artifacts/raw01 artifacts/raw02 artifacts/raw03 artifacts/raw04 artifacts/raw05 artifacts/raw06 artifacts/raw07 artifacts/raw08 artifacts/raw09 artifacts/raw10 artifacts/raw11 artifacts/raw12 artifacts/raw13 artifacts/raw14 artifacts/raw15 artifacts/raw16 artifacts/raw17 artifacts/raw18 artifacts/raw19 artifacts/raw20 artifacts/raw21 artifacts/raw22 artifacts/raw23 artifacts/raw24 artifacts/raw25 artifacts/supplement/original
+          --texdirs artifacts/pilot artifacts/converted01 artifacts/second/converted02 artifacts/third/converted03 artifacts/fourth/converted04 artifacts/fifth/converted05 artifacts/sixth/converted06 artifacts/seventh/converted07 artifacts/eighth/converted08 artifacts/ninth/converted09 artifacts/tenth/converted10 artifacts/eleventh/converted11 artifacts/twelfth/converted12 artifacts/thirteenth/converted13 artifacts/fourteenth/converted14 artifacts/fifteenth/converted15 artifacts/sixteenth/converted16 artifacts/seventeenth/converted17 artifacts/eighteenth/converted18 artifacts/nineteenth/converted19 artifacts/twentieth/converted20 artifacts/twentyfirst/converted21 artifacts/prior/converted22 artifacts/current/converted23 artifacts/batch24/converted24 artifacts/converted25 artifacts/twelfth/surface12
+          --color-dirs pilot_expanded=artifacts/expanded/expanded/color batch01=artifacts/converted01/color batch02=artifacts/second/converted02/color batch03=artifacts/third/converted03/color batch04=artifacts/fourth/converted04/color batch05=artifacts/fifth/converted05/color batch06=artifacts/sixth/converted06/color batch07=artifacts/seventh/converted07/color batch08=artifacts/eighth/converted08/color batch09=artifacts/ninth/converted09/color batch10=artifacts/tenth/converted10/color batch11=artifacts/eleventh/converted11/color batch12=artifacts/twelfth/converted12/color batch13=artifacts/thirteenth/converted13/color batch14=artifacts/fourteenth/converted14/color batch15=artifacts/fifteenth/converted15/color batch16=artifacts/sixteenth/converted16/color batch17=artifacts/seventeenth/converted17/color batch18=artifacts/eighteenth/converted18/color batch19=artifacts/nineteenth/converted19/color batch20=artifacts/twentieth/converted20/color batch21=artifacts/twentyfirst/converted21/color batch22=artifacts/prior/converted22/color batch23=artifacts/current/converted23/color batch24=artifacts/batch24/converted24/color batch25=artifacts/converted25/color rug=artifacts/fourteenth/rug-converted/color display=artifacts/sixteenth/display-converted/color
+          --out artifacts/rooms
+      - run: python Scripts/room_r16d_delta_render.py --inputs artifacts/rooms --out artifacts/renders --size 480
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16l-new-rooms-and-renders
+          path: |
+            artifacts/rooms/
+            artifacts/renders/
+          if-no-files-found: error

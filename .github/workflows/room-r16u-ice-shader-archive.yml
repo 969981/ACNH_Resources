@@ -1,0 +1,48 @@
+name: R16U original ice shader archive binding
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16u_ice_shader_archive.py'
+      - '.github/workflows/room-r16u-ice-shader-archive.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /Scripts/
+            /e10617820db06889e1638499478da0de_NCA/1/Shader/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==12.3.0 zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16n-ice-gradient-evidence
+          run-id: 46584303623
+          github-token: ${{ github.token }}
+          path: artifacts/ice
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16o-ice-shader-parameters
+          run-id: 46584860246
+          github-token: ${{ github.token }}
+          path: artifacts/params
+      - run: git sparse-checkout add --stdin < artifacts/ice/plan/selected_paths.txt
+      - run: python Scripts/room_r15z_typed_extract.py --batch artifacts/ice/plan/ice_plan.json --out artifacts/raw
+      - run: python Scripts/room_r16u_ice_shader_archive.py --raw artifacts/raw --params artifacts/params --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16u-ice-shader-archive-evidence
+          path: artifacts/result/
+          if-no-files-found: error

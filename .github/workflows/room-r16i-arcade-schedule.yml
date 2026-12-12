@@ -1,0 +1,43 @@
+name: R16I arcade integer texture schedule
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16i_arcade_schedule.py'
+      - '.github/workflows/room-r16i-arcade-schedule.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16h-arcade-animation-and-frame-previews
+          run-id: 46566277594
+          github-token: ${{ github.token }}
+          path: artifacts/anim
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16h-display-selection-and-arcade
+          run-id: 46565799956
+          github-token: ${{ github.token }}
+          path: artifacts/input
+      - run: python Scripts/room_r16i_arcade_schedule.py --anim artifacts/anim --audit artifacts/input/arcade --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16i-arcade-texture-schedules
+          path: artifacts/result/
+          if-no-files-found: error

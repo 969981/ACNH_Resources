@@ -1,0 +1,18 @@
+# R14R — static 2D support candidate and wall projection SDK
+
+Baseline 97a2a3d0acf4f72d988fc72b776c0374e2d8afd1; research PR #129 only.
+
+## Runtime cache lineage
+Re-read R100 relocation database: 04BC0168 -> 05326E60, 04BC00D0 -> 05326DA0, 04BC02D8 -> 05326B70, 04BC0430 -> 0532A770, all RELR. 01A63910 C blob 761dd7a0d0e0eae61e426f6db36f7411fb4b540b allocates two-byte-per-record arrays for first two globals, writes count +0 and pointer +8 then zero initializes. 01A59500 (06370959ac47e27a4f910b959d3ae65bc96167eb) copies manager+57E60 to ItemSize table global. 01AA64A0 writes second size cache indexed u16; do not assume its input field hash or enum order. ADB prior docs identify support-type cache candidate writer 01A74804 but full source-to-index closure remains pending. E06FB090 static size CRC match remains separate from runtime enum.
+
+## Wall projection
+0153E900 C blob ffb10b9f40a7eab37976318cbb1914b8c98e7b53 uses first three floats of each R14Q row, origin from 0153ECC4, adds selected min grid coordinate*5. For types 2/3/4/5 horizontal axes (X,Z)=(1,0),(0,-1),(-1,0),(0,1). SDK takes explicit resolved origin and minimum grid coordinates; inverse is mathematical on fixed wall line, not native ABI. Does not implement 0153E6B0 full transform or unresolved room origin path. No actual room actor coordinate parity established.
+
+## Footprint
+01AFB7FC obtains dimensions and 01AFB8E8 rotation mode; swap horizontal dimensions when odd rotation and mode!=1; dimensions are half-cells. 01500520 original ARM64 window R14Q: gates 0277E294 and support kind1..6; kind1/5 full supplied occupancy; kind2/3 half initial width, kind4 half initial depth, direction swaps/offsets; kind6 only native size enum2 returns anchor+(1,1)..+(2,2). Conditional helper requires explicit eligibility, kind, rotation mode and size enum, preserves unknowns. It is a branch transcription based on C and byte-matched ARM64, no native execution parity. Synthetic tests use positive dimensions and rotations 0..3 only.
+
+## Actual CI and output
+Script Scripts/room_r14r_support_2d.py commit 5efac049a9ba97ece9c2af0d7f20ffeb390d5291 blob 01172b75f7cc0a22d631fc55803f8c9147f638f7; workflow .github/workflows/room-r14r-support-2d.yml commit 5c476738ed5012b5c3eb4bd8cfe146bdaf50446b. Run 46344570080 completed success. Artifact 15342924153 SHA256 53f281c51daafb8327b15d1751f6027fcc5e721a1384f865a9bbb2fbdcfad87f verified against GitHub digest. JSON FurnitureSupportCore.2d-candidate.json SHA256 510c081dd7d240c9b355184bba97749a01c7006a1d03e67a24ec4d5d29fd5655, report.json dc7c9c22bc49097a49bb2667503c73641f501837f94a50c16c23dfea70f9f22e. 50 synthetic SDK assertions passed, 110 records, 109 unique identity and static size, 436 rotation candidates (assuming mode0, not verified actual rotation), distribution 2x2 halfcells=180, 4x2=92, 2x4=92, 4x4=72. Local independent count from R14Q artifact agrees. One unresolved FtrPatchworkTableM. All 110 native_support_rect, native_support_height, support_type, rotation_mode remain null; no production import or GLB. Existing branch workflows also triggered; do not imply they all passed.
+
+## Additional provider candidate
+R100 index has RELR 04BB5CC0 -> 0492A7E8, stored vptr +10=0492A7F8; +30 ->00961720, +38 ->00961730. Constructor references 01394080, 0224B870, 01395DD4. No exact C exports for these two functions. Their proximity and small spacing is not proof of sentinel implementation. Need raw instructions next. Remaining priorities: support enum writer 01A74804, size cache writers, original room wall origin and vertical component, provider class/hit identity, patchwork alias. 0/110 actual support heights.

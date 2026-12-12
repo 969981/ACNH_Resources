@@ -1,0 +1,44 @@
+name: R16D shared material and texture audit
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16d_shared_material_audit.py'
+      - '.github/workflows/room-r16d-shared-material.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  material:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==12.3.0 scipy trimesh zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16d-shared-display-plan
+          run-id: 46549880870
+          github-token: ${{ github.token }}
+          path: artifacts/plan
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16d-shared-display-original
+          run-id: 46549880870
+          github-token: ${{ github.token }}
+          path: artifacts/raw
+      - run: python Scripts/room_r16d_shared_material_audit.py --plan artifacts/plan/shared_display_plan.json --raw artifacts/raw --out artifacts/audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16d-shared-material-and-texture-audit
+          path: artifacts/audit/
+          if-no-files-found: error

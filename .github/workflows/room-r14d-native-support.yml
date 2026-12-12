@@ -1,0 +1,38 @@
+name: Room R14D native support audit
+on:
+  pull_request:
+    branches: [3.0.3_Unpack]
+    paths:
+      - 'Scripts/room_r14d_native_support.py'
+      - '.github/workflows/room-r14d-native-support.yml'
+permissions:
+  contents: read
+jobs:
+  native-skeleton:
+    if: github.head_ref == 'room-r14d-native-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install zstandard
+      - name: Select actual source paths
+        run: |
+          python Scripts/room_r14d_native_support.py prepare > /tmp/r14d-paths.txt
+          test -s /tmp/r14d-paths.txt
+          git sparse-checkout add --stdin < /tmp/r14d-paths.txt
+      - name: Decode and validate native FSKL
+        run: python Scripts/room_r14d_native_support.py audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-r14d-native-support
+          path: room-r14d-output/
+          if-no-files-found: error

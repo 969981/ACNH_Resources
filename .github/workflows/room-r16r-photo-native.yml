@@ -1,0 +1,49 @@
+name: R16R photo native source audit
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16r_photo_native.py'
+      - '.github/workflows/room-r16r-photo-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: /Scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 Pillow==12.3.0 zstandard
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16p-native-model-remake
+          run-id: 46585380723
+          github-token: ${{ github.token }}
+          path: artifacts/meta
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16g-display-binding-evidence
+          run-id: 46558542892
+          github-token: ${{ github.token }}
+          path: artifacts/binding
+      - run: python Scripts/room_r16r_photo_native.py --meta artifacts/meta --binding artifacts/binding --out artifacts/plan
+      - run: git sparse-checkout add --stdin < artifacts/plan/selected_paths.txt
+      - run: python Scripts/room_r15z_typed_extract.py --batch artifacts/plan/photo_plan.json --out artifacts/raw
+      - run: python Scripts/room_r16p_alias_material.py --plan artifacts/plan/photo_plan.json --raw artifacts/raw --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16r-photo-native-source
+          path: |
+            artifacts/plan/
+            artifacts/result/
+          if-no-files-found: error

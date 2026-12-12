@@ -1,0 +1,47 @@
+name: R16R ice remake uniform native evidence
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r16r_ice_uniform.py'
+      - '.github/workflows/room-r16r-ice-uniform.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /Scripts/
+            /derived/3.0.3/ghidra12.2/c/df/0152df00.c
+            /e10617820db06889e1638499478da0de_NCA/0/main
+            /e10617820db06889e1638499478da0de_NCA/0/main.elf
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'capstone>=5,<6' lz4
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16p-native-model-remake
+          run-id: 46585380723
+          github-token: ${{ github.token }}
+          path: artifacts/meta
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r16o-ice-shader-parameters
+          run-id: 46584860246
+          github-token: ${{ github.token }}
+          path: artifacts/params
+      - run: python Scripts/room_r16r_ice_uniform.py --meta artifacts/meta --params artifacts/params --out artifacts/result
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r16r-ice-remake-uniform
+          path: artifacts/result/
+          if-no-files-found: error

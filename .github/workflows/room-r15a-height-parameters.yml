@@ -1,0 +1,40 @@
+name: R15A furniture height parameters
+on:
+  push:
+    branches: [room-r14d-native-audit]
+    paths:
+      - 'Scripts/room_r15a_height_parameters.py'
+      - '.github/workflows/room-r15a-height-parameters.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14q-native-height
+          run-id: 46343845684
+          github-token: ${{ github.token }}
+          path: artifacts/r14q
+      - uses: actions/download-artifact@v4
+        with:
+          name: room-r14v-parent-wall
+          run-id: 46349679589
+          github-token: ${{ github.token }}
+          path: artifacts/r14v
+      - run: python Scripts/room_r15a_height_parameters.py --identity artifacts/r14q/support_item_identity.json --rooms artifacts/r14v/VillagerRoomCore.v2-static.json --out artifacts/r15a
+      - uses: actions/upload-artifact@v4
+        with:
+          name: room-r15a-height-parameters
+          path: artifacts/r15a/
+          if-no-files-found: error
